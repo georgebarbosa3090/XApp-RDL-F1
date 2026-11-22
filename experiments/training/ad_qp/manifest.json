@@ -1,0 +1,109 @@
+{
+  "runs": [
+    "aq_adqp_S2_N12_completo_seed16801",
+    "aq_adqp_S2_N12_completo_seed16802",
+    "aq_adqp_S2_N12_completo_seed16803",
+    "aq_adqp_S2_N12_completo_seed16804",
+    "aq_adqp_S2_N12_completo_seed16805",
+    "aq_adqp_S4_N12_completo_seed16801",
+    "aq_adqp_S4_N12_completo_seed16802",
+    "aq_adqp_S4_N12_completo_seed16803",
+    "aq_adqp_S4_N12_completo_seed16804",
+    "aq_adqp_S4_N12_completo_seed16805",
+    "aq_adqp_S5_N12_completo_seed16801",
+    "aq_adqp_S5_N12_completo_seed16802",
+    "aq_adqp_S5_N12_completo_seed16803",
+    "aq_adqp_S5_N12_completo_seed16804",
+    "aq_adqp_S5_N12_completo_seed16805"
+  ],
+  "run_manifest_sha256": {
+    "aq_adqp_S2_N12_completo_seed16801": "6ea64578bd379e3168724a4e8445bf4e8e1bd675984397775b5d0e34847807eb",
+    "aq_adqp_S2_N12_completo_seed16802": "6b38e00a62d434870189a388d3ac0f5b1086b4c5c068a168b0a0535d45cbd739",
+    "aq_adqp_S2_N12_completo_seed16803": "fea6c34849156f27517307d975bb8da16a316c1f210464fa4105fccbdc85ee79",
+    "aq_adqp_S2_N12_completo_seed16804": "cd99812f552b51371495dde64230adba7ddc23d4c5f23c25685278671fba7843",
+    "aq_adqp_S2_N12_completo_seed16805": "3801c68195f5afb3040dd4ab527e341b55a20c6acdd6cf2dd258853af2054f14",
+    "aq_adqp_S4_N12_completo_seed16801": "4428787265e0e7ab2a4260336100bdbf997686127bc2f6d82cd6542ca73b244d",
+    "aq_adqp_S4_N12_completo_seed16802": "c9ea29f78e63f4af0e8caf2846d74da7f13e481182600c2496b917463cdf74c1",
+    "aq_adqp_S4_N12_completo_seed16803": "d44565b76d5de854cc4b26165f6bce6199cb246e425f4168c931624074c1e1e4",
+    "aq_adqp_S4_N12_completo_seed16804": "29114716f2e1d678a20fa3b1b743ef171edbd11aabd82dce80bbd156ca4435bf",
+    "aq_adqp_S4_N12_completo_seed16805": "61ff98eba0bba0432f2aedab0a7e9df101722762a5f023d5787e4f92e7ab8bd2",
+    "aq_adqp_S5_N12_completo_seed16801": "029ebb07c7168474c7112608f7ee833e42db175a0889e4006cdc228a78c4fa35",
+    "aq_adqp_S5_N12_completo_seed16802": "b009f5d4d7106fe795fbd3d0ecfa4e665256bb32245678e758671b3fd03c7919",
+    "aq_adqp_S5_N12_completo_seed16803": "38ffd25766a51cfdfdeb981a9d585b4d3c96d4f37ebd78723fdd8210e3527f96",
+    "aq_adqp_S5_N12_completo_seed16804": "9eef5b637d8e7769d94d029c122aa2aed4e6cb4098a7e7652ba21dc9adebb652",
+    "aq_adqp_S5_N12_completo_seed16805": "8ca40a1183ca4ec221e064028c2ce127fe6bfe7d1ae89c31de77818c2c82f2a0"
+  },
+  "valid_seed": "16805",
+  "python": "3.11.18",
+  "versions": {
+    "pandas": "1.5.3",
+    "scikit-learn": "1.3.2",
+    "statsmodels": "0.14.0"
+  },
+  "originals": {
+    "ric-app-ad": {
+      "commit": "350a9759066203fa9867b96669831afd58f5c811",
+      "files": {
+        "ad_train.py": "2465dfb773cab90a6556a4b9798be97f7f01ded5988f3ab62bb70f7aab70c474",
+        "processing.py": "451605a7140917553be7fbc5ff6c2bd007f61ea3f5c1582ee202ff145ea5e2bf",
+        "ad_model.py": "31207ecd8e070b42b89920a0a0d35bf4b8540bbe0776a83d3315bf2db5159364",
+        "ad_config.ini": "a7fd029b5ed3b3e5dd9bde53aff43bd344235c9667ade2ae0961f0608bc84411"
+      }
+    },
+    "ric-app-qp": {
+      "commit": "9c6dfa76e98003bcb5fe629d9db9d476e4e09562",
+      "files": {
+        "qptrain.py": "68c4bc5d62824b529257edccb4a94e971604f922c11507f7ad1cb7427f619b33",
+        "prediction.py": "1eb48b9ce46d884ff9d6bd0b52dd1ffad6057ed6050b1a9123cb2f410b37520d",
+        "qp_config.ini": "321d3d35d1af8b281c4fed36127787b933f29c996088231a34155c78cf606f02"
+      }
+    }
+  },
+  "data_sha256": {
+    "ue_reports.csv": "1d2db9618b4552f937f1580967086216170cf415fb6a28f1b1d7b0d37b58b64e",
+    "cell_reports.csv": "5a78b58a874dc8af33f53acf4e74348ad78d936e23ae9978e960a0d16b6cd662"
+  },
+  "ad": {
+    "train_rows": 62630,
+    "valid_rows": 15741,
+    "valid_anomaly_rate": 0.1245,
+    "valid_predicted_anomaly_rate": 0.2065,
+    "valid_f1_macro": 0.5687,
+    "search_seed": 16800,
+    "model_params": {
+      "contamination": 0.26999999999999996,
+      "n_estimators": 700,
+      "max_samples": 0.005
+    },
+    "features": [
+      "du-id",
+      "RRU.PrbUsedDl",
+      "DRB.UEThpDl",
+      "x",
+      "y",
+      "RF.serving.RSRP",
+      "RF.serving.RSRQ",
+      "RF.serving.RSSINR"
+    ],
+    "files": {
+      "model": "5ebc1b4a8b83331e09074a48091ecb983b1bed85e6f5eb89b7957bf4d98fad27",
+      "num_params": "28c3591612a8079c070bc6077b8d8b3d9c29af70b9641d195d7a3ec79c141c5c",
+      "scale": "7d0a76ec02c42aa0e7fa5e4fa7c512cf5418382db85897854b2641d7b5244130"
+    }
+  },
+  "qp": {
+    "cells": {
+      "c1": {
+        "model": false,
+        "error": "ValueError: Invalid input, x is constant",
+        "trace": "Traceback (most recent call last):\n  File \"/mnt/c/Users/georg/RDL/XApp-RDL-F1/scripts/closed_loop/treinar_ad_qp.py\", line 157, in train_qp\n    qptrain.train(db, cid)\n  File \"/home/george/xapps-originais/ric-app-qp/src/qptrain.py\", line 146, in train\n    train_cid(cid)\n  File \"/home/george/xapps-originais/ric-app-qp/src/qptrain.py\", line 131, in train_cid\n    md.process()\nValueError: Invalid input, x is constant\n"
+      },
+      "c2": {
+        "model": false,
+        "error": "ValueError: Invalid input, x is constant",
+        "trace": "Traceback (most recent call last):\n  File \"/mnt/c/Users/georg/RDL/XApp-RDL-F1/scripts/closed_loop/treinar_ad_qp.py\", line 157, in train_qp\n    qptrain.train(db, cid)\n  File \"/home/george/xapps-originais/ric-app-qp/src/qptrain.py\", line 146, in train\n    train_cid(cid)\n  File \"/home/george/xapps-originais/ric-app-qp/src/qptrain.py\", line 131, in train_cid\n    md.process()\nValueError: Invalid input, x is constant\n"
+      }
+    },
+    "rows": 5350
+  }
+}

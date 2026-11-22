@@ -222,4 +222,4 @@ def test_extra_roles_of_closed_loop_config_join_the_scenario(scenario, extra):
     from scripts.closed_loop.orchestrator import build_full_drivers
     spec = dict(CATALOG["scenarios"][scenario], _id=scenario)
     names = [d.name for d in build_full_drivers(spec, run_id="teste")]
-    assert extra in names and "propria:urllc_slice_guard" in names
+    assert extra in names and "propria:qslice" in names

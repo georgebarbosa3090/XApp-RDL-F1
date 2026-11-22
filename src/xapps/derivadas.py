@@ -7,7 +7,7 @@ os originais estão em third_party/xapps/ e rodam na malha fechada pelo libe42_s
 Cada núcleo decide só a partir do KPM observado (``self.samples``), nunca de valores fixos. Os papéis:
 
 O papel do xSlice (``peihaoY/xslice-oran``) na malha fechada é feito desde 2026-11-21 por uma xApp própria,
-``src.xapps.proprias.UrllcSliceGuard`` (até então, ``XSliceDerivada`` neste módulo, com ``xapp_id`` ``xslice``).
+``src.xapps.proprias.QSlice`` (até então, ``XSliceDerivada`` neste módulo, com ``xapp_id`` ``xslice``).
 
 - ``EnergySavingDerivada`` (papel de Energy Saving): com a carga da célula abaixo do limiar, propõe reduzir
   a potência de transmissão; com carga alta, propõe restaurar. Uma proposta por mudança de estado.

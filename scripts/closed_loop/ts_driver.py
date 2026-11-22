@@ -126,7 +126,8 @@ class TsOriginalDriver(XAppDriver):
                  anomaly_thp_mbps: float = 0.2, priority: int = 80, wait_s: float = 0.25,
                  min_observation_s: float = 1.0, anomaly_mode: str = "absoluto", anomaly_drop: float = 0.5,
                  anomaly_alpha: float = 0.2, anomaly_frac: float = 0.5, anomaly_window_s: float = 1.0,
-                 ue_offered_mbps: Optional[Dict[int, float]] = None):
+                 ue_offered_mbps: Optional[Dict[int, float]] = None, qp_mode: str = "emulado",
+                 ad_qp_models: Optional[str] = None):
         base = Path(os.environ.get("XAPPS_ORIGINAIS", os.path.expanduser("~/xapps-originais")))
         self.prefix = Path(prefix or base / "install")
         self.binary = base / "build-ts" / "src" / "ts_xapp" / "ts_xapp"
@@ -137,8 +138,19 @@ class TsOriginalDriver(XAppDriver):
         # anomaly_window_s fica abaixo de anomaly_frac × a taxa oferecida pela aplicação do cenário
         # (--ueGroups/--packetSize). "absoluto": vazão < anomaly_thp_mbps. "relativo": vazão < anomaly_drop ×
         # média móvel da própria vazão do UE.
-        if anomaly_mode not in ("oferta", "absoluto", "relativo"):
-            raise ValueError(f"anomaly_mode {anomaly_mode!r}: use oferta | absoluto | relativo")
+        # "ad_original" (docs/16 §10.18): o AD original do O-RAN SC (ric-app-ad), com o modelo treinado nas execuções
+        # de aquecimento, decide as anomalias; qp_mode "original": o QP original (ric-app-qp) faz as predições. Os
+        # dois rodam no processo auxiliar ad_qp_server.py (venv do Python 3.11, versões da época dos originais).
+        if anomaly_mode not in ("oferta", "absoluto", "relativo", "ad_original"):
+            raise ValueError(f"anomaly_mode {anomaly_mode!r}: use oferta | absoluto | relativo | ad_original")
+        if qp_mode not in ("emulado", "original"):
+            raise ValueError(f"qp_mode {qp_mode!r}: use emulado | original")
+        self.qp_mode = qp_mode
+        root = Path(__file__).resolve().parents[2]
+        self.ad_qp_models = Path(ad_qp_models) if ad_qp_models else root / "experiments" / "training" / "ad_qp"
+        if not self.ad_qp_models.is_absolute():
+            self.ad_qp_models = root / self.ad_qp_models
+        self.ad_qp: Optional[subprocess.Popen] = None
         # A taxa oferecida vem do HELLO do ns-3 (ue_offered_mbps, soma dos UdpClient por UE); a calculada pelo
         # catálogo (--ueGroups) fica como reserva. Sem nenhuma das duas, on_hello recusa o modo "oferta".
         self.offered_source = "catalogo" if ue_offered_mbps else ""
@@ -214,6 +226,44 @@ class TsOriginalDriver(XAppDriver):
         policy = {"operation": "CREATE", "policy_type_id": 20008, "policy_instance_id": "ts-limiar",
                   "payload": {"threshold": self.threshold_pct}}
         self.rmr.send(A1_POLICY_REQ, json.dumps(policy).encode())
+        if self.anomaly_mode == "ad_original" or self.qp_mode == "original":
+            if not (self.ad_qp_models / "manifest.json").exists():
+                raise FileNotFoundError(f"modelos do AD/QP não treinados em {self.ad_qp_models} (docs/16 §10.18)")
+            py = os.environ.get("AD_QP_PYTHON", os.path.expanduser("~/.venvs/oransc-aiml/bin/python"))
+            server = Path(__file__).resolve().parent / "ad_qp_server.py"
+            self.ad_qp = subprocess.Popen([py, str(server), "--models", str(self.ad_qp_models)],
+                                          stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                          stderr=open(self.workdir / "ad_qp_stderr.log", "w"), text=True, bufsize=1)
+            self._ad_qp_call({"op": "hello", "hello": hello})
+            # proveniência no cabeçalho do log da execução: qual treino (manifest.json) e qual modelo do AD
+            import hashlib
+            man_path = self.ad_qp_models / "manifest.json"
+            man = json.loads(man_path.read_text(encoding="utf-8"))
+            self.provenance = {"anomaly_mode": self.anomaly_mode, "qp_mode": self.qp_mode,
+                               "manifest_sha256": hashlib.sha256(man_path.read_bytes()).hexdigest(),
+                               "ad_model_sha256": man.get("ad", {}).get("files", {}).get("model"),
+                               "ad_valid_f1_macro": man.get("ad", {}).get("valid_f1_macro"),
+                               "qp_models": {c: v.get("model") for c, v in man.get("qp", {}).get("cells", {}).items()}}
+
+    def _ad_qp_call(self, msg: Dict[str, Any]) -> Dict[str, Any]:
+        """Uma pergunta ao processo do AD/QP originais (uma linha JSON de ida, uma de volta)."""
+        self.ad_qp.stdin.write(json.dumps(msg) + "\n")
+        self.ad_qp.stdin.flush()
+        line = self.ad_qp.stdout.readline()
+        if not line:
+            raise RuntimeError(f"ad_qp_server terminou (ver {self.workdir / 'ad_qp_stderr.log'})")
+        return json.loads(line)
+
+    def _qp_original(self, uid: str) -> Dict[str, Any]:
+        """Predição do QP original para o TS. O QP responde [UL, DL] por célula (ordem de thptparam no qp_config.ini) e o
+        TS lê o primeiro valor como descida (PredictionHandler::Uint): o adaptador entrega [DL, UL], com as células com o
+        identificador numérico do ns-3 e valores inteiros não negativos (o TS só aceita Uint)."""
+        pred = self._ad_qp_call({"op": "predict", "ues": [uid]})["pred"].get(uid, {})
+        cells = {}
+        for cid, vals in pred.items():
+            ul, dl = (vals + [None, None])[:2]
+            cells[cid.lstrip("c")] = [max(0, int(dl or 0)), max(0, int(ul or 0))]
+        return {uid: cells}
 
     @property
     def stdout_log(self) -> Path:
@@ -231,6 +281,12 @@ class TsOriginalDriver(XAppDriver):
             self.http.shutdown()
         if self.rmr:
             self.rmr.close()
+        if self.ad_qp and self.ad_qp.poll() is None:
+            self.ad_qp.stdin.close()
+            try:
+                self.ad_qp.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                self.ad_qp.kill()
 
     # ------------------------------------------------------------------ janela
     @staticmethod
@@ -280,14 +336,22 @@ class TsOriginalDriver(XAppDriver):
         props: List[Dict[str, Any]] = []
         if self.proc is None or self.proc.poll() is not None:
             raise RuntimeError(f"ts_xapp não está rodando (ver {self.workdir / 'ts_stdout.log'})")
+        # o AD/QP originais guardam todo relatório, desde a primeira janela (o histórico do CAUSE e do VAR)
+        ad_out = self._ad_qp_call({"op": "window", "kpm": kpm}) if self.ad_qp else None
         if t < self.min_observation_s:
             return props
         ues = {str(u["ue"]): u for u in kpm.get("ues", []) if u.get("connected")}
-        anomalous = self._anomalous(ues, float(kpm.get("window") or 0.2))
-        if not anomalous:
-            return props
-        ad = [{"du-id": 1010, "ue-id": uid, "measTimeStampRf": int(t * 1000), "Degradation": "RSRP RSSINR"}
-              for uid in anomalous]
+        if self.anomaly_mode == "ad_original":
+            # mensagem 30003 como o main.py do AD a envia: [ue-id, time, Degradation] das linhas com Anomaly == 1
+            ad = [a for a in ad_out.get("anomalies", []) if str(a.get("ue-id")) in ues]
+            if not ad:
+                return props
+        else:
+            anomalous = self._anomalous(ues, float(kpm.get("window") or 0.2))
+            if not anomalous:
+                return props
+            ad = [{"du-id": 1010, "ue-id": uid, "measTimeStampRf": int(t * 1000), "Degradation": "RSRP RSSINR"}
+                  for uid in anomalous]
         self.rmr.send(TS_ANOMALY_UPDATE, json.dumps(ad).encode())
         deadline = time.time() + 2.0
         answered = False
@@ -301,7 +365,8 @@ class TsOriginalDriver(XAppDriver):
             if mtype == TS_UE_LIST:
                 for uid in json.loads(payload.decode()).get("UEPredictionSet", []):
                     if uid in ues:
-                        self.rmr.send(TS_QOE_PREDICTION, json.dumps(self._prediction(ues[uid])).encode())
+                        pred = self._qp_original(uid) if self.qp_mode == "original" else self._prediction(ues[uid])
+                        self.rmr.send(TS_QOE_PREDICTION, json.dumps(pred).encode())
                 answered = True
                 deadline = time.time() + self.wait_s       # tempo para o TS decidir e chamar o REST
         while True:

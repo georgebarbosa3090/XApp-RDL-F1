@@ -1,10 +1,10 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-URLLC Slice Guard: xApp própria que protege a fatia URLLC limitando a fatia eMBB da célula, a partir do KPM.
+qSlice: xApp própria que protege a fatia URLLC limitando a fatia eMBB da célula, a partir do KPM.
 
-Implantação no Near-RT RIC do O-RAN SC (chart deploy/helm/xapp-urllc-slice-guard). A decisão é a do núcleo
-``src.xapps.proprias.UrllcSliceGuard``, o mesmo da malha fechada do ns-3 e da bancada NORI:
+Implantação no Near-RT RIC do O-RAN SC (chart deploy/helm/xapp-qslice). A decisão é a do núcleo
+``src.xapps.proprias.QSlice``, o mesmo da malha fechada do ns-3 e da bancada NORI:
 
 1. KPM: subscrição E2SM-KPM no SubMgr e Indications pela RMR 12050 (``reference-xapps/common/kpm_runtime.py``).
    A fatia de cada UE vem da medida ``DRB.NetworkSlicing.SST`` e o atraso, de ``DRB.RlcSduDelayDl``;
@@ -58,25 +58,25 @@ except ImportError:  # pragma: no cover - imagem sem FastAPI/Prometheus
     def generate_latest():
         return b""
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [urllc-slice-guard] %(message)s")
-logger = logging.getLogger("urllc_slice_guard_xapp")
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] [qslice] %(message)s")
+logger = logging.getLogger("qslice_xapp")
 
-PROPOSALS = Counter("usg_proposals_total", "Propostas enviadas à RDL", ["node_id", "kind"])
-REFUSALS = Counter("usg_refusals_total", "Propostas recusadas pela RDL (RMR 30001)", ["node_id", "reason"])
-URLLC_DELAY = Gauge("usg_urllc_delay_ms", "Maior atraso da fatia URLLC medido no KPM", ["node_id"])
-EMBB_CAP = Gauge("usg_embb_cap_pct", "Último teto eMBB proposto (PRB_QUOTA)", ["node_id"])
+PROPOSALS = Counter("qs_proposals_total", "Propostas enviadas à RDL", ["node_id", "kind"])
+REFUSALS = Counter("qs_refusals_total", "Propostas recusadas pela RDL (RMR 30001)", ["node_id", "reason"])
+URLLC_DELAY = Gauge("qs_urllc_delay_ms", "Maior atraso da fatia URLLC medido no KPM", ["node_id"])
+EMBB_CAP = Gauge("qs_embb_cap_pct", "Último teto eMBB proposto (PRB_QUOTA)", ["node_id"])
 
 
-class UrllcSliceGuardXApp:
-    """Processo da xApp: KPM do RIC, núcleo ``UrllcSliceGuard``, transporte RMR e API HTTP."""
+class QSliceXApp:
+    """Processo da xApp: KPM do RIC, núcleo ``QSlice``, transporte RMR e API HTTP."""
 
     def __init__(self, http_port: int = 8082, rmr_port: int = 4562, transport: Optional[Any] = None):
-        from src.xapps.proprias import UrllcSliceGuard
+        from src.xapps.proprias import QSlice
         self.http_port = int(os.getenv("HTTP_PORT", str(http_port)))
         self.rmr_port = int(os.getenv("RMR_PORT", str(rmr_port)))
         self.period_s = float(os.getenv("DECISION_PERIOD_S", "1.0"))
-        self.transport = transport or RdlTransport(UrllcSliceGuard.XAPP_ID, rmr_port=self.rmr_port)
-        self.core = UrllcSliceGuard(transport=self.transport)
+        self.transport = transport or RdlTransport(QSlice.XAPP_ID, rmr_port=self.rmr_port)
+        self.core = QSlice(transport=self.transport)
         self.transport.on_result = self._on_result      # recusa: métrica e estado do núcleo
         self.xapp_id = self.core.XAPP_ID
         self.last_proposal: Optional[Dict[str, Any]] = None
@@ -101,7 +101,7 @@ class UrllcSliceGuardXApp:
         for p in proposals:
             self.transport.send(p)
             self.last_proposal = p
-            kind = "proteger" if p["priority"] == int(self.core.policy()["usg_priority"]) else "relaxar"
+            kind = "proteger" if p["priority"] == int(self.core.policy()["qs_priority"]) else "relaxar"
             PROPOSALS.labels(node_id=p["node_id"], kind=kind).inc()
             EMBB_CAP.labels(node_id=p["node_id"]).set(p["value"])
             logger.info("proposta %s: %s PRB_QUOTA=%.0f (prioridade %d)", kind, p["node_id"], p["value"],
@@ -120,7 +120,7 @@ class UrllcSliceGuardXApp:
         if FastAPI is None:
             logger.warning("FastAPI não instalado: sem /health, /ready e /metrics")
             return
-        app = FastAPI(title="URLLC Slice Guard", version="2.0.0")
+        app = FastAPI(title="qSlice", version="2.0.0")
 
         @app.get("/health")
         def health():
@@ -154,18 +154,18 @@ class UrllcSliceGuardXApp:
         threading.Thread(target=self._run_http, daemon=True).start()
         self.worker_thread = threading.Thread(target=self._loop, daemon=True)
         self.worker_thread.start()
-        logger.info("URLLC Slice Guard iniciada: HTTP %s, RMR %s", self.http_port, self.rmr_port)
+        logger.info("qSlice iniciada: HTTP %s, RMR %s", self.http_port, self.rmr_port)
 
     def stop(self) -> None:
         self.running = False
         self.transport.stop()
         if self.http_server:
             self.http_server.should_exit = True
-        logger.info("URLLC Slice Guard finalizada")
+        logger.info("qSlice finalizada")
 
 
 if __name__ == "__main__":
-    xapp = UrllcSliceGuardXApp()
+    xapp = QSliceXApp()
     xapp.start()
     try:
         while True:

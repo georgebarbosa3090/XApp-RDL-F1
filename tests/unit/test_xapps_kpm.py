@@ -15,7 +15,7 @@ for p in (ROOT, ROOT / "reference-xapps" / "common"):
 from src.greenran.common import CellSample, SliceKpi, UeKpi  # noqa: E402
 from src.xapps.derivadas import EnergySavingDerivada, RogueDerivada, TrafficSteeringDerivada  # noqa: E402
 from src.xapps.proprias import (Beamformer, CoverageCapacityOptimizer, EmbbThroughput, IsacRadar,  # noqa: E402
-                                LoadBalancer, MobilityRobustnessOptimizer, UeFairnessScheduler, UrllcSliceGuard)
+                                LoadBalancer, MobilityRobustnessOptimizer, UeFairnessScheduler, QSlice)
 
 
 class _T:
@@ -25,7 +25,7 @@ class _T:
         return True
 
 
-ALL = [UrllcSliceGuard, EnergySavingDerivada, TrafficSteeringDerivada, RogueDerivada, LoadBalancer, Beamformer,
+ALL = [QSlice, EnergySavingDerivada, TrafficSteeringDerivada, RogueDerivada, LoadBalancer, Beamformer,
        IsacRadar, EmbbThroughput, CoverageCapacityOptimizer, UeFairnessScheduler,
        MobilityRobustnessOptimizer]
 
@@ -35,8 +35,8 @@ def test_no_kpm_no_proposal(cls):
     assert cls(transport=_T()).decide(10.0) == []
 
 
-def test_urllc_slice_guard_protects_urllc_and_relaxes():
-    x = UrllcSliceGuard(transport=_T())
+def test_qslice_protects_urllc_and_relaxes():
+    x = QSlice(transport=_T())
     x.observe(CellSample("gnb_0", 0, load_pct=50, slices={2: SliceKpi(ues=3, delay_ms=25.0), 1: SliceKpi(ues=5)}))
     (p,) = x.decide(1.0)
     assert (p["parameter"], p["value"], p["priority"]) == ("PRB_QUOTA", 25.0, 90)
@@ -96,7 +96,7 @@ def test_load_balancer_beamformer_isac_embb():
 
 def test_reference_runtime_loop_uses_kpm_core():
     import kpm_runtime
-    from src.xapps.proprias import UrllcSliceGuard as Core
+    from src.xapps.proprias import QSlice as Core
 
     class Owner:
         running = False
@@ -152,11 +152,11 @@ def _urllc(x, cell, delay):
     x.observe(CellSample(cell, 0, load_pct=50, slices={2: SliceKpi(ues=3, delay_ms=delay), 1: SliceKpi(ues=5)}))
 
 
-def test_urllc_slice_guard_does_not_relax_while_delay_stays_near_the_limit():
+def test_qslice_does_not_relax_while_delay_stays_near_the_limit():
     """S2, semente 16908 (comparativo das xApps, seção 3.2): protegido, o atraso da URLLC ficava em ~9 ms com limite
     de 10 ms; relaxar o levava acima do limite e o teto oscilava 25 -> 80 -> 25 % a cada ~1,4 s. Com a histerese
     (relaxar só abaixo de 0,7 × limite), a xApp mantém a proteção."""
-    x = UrllcSliceGuard(transport=_T())
+    x = QSlice(transport=_T())
     _urllc(x, "gnb_0", 14.2)
     assert [p["value"] for p in x.decide(3.4)] == [25.0]
     for k in range(40):
@@ -164,8 +164,8 @@ def test_urllc_slice_guard_does_not_relax_while_delay_stays_near_the_limit():
         assert x.decide(3.6 + 0.2 * k) == []
 
 
-def test_urllc_slice_guard_doubles_relax_windows_when_relaxing_recreates_the_risk():
-    x = UrllcSliceGuard(transport=_T())
+def test_qslice_doubles_relax_windows_when_relaxing_recreates_the_risk():
+    x = QSlice(transport=_T())
     _urllc(x, "gnb_0", 20.0)
     x.decide(0.2)
     for k in range(5):
@@ -181,10 +181,10 @@ def test_urllc_slice_guard_doubles_relax_windows_when_relaxing_recreates_the_ris
     assert got == [[]] * 9 + [[80.0]]                         # agora exige 10 janelas calmas
 
 
-def test_urllc_slice_guard_proposes_again_after_refusal():
+def test_qslice_proposes_again_after_refusal():
     """S2/B3, semente 16908: a proposta de 25 % recusada (histerese da RDL) deixava a célula marcada como protegida e
     a xApp parava de propor. Com a recusa tratada, ela volta a propor na janela seguinte."""
-    x = UrllcSliceGuard(transport=_T())
+    x = QSlice(transport=_T())
     _urllc(x, "gnb_0", 37.0)
     assert [p["value"] for p in x.decide(4.8)] == [25.0]
     x.on_result({"node_id": "gnb_0", "parameter": "PRB_QUOTA", "reason": "NOT_SELECTED"})

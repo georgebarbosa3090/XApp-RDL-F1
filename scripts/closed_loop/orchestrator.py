@@ -454,6 +454,8 @@ def run(args) -> int:
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
                                  "xapps": args.xapps, "drivers": [d.name for d in drivers], "seed": args.seed,
                                  "window_s": window, "hello": hello, "rdl_n2": baseline.n2_info,
+                                 "driver_provenance": {d.name: d.provenance for d in drivers
+                                                       if getattr(d, "provenance", None)},
                                  "governanca": rapp.governance_enabled if rapp is not None else None},
                                 ensure_ascii=False) + "\n")
         if use_chain:                             # ciclo NORI S8 (docs/16 §10.1): setup e subscrições
