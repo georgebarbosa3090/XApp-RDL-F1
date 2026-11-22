@@ -1,13 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "xapp-urllc-slice-guard.fullname" . }}-http
+  name: {{ include "xapp-qslice.fullname" . }}-http
   labels:
-    {{- include "xapp-urllc-slice-guard.labels" . | nindent 4 }}
+    {{- include "xapp-qslice.labels" . | nindent 4 }}
 spec:
   type: ClusterIP
   selector:
-    app: {{ include "xapp-urllc-slice-guard.fullname" . }}
+    app: {{ include "xapp-qslice.fullname" . }}
   ports:
     - name: http-health
       port: {{ .Values.service.httpPort }}

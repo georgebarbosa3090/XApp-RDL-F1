@@ -23,7 +23,7 @@ xApps próprias para os papéis do catálogo sem original público (docs/16, dec
   do limite e volta em direção à nominal com cobertura folgada; contraparte da EnergySaver em ``TX_POWER``.
 - ``UeFairnessScheduler``: ajusta ``SCHEDULER_WEIGHT`` (índice de justiça do PF) pelo índice de Jain da vazão eMBB.
 - ``MobilityRobustnessOptimizer`` (MRO): ajusta ``A3_OFFSET`` por ping-pong, handover prematuro e tardio.
-- ``UrllcSliceGuard`` (URLLC Slice Guard): protege a fatia URLLC limitando a fatia eMBB da célula quando o
+- ``QSlice`` (qSlice; até 2026-11-22, ``UrllcSliceGuard``, ``xapp_id`` ``urllc_slice_guard``): protege a fatia URLLC limitando a fatia eMBB da célula quando o
   atraso da URLLC passa do limite; faz o papel do xSlice no catálogo (até 2026-11-21, ``XSliceDerivada``).
 """
 
@@ -204,20 +204,20 @@ class EmbbThroughput(_Kpm):
         return out
 
 
-class UrllcSliceGuard(_Kpm):
-    """URLLC Slice Guard: protege a fatia URLLC (SST ``usg_urllc_sst``) limitando a fatia eMBB da célula.
+class QSlice(_Kpm):
+    """qSlice: protege a fatia URLLC (SST ``qs_urllc_sst``) limitando a fatia eMBB da célula.
 
     Entradas, todas medidas no KPM da célula: o atraso por UE (``DRB.RlcSduDelayDl``) agregado por fatia pelo SST
     que o próprio KPM informa (``DRB.NetworkSlicing.SST``; na malha fechada, o campo ``sst`` do ns-3). Não há
     componente emulado: a xApp não depende de modelo treinado, de predição nem de outra xApp.
 
     Regra:
-    - **proteger:** atraso máximo da URLLC acima de ``usg_max_delay_ms`` -> teto eMBB ``usg_protect_cap_pct``
-      (convenção da RDL: ``PRB_QUOTA`` = parcela da eMBB), prioridade ``usg_priority``;
-    - **relaxar (histerese):** depois de ``usg_relax_windows`` janelas seguidas com o atraso abaixo de
-      ``usg_relax_delay_frac`` do limite -> teto ``usg_relax_cap_pct``, prioridade ``usg_relax_priority``. Se a
-      proteção volta em até ``usg_relax_windows`` janelas depois de relaxar, o número de janelas exigido dobra,
-      até ``usg_relax_windows_max``. No S2 (semente 16908), o atraso protegido ficava em ~9 ms com limite de
+    - **proteger:** atraso máximo da URLLC acima de ``qs_max_delay_ms`` -> teto eMBB ``qs_protect_cap_pct``
+      (convenção da RDL: ``PRB_QUOTA`` = parcela da eMBB), prioridade ``qs_priority``;
+    - **relaxar (histerese):** depois de ``qs_relax_windows`` janelas seguidas com o atraso abaixo de
+      ``qs_relax_delay_frac`` do limite -> teto ``qs_relax_cap_pct``, prioridade ``qs_relax_priority``. Se a
+      proteção volta em até ``qs_relax_windows`` janelas depois de relaxar, o número de janelas exigido dobra,
+      até ``qs_relax_windows_max``. No S2 (semente 16908), o atraso protegido ficava em ~9 ms com limite de
       10 ms: sem histerese, o teto oscilava 25 -> 80 -> 25 % a cada ~1,4 s (comparativo das xApps, seção 3.2);
     - **recusa** (``on_result``): a proposta não aplicada devolve a célula ao estado anterior, e a xApp volta a
       propor enquanto a condição durar.
@@ -227,11 +227,11 @@ class UrllcSliceGuard(_Kpm):
     passou a ser declarada como xApp própria, com nome próprio. Faz o papel ``xslice`` do catálogo de cenários.
     """
 
-    XAPP_ID = "urllc_slice_guard"
+    XAPP_ID = "qslice"
     A1_TYPE = ""  # sem tipo A1 próprio: usa os padrões
-    DEFAULTS: Dict[str, Any] = {"usg_urllc_sst": 2, "usg_max_delay_ms": 10.0, "usg_protect_cap_pct": 25.0,
-                                "usg_relax_cap_pct": 80.0, "usg_relax_windows": 5, "usg_relax_delay_frac": 0.7,
-                                "usg_relax_windows_max": 40, "usg_priority": 90, "usg_relax_priority": 60}
+    DEFAULTS: Dict[str, Any] = {"qs_urllc_sst": 2, "qs_max_delay_ms": 10.0, "qs_protect_cap_pct": 25.0,
+                                "qs_relax_cap_pct": 80.0, "qs_relax_windows": 5, "qs_relax_delay_frac": 0.7,
+                                "qs_relax_windows_max": 40, "qs_priority": 90, "qs_relax_priority": 60}
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
@@ -245,10 +245,10 @@ class UrllcSliceGuard(_Kpm):
 
     def decide(self, now: float) -> List[Dict[str, Any]]:
         pol, out = self.policy(), []
-        base = int(pol["usg_relax_windows"])
-        limit = float(pol["usg_max_delay_ms"])
+        base = int(pol["qs_relax_windows"])
+        limit = float(pol["qs_max_delay_ms"])
         for cell, s in sorted(self.samples.items()):
-            urllc = s.slices.get(int(pol["usg_urllc_sst"]))
+            urllc = s.slices.get(int(pol["qs_urllc_sst"]))
             if urllc is None or urllc.ues == 0 or urllc.delay_ms is None:
                 continue
             self.last_delay_ms[cell] = urllc.delay_ms
@@ -259,22 +259,22 @@ class UrllcSliceGuard(_Kpm):
                 self.ok_windows[cell] = 0
                 if not self.protecting.get(cell):
                     if self.since_relax.get(cell, base + 1) <= base:      # relaxar recriou o risco
-                        self.need_windows[cell] = min(2 * need, int(pol["usg_relax_windows_max"]))
+                        self.need_windows[cell] = min(2 * need, int(pol["qs_relax_windows_max"]))
                     self.pending[cell] = False
                     self.protecting[cell] = True
-                    self.cap_pct[cell] = float(pol["usg_protect_cap_pct"])
-                    out.append(self._proposal(cell, "PRB_QUOTA", pol["usg_protect_cap_pct"], pol["usg_priority"]))
+                    self.cap_pct[cell] = float(pol["qs_protect_cap_pct"])
+                    out.append(self._proposal(cell, "PRB_QUOTA", pol["qs_protect_cap_pct"], pol["qs_priority"]))
             elif self.protecting.get(cell):
-                calm = urllc.delay_ms <= float(pol["usg_relax_delay_frac"]) * limit
+                calm = urllc.delay_ms <= float(pol["qs_relax_delay_frac"]) * limit
                 self.ok_windows[cell] = self.ok_windows.get(cell, 0) + 1 if calm else 0
                 if self.ok_windows[cell] >= need:
                     self.pending[cell] = True
                     self.protecting[cell] = False
                     self.ok_windows[cell] = 0
                     self.since_relax[cell] = 0
-                    self.cap_pct[cell] = float(pol["usg_relax_cap_pct"])
-                    out.append(self._proposal(cell, "PRB_QUOTA", pol["usg_relax_cap_pct"],
-                                              pol["usg_relax_priority"]))
+                    self.cap_pct[cell] = float(pol["qs_relax_cap_pct"])
+                    out.append(self._proposal(cell, "PRB_QUOTA", pol["qs_relax_cap_pct"],
+                                              pol["qs_relax_priority"]))
         return out
 
     def on_result(self, result: Dict[str, Any]) -> None:

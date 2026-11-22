@@ -137,13 +137,13 @@ Pronto quando:
 
 - **GreenRAN:** RANSlicer-GreenRAN e EnergySaver-GreenRAN (`src/greenran/`), com KPM do orquestrador e proposta pelo `rdl_transport` (RMR).
 - **Rogue:** `reference-xapps/rogue-xapp/`, idem.
-- **URLLC Slice Guard** (`src/xapps/proprias.py`, `UrllcSliceGuard`; desde 2026-11-21, §10.16): faz o papel `xslice` do catálogo enquanto o xSlice original não estiver integrado (§4.1). Até 2026-11-21, esse papel era da derivada `XSliceDerivada` (`xapp_id` `xslice`, `xapp_impl: derivado`). Ela passou a ser declarada como xApp própria, com nome próprio, porque não reproduz a decisão do xSlice, que é de um agente PPO com GCN.
+- **qSlice** (`src/xapps/proprias.py`, `QSlice`; desde 2026-11-21, §10.16): faz o papel `xslice` do catálogo enquanto o xSlice original não estiver integrado (§4.1). Até 2026-11-21, esse papel era da derivada `XSliceDerivada` (`xapp_id` `xslice`, `xapp_impl: derivado`). Ela passou a ser declarada como xApp própria, com nome próprio, porque não reproduz a decisão do xSlice, que é de um agente PPO com GCN. Até 2026-11-22, chamava-se URLLC Slice Guard (`UrllcSliceGuard`, `xapp_id` `urllc_slice_guard`, parâmetros `usg_*`); as execuções de 21 e 22/11, inclusive o aquecimento `aq_adqp`, registram esse nome (§10.19).
 
 ## 5. Mapeamento dos `xapp_id` do catálogo
 
 | `xapp_id` | Cenários | Fonte da proposta em malha fechada | Situação |
 | :-- | :-- | :-- | :-- |
-| `xslice` | S0, S1, S2, S3, S6, S7, S8, S12, S14 | xSlice original (C e GNNRL); **hoje a URLLC Slice Guard** (própria, `xapp_id` `urllc_slice_guard`; §4.4 e §10.16) | só `PRB_QUOTA`; o `TX_POWER` do S3 não existe no original; o original não está integrado |
+| `xslice` | S0, S1, S2, S3, S6, S7, S8, S12, S14 | xSlice original (C e GNNRL); **hoje a qSlice** (própria, `xapp_id` `qslice`; §4.4 e §10.16) | só `PRB_QUOTA`; o `TX_POWER` do S3 não existe no original; o original não está integrado |
 | `traffic_steering` | S2, S4, S5, S9, S10, S11, S13, S15, G2 | ric-app-ts original | `HANDOVER` |
 | `energy_saving` | S0, S1, S3, S4, S6, S9, S10, S12, S13, S15, G1 | ES Orange original | só `HANDOVER` e `CELL_STATE` (ver 4.2); no G1, decidir entre o ES Orange e a EnergySaver-GreenRAN (D1) |
 | `energy_saving_ru0/ru1` | G2 | duas instâncias do ES Orange, ou a EnergySaver-GreenRAN | D1 |
@@ -187,7 +187,7 @@ Se o pip, o git, o ns-3 e os builds disputarem a RAM com uma campanha, nada diss
 | D5 | Os cenários que perdem o conflito (S3 com `TX_POWER` do xSlice; S0, S3, S4 e S10 com `TX_POWER` do ES) **mudam de parâmetro**: o conflito é refeito com `PRB_QUOTA`, `HANDOVER` ou `CELL_STATE`, que os originais propõem. A definição desses cenários muda e entra no pré-registro 11. Os derivados em Python dos originais ficam no repositório (seção 1). |
 | Ordem | Os pré-registros 12 (energia, doc 17) e 13 (calibração, doc 18) **esperam este desenho** e rodam já em malha fechada, sem exceção à regra. |
 | Sementes | O pré-registro 11 usa **16001 a 16005**. As 12001 a 12005 já foram rodadas no pré-registro 09. |
-| Derivados (a) | **Controle pareado.** Nos cenários em que o derivado e o original propõem o mesmo parâmetro, o cenário roda também com o derivado no papel do original, com as mesmas sementes e baselines: xSlice com `PRB_QUOTA` e Traffic Steering com `HANDOVER`. O objetivo é medir quanto a reimplementação se afasta do original e se os números já publicados (campanhas 01 a 10, cujo catálogo reproduz o papel dos derivados) continuam valendo. O Energy Saving não tem par direto: o derivado propõe `TX_POWER`, e o original, `HANDOVER` e `CELL_STATE`. Para a comparação ser justa, o derivado passa a ler o KPM do ns-3 pelo mesmo adaptador, sem mudar a regra de decisão documentada. As execuções com derivado são marcadas no manifesto (`xapp_impl: derivado`) e nunca contam como execução com o original. Cenários, métrica de afastamento e critério ficam no pré-registro 11, ou num 11b. **Revisão de 2026-11-21 (§10.16):** o papel `xslice` não tem mais derivado. A URLLC Slice Guard é declarada como xApp própria (`xapp_impl: propria`), e o controle pareado fica só para o Traffic Steering. |
+| Derivados (a) | **Controle pareado.** Nos cenários em que o derivado e o original propõem o mesmo parâmetro, o cenário roda também com o derivado no papel do original, com as mesmas sementes e baselines: xSlice com `PRB_QUOTA` e Traffic Steering com `HANDOVER`. O objetivo é medir quanto a reimplementação se afasta do original e se os números já publicados (campanhas 01 a 10, cujo catálogo reproduz o papel dos derivados) continuam valendo. O Energy Saving não tem par direto: o derivado propõe `TX_POWER`, e o original, `HANDOVER` e `CELL_STATE`. Para a comparação ser justa, o derivado passa a ler o KPM do ns-3 pelo mesmo adaptador, sem mudar a regra de decisão documentada. As execuções com derivado são marcadas no manifesto (`xapp_impl: derivado`) e nunca contam como execução com o original. Cenários, métrica de afastamento e critério ficam no pré-registro 11, ou num 11b. **Revisão de 2026-11-21 (§10.16):** o papel `xslice` não tem mais derivado. A qSlice é declarada como xApp própria (`xapp_impl: propria`), e o controle pareado fica só para o Traffic Steering. |
 | Derivados (b) | **Ponte para o testbed.** No laboratório com srsRAN e OSC RIC (perfil GERCOM; ver `docs/compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md` §5), os originais do xSlice e do ES, que são xApps do FlexRIC, não rodam. Os derivados, que falam RMR com a RDL e já têm charts Helm, levam esses papéis à bancada real, inclusive no gate TB7 (arbitragem entre duas xApps reais). O papel vale até existir uma ponte E42 ↔ RMR. No laboratório com OAI e FlexRIC, rodam os originais. **Ressalva (2026-11-12):** a equipe informou que o testbed não terá fatiamento. Sem fatias, o papel do xSlice na bancada depende das propostas P1 (fatia no núcleo) ou P3 (teto de PRB da célula) da [varredura dos testbeds, §7](compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md). |
 | ES Orange nos cenários S (2026-11-13) | **Defeito no original:** em `add_UE` (linha 177 de `xapp_es_with_cell_util.c`), `numOfConnectedUEs` soma 1 a cada indicação, e não a cada UE novo. Com relatórios periódicos, a célula com um único UE conta 2 na segunda indicação, e o critério "no máximo 1 UE", verificado a cada 5 s, nunca é atendido. A xApp recebe e registra o KPM pelo shim, mas não emite controle. O teste `tests/integration/test_shim_es_orange.py` demonstra o defeito. **Decisão do autor:** o papel de energia nos cenários S fica com a **EnergySaver-GreenRAN**, como no G1 e no G2 (D1). O ES Orange fica documentado e fora das campanhas, sem correção, porque a regra é não alterar o original. |
 
@@ -447,7 +447,7 @@ O ciclo de referência é o da bancada NORI S8 (apresentação de 10/11, fluxo 0
 
 ### 10.2 C: malha fechada na bancada NORI com E2 real (S8)
 
-- **xApps reais no RIC:** RANSlicer-GreenRAN, a derivada do xSlice (hoje URLLC Slice Guard, §10.16) e a `embb_throughput` como xApps do Near-RT RIC (charts Helm), assinando o KPM do gNB do NORI pelo SubMgr (`RicKpmSource`) e enviando propostas pelo RMR 30000.
+- **xApps reais no RIC:** RANSlicer-GreenRAN, a derivada do xSlice (hoje qSlice, §10.16) e a `embb_throughput` como xApps do Near-RT RIC (charts Helm), assinando o KPM do gNB do NORI pelo SubMgr (`RicKpmSource`) e enviando propostas pelo RMR 30000.
 - **RDL:** a `kpm-probe` ganha o modo `RC_DECISION=xapps`. Ela junta as propostas que chegam entre duas Indications (período E2 de 1 s), decide com o baseline da execução (B0–B3; B3 = RDL-N1) e envia o E2SM-RC pelo RMR 12040. O resto da cadeia é a do NORI: ACK, KPM_t1, PCAP dissecado pelo tshark e efeito por fatia.
 - **Limites conhecidos antes de rodar:** o KPM do NORI traz `DRB.UEThpDl` sempre 0 (docs/01), então as xApps que leem vazão por UE veem zero; a decisão delas fica apoiada em PRB e atraso. A memória do WSL (5 GB) não comporta a bancada NORI e o ns-3.48 juntos: C e A rodam em sequência.
 
@@ -526,7 +526,7 @@ O ajuste mantém o catálogo e a malha aberta como estavam. Cada programa ganhou
 
 | Cenário | Programa | Opções na malha fechada | Para quê |
 |---|---|---|---|
-| S1 | `scenario_rdl_direct_prb_conflict.cc` | `--channel=UMa --urllcUes=6`; `ue_sst_counts [[6,2],[14,1]]` | 6 UEs URLLC (128 B a cada 1 ms) dão à xApp do papel `xslice` (hoje a URLLC Slice Guard) uma fatia a proteger |
+| S1 | `scenario_rdl_direct_prb_conflict.cc` | `--channel=UMa --urllcUes=6`; `ue_sst_counts [[6,2],[14,1]]` | 6 UEs URLLC (128 B a cada 1 ms) dão à xApp do papel `xslice` (hoje a qSlice) uma fatia a proteger |
 | S2 | `scenario_rdl_tvs_conflict.cc` | `--channel=UMa`; vizinhas gNB0↔gNB1 | RSRP diferentes por célula para o TS |
 | S4 | `scenario_rdl_ts_vs_energy.cc` | `--channel=UMa --heavyIntervalMs=1 --ueRhoMax=170 --simTime=60`; vizinhas | macro sobrecarregada (30 UEs a 1024 B/1 ms), UEs ao alcance da small cell (a 200 m) e tempo para a permanência mínima da EnergySaver |
 | S5 | `scenario_rdl_temporal_pingpong.cc` | `--channel=UMa --udpIntervalMs=1 --ueBoxXmin=20 --ueBoxXmax=90`; vizinhas | 24 UEs a 512 B/1 ms concentrados perto da gNB0 (gNBs em x = 0 e 150 m), para haver desequilíbrio de carga |
@@ -732,7 +732,7 @@ Descrição: médias das 17 janelas de 0,2 s a partir de t = 26,6 s em `raw/clos
 
 | xApp ou componente | Problema | Correção |
 | :-- | :-- | :-- |
-| xSlice derivado → **URLLC Slice Guard** | Sem histerese, o teto oscilava 25 → 80 → 25 % a cada ~1,4 s no S2 (atraso protegido de ~9 ms, limite de 10 ms). Sem tratar recusa, parava de propor depois da primeira recusa (S2/B3: 5 propostas, contra 25 no B0). O nome sugeria uma reimplementação do xSlice, cuja decisão é de um PPO com GCN | xApp própria `UrllcSliceGuard` (`src/xapps/proprias.py`, `xapp_id` `urllc_slice_guard`, `xapp_impl: propria`), no papel `xslice` do catálogo. Relaxa só com o atraso abaixo de 0,7 × limite por 5 janelas, e esse número dobra se relaxar recriar o risco (até 40). A recusa devolve a célula ao estado anterior. A xApp de implantação (`reference-xapps/urllc-slice-guard`, chart `xapp-urllc-slice-guard`) perdeu a carga simulada, os perfis fixos e as métricas de valor constante, e o chart passou a configurar o KPM (`SUBMGR_URL`, `KPM_NODES`) |
+| xSlice derivado → **qSlice** | Sem histerese, o teto oscilava 25 → 80 → 25 % a cada ~1,4 s no S2 (atraso protegido de ~9 ms, limite de 10 ms). Sem tratar recusa, parava de propor depois da primeira recusa (S2/B3: 5 propostas, contra 25 no B0). O nome sugeria uma reimplementação do xSlice, cuja decisão é de um PPO com GCN | xApp própria `QSlice` (`src/xapps/proprias.py`, `xapp_id` `qslice`, `xapp_impl: propria`), no papel `xslice` do catálogo. Relaxa só com o atraso abaixo de 0,7 × limite por 5 janelas, e esse número dobra se relaxar recriar o risco (até 40). A recusa devolve a célula ao estado anterior. A xApp de implantação (`reference-xapps/qslice`, chart `xapp-qslice`) perdeu a carga simulada, os perfis fixos e as métricas de valor constante, e o chart passou a configurar o KPM (`SUBMGR_URL`, `KPM_NODES`) |
 | Fatia de cada UE | O orquestrador injetava a fatia a partir do `closed_loop.json` (`ue_sst_*`) | O ns-3 reporta a fatia no KPM por UE (`sst`) e no hello (`ue_sst`), como o `DRB.NetworkSlicing.SST` (`RdlActuation::SetUeSst`). S1, S2 e S3 a declaram no próprio programa, e o `scenario_rdl_multicell` ganhou `--ueGroupSst`, que o orquestrador passa a partir de `ue_sst_groups`. `ue_slice` prefere o valor do KPM, e o mapa do `closed_loop.json` só vale para registros antigos |
 | EnergySaver-GreenRAN | Nos cenários do ns-3 a gNB transmite com o padrão do 5G-LENA (`NrGnbPhy::TxPower` = 4 dBm). A "redução" fixa para 30 dBm era um aumento de 26 dB, e foi isso o que as 25 propostas de `TX_POWER` das rodadas S0–S7 fizeram. Uma recusa de `TX_POWER` deixava a célula marcada como reduzida | Com a potência em vigor no KPM (`tx_power_dbm`), o alvo fica ao menos 3 dB abaixo dela (`es_tx_power_min_step_db`), e não há proposta se isso não for uma redução. A restauração volta à potência medida antes. A recusa desfaz a marcação |
 | Beamformer | Nominal e máximo iguais (43 dBm): nunca propunha | Nominal = primeira potência medida no KPM (sem a medida, 37 dBm); máximo = nominal + 6 dB, até 43 dBm; a potência atual vem do KPM |
@@ -782,7 +782,7 @@ As suítes `tests/unit` e `tests/integration` passam (524 testes), com uma exce�
 | xApp | Parâmetro | Regra | Cenários | Conflito que cria |
 | :-- | :-- | :-- | :-- | :-- |
 | CCO (`CoverageCapacityOptimizer`, `xapp_id` `cco`) | `TX_POWER` | Com mais de 20 % dos UEs na borda (SINR < 0 dB ou RSRP < −115 dBm), sobe a potência 3 dB, até a potência medida no início mais 6 dB. Com cobertura folgada (nenhum UE na borda e 5º percentil do SINR > 10 dB), volta um passo em direção a ela. No máximo uma proposta a cada 2 s por célula; prioridade 75 | S4 e S6 (`extra_roles`) | direto com a EnergySaver e com o Beamformer em `TX_POWER`: o par CCO × ES da triagem de Wadud et al. |
-| Escalonador por UE (`UeFairnessScheduler`, `xapp_id` `ue_scheduler`) | `SCHEDULER_WEIGHT` | Índice de Jain da vazão eMBB abaixo de 0,6 → peso 20 (mais justiça). Acima de 0,9 com carga acima de 80 % → peso 100 (PF clássico). Uma proposta por mudança de modo; a recusa devolve o modo anterior; prioridade 65 | S1 (`extra_roles`, com `--scheduler=pf`) | indireto com a URLLC Slice Guard e a EnergySaver (`SCHEDULER_WEIGHT` e `PRB_QUOTA` afetam `DRB.UEThpDl`): o par fatiamento × escalonamento de Sinha et al. |
+| Escalonador por UE (`UeFairnessScheduler`, `xapp_id` `ue_scheduler`) | `SCHEDULER_WEIGHT` | Índice de Jain da vazão eMBB abaixo de 0,6 → peso 20 (mais justiça). Acima de 0,9 com carga acima de 80 % → peso 100 (PF clássico). Uma proposta por mudança de modo; a recusa devolve o modo anterior; prioridade 65 | S1 (`extra_roles`, com `--scheduler=pf`) | indireto com a qSlice e a EnergySaver (`SCHEDULER_WEIGHT` e `PRB_QUOTA` afetam `DRB.UEThpDl`): o par fatiamento × escalonamento de Sinha et al. |
 
 **Descrição:** as duas xApps próprias acrescentadas ao escopo, com a regra de decisão, os cenários em que entram e o tipo de conflito que geram com as xApps existentes. Nenhuma das duas tem código público de referência; são declaradas como `xapp_impl: propria`.
 
@@ -818,7 +818,82 @@ As suítes `tests/unit` e `tests/integration` passam (524 testes), com uma exce�
 
 | Execução | Tempo simulado | O que confirmou |
 | :-- | :-- | :-- |
-| `val_S1_N12_pf_seed16999` | 8 s | <ul><li>A fatia está no KPM de 20 dos 20 UEs (6 URLLC e 14 eMBB, como o cenário declara).</li><li>A URLLC Slice Guard limitou a eMBB a 25 % (t = 1,2 s).</li><li>O escalonador por UE pediu peso 20, e o ns-3 aplicou `FairnessIndex` = 0,2 no PF e reportou `scheduler_weight` = 20 (t = 1,4 s).</li><li>A EnergySaver reduziu a potência de 4 para 1 dBm, e não mais para 30 dBm (t = 5,2 s).</li></ul>`SUCCESS` |
+| `val_S1_N12_pf_seed16999` | 8 s | <ul><li>A fatia está no KPM de 20 dos 20 UEs (6 URLLC e 14 eMBB, como o cenário declara).</li><li>A qSlice limitou a eMBB a 25 % (t = 1,2 s).</li><li>O escalonador por UE pediu peso 20, e o ns-3 aplicou `FairnessIndex` = 0,2 no PF e reportou `scheduler_weight` = 20 (t = 1,4 s).</li><li>A EnergySaver reduziu a potência de 4 para 1 dBm, e não mais para 30 dBm (t = 5,2 s).</li></ul>`SUCCESS` |
 | `val_S5_N12_mro_seed16999` | 15 s | <ul><li>A margem do A3 começa em 3 dB nas duas células.</li><li>A MRO a subiu para 4 dB na gNB0 (t = 12,6 s), e o KPM passou a reportar 4,0.</li><li>Houve 10 mudanças de célula para 9 handovers pedidos pelas xApps (8 do TS, 1 do Load Balancer): ao menos um handover foi automático.</li><li>A RDL resolveu 3 conflitos indiretos.</li></ul>`SUCCESS` |
 
 **Descrição:** cada linha é uma execução curta feita para conferir que as peças novas funcionam no ns-3 e na cadeia completa. Os números vêm da conferência por script ao fim de cada execução (`closed_loop_log.jsonl` e `rdl_actuation_log.csv`). As execuções não medem desempenho e não entram em nenhum resultado.
+
+### 10.18 AD e QP originais treinados com aquecimento do ns-3 (decisão do autor, 2026-11-22)
+
+**Decisão.** O AD (`ric-app-ad`, `350a975`) e o QP (`ric-app-qp`, `9c6dfa7`) originais do O-RAN SC passam a fazer, na malha fechada, os papéis que hoje o adaptador do TS emula (D3). Eles são treinados com o próprio código de cada repositório, sobre execuções de aquecimento do ns-3 que nunca entram nas campanhas, e ficam congelados, como a D4 do xSlice. A campanha S9–S15 (5 sementes, N12, B3 e B0) roda depois do treino.
+
+**Aquecimento** (prefixo `aq_adqp`):
+
+| Item | Valor |
+| :-- | :-- |
+| Cenários | S2, S4 e S5 (os cenários do S0–S7 com o Traffic Steering) |
+| Braço | N12 (modo multinível, todos os componentes) |
+| Sementes | 16801 a 16805; treino com 16801–16804, validação do AD com 16805 |
+| Uso | só como dados de treino; fora de qualquer resultado e de qualquer painel de campanha |
+
+**Descrição:** o desenho do aquecimento, fixado antes de rodá-lo.
+
+**Dados entregues ao código original** (`adqp_dados.py`; o papel do InfluxDB):
+- **AD:** uma linha por UE e janela, com os nomes de coluna do conjunto da Viavi (`ue.csv`):
+  - RSRP, RSRQ e SINR da servidora;
+  - RSRP e RSRQ das vizinhas;
+  - posição x e y;
+  - uso de PRB da célula;
+  - vazão e taxa oferecida.
+  
+  Para isso, o KPM do ns-3 ganhou a RSRQ por célula medida e a posição do UE (commit `23c728e`). O pré-processamento original escolhe as variáveis sozinho: descarta vizinhas, alvo e rótulo, colunas constantes e as muito correlacionadas.
+- **Rótulo de validação do AD:** o ns-3 não tem rótulo de anomalia. Vale a regra D3 do autor (vazão média do UE em 1 s abaixo de 50 % da taxa oferecida), a mesma do AD emulado. O rótulo só serve para a busca do Isolation Forest escolher o modelo pelo F1, como no código original.
+- **QP:** uma linha por célula e janela, com `pdcpBytesDl` igual aos bytes entregues na janela e `pdcpBytesUl` igual a 0, porque os cenários só têm tráfego de descida.
+
+**O que o teste de fumaça mostrou** (dados sintéticos no formato do log da malha, fora do repositório):
+- **AD:** o treino original roda e grava `model`, `num_params` e `scale`.
+- **QP:** o treino original falha em todas as células com `Invalid input, x is constant`, porque o teste de estacionariedade (ADF) recebe a série de uplink constante. Sem modelo, a predição original (`prediction.forecast`) usa o último valor da célula. Esse é o comportamento do código original com dados só de descida: a predição do QP, na malha, é a persistência dos bytes de descida da célula.
+- **Incompatibilidade entre os originais:** o QP responde `[UL, DL]` por célula (a ordem de `thptparam` no `qp_config.ini`), e o TS lê o primeiro valor como descida (`PredictionHandler::Uint`). Entregue como vem, o TS veria 0 em todas as células e nunca pediria handover. O adaptador entrega `[DL, UL]`. É código de ligação, declarado como tal.
+- **Semântica que muda com o QP original:** o TS compara a predição de cada célula do UE, e essa predição passa a ser o tráfego de descida da célula, e não a vazão que o UE teria lá. O TS original, com o QP original, tende a mover o UE para a célula com mais tráfego. Isso é resultado da integração e vai relatado, não corrigido.
+
+**Execução** (`ad_qp_server.py`, processo auxiliar no venv `~/.venvs/oransc-aiml`, com Python 3.11, pandas 1.5.3, scikit-learn 1.3.2 e statsmodels 0.14.0, as versões da época dos Dockerfiles originais):
+- **AD:** repete o fluxo do `main.py` original, com os relatórios dos últimos 1600 ms, `modelling.predict` e `CAUSE.cause` com limiar de 70 %. O TS recebe pelo 30003 só as linhas com `Anomaly == 1`.
+- **QP:** repete o fluxo do `main.py` original, com as células servidora e vizinhas do último relatório e `forecast` sobre os últimos 101 relatórios de cada célula.
+- **Modelos congelados:** o `main.py` do QP original treinaria de novo a cada predição sem modelo; aqui o treino só acontece no aquecimento.
+- **Escolha do modo:** o driver do TS ganha `anomaly_mode: ad_original` e `qp_mode: original`. Os modos emulados continuam para o controle pareado.
+
+**Treino** (`scripts/closed_loop/treinar_ad_qp.py`, 2026-11-22; manifesto em `experiments/training/ad_qp/manifest.json`, com os sha256 das 15 execuções de aquecimento, dos dados entregues, dos modelos e dos arquivos originais usados):
+
+| Item | Valor |
+| :-- | :-- |
+| Execuções de aquecimento | 15 de 15 com `SUCCESS` (S2, S4 e S5 × N12 × 16801–16805) |
+| AD, linhas de treino (16801–16804) | 62.630 |
+| AD, linhas de validação (16805) | 15.741 |
+| AD, variáveis escolhidas pelo pré-processamento original | `du-id`, `RRU.PrbUsedDl`, `DRB.UEThpDl`, `x`, `y`, `RF.serving.RSRP`, `RF.serving.RSRQ`, `RF.serving.RSSINR` |
+| AD, modelo escolhido pela busca original (50 sorteios) | Isolation Forest com `contamination` 0,27, `n_estimators` 700, `max_samples` 0,005 |
+| AD, F1 macro na validação | 0,569 |
+| AD, linhas anômalas na validação (regra D3) | 12,4 % |
+| AD, linhas que o modelo marca como anômalas na validação | 20,7 % |
+| QP, modelos por célula | nenhum: `c1` e `c2` falham com `ValueError: Invalid input, x is constant` |
+
+**Descrição:** números do `manifest.json` do treino. O F1 macro é a métrica com que o próprio `ad_train.py` escolhe o modelo. O AD marca mais linhas do que a regra D3 (20,7 % contra 12,4 %), e é com esse modelo, sem ajuste, que o TS roda.
+
+- **Reprodutibilidade:** o `RandomizedSearchCV` do AD original não fixa `random_state` e sorteia com o gerador global do numpy. O script de treino fixa esse gerador (semente 16800) antes de chamar o código original, que não muda.
+- **Ensaio:** antes do fim do aquecimento, um treino de ensaio com 16801–16802 e validação em 16803 deu F1 macro de 0,593. Ele ficou fora do repositório e não é usado.
+- **Proveniência na execução:** o cabeçalho do `closed_loop_log.jsonl` ganha `driver_provenance`, com o modo do AD e do QP, o sha256 do `manifest.json` e o do modelo do AD.
+- **Modelos fora do git:** o modelo do AD (cerca de 11 MB) e os dados entregues (cerca de 12 MB) ficam em `experiments/training/ad_qp/` sem commit. O manifesto vai para o git com os sha256, e o treino é reprodutível a partir das execuções de aquecimento.
+- **Ligação:** `simulations/ns3/conflicts/closed_loop.json` passa o TS para `anomaly_mode: ad_original` e `qp_mode: original`. Valem para os cenários com o TS no S9–S15 (S9, S10, S11, S13 e S15).
+
+### 10.19 URLLC Slice Guard passa a se chamar qSlice (decisão do autor, 2026-11-22)
+
+A xApp própria que faz o papel `xslice` (§10.16) passa a se chamar **qSlice**. A regra de decisão não muda.
+
+| Item | Até 2026-11-22 | Desde 2026-11-22 |
+| :-- | :-- | :-- |
+| Classe do núcleo (`src/xapps/proprias.py`) | `UrllcSliceGuard` | `QSlice` |
+| `xapp_id` e papel no `src/main.py` | `urllc_slice_guard` | `qslice` |
+| Parâmetros e métricas do Prometheus | `usg_*` | `qs_*` |
+| xApp de referência | `reference-xapps/urllc-slice-guard/`, `UrllcSliceGuardXApp` | `reference-xapps/qslice/`, `QSliceXApp` |
+| Chart Helm e release | `xapp-urllc-slice-guard`, `ricxapp-urllc-slice-guard` | `xapp-qslice`, `ricxapp-qslice` |
+
+**Descrição:** o que muda de nome. O chart e o release ficam em minúsculas porque o Helm não aceita maiúsculas nesses nomes. As execuções de 21 e 22/11, inclusive o aquecimento `aq_adqp`, e os painéis delas registram o nome anterior, que não é reescrito.

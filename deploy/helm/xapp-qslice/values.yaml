@@ -5,7 +5,7 @@ image:
   pullPolicy: Never
   tag: "1.1.0"
 
-fullnameOverride: "ricxapp-urllc-slice-guard"
+fullnameOverride: "ricxapp-qslice"
 
 podAnnotations:
   prometheus.io/scrape: "true"
@@ -13,7 +13,7 @@ podAnnotations:
   prometheus.io/path: "/metrics"
 
 env:
-  xappRole: "urllc_slice_guard"
+  xappRole: "qslice"
   httpPort: 8082
   metricsPort: 8083
   rmrPort: 4562

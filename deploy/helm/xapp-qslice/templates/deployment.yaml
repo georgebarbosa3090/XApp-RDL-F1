@@ -1,18 +1,18 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: {{ include "xapp-urllc-slice-guard.fullname" . }}
+  name: {{ include "xapp-qslice.fullname" . }}
   labels:
-    {{- include "xapp-urllc-slice-guard.labels" . | nindent 4 }}
+    {{- include "xapp-qslice.labels" . | nindent 4 }}
 spec:
   replicas: {{ .Values.replicaCount }}
   selector:
     matchLabels:
-      app: {{ include "xapp-urllc-slice-guard.fullname" . }}
+      app: {{ include "xapp-qslice.fullname" . }}
   template:
     metadata:
       labels:
-        app: {{ include "xapp-urllc-slice-guard.fullname" . }}
+        app: {{ include "xapp-qslice.fullname" . }}
         # xApp proponente: a NetworkPolicy da RDL (deploy/helm/ric-governance) só aceita RMR destas
         rdl.governance/proposer: "true"
       {{- with .Values.podAnnotations }}
@@ -21,7 +21,7 @@ spec:
       {{- end }}
     spec:
       containers:
-        - name: urllc-slice-guard
+        - name: qslice
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
