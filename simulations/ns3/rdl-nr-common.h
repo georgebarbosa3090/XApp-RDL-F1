@@ -823,10 +823,11 @@ class RdlActuation
         a.sinrN++;
     }
 
-    static void OnMeas(RdlActuation* self, uint32_t u, uint16_t, uint16_t cellId, double rsrp, double, bool,
+    static void OnMeas(RdlActuation* self, uint32_t u, uint16_t, uint16_t cellId, double rsrp, double rsrq, bool,
                        uint8_t)
     {
         self->m_lastRsrp[u][cellId] = rsrp;
+        self->m_lastRsrq[u][cellId] = rsrq;
     }
 
     static void OnSlot(RdlActuation* self, uint32_t g, const SfnSf&, uint32_t, uint32_t usedReg, uint32_t,
@@ -902,7 +903,17 @@ class RdlActuation
                 ues << (first ? "" : ",") << "\"" << c << "\":" << Num(r, 2);
                 first = false;
             }
-            ues << "}}";
+            // RSRQ por célula medida e posição (x, y) do UE: entradas do AD original do O-RAN SC (docs/16 §10.18)
+            ues << "},\"rsrq_db\":{";
+            first = true;
+            for (const auto& [c, q] : m_lastRsrq[u])
+            {
+                ues << (first ? "" : ",") << "\"" << c << "\":" << Num(q, 2);
+                first = false;
+            }
+            Ptr<MobilityModel> mob = m_ueDevs.Get(u)->GetNode()->GetObject<MobilityModel>();
+            Vector pos = mob ? mob->GetPosition() : Vector(NAN, NAN, NAN);
+            ues << "},\"pos\":[" << Num(pos.x, 2) << "," << Num(pos.y, 2) << "]}";
         }
         std::ostringstream o;
         o << "{\"type\":\"kpm\",\"t\":" << Num(now, 3) << ",\"window\":" << Num(m_window, 3) << ",\"cells\":[";
@@ -1002,6 +1013,7 @@ class RdlActuation
     std::map<uint32_t, uint32_t> m_ueOfNode;
     std::map<uint32_t, UeAcc> m_ueAcc;
     std::map<uint32_t, std::map<uint16_t, double>> m_lastRsrp;
+    std::map<uint32_t, std::map<uint16_t, double>> m_lastRsrq;   // RSRQ (dB) por célula medida
     std::map<uint32_t, CellAcc> m_cellAcc;
 
     const double kSleepTxPowerDbm = -30.0;
