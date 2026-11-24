@@ -55,6 +55,7 @@
 #include <iomanip>
 #include <iostream>
 #include <map>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -395,6 +396,15 @@ class RdlActuation
     }
 
     /**
+     * Fim do handover do UE u (traces HandoverEndOk/HandoverEndError do NrUeRrc): o UE volta a aceitar pedido de
+     * handover (docs/16 §10.20).
+     */
+    static void HandoverEnded(RdlActuation* self, uint32_t u, uint64_t /*imsi*/, uint16_t /*cellId*/, uint16_t /*rnti*/)
+    {
+        self->m_hoPending.erase(u);
+    }
+
+    /**
      * Lê o cronograma e agenda cada ação. Retorna o número de ações agendadas.
      * Com RDL_CONTROL_SOCKET definido, entra em malha fechada (seção 4 do cabeçalho) e retorna 0.
      */
@@ -559,6 +569,7 @@ class RdlActuation
             uint16_t sourceCell = CellIdOf(a.gnb);
             uint16_t targetCell = CellIdOf(target);
             uint32_t moved = 0;
+            uint32_t busy = 0;
             for (uint32_t u = 0; u < m_ueDevs.GetN(); ++u)
             {
                 if (a.ue >= 0 && static_cast<uint32_t>(a.ue) != u)
@@ -569,6 +580,23 @@ class RdlActuation
                 Ptr<NrUeRrc> rrc = ue->GetRrc();
                 if (rrc->GetCellId() == sourceCell && rrc->GetState() == NrUeRrc::CONNECTED_NORMALLY)
                 {
+                    // Handover anterior do mesmo UE ainda em curso (o RRC do UE continua CONNECTED_NORMALLY durante a
+                    // preparação no gNB): um segundo pedido levaria o 5G-LENA a abortar em NrUeManager::PrepareHandover
+                    // ("method unexpected in state HANDOVER_PREPARATION"). Um gNB real recusa; aqui também.
+                    auto pending = m_hoPending.find(u);
+                    if (pending != m_hoPending.end() && Simulator::Now() < pending->second)
+                    {
+                        ++busy;
+                        continue;
+                    }
+                    if (m_hoTraced.insert(u).second)
+                    {
+                        rrc->TraceConnectWithoutContext("HandoverEndOk",
+                                                        MakeBoundCallback(&RdlActuation::HandoverEnded, this, u));
+                        rrc->TraceConnectWithoutContext("HandoverEndError",
+                                                        MakeBoundCallback(&RdlActuation::HandoverEnded, this, u));
+                    }
+                    m_hoPending[u] = Simulator::Now() + kHandoverSpacing * moved + kHandoverPendingTimeout;
                     // Handovers escalonados (kHandoverSpacing por UE): disparar todos no mesmo
                     // instante leva o 5G-LENA v5.1 a abortar em NrSpectrumPhy::StartRxSrs
                     // ("Not allowed state for starting SRS reception").
@@ -579,7 +607,11 @@ class RdlActuation
             std::ostringstream d;
             d << moved << " UE(s) cell " << sourceCell << " -> " << targetCell << " (escalonados a cada "
               << kHandoverSpacing.GetMilliSeconds() << " ms)";
-            Record(a, moved > 0 ? "APPLIED" : "NO_EFFECT", d.str());
+            if (busy > 0)
+            {
+                d << "; " << busy << " UE(s) recusado(s): UE em handover";
+            }
+            Record(a, moved > 0 ? "APPLIED" : (busy > 0 ? "REJECTED_BY_RAN" : "NO_EFFECT"), d.str());
         }
         else if (a.parameter == "CELL_STATE")
         {
@@ -1026,6 +1058,10 @@ class RdlActuation
     std::vector<std::string> m_outcomes;
     std::map<uint32_t, double> m_prbQuota;
     const Time kHandoverSpacing = MilliSeconds(10);
+    // Handover pendente por UE (docs/16 §10.20): até o HandoverEndOk/EndError do UE, ou este prazo
+    const Time kHandoverPendingTimeout = Seconds(2);
+    std::map<uint32_t, Time> m_hoPending;
+    std::set<uint32_t> m_hoTraced;
     Ptr<NrHelper> m_nrHelper;
     NetDeviceContainer m_gnbDevs;
     NetDeviceContainer m_ueDevs;
