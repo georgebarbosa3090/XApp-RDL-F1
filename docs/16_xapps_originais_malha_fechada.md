@@ -897,3 +897,21 @@ A xApp própria que faz o papel `xslice` (§10.16) passa a se chamar **qSlice**.
 | Chart Helm e release | `xapp-urllc-slice-guard`, `ricxapp-urllc-slice-guard` | `xapp-qslice`, `ricxapp-qslice` |
 
 **Descrição:** o que muda de nome. O chart e o release ficam em minúsculas porque o Helm não aceita maiúsculas nesses nomes. As execuções de 21 e 22/11, inclusive o aquecimento `aq_adqp`, e os painéis delas registram o nome anterior, que não é reescrito.
+
+### 10.20 Handover pendente por UE: aborto do 5G-LENA no braço B0 da `cl_s9s15` (2026-11-24)
+
+**O que aconteceu.** A campanha `cl_s9s15` (S9–S15 × N12, B3 e B0 × sementes 16911–16915, commit `696e554`) terminou com 105 execuções, 97 com `SUCCESS`, nenhuma com árvore suja. As 8 falhas são todas do B0 e têm a mesma causa: o 5G-LENA aborta com `NS_FATAL "method unexpected in state HANDOVER_PREPARATION"` (`NrUeManager::PrepareHandover`, `nr-gnb-rrc.cc`).
+
+| Cenário | Sementes com falha no B0 |
+| :-- | :-- |
+| S9 | 16915 |
+| S11 | 16911, 16913 |
+| S13 | 16911, 16912, 16913, 16914, 16915 |
+
+**Descrição:** execuções com `run_status: FAILED` e a mensagem do `stderr` de cada uma. N12 e B3 não falharam em nenhum cenário.
+
+**Causa.** O B0 aplica todas as propostas no fechamento da janela. Quando duas pedem handover do mesmo UE na mesma janela (Traffic Steering e Load Balancer no S11; o TS e as ações do cenário no S9 e no S13), o segundo pedido chega ao gNB com o primeiro ainda em preparação. A checagem da atuação (`RdlActuation`, `simulations/ns3/rdl-nr-common.h`) olhava só o estado do RRC do UE, que continua `CONNECTED_NORMALLY` durante a preparação, e o pedido seguia até o 5G-LENA, que não trata esse estado e aborta. Com a RDL (N12 e B3), a percepção junta os dois handovers num conflito e só um é aplicado; por isso o aborto só aparece sem coordenação.
+
+**Correção** (aprovada pelo autor em 2026-11-24): a atuação marca o UE com handover pendente quando agenda o pedido e libera a marca no `HandoverEndOk` ou `HandoverEndError` do RRC do UE (ou, na falta deles, 2 s depois). Um pedido para um UE marcado é recusado com `REJECTED_BY_RAN` "UE em handover", como um gNB real recusaria. Nas execuções que não abortaram o comportamento não muda: um segundo pedido nesse intervalo teria abortado a execução.
+
+**Reexecução.** Só as 8 execuções com falha rodam de novo, no commit da correção (o executor pula as que têm `SUCCESS`). O manifesto de cada uma registra o commit novo; os painéis e as comparações do B0 marcam essas 8 como reexecutadas.
