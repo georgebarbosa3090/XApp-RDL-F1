@@ -127,7 +127,8 @@ class TsOriginalDriver(XAppDriver):
                  min_observation_s: float = 1.0, anomaly_mode: str = "absoluto", anomaly_drop: float = 0.5,
                  anomaly_alpha: float = 0.2, anomaly_frac: float = 0.5, anomaly_window_s: float = 1.0,
                  ue_offered_mbps: Optional[Dict[int, float]] = None, qp_mode: str = "emulado",
-                 ad_qp_models: Optional[str] = None, qp_ue_model: Optional[str] = None):
+                 ad_qp_models: Optional[str] = None, qp_ue_model: Optional[str] = None,
+                 ad_derivado_model: Optional[str] = None):
         base = Path(os.environ.get("XAPPS_ORIGINAIS", os.path.expanduser("~/xapps-originais")))
         self.prefix = Path(prefix or base / "install")
         self.binary = base / "build-ts" / "src" / "ts_xapp" / "ts_xapp"
@@ -141,7 +142,8 @@ class TsOriginalDriver(XAppDriver):
         # "ad_original" (docs/16 §10.18): o AD original do O-RAN SC (ric-app-ad), com o modelo treinado nas execuções
         # de aquecimento, decide as anomalias; qp_mode "original": o QP original (ric-app-qp) faz as predições. Os
         # dois rodam no processo auxiliar ad_qp_server.py (venv do Python 3.11, versões da época dos originais).
-        if anomaly_mode not in ("oferta", "absoluto", "relativo", "ad_original"):
+        # "ad_derivado" (docs/20 §7): AD derivado do autor, com contexto temporal e rótulo real; não é o original
+        if anomaly_mode not in ("oferta", "absoluto", "relativo", "ad_original", "ad_derivado"):
             raise ValueError(f"anomaly_mode {anomaly_mode!r}: use oferta | absoluto | relativo | ad_original")
         # qp_mode "ue" (docs/20 §6): QP por UE, melhoria sugerida pelo autor — regressão da vazão que o UE teria em
         # cada célula (RSRP, RSRQ, carga, UEs, oferta), no lugar da previsão do tráfego da célula do QP original
@@ -152,6 +154,10 @@ class TsOriginalDriver(XAppDriver):
         self.ad_qp_models = Path(ad_qp_models) if ad_qp_models else root / "experiments" / "training" / "ad_qp"
         if not self.ad_qp_models.is_absolute():
             self.ad_qp_models = root / self.ad_qp_models
+        self.ad_derivado_model = (Path(ad_derivado_model) if ad_derivado_model
+                                  else root / "experiments" / "training" / "ad_derivado")
+        if not self.ad_derivado_model.is_absolute():
+            self.ad_derivado_model = root / self.ad_derivado_model
         self.qp_ue_model = Path(qp_ue_model) if qp_ue_model else root / "experiments" / "training" / "qp_ue"
         if not self.qp_ue_model.is_absolute():
             self.qp_ue_model = root / self.qp_ue_model
@@ -231,12 +237,16 @@ class TsOriginalDriver(XAppDriver):
         policy = {"operation": "CREATE", "policy_type_id": 20008, "policy_instance_id": "ts-limiar",
                   "payload": {"threshold": self.threshold_pct}}
         self.rmr.send(A1_POLICY_REQ, json.dumps(policy).encode())
-        if self.anomaly_mode == "ad_original" or self.qp_mode in ("original", "ue"):
+        if self.anomaly_mode in ("ad_original", "ad_derivado") or self.qp_mode in ("original", "ue"):
             if not (self.ad_qp_models / "manifest.json").exists():
                 raise FileNotFoundError(f"modelos do AD/QP não treinados em {self.ad_qp_models} (docs/16 §10.18)")
             py = os.environ.get("AD_QP_PYTHON", os.path.expanduser("~/.venvs/oransc-aiml/bin/python"))
             server = Path(__file__).resolve().parent / "ad_qp_server.py"
             cmd = [py, str(server), "--models", str(self.ad_qp_models)]
+            if self.anomaly_mode == "ad_derivado":
+                if not (self.ad_derivado_model / "manifest.json").exists():
+                    raise FileNotFoundError(f"AD derivado não treinado em {self.ad_derivado_model} (docs/20 §7)")
+                cmd += ["--ad-derivado", str(self.ad_derivado_model / "ad_derivado.joblib")]
             if self.qp_mode == "ue":
                 if not (self.qp_ue_model / "manifest.json").exists():
                     raise FileNotFoundError(f"QP por UE não treinado em {self.qp_ue_model} (qp_ue.py, docs/20 §6)")
@@ -256,9 +266,15 @@ class TsOriginalDriver(XAppDriver):
                                "qp_models": {c: v.get("model") for c, v in man.get("qp", {}).get("cells", {}).items()}}
             if self.qp_mode == "ue":
                 ue_man = json.loads((self.qp_ue_model / "manifest.json").read_text(encoding="utf-8"))
-                self.provenance["qp_ue"] = {"melhoria": "sugerida pelo autor (docs/20 §6)",
+                self.provenance["qp_ue"] = {"melhoria": "sugerida pelo autor (docs/20 §6 e §7)",
+                                            "schema": ue_man.get("schema"),
                                             "model_sha256": ue_man.get("model_sha256"),
-                                            "valid_r2": ue_man.get("valid_r2")}
+                                            "valid_mae_mbps": ue_man.get("valid_mae_mbps")}
+            if self.anomaly_mode == "ad_derivado":
+                d_man = json.loads((self.ad_derivado_model / "manifest.json").read_text(encoding="utf-8"))
+                self.provenance["ad_derivado"] = {"melhoria": "sugerida pelo autor (docs/20 §7)",
+                                                  "model_sha256": d_man.get("model_sha256"),
+                                                  "valid_f1": d_man.get("valid_f1"), "threshold": d_man.get("threshold")}
 
     def _ad_qp_call(self, msg: Dict[str, Any]) -> Dict[str, Any]:
         """Uma pergunta ao processo do AD/QP originais (uma linha JSON de ida, uma de volta)."""
@@ -356,7 +372,11 @@ class TsOriginalDriver(XAppDriver):
         if t < self.min_observation_s:
             return props
         ues = {str(u["ue"]): u for u in kpm.get("ues", []) if u.get("connected")}
-        if self.anomaly_mode == "ad_original":
+        if self.anomaly_mode == "ad_derivado":
+            ad = [a for a in ad_out.get("anomalies_derivado", []) if str(a.get("ue-id")) in ues]
+            if not ad:
+                return props
+        elif self.anomaly_mode == "ad_original":
             # mensagem 30003 como o main.py do AD a envia: [ue-id, time, Degradation] das linhas com Anomaly == 1
             ad = [a for a in ad_out.get("anomalies", []) if str(a.get("ue-id")) in ues]
             if not ad:

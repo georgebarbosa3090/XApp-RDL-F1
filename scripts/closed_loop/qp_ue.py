@@ -2,55 +2,87 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-QP por UE: melhoria sugerida pelo autor (2026-11-24) para a previsão que o Traffic Steering original consome
-(docs/20 §6; docs/16 §10.22).
+QP por UE: melhoria sugerida pelo autor para a previsão que o Traffic Steering original consome (docs/20 §6 e §7;
+docs/16 §10.22; relatório "TS, AD e QP").
 
-**Problema.** A documentação do QP original (``ric-app-qp``, overview) promete, para cada UE pedido, a previsão da
-vazão de descida e de subida em cada célula. O código prevê a série de bytes PDCP da **célula inteira** (VAR sobre
-``pdcpBytesUl``/``pdcpBytesDl`` das ``CellReports``), igual para qualquer UE. O TS original escolhe a célula com a
-maior previsão de descida (``ts_xapp.cpp``); com a previsão da célula, escolhe a célula mais carregada. Na campanha
-``cl_s9s15``, 71 % dos handovers do TS foram para célula com RSRP pior que a de origem, e 13 % dos handovers do N12 e
-do B3 perderam a conexão em até 3 s. Nenhuma página oficial lida registra essa limitação.
+**Problema.** A documentação oficial do QP (``ric-app-qp``) e do TS promete, para cada UE pedido, a previsão da vazão
+de descida e de subida em cada célula, nessa ordem. O código prevê a série de bytes PDCP da **célula inteira**, igual
+para qualquer UE, e responde ``[UL, DL]``. O TS escolhe a célula de maior previsão de descida; com a previsão da
+célula, escolhe a célula mais carregada (na ``cl_s9s15``, 71 % dos handovers do TS foram para célula com RSRP pior).
 
-**Melhoria.** Uma regressão da vazão de descida do UE a partir do que o UE e a célula medem: RSRP e RSRQ do UE na
-célula, carga (uso de PRB) e número de UEs da célula, e a taxa oferecida ao UE (a vazão não passa da demanda). O
-treino usa as amostras de cada UE na célula servidora; a previsão aplica o mesmo modelo às células vizinhas, com o
-RSRP e o RSRQ que o UE mede nelas. A saída tem o formato do QP original (``{ue: {célula: [DL, UL]}}``, em kb/s), já
-na ordem que o TS lê; o UL fica 0 (os cenários só têm descida). O TS e o AD continuam os originais, sem alteração.
+**Versão 2 (2026-11-25).** Estima, para o UE e cada célula candidata, a vazão que ele teria nela e o risco de perder a
+conexão no handover:
 
-Modelo: ``HistGradientBoostingRegressor`` do scikit-learn com restrições monotônicas (a vazão sobe com RSRP, RSRQ e
-oferta e cai com a carga e o número de UEs da célula) e ``random_state`` fixo. Treino com duas fontes:
-(a) o UE na célula servidora, vazão da janela; (b) cada handover aplicado no aquecimento, com as características da
-célula de **destino** no instante da decisão e a vazão média do UE no segundo seguinte (0 se perdeu a conexão). A
-primeira versão (só a, sem restrições) extrapolava: com RSRP muito abaixo do visto na servidora, previa pela carga e
-pela oferta, e os handovers que ela pediria no ``cl_s9s15`` perdiam a conexão em 37 % dos casos (docs/20 §6). Roda no
-venv dos originais (Python 3.11).
+1. **SINR estimado por célula** a partir dos RSRP que o UE já mede: S_c / (soma dos outros S + N), com o ruído N
+   calibrado pelo SINR medido na servidora (N = S_serv / SINR_serv − interferência). Sem ele, o modelo não via a
+   interferência na vizinha, que é o ponto cego que fez a primeira versão pedir os piores handovers.
+2. **Fatia esperada da célula:** max(1 − carga, 1 / (UEs + 1)) (na servidora, 1 / UEs).
+3. **Base física + resíduo:** base = min(oferta, a · fatia · log2(1 + SINR)), com a escala ``a`` ajustada nas
+   amostras não saturadas da servidora; o ``HistGradientBoostingRegressor`` (restrições monotônicas) corrige o resíduo.
+   As árvores prevêem resíduos dentro da faixa vista; fora dela, vale a física.
+4. **Quantil de 25 %** (``loss="quantile"``): estimativa conservadora entregue ao TS.
+5. **Perda de conexão** no handover: regressão logística no SINR estimado do destino e na diferença de RSRP destino −
+   origem, com os handovers do aquecimento (inclusive os da exploração ``N12X``). Valor entregue = vazão p25 ×
+   (1 − probabilidade de perda); na servidora, sem handover, a perda é 0.
 
-Uso (treino): ``python qp_ue.py treinar --runs <aquecimento...> --valid-seed 16805 --out experiments/training/qp_ue``
+A saída tem o formato do QP original (``{ue: {célula: [DL, UL]}}``, em kb/s), na ordem que o TS lê; o UL fica 0. O
+TS e o AD continuam os originais. Roda no venv dos originais (Python 3.11, scikit-learn 1.3.2).
+
+Uso: ``python qp_ue.py treinar --runs <aquecimento...> --valid-seeds 16805 16825 --out experiments/training/qp_ue``
 """
 import argparse
 import hashlib
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-FEATURES = ("rsrp_dbm", "rsrq_db", "carga", "ues_celula", "oferta_mbps")
+FEATURES = ("rsrp_dbm", "rsrq_db", "sinr_est_db", "carga", "ues_celula", "oferta_mbps", "proxy_shannon")
+MONOTONIC = [1, 1, 1, -1, -1, 1, 1]
+LOSS_FEATURES = ("sinr_est_destino_db", "gap_rsrp_db")
+QUANTILE = 0.25
 SEED = 16800
+NOISE_DBM_DEFAULT = -120.0
 
 
 def _cells(kpm: Dict[str, Any]) -> Dict[int, Dict[str, Any]]:
     return {int(c["cell_id"]): c for c in kpm.get("cells", [])}
 
 
-def features(ue: Dict[str, Any], cell: Dict[str, Any], offered: float) -> Optional[List[float]]:
+def _lin(dbm: float) -> float:
+    return 10.0 ** (float(dbm) / 10.0)
+
+
+def sinr_estimates(ue: Dict[str, Any]) -> Dict[str, float]:
+    """SINR estimado (dB) do UE em cada célula que ele mede, a partir dos RSRP e do SINR medido na servidora."""
+    rsrp = {str(c): float(v) for c, v in (ue.get("rsrp_dbm") or {}).items() if v is not None}
+    if not rsrp:
+        return {}
+    s = {c: _lin(v) for c, v in rsrp.items()}
+    total = sum(s.values())
+    serv = str(ue.get("cell_id"))
+    noise = _lin(NOISE_DBM_DEFAULT)
+    if serv in s and ue.get("sinr_db") is not None and not math.isnan(float(ue["sinr_db"])):
+        noise = max(_lin(NOISE_DBM_DEFAULT - 30.0), s[serv] / _lin(float(ue["sinr_db"])) - (total - s[serv]))
+    return {c: max(-20.0, min(50.0, 10.0 * math.log10(s[c] / (total - s[c] + noise)))) for c in s}
+
+
+def features(ue: Dict[str, Any], cell: Dict[str, Any], offered: float,
+             sinr: Optional[Dict[str, float]] = None) -> Optional[List[float]]:
     """Características do UE numa célula (servidora ou vizinha), do KPM da janela."""
     cid = str(int(cell["cell_id"]))
     rsrp = (ue.get("rsrp_dbm") or {}).get(cid)
     rsrq = (ue.get("rsrq_db") or {}).get(cid)
-    if rsrp is None or rsrq is None:
+    sinr = sinr if sinr is not None else sinr_estimates(ue)
+    if rsrp is None or rsrq is None or cid not in sinr:
         return None
-    return [float(rsrp), float(rsrq), float(cell.get("prb_util") or 0.0), float(cell.get("n_ues") or 0), float(offered)]
+    load = float(cell.get("prb_util") or 0.0)
+    n = float(cell.get("n_ues") or 0)
+    serving = str(ue.get("cell_id")) == cid
+    share = max(1.0 - load, 1.0 / max(1.0, n if serving else n + 1.0))
+    proxy = share * math.log2(1.0 + _lin(sinr[cid]))
+    return [float(rsrp), float(rsrq), float(sinr[cid]), load, n, float(offered), proxy]
 
 
 def samples(hello: Dict[str, Any], windows: Sequence[Dict[str, Any]], min_t: float = 1.0) -> Tuple[List[List[float]], List[float]]:
@@ -73,13 +105,13 @@ def samples(hello: Dict[str, Any], windows: Sequence[Dict[str, Any]], min_t: flo
     return X, y
 
 
-def handover_samples(hello: Dict[str, Any], windows: Sequence[Dict[str, Any]]) -> Tuple[List[List[float]], List[float]]:
-    """Amostras de handover: características da célula de destino no instante da decisão e vazão média do UE no
-    segundo seguinte (0 se o UE perde a conexão nesse segundo)."""
+def handover_samples(hello: Dict[str, Any], windows: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Cada handover aplicado com UE: características da célula de destino no instante da decisão, vazão média do UE
+    no segundo seguinte (0 se desconectado) e perda de conexão em até 3 s."""
     offered = {str(k): float(v) for k, v in (hello.get("ue_offered_mbps") or {}).items()}
     cell_of_gnb = {int(g["gnb"]): int(g["cell_id"]) for g in hello.get("gnbs", [])}
     by_t = {round(float(w["t"]), 1): w for w in windows}
-    X, y = [], []
+    out = []
     for w in windows:
         t = round(float(w["t"]), 1)
         for a in w.get("actions") or []:
@@ -88,20 +120,37 @@ def handover_samples(hello: Dict[str, Any], windows: Sequence[Dict[str, Any]]) -
             uid = str(a["ue"])
             kpm = w["kpm"]
             ue = next((u for u in kpm.get("ues", []) if str(u.get("ue")) == uid and u.get("connected")), None)
-            dst = _cells(kpm).get(cell_of_gnb.get(int(round(float(a["value"])))))
-            f = features(ue, dst, offered[uid]) if ue and dst else None
-            if f is None:
+            cells = _cells(kpm)
+            dst = cells.get(cell_of_gnb.get(int(round(float(a["value"])))))
+            src = cells.get(cell_of_gnb.get(int(a["gnb"])))
+            if ue is None or dst is None or src is None:
                 continue
-            after = []
-            for k in range(1, 6):
+            sinr = sinr_estimates(ue)
+            f = features(ue, dst, offered[uid], sinr)
+            fs = features(ue, src, offered[uid], sinr)
+            if f is None or fs is None:
+                continue
+            before = []
+            for k in range(0, 5):
+                prv = by_t.get(round(t - 0.2 * k, 1))
+                u0 = next((u for u in (prv or {}).get("kpm", {}).get("ues", []) if str(u.get("ue")) == uid), None)
+                if u0 is not None and u0.get("connected"):
+                    before.append(float(u0.get("thp_mbps") or 0.0))
+            after, lost = [], False
+            for k in range(1, 16):
                 nxt = by_t.get(round(t + 0.2 * k, 1))
                 u2 = next((u for u in (nxt or {}).get("kpm", {}).get("ues", []) if str(u.get("ue")) == uid), None)
-                if u2 is not None:
+                if u2 is None:
+                    continue
+                if not u2.get("connected"):
+                    lost = True
+                if k <= 5:
                     after.append(float(u2.get("thp_mbps") or 0.0) if u2.get("connected") else 0.0)
             if after:
-                X.append(f)
-                y.append(sum(after) / len(after))
-    return X, y
+                out.append({"x": f, "x_src": fs, "y": sum(after) / len(after), "lost": lost,
+                            "y_before": sum(before) / len(before) if before else None,
+                            "loss_x": [f[2], f[0] - fs[0]], "xapp_id": a.get("xapp_id"), "t": t, "ue": uid})
+    return out
 
 
 def read_run(run: Path) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
@@ -116,16 +165,33 @@ def read_run(run: Path) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
 
 
 class QpUe:
-    """Modelo treinado e a previsão no formato do QP original."""
+    """Modelos treinados (escala física, resíduo em quantil e perda) e a previsão no formato do QP original."""
 
-    def __init__(self, model, offered: Optional[Dict[str, float]] = None):
-        self.model = model
+    def __init__(self, bundle: Dict[str, Any], offered: Optional[Dict[str, float]] = None):
+        if not isinstance(bundle, dict):          # modelo da versão 1 (só um regressor)
+            bundle = {"version": 1, "model": bundle}
+        self.bundle = bundle
         self.offered = {str(k): float(v) for k, v in (offered or {}).items()}
 
     @classmethod
     def load(cls, path: Path) -> "QpUe":
         import joblib
         return cls(joblib.load(path))
+
+    def throughput(self, f: List[float], offered: float) -> float:
+        b = self.bundle
+        if b.get("version", 1) == 1:
+            return min(max(float(b["model"].predict([f[:2] + f[3:6]])[0]), 0.0), offered)
+        base = min(offered, b["scale"] * f[6])
+        return min(max(base + float(b["residual_q"].predict([f])[0]), 0.0), offered)
+
+    def p_loss(self, f: List[float], f_src: List[float]) -> float:
+        m = self.bundle.get("loss")
+        if m is None:
+            return 0.0
+        if isinstance(m, float):
+            return m
+        return float(m.predict_proba([[f[2], f[0] - f_src[0]]])[0][1])
 
     def predict(self, kpm: Dict[str, Any], ue_id: str) -> Dict[str, List[int]]:
         """``{célula: [DL, UL]}`` em kb/s, servidora primeiro (o TS assume que a primeira é a servidora)."""
@@ -134,57 +200,99 @@ class QpUe:
             return {}
         cells = _cells(kpm)
         serv = int(ue["cell_id"])
-        order = [serv] + sorted(c for c in cells if c != serv)
+        offered = self.offered[str(ue_id)]
+        sinr = sinr_estimates(ue)
+        fs = features(ue, cells[serv], offered, sinr) if serv in cells else None
         out: Dict[str, List[int]] = {}
-        for cid in order:
-            f = features(ue, cells[cid], self.offered[str(ue_id)]) if cid in cells else None
+        for cid in [serv] + sorted(c for c in cells if c != serv):
+            f = features(ue, cells[cid], offered, sinr)
             if f is None:
                 continue
-            thp = min(max(float(self.model.predict([f])[0]), 0.0), self.offered[str(ue_id)])
+            thp = self.throughput(f, offered)
+            if cid != serv and fs is not None:
+                thp *= 1.0 - self.p_loss(f, fs)
             out[str(cid)] = [int(round(thp * 1000.0)), 0]
         return out
 
 
-def train(runs: Sequence[Path], valid_seed: str, out: Path) -> Dict[str, Any]:
+def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path) -> Dict[str, Any]:
     import joblib
     import numpy as np
     import sklearn
     from sklearn.ensemble import HistGradientBoostingRegressor
-    from sklearn.metrics import mean_absolute_error, r2_score
-    Xtr, ytr, Xva, yva = [], [], [], []
-    hXtr, hytr, hXva, hyva = [], [], [], []
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import mean_absolute_error, mean_pinball_loss, roc_auc_score
+
+    def is_valid(run: Path) -> bool:
+        return any(run.name.endswith(f"seed{s}") for s in valid_seeds)
+
+    Xtr, ytr, Xva, yva, Htr, Hva = [], [], [], [], [], []
     for run in runs:
         hello, windows = read_run(run)
         X, y = samples(hello, windows)
-        hX, hy = handover_samples(hello, windows)
-        valid = run.name.endswith(f"seed{valid_seed}")
-        (Xva if valid else Xtr).extend(X); (yva if valid else ytr).extend(y)
-        (hXva if valid else hXtr).extend(hX); (hyva if valid else hytr).extend(hy)
+        H = handover_samples(hello, windows)
+        (Xva if is_valid(run) else Xtr).extend(X); (yva if is_valid(run) else ytr).extend(y)
+        (Hva if is_valid(run) else Htr).extend(H)
     if len(Xtr) < 1000 or len(Xva) < 300:
         raise SystemExit(f"dados insuficientes: treino {len(Xtr)}, validação {len(Xva)}")
-    # monotonicidade na ordem de FEATURES: RSRP +, RSRQ +, carga −, UEs −, oferta +
-    model = HistGradientBoostingRegressor(monotonic_cst=[1, 1, -1, -1, 1], random_state=SEED)
-    # as amostras de handover são poucas perto das da servidora: peso para pesarem tanto quanto elas no total
-    w_ho = max(1.0, len(Xtr) / max(1, len(hXtr)))
-    model.fit(np.asarray(Xtr + hXtr), np.asarray(ytr + hytr),
-              sample_weight=np.asarray([1.0] * len(Xtr) + [w_ho] * len(hXtr)))
-    pred = model.predict(np.asarray(Xva))
-    hpred = model.predict(np.asarray(hXva)) if hXva else []
+    Xtr_a, ytr_a = np.asarray(Xtr), np.asarray(ytr)
+    # escala física: amostras não saturadas (vazão abaixo de 95 % da oferta) da servidora
+    uns = ytr_a < 0.95 * Xtr_a[:, 5]
+    p = Xtr_a[uns, 6]
+    scale = float(np.dot(ytr_a[uns], p) / max(1e-9, np.dot(p, p))) if uns.any() else 1.0
+
+    def base(Xa):
+        return np.minimum(Xa[:, 5], scale * Xa[:, 6])
+
+    hX = np.asarray([h["x"] for h in Htr]) if Htr else np.zeros((0, len(FEATURES)))
+    hy = np.asarray([h["y"] for h in Htr]) if Htr else np.zeros(0)
+    Xall = np.vstack([Xtr_a, hX]) if len(hX) else Xtr_a
+    yall = np.concatenate([ytr_a, hy]) if len(hy) else ytr_a
+    w_ho = max(1.0, len(Xtr) / max(1, len(Htr)))
+    weights = np.concatenate([np.ones(len(Xtr)), np.full(len(Htr), w_ho)])
+    resid = yall - base(Xall)
+    model_q = HistGradientBoostingRegressor(loss="quantile", quantile=QUANTILE, monotonic_cst=MONOTONIC,
+                                            random_state=SEED)
+    model_q.fit(Xall, resid, sample_weight=weights)
+    model_m = HistGradientBoostingRegressor(monotonic_cst=MONOTONIC, random_state=SEED)   # mediana/média, só métrica
+    model_m.fit(Xall, resid, sample_weight=weights)
+    # perda de conexão no handover
+    lost_tr = [h["lost"] for h in Htr]
+    loss_model: Any = None
+    if Htr and 5 <= sum(lost_tr) <= len(lost_tr) - 5:
+        loss_model = LogisticRegression(C=1.0, random_state=SEED).fit(np.asarray([h["loss_x"] for h in Htr]),
+                                                                      np.asarray(lost_tr, dtype=int))
+    elif Htr:
+        loss_model = float(np.mean(lost_tr))
+    bundle = {"version": 2, "scale": scale, "residual_q": model_q, "residual_mean": model_m, "loss": loss_model,
+              "features": list(FEATURES), "quantile": QUANTILE}
     out.mkdir(parents=True, exist_ok=True)
     path = out / "qp_ue.joblib"
-    joblib.dump(model, path)
-    sha = lambda p: hashlib.sha256(Path(p).read_bytes()).hexdigest()  # noqa: E731
-    man = {"schema": "xapp-rdl/qp-ue/v1", "melhoria": "sugerida pelo autor (2026-11-24); não é o QP original",
-           "features": list(FEATURES), "model": "HistGradientBoostingRegressor", "monotonic_cst": [1, 1, -1, -1, 1],
-           "random_state": SEED,
-           "handover_samples": {"train": len(hXtr), "valid": len(hXva), "weight": round(w_ho, 3)},
-           "valid_handover_mae_mbps": round(float(mean_absolute_error(hyva, hpred)), 4) if hXva else None,
-           "sklearn": sklearn.__version__, "runs": [r.name for r in runs],
-           "run_manifest_sha256": {r.name: sha(r / "execution_manifest.json") for r in runs},
-           "valid_seed": valid_seed, "train_samples": len(Xtr), "valid_samples": len(Xva),
-           "valid_mae_mbps": round(float(mean_absolute_error(yva, pred)), 4),
-           "valid_r2": round(float(r2_score(yva, pred)), 4),
-           "model_sha256": sha(path)}
+    joblib.dump(bundle, path)
+    q = QpUe(bundle)
+    Xva_a, yva_a = np.asarray(Xva), np.asarray(yva)
+    pred_mean = np.clip(base(Xva_a) + model_m.predict(Xva_a), 0, Xva_a[:, 5])
+    pred_q = np.clip(base(Xva_a) + model_q.predict(Xva_a), 0, Xva_a[:, 5])
+    met = {"valid_mae_mbps": round(float(mean_absolute_error(yva_a, pred_mean)), 4),
+           "valid_pinball_q25": round(float(mean_pinball_loss(yva_a, pred_q, alpha=QUANTILE)), 4),
+           "valid_coverage_q25": round(float(np.mean(yva_a >= pred_q)), 4)}
+    if Hva:
+        hpred = [q.throughput(h["x"], h["x"][5]) for h in Hva]
+        met["valid_handover_mae_mbps_q25"] = round(float(mean_absolute_error([h["y"] for h in Hva], hpred)), 4)
+        lost_va = [int(h["lost"]) for h in Hva]
+        if loss_model is not None and not isinstance(loss_model, float) and 0 < sum(lost_va) < len(lost_va):
+            met["valid_loss_auc"] = round(float(roc_auc_score(lost_va, [q.p_loss(h["x"], h["x_src"]) for h in Hva])), 4)
+    sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()  # noqa: E731
+    man = {"schema": "xapp-rdl/qp-ue/v2", "melhoria": "sugerida pelo autor; não é o QP original",
+           "features": list(FEATURES), "monotonic_cst": MONOTONIC, "quantile": QUANTILE, "scale": round(scale, 5),
+           "model": "base física + HistGradientBoostingRegressor (quantil) no resíduo; perda: LogisticRegression",
+           "loss_features": list(LOSS_FEATURES), "loss_model": type(loss_model).__name__,
+           "random_state": SEED, "sklearn": sklearn.__version__,
+           "runs": [r.name for r in runs], "run_manifest_sha256": {r.name: sha(r / "execution_manifest.json") for r in runs},
+           "valid_seeds": list(valid_seeds), "train_samples": len(Xtr), "valid_samples": len(Xva),
+           "handover_samples": {"train": len(Htr), "valid": len(Hva), "weight": round(w_ho, 3),
+                                "lost_train": int(sum(lost_tr))},
+           **met, "model_sha256": sha(path)}
     (out / "manifest.json").write_text(json.dumps(man, indent=2, ensure_ascii=False), encoding="utf-8")
     return man
 
@@ -194,12 +302,12 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     t = sub.add_parser("treinar")
     t.add_argument("--runs", nargs="+", required=True)
-    t.add_argument("--valid-seed", required=True)
+    t.add_argument("--valid-seeds", nargs="+", required=True)
     t.add_argument("--out", type=Path, required=True)
     a = ap.parse_args(argv)
-    man = train([Path(r) for r in a.runs], a.valid_seed, a.out)
-    print(json.dumps({k: man[k] for k in ("train_samples", "valid_samples", "valid_mae_mbps", "valid_r2",
-                                          "handover_samples", "valid_handover_mae_mbps")}, ensure_ascii=False))
+    man = train([Path(r) for r in a.runs], a.valid_seeds, a.out)
+    print(json.dumps({k: v for k, v in man.items() if k.startswith(("valid_", "train_", "handover", "scale"))},
+                     ensure_ascii=False))
     return 0
 
 

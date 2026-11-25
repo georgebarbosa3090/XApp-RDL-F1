@@ -74,7 +74,8 @@ def test_qp_ue_predicts_per_cell_in_ts_order_and_caps_at_offered():
 
     kpm = _kpm(1.0, thp0=1.0)
     ue0 = kpm["ues"][0]
-    assert features(ue0, kpm["cells"][0], 4.0) == [-110.0, -12.0, 0.5, 0.0, 4.0] and len(FEATURES) == 5
+    f0 = features(ue0, kpm["cells"][0], 4.0)                # v2: RSRP, RSRQ, SINR estimado, carga, UEs, oferta, proxy
+    assert f0[:2] == [-110.0, -12.0] and f0[3:6] == [0.5, 0.0, 4.0] and len(FEATURES) == 7
     q = QpUe(Linear(), {"0": 4.0, "1": 4.0})
     pred = q.predict(kpm, "0")
     assert list(pred) == ["1", "2"]                         # a servidora (célula 1) primeiro
@@ -131,3 +132,63 @@ def test_cells_are_qualified_by_scenario_and_ts_gets_plain_ids():
     d = TsOriginalDriver.__new__(TsOriginalDriver)
     d._ad_qp_call = lambda msg: {"pred": {"5": {"c1/S13": [3, 98000], "c2/S13": [0, 120000]}}}
     assert d._qp_original("5") == {"5": {"1": [98000, 3], "2": [120000, 0]}}
+
+
+def test_qp_ue_v2_sinr_estimate_and_features():
+    """docs/20 §7: SINR estimado por célula a partir dos RSRP, com o ruído calibrado pelo SINR medido na servidora."""
+    from scripts.closed_loop.qp_ue import FEATURES, features, sinr_estimates
+    ue = {"ue": 0, "cell_id": 1, "connected": True, "sinr_db": 10.0, "rsrp_dbm": {"1": -80.0, "2": -90.0},
+          "rsrq_db": {"1": -10.0, "2": -12.0}}
+    s = sinr_estimates(ue)
+    assert abs(s["1"] - 10.0) < 1e-3                     # na servidora, reproduz o SINR medido
+    assert s["2"] < s["1"] and s["2"] < -5.0             # na vizinha, a servidora vira interferência
+    f = features(ue, {"cell_id": 2, "prb_util": 0.5, "n_ues": 3}, 4.0, s)
+    assert len(f) == len(FEATURES) and f[2] == s["2"] and f[6] > 0
+
+
+def test_qp_ue_v2_bundle_predicts_with_loss_and_cap():
+    from scripts.closed_loop.qp_ue import QpUe
+
+    class Zero:
+        def predict(self, X):
+            return [0.0 for _ in X]
+
+    class Loss:
+        def predict_proba(self, X):
+            return [[0.5, 0.5] for _ in X]
+
+    q = QpUe({"version": 2, "scale": 100.0, "residual_q": Zero(), "loss": Loss()}, {"0": 4.0})
+    kpm = _kpm(1.0, thp0=1.0)
+    for u in kpm["ues"]:
+        u["sinr_db"] = 8.0
+    pred = q.predict(kpm, "0")
+    assert pred["1"] == [4000, 0]                         # servidora: base física limitada à oferta, sem perda
+    assert pred["2"][0] <= 2000                           # vizinha: no máximo 4 Mb/s × (1 − 0,5)
+
+
+def test_ad_derivado_temporal_features_and_message_format():
+    """docs/20 §7: variação contra a média do próprio UE e mensagem no formato 30003 do AD original."""
+    from scripts.closed_loop.ad_derivado import FEATURES, AdDerivado, Temporal, degradation
+    tmp = Temporal()
+    base = {"ue-id": "3", "targetTput": 4.0 / 1024, "DRB.UEThpDl": 4.0 / 1024, "RF.serving.RSRP": -80.0,
+            "RF.serving.RSRQ": -10.0, "RF.serving.RSSINR": 20.0, "RRU.PrbUsedDl": 30.0}
+    for _ in range(5):
+        tmp.row(base)
+    f = tmp.row(dict(base, **{"DRB.UEThpDl": 1.0 / 1024, "RF.serving.RSRP": -100.0}))
+    assert len(f) == len(FEATURES) and f[5] < -10 and f[8] < -0.5
+    assert degradation(f) == "Throughput RSRP"
+
+    class Always:
+        def predict_proba(self, X):
+            return [[0.1, 0.9] for _ in X]
+
+    d = AdDerivado({"model": Always(), "threshold": 0.5})
+    out = d.window([base], 2.4)
+    assert out == [{"ue-id": "3", "time": 2400, "Degradation": "Throughput"}]
+
+
+def test_ts_driver_accepts_ad_derivado_mode(tmp_path):
+    from scripts.closed_loop.ts_driver import TsOriginalDriver
+    d = TsOriginalDriver(workdir=str(tmp_path), anomaly_mode="ad_derivado", qp_mode="ue",
+                         ad_derivado_model=str(tmp_path / "d"))
+    assert d.anomaly_mode == "ad_derivado" and d.ad_derivado_model == tmp_path / "d"
