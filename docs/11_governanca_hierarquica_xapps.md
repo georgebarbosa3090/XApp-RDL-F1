@@ -113,6 +113,8 @@ Cada xApp tem um modo, definido no registro ou na política A1 20000 (`xapp_mode
 
 ## 4. Nível 3 — conflito implícito
 
+Comparação com as outras detecções de anomalia do projeto (AD original e AD emulado): [doc 20](20_deteccao_de_anomalias.md).
+
 A RDL confere cada relatório KPM contra as ações que o nó confirmou:
 
 | Ação confirmada | Violação |

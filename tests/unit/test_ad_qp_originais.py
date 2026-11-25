@@ -62,3 +62,72 @@ def test_ts_driver_accepts_original_modes(tmp_path):
     d = TsOriginalDriver(workdir=str(tmp_path), anomaly_mode="ad_original", qp_mode="original",
                          ad_qp_models=str(tmp_path / "modelos"))
     assert (d.anomaly_mode, d.qp_mode) == ("ad_original", "original") and d.ad_qp_models == tmp_path / "modelos"
+
+
+def test_qp_ue_predicts_per_cell_in_ts_order_and_caps_at_offered():
+    """docs/20 §6: QP por UE (melhoria sugerida pelo autor) — servidora primeiro, [DL, UL] em kb/s, limite na oferta."""
+    from scripts.closed_loop.qp_ue import FEATURES, QpUe, features
+
+    class Linear:
+        def predict(self, X):   # vazão sobe com o RSRP: a célula 2 (RSRP melhor) prevê mais
+            return [10.0 + 0.1 * x[0] for x in X]
+
+    kpm = _kpm(1.0, thp0=1.0)
+    ue0 = kpm["ues"][0]
+    assert features(ue0, kpm["cells"][0], 4.0) == [-110.0, -12.0, 0.5, 0.0, 4.0] and len(FEATURES) == 5
+    q = QpUe(Linear(), {"0": 4.0, "1": 4.0})
+    pred = q.predict(kpm, "0")
+    assert list(pred) == ["1", "2"]                         # a servidora (célula 1) primeiro
+    assert pred["1"] == [0, 0] and pred["2"] == [0, 0]      # 10 + 0,1 × (−110 ou −120) < 0 → 0
+    q2 = QpUe(type("Big", (), {"predict": lambda self, X: [99.0 for _ in X]})(), {"0": 4.0})
+    assert q2.predict(kpm, "0")["1"] == [4000, 0]           # limitada à oferta (4 Mb/s)
+    assert q.predict(kpm, "2") == {}                        # UE desconectado: sem previsão
+
+
+def test_ts_driver_accepts_qp_ue_mode(tmp_path):
+    from scripts.closed_loop.ts_driver import TsOriginalDriver
+    d = TsOriginalDriver(workdir=str(tmp_path), anomaly_mode="ad_original", qp_mode="ue", qp_ue_model=str(tmp_path / "q"))
+    assert d.qp_mode == "ue" and d.qp_ue_model == tmp_path / "q"
+
+
+def test_real_label_from_controlled_degradation_and_fault_injector_and_uplink_bytes():
+    """docs/16 §10.24: rótulo real (gt_degraded do ns-3 ou célula desligada pelo fault_injector) e bytes de subida."""
+    rows = dados.Rows(HELLO)
+    kpm = _kpm(1.0, thp0=4.0)
+    kpm["ues"][0]["gt_degraded"] = True          # vazão normal, mas degradação controlada em curso
+    kpm["cells"][0]["thp_ul_mbps"] = 0.8
+    u, c = rows.window(kpm)
+    assert (u[0]["Viavi.UE.anomalies"], u[0]["label_src"]) == (1, "real")
+    assert u[1]["label_src"] == "D3"
+    assert c[0]["pdcpBytesUl"] == 0.8e6 * 0.2 / 8 and c[1]["pdcpBytesUl"] == 0.0
+    rows.actions([{"xapp_id": "fault_injector", "parameter": "CELL_STATE", "value": 0.0, "gnb": 0}])
+    u, _ = rows.window(_kpm(1.2, thp0=4.0))
+    assert all((r["Viavi.UE.anomalies"], r["label_src"]) == (1, "real") for r in u)   # UEs da célula desligada
+    rows.actions([{"xapp_id": "fault_injector", "parameter": "CELL_STATE", "value": 1.0, "gnb": 0}])
+    u, _ = rows.window(_kpm(1.4, thp0=4.0))
+    assert [r["label_src"] for r in u] == ["D3", "D3"]
+
+
+def test_warmup_args_uplink_everywhere_and_degradations_except_ntn():
+    from scripts.closed_loop.orchestrator import warmup_args
+    a = warmup_args(["--simTime=30", "--channel=RMa"])
+    assert "--RdlUlIntervalMs=20" in a and "--RdlDegradeEvents=6" in a and "--RdlDegradeSpanS=26" in a
+    b = warmup_args(["--simTime=30", "--channel=NTN-Rural"])
+    assert "--RdlUlIntervalMs=20" in b and not any(x.startswith("--RdlDegrade") for x in b)
+    d = warmup_args(["--simTime=30", "--disableSrs=true", "--channel=UMa"])   # S4, S5: sem subida, com degradação
+    assert not any(x.startswith("--RdlUl") for x in d) and "--RdlDegradeEvents=6" in d
+    assert "--RdlDegradeDistM=400" in d and "--RdlDegradeDistM=1500" in a       # UMa e RMa (calibrados)
+    c = warmup_args(["--simTime=20"])                      # canal padrão (S0): RSRP não depende da distância
+    assert "--RdlUlIntervalMs=20" in c and not any(x.startswith("--RdlDegrade") for x in c)
+
+
+def test_cells_are_qualified_by_scenario_and_ts_gets_plain_ids():
+    """docs/16 §10.24: c1 do S13 e c1 do S4 não compartilham o modelo do QP; o TS recebe o id numérico."""
+    rows = dados.Rows(dict(HELLO, scenario="S13"))
+    u, c = rows.window(_kpm(1.0, thp0=4.0))
+    assert u[0]["nrCellIdentity"] == "c1/S13" and u[0]["nbCellIdentity_0"] == "c2/S13"
+    assert [x["nrCellIdentity"] for x in c] == ["c1/S13", "c2/S13"]
+    from scripts.closed_loop.ts_driver import TsOriginalDriver
+    d = TsOriginalDriver.__new__(TsOriginalDriver)
+    d._ad_qp_call = lambda msg: {"pred": {"5": {"c1/S13": [3, 98000], "c2/S13": [0, 120000]}}}
+    assert d._qp_original("5") == {"5": {"1": [98000, 3], "2": [120000, 0]}}

@@ -46,12 +46,16 @@ from src.core import baselines as bl  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
-EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive"}
+EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive"}
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12"}
+HIERARCHICAL = {"N12", "N12X"}
+# N12X: rodada de exploração (docs/16 §10.23; docs/17 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
+# B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
+# probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
+EXPLORE_EPSILON = 0.5
 F2_ROOT = Path(os.environ.get("RDL_F2_ROOT", str(ROOT.parent / "XApp-RDL-F2")))
 
 
@@ -107,8 +111,20 @@ class WindowBaseline:
             if self.n2_info is not None:
                 reasoning = self.stream.app.reasoning
                 self.n2_info["policy_loaded_sha256"] = getattr(reasoning, "policy_sha256", None)
+                # políticas das famílias B, D, E e M da RDL-N2 (docs/17 §8 da Fase 2): seleção e sha256 carregados
+                self.n2_info["families"] = getattr(reasoning, "families_info", None) or None
+                # N12X: ε da exploração (0 nos demais braços); a probabilidade de cada ação vai no traço da resolução
+                self.n2_info["explore_epsilon"] = float(getattr(reasoning, "explore_epsilon", 0.0) or 0.0)
             if baseline in SLEW_RATE:
                 self.stream.app.refinement.config["enforce_slew_rate"] = True
+
+    def observe_kpm(self, kpm: Dict[str, Any], offered: Dict[str, float] | None) -> None:
+        """KPM da janela ao raciocínio que o aceita (RDL-N2: observação das políticas das famílias; docs/16 §10.23).
+        O B3 (RDL-N1) não tem ``observe_kpm`` e não muda."""
+        reasoning = getattr(getattr(self.stream, "app", None), "reasoning", None) if self.stream is not None else None
+        fn = getattr(reasoning, "observe_kpm", None)
+        if callable(fn):
+            fn(kpm, offered)
 
     def decide(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
         if not group:
@@ -379,6 +395,32 @@ def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple =
     return drivers
 
 
+# Deslocamento da degradação controlada por canal, calibrado em 2026-11-25 (docs/16 §10.24): com ele, a satisfação
+# mediana dos UEs marcados cai para 0,63 (S5, UMa, 400 m) e 0,90 (S11, RMa, 1.500 m), contra 0,97 e 1,00 fora da
+# degradação; com 250 m no RMa, só o RSRP caía (10 dB) e o rótulo sairia falso. RDL_AQ_DIST_M substitui (calibração).
+DEGRADE_DIST_M = {"UMa": 400.0, "RMa": 1500.0}
+
+
+def warmup_args(ns3_args: List[str]) -> List[str]:
+    """Aquecimento do AD e do QP (docs/16 §10.24): subida de 512 B a cada 20 ms por UE e 6 degradações controladas de
+    3 s (UE deslocado para longe do gNB mais próximo, ``DEGRADE_DIST_M`` pelo canal), começando entre 2 s e simTime − 4 s. As degradações só
+    entram com canal 3GPP terrestre (--channel=UMa, RMa...): no canal padrão do 5G-LENA (S0, S3, S6, S7) o RSRP quase
+    não depende da distância (2 valores distintos numa execução do S0), e nos NTN (S9, S15) o gNB está a 600 km; o
+    rótulo sairia falso. Nesses, só a subida."""
+    sim = 30.0
+    for a in ns3_args:
+        if a.startswith("--simTime="):
+            sim = float(a.split("=", 1)[1])
+    # subida fora dos cenários com SRS desligado (S4, S5): lá o 5G-LENA aborta com "gNB transmission overlaps in time
+    # with UE transmission" (S5, 7,26 s, com ou sem degradação; docs/16 §10.24)
+    out = [] if "--disableSrs=true" in ns3_args else ["--RdlUlIntervalMs=20", "--RdlUlPacketSize=512"]
+    channel = [a.split("=", 1)[1] for a in ns3_args if a.startswith("--channel=")]
+    if channel and not channel[-1].startswith("NTN"):
+        out += ["--RdlDegradeEvents=6", f"--RdlDegradeSpanS={max(3.0, sim - 4.0):g}", "--RdlDegradeDurS=3",
+                f"--RdlDegradeDistM={float(os.environ.get('RDL_AQ_DIST_M', DEGRADE_DIST_M.get(channel[-1], 400))):g}"]
+    return out
+
+
 def run(args) -> int:
     catalog = rce.load_catalog()
     spec = dict(catalog["scenarios"][args.scenario], _id=args.scenario)
@@ -393,6 +435,8 @@ def run(args) -> int:
             cl_args.append("--ueGroupSst=" + ",".join(str(int(s)) for s in sc_cl["ue_sst_groups"]))
         if sc_cl.get("topology") and not spec.get("topology"):
             spec["topology"] = sc_cl["topology"]
+    if getattr(args, "aquecimento", False):
+        cl_args += warmup_args([*spec.get("args", []), *cl_args])
     window = float(catalog.get("decision_window_s", 0.2))
     run_id = args.run_id or f"cl_{args.scenario}_{args.baseline}_{args.xapps}_seed{args.seed}"
     run_dir = RUNS / run_id
@@ -422,6 +466,9 @@ def run(args) -> int:
     print("$ " + " ".join(cmd), flush=True)
     proc = subprocess.Popen(cmd, env=env)
 
+    if args.baseline == "N12X":
+        os.environ["CARDL_EXPLORE"] = str(EXPLORE_EPSILON)
+        os.environ["CARDL_EXPLORE_SEED"] = str(args.seed)
     baseline = WindowBaseline(args.baseline)
     drivers = build_drivers(args.xapps, spec, window, run_id, tuple(args.derivado))
     rapp = None
@@ -448,7 +495,8 @@ def run(args) -> int:
         if not hello or hello.get("type") != "hello":
             raise RuntimeError(f"esperava hello do ns-3, recebi {hello!r}")
         for d in drivers:
-            d.on_hello(hello)
+            # o cenário vai junto ao HELLO para o AD/QP qualificarem as células (c1/S13; docs/16 §10.24)
+            d.on_hello(dict(hello, scenario=args.scenario))
         run_dir.joinpath("raw").mkdir(parents=True, exist_ok=True)
         log_fh = open(run_dir / "raw" / "closed_loop_log.jsonl", "w", encoding="utf-8")
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
@@ -481,6 +529,7 @@ def run(args) -> int:
                     notes += [dict(n, driver=d.name) for n in dlog]
                     dlog.clear()
             proposals.sort(key=lambda e: (e["t"], e["id"]))
+            baseline.observe_kpm(msg, hello.get("ue_offered_mbps"))
             actions, entry = baseline.decide(proposals, t)
             if chain is not None:                 # decisão gravada e uma RIC Control Request por ação
                 actions = chain.dispatch(t, actions, entry)
@@ -530,7 +579,7 @@ def run(args) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario", required=True)
-    ap.add_argument("--baseline", required=True, choices=["B0", "B1", "B2", "B3", "B3A", "B3M", "B3S", "N12"],
+    ap.add_argument("--baseline", required=True, choices=["B0", "B1", "B2", "B3", "B3A", "B3M", "B3S", "N12", "N12X"],
                     help="N12: RDL hierárquica (RDL-N1 + RDL-N2 da Fase 2; ver HIERARCHICAL)")
     ap.add_argument("--sem-governanca", action="store_true",
                     help="desliga o rApp de governança (A1 20000) e a A1 20002 no Non-RT RIC simulado "
@@ -539,6 +588,8 @@ def main(argv=None) -> int:
     ap.add_argument("--xapps", default="replay", help="replay (gate E1) | originais (docs/16, E2–E4)")
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--no-build", action="store_true")
+    ap.add_argument("--aquecimento", action="store_true",
+                    help="aquecimento do AD/QP: subida e degradações controladas no ns-3 (docs/16 §10.24)")
     ap.add_argument("--sim-arg", action="append", default=[])
     ap.add_argument("--cadeia-e2", choices=["auto", "on", "off"], default="auto",
                     help="ciclo NORI S8 (docs/16 §10.1): auto = ligado com --xapps completo")

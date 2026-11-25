@@ -113,7 +113,7 @@ A kpm-probe lê o perfil por `RDL_BACKEND_PROFILE`. Sem IDs de RC confirmados, e
 - P5: fatiamento medido no ns-3 e cadeia sem fatia no testbed;
 - P6: outro laboratório.
 
-A recomendação é P3, P1 e P5. Até a decisão, o passo 4 abaixo pode conferir o TB7 entre o EnergySaver e o Traffic Steering.
+A recomendação é P3, P1 e P5. Até a decisão, o passo 4 abaixo pode conferir o TB7 entre o EnergySaver e o Traffic Steering. O plano de P1 e P4 (etapas, portões, riscos e perguntas ao GT IQoS) está no [doc 19](19_plano_fatiamento_p1_p4.md).
 
 **Passo a passo em cada laboratório:**
 
