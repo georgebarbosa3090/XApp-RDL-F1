@@ -28,6 +28,8 @@
 | 10 | [SMO, Non-RT RIC e rApp](10_smo_non_rt_ric_e_rapp.md) | A1-PMS do O-RAN SC na bancada, A1 via RMR, fluxo de ML do MAPPO, passo a passo do SMO completo |
 | 11 | [Governança hierárquica das xApps](11_governanca_hierarquica_xapps.md) | Registro e NetworkPolicy, interceptação por rota, conflito implícito, rApp de governança, supervisão sob demanda; onde ficam dbaas, NetworkX e Neo4j |
 | 12 | [xApps do GreenRAN, rApp e testbed](12_greenran_xapps_rapp_e_testbed.md) | RANSlicer-GreenRAN, EnergySaver-GreenRAN, rApp-ResourceOptimizer; perfis srsRAN (GERCOM) e OAI (LACIS) |
+| 19 | [Plano de fatiamento: P1 e P4](19_plano_fatiamento_p1_p4.md) | Testbed sem slicing: fatia no núcleo com o GT IQoS (P1) e fatiamento na pilha aberta, trilhas srsRAN/OCUDU e OAI/FlexRIC (P4); portões, riscos e perguntas em aberto |
+| 20 | [Detecção de anomalias](20_deteccao_de_anomalias.md) | AD original (Isolation Forest) e como ele alimenta o Traffic Steering e o QP; AD emulado por regra; conflito implícito na governança da RDL |
 | — | [Pré-registros](preregistros/README.md) | Desenhos v2–v7 da fase 4, campanha do G5 e conflitos entre células (08), cada um com o resultado registrado depois |
 
 ## Glossário curto

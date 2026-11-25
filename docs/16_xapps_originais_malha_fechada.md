@@ -862,6 +862,8 @@ As suítes `tests/unit` e `tests/integration` passam (524 testes), com uma exce�
 - **Modelos congelados:** o `main.py` do QP original treinaria de novo a cada predição sem modelo; aqui o treino só acontece no aquecimento.
 - **Escolha do modo:** o driver do TS ganha `anomaly_mode: ad_original` e `qp_mode: original`. Os modos emulados continuam para o controle pareado.
 
+Visão geral da detecção de anomalias no projeto (AD, AD emulado e conflito implícito): [doc 20](20_deteccao_de_anomalias.md).
+
 **Treino** (`scripts/closed_loop/treinar_ad_qp.py`, 2026-11-22; manifesto em `experiments/training/ad_qp/manifest.json`, com os sha256 das 15 execuções de aquecimento, dos dados entregues, dos modelos e dos arquivos originais usados):
 
 | Item | Valor |
@@ -915,3 +917,93 @@ A xApp própria que faz o papel `xslice` (§10.16) passa a se chamar **qSlice**.
 **Correção** (aprovada pelo autor em 2026-11-24): a atuação marca o UE com handover pendente quando agenda o pedido e libera a marca no `HandoverEndOk` ou `HandoverEndError` do RRC do UE (ou, na falta deles, 2 s depois). Um pedido para um UE marcado é recusado com `REJECTED_BY_RAN` "UE em handover", como um gNB real recusaria. Nas execuções que não abortaram o comportamento não muda: um segundo pedido nesse intervalo teria abortado a execução.
 
 **Reexecução.** Só as 8 execuções com falha rodam de novo, no commit da correção (o executor pula as que têm `SUCCESS`). O manifesto de cada uma registra o commit novo; os painéis e as comparações do B0 marcam essas 8 como reexecutadas.
+
+### 10.21 Campanha `cl_s9s15`: S9–S15 × N12, B3 e B0 × 5 sementes (2026-11-22 a 2026-11-24)
+
+**Desenho.** S9 a S15 em malha fechada, modo multinível (RDL-N1 e RDL-N2) com todos os componentes, braços N12 (avaliado), B3 e B0, sementes 16911 a 16915, prefixo `cl_s9s15`. O Traffic Steering roda com o AD e o QP originais treinados no aquecimento (§10.18) e a xApp do papel `xslice` é a qSlice (§10.19). Commits: `696e554` (97 execuções) e `23920ee` (as 8 execuções B0 refeitas depois da correção do §10.20).
+
+**Execução.** 105 de 105 execuções com `SUCCESS`, nenhuma com árvore suja, cadeia E2 completa em todas (`CADEIA_COMPLETA`). Painel consolidado em `reports/avaliacao/painel_cl_s9s15/` e um por semente em `reports/avaliacao/painel_cl_s9s15_<semente>/` (`scripts/closed_loop/resumo_campanha.py`, §10.4).
+
+**Médias das 5 sementes por cenário e braço:**
+
+| cenário | braço | propostas | aplicadas | recusadas pela RAN | handovers | ping-pong | oscilações | vazão Mb/s | atraso ms |
+|---|---|---|---|---|---|---|---|---|---|
+| S9 | N12 | 15.6 | 8.0 | 0.0 | 9.6 | 2.6 | 0.0 | 0.617 | 15.71 |
+| S9 | B3 | 15.6 | 8.0 | 0.0 | 9.6 | 2.6 | 0.0 | 0.617 | 15.71 |
+| S9 | B0 | 15.6 | 8.0 | 7.6 | 9.6 | 2.6 | 0.0 | 0.617 | 15.71 |
+| S10 | N12 | 0.2 | 0.2 | 0.0 | 0.2 | 0.0 | 0.0 | 34.811 | 5.83 |
+| S10 | B3 | 0.2 | 0.2 | 0.0 | 0.2 | 0.0 | 0.0 | 34.811 | 5.83 |
+| S10 | B0 | 0.2 | 0.2 | 0.0 | 0.2 | 0.0 | 0.0 | 34.811 | 5.83 |
+| S11 | N12 | 41.8 | 2.4 | 0.0 | 1.6 | 0.0 | 0.0 | 20.454 | 5.88 |
+| S11 | B3 | 41.8 | 2.4 | 0.0 | 1.6 | 0.0 | 0.0 | 20.454 | 5.88 |
+| S11 | B0 | 13.0 | 4.0 | 9.0 | 3.2 | 0.0 | 0.0 | 20.477 | 5.47 |
+| S12 | N12 | 2.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 | 7.017 | 286.26 |
+| S12 | B3 | 2.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 | 7.017 | 286.26 |
+| S12 | B0 | 2.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 | 7.017 | 286.26 |
+| S13 | N12 | 225.4 | 53.4 | 0.0 | 43.4 | 14.4 | 1.0 | 30.397 | 6.11 |
+| S13 | B3 | 225.4 | 53.4 | 0.0 | 43.4 | 14.4 | 1.0 | 30.397 | 6.11 |
+| S13 | B0 | 109.4 | 49.2 | 60.2 | 28.8 | 7.8 | 9.4 | 30.546 | 6.13 |
+| S14 | N12 | 5.0 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 49.142 | 7.88 |
+| S14 | B3 | 5.0 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 49.142 | 7.88 |
+| S14 | B0 | 5.0 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 49.142 | 7.88 |
+| S15 | N12 | 41.2 | 26.4 | 0.0 | 20.0 | 0.0 | 0.0 | 0.611 | 7.93 |
+| S15 | B3 | 41.2 | 26.4 | 0.0 | 20.0 | 0.0 | 0.0 | 0.611 | 7.93 |
+| S15 | B0 | 35.0 | 31.0 | 0.0 | 20.0 | 0.0 | 0.2 | 0.614 | 7.94 |
+
+**Descrição:** médias das 5 sementes de cada célula da tabela, calculadas do `painel.json` consolidado. "Recusadas pela RAN" são os handovers recusados pela atuação do ns-3 com o UE já em handover (§10.20); só aparecem no B0, porque a RDL junta os dois pedidos num conflito e aplica um.
+
+**Leitura.**
+- **N12 igual ao B3.** Nas 35 comparações (cenário, semente), o N12 e o B3 dão os mesmos valores em todas as métricas do painel, exceto as consultas e escritas no grafo de conhecimento, que o roteador da RDL-N2 faz. Nos logs do N12, 579 conflitos subiram à RDL-N2 e os 579 voltaram à RDL-N1: 531 indiretos e 47 entre células fora do escopo do MAPPO, 1 de parâmetro fora do escopo. Nesta campanha, portanto, a RDL-N2 não muda nenhuma decisão; a comparação N12 × B3 mede só o custo do roteamento. A ampliação do MAPPO às outras famílias (docs/17 §8 da Fase 2) é o que pode mudar isso.
+- **Coordenação contra B0.** Onde há disputa por handover (S11 e S13), o B0 aplica handovers que a RAN não consegue executar (9 e 60 recusas por execução, em média) e, no S13, oscila mais (9,4 inversões de potência e teto por execução, contra 1,0 com a RDL). A vazão média fica praticamente igual nos três braços; o atraso médio do S11 sobe de 5,47 ms (B0) para 5,88 ms (B3 e N12).
+- **Cenários quase sem conflito.** S10, S12 e S14 têm poucas propostas (0,2 a 5 por execução) e os três braços coincidem. O atraso de 286 ms do S12 é do cenário (fatia URLLC sob a EnergySaver), igual nos três braços.
+
+**Limites.** Uma campanha de 5 sementes; sem teste de hipótese (o pré-registro dos braços é o da campanha S0–S8 × 30 sementes, docs/17 §8 da Fase 2). As 8 execuções B0 refeitas rodaram com a correção do §10.20, as outras 27 do B0 sem ela; nessas 27, nenhum segundo pedido de handover ocorreu com o primeiro em preparação (senão teriam abortado).
+
+**Limpeza (2026-11-24).** Depois desta campanha saíram os dados de malha fechada de antes das correções de 2026-11-21: `cl_n12` (fora do git, apagado) e `cl_s0s7`, `cl_s1245`, `cl_ajuste*`, `cl_p1x85`, `cl_lb3` e `S1_native_traffic` (removidos no commit `8763d71f`; ficam no histórico do git). `cl_piloto`, `nr_*` e `nori_*` continuam, porque os artigos e os docs ainda leem esses dados.
+
+### 10.22 Traffic Steering com o QP por UE (melhoria sugerida pelo autor, 2026-11-24)
+
+O QP original prevê o tráfego da célula inteira, e não a vazão que o UE teria nela; com isso, o TS original escolhe a célula mais carregada. Na `cl_s9s15`, 71 % dos handovers do TS foram para células com RSRP pior que a de origem. A documentação oficial do QP descreve uma previsão por UE e não registra a limitação. A melhoria é um QP por UE (`scripts/closed_loop/qp_ue.py`): regressão da vazão do UE em cada célula a partir do RSRP, do RSRQ, da carga, do número de UEs e da oferta. Ele entra no mesmo caminho do QP original (RMR 30002, formato `[DL, UL]`), com o TS e o AD sem alteração. Desde 2026-11-24, `qp_mode: ue` é o padrão do `closed_loop.json`, e `qp_mode: original` continua para comparação pareada. A análise completa, o treino e a avaliação contra os handovers da `cl_s9s15` estão no [doc 20, §6](20_deteccao_de_anomalias.md).
+
+### 10.24 Aquecimento do AD e do QP com subida, rótulo real e os cenários do TS (2026-11-25)
+
+**Pedido do autor** (docs/20 §5): tráfego de subida no aquecimento, para o QP original passar no próprio teste de estacionariedade; rótulo real de anomalia no lugar da regra D3; e aquecimento também nos cenários em que o TS age (S9, S11, S13 e S15).
+
+**Como entra** (`scripts/closed_loop/orchestrator.py --aquecimento`, ou `RDL_AQUECIMENTO=1` no `run_closed_loop_pilot.sh`), por parâmetros globais do ns-3 que ficam no comando registrado no manifesto e são desligados por padrão (as campanhas não mudam):
+
+| Parâmetro | O que faz |
+| :-- | :-- |
+| `--RdlUlIntervalMs=20 --RdlUlPacketSize=512` | UDP de subida de cada UE até o host remoto (cerca de 0,18 Mb/s por UE medidos); o KPM ganha `thp_ul_mbps` por UE e por célula, e as linhas de célula do QP, `pdcpBytesUl` |
+| `--RdlDegradeEvents=6 --RdlDegradeDurS=3 --RdlDegradeDistM=…` | seis episódios por execução, com UE e início sorteados pela semente: o UE se afasta do gNB mais próximo em 0,5 s, fica 3 s e volta; o KPM marca `gt_degraded` enquanto dura |
+| rótulo do `fault_injector` | UEs da célula desligada pelo `fault_injector` (S13) ficam com rótulo real até a célula voltar |
+
+**Descrição:** os três mecanismos do aquecimento novo. O treino do AD valida com o rótulo real quando há pelo menos 300 linhas com ele; senão, com a regra D3 (`valid_label` no manifesto). As células passam a ser identificadas com o cenário (`c1/S13`), para o QP não juntar células diferentes no mesmo modelo VAR.
+
+**Calibração** (semente 16999, N12, uma execução por linha):
+
+| Execução | Deslocamento | UEs marcados: satisfação mediana, RSRP | Fora da degradação | Leitura |
+| :-- | :-- | :-- | :-- | :-- |
+| S0 (canal padrão) | 250 m | 1,00; −37,1 dBm | 1,00; −37,1 dBm | no canal padrão o RSRP não depende da distância (2 valores numa execução): sem degradação nesses cenários |
+| S11 (RMa) | 250 m | 1,00; −91,6 dBm | 1,00; −81,5 dBm | só o rádio cai; o rótulo sairia falso |
+| S11 (RMa) | 1.500 m | 0,90; −102,7 dBm (33 % das janelas abaixo de 0,5) | 1,00; −80,8 dBm (13 %) | serviço degradado: adotado no RMa |
+| S5 (UMa), com subida | 400 m | — | — | o 5G-LENA aborta aos 7,26 s ("gNB transmission overlaps in time with UE transmission"), com salto ou deslocamento gradual |
+| S5 (UMa), sem subida | 400 m, gradual | 0,63; −127,6 dBm; 7 de 90 janelas desconectadas | 0,97; −116,2 dBm; 13 de 490 | serviço degradado: adotado no UMa |
+
+**Descrição:** comparação, na mesma execução, das janelas de UE com `gt_degraded` e das demais (`scratchpad` de análise; números dos logs `val_aq_*` e `cal*`).
+
+**Regras que saíram da calibração** (`warmup_args` no orquestrador):
+- **Degradação** só com canal 3GPP terrestre: UMa 400 m, RMa 1.500 m. Nada no canal padrão (S0, S3, S6, S7) nem nos NTN (S9, S15), onde o gNB está a 600 km.
+- **Subida** em todos os cenários, menos nos com SRS desligado (S4, S5), por causa do aborto do 5G-LENA.
+- **Deslocamento gradual** (25 passos de 20 ms), para não mudar o atraso de propagação de uma vez.
+- **Cenários de construção antiga** (S1, S2 e S3 montam a rede sem a função comum): ficam sem subida e sem degradação, com a regra D3.
+
+**Limites.** O deslocamento é uma degradação de cobertura (UE entra numa área de sombra); outros tipos de anomalia (interferência, congestionamento súbito) não estão representados. Seis episódios por execução dão poucas linhas com rótulo positivo; a quantidade de sementes do aquecimento precisa compensar.
+
+### 10.23 KPM da janela para a RDL-N2 e braço de exploração `N12X` (2026-11-25)
+
+Até aqui, na malha fechada, o raciocínio da RDL não recebia o KPM: o orquestrador só entregava as propostas ao `HrdlStream`. As políticas das famílias da RDL-N2 (docs/17 §8 da Fase 2) observam a célula, a vizinha e o UE do conflito, e sem o KPM ficariam com valores neutros. Mudanças no orquestrador:
+
+- **KPM para a RDL-N2:** antes da decisão de cada janela, `WindowBaseline.observe_kpm` entrega o KPM e a taxa oferecida por UE ao raciocínio que os aceita (`CARDLReasoning.observe_kpm`). O B3 (só RDL-N1) não tem esse método e não muda.
+- **Proveniência:** o cabeçalho do log registra em `rdl_n2.families` as políticas de família carregadas (seleção e sha256) e em `rdl_n2.explore_epsilon` o ε da exploração.
+- **Braço `N12X`:** igual ao N12, mas a RDL-N2 sorteia, nas famílias B, C, D, E e M com duas candidatas, uma ação admissível com probabilidade ε = 0,5 (senão, segue a RDL-N1), e o traço de cada resolução registra a ação e a sua probabilidade (`family_action`, `propensity`). Serve para coletar o contrafactual que faltava ao treino das famílias (o que acontece quando a ação que a RDL-N1 escolheria é segurada). O `N12X` só coleta dados e nunca entra em comparação de braços.
+- **Marca do AD:** a proposta de handover do TS leva a degradação que o AD apontou (`ad`), e o `HrdlStream` a passa ao `XAppAction` (`context_features`), onde a observação das famílias com handover a lê (docs/20 §5).

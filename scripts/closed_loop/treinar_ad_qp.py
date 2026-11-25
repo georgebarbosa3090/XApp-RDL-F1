@@ -105,6 +105,12 @@ def train_ad(ue_rows, valid_seed, out: Path) -> dict:
     cols = [c for c in dados.UE_COLUMNS]
     tr = [r for r in ue_rows if not r["run"].endswith(f"seed{valid_seed}")]
     va = [r for r in ue_rows if r["run"].endswith(f"seed{valid_seed}")]
+    # rótulo de validação (docs/16 §10.24): o real (degradação controlada do ns-3 ou célula desligada pelo
+    # fault_injector) quando houver linhas suficientes; senão, a regra D3
+    va_real = [r for r in va if r.get("label_src") == "real"]
+    valid_label = "real" if len(va_real) >= 300 else "D3"
+    if valid_label == "real":
+        va = va_real
     train_df, valid_df = frame(tr, cols), frame(va, cols)
     common = [c for c in train_df.columns if c in valid_df.columns]
     train_df, valid_df = train_df[common], valid_df[common]
@@ -131,7 +137,7 @@ def train_ad(ue_rows, valid_seed, out: Path) -> dict:
         os.chdir(cwd)
     num = list(joblib.load(work / "src" / "num_params"))
     params = model.get_params()
-    return {"train_rows": len(train_df), "valid_rows": len(valid_df),
+    return {"train_rows": len(train_df), "valid_rows": len(valid_df), "valid_label": valid_label,
             "valid_anomaly_rate": round(float(mt.actual.mean()), 4),
             "valid_predicted_anomaly_rate": round(float((pred == -1).mean()), 4),
             "valid_f1_macro": round(float(f1), 4), "search_seed": SEARCH_SEED,

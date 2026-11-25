@@ -127,7 +127,7 @@ class TsOriginalDriver(XAppDriver):
                  min_observation_s: float = 1.0, anomaly_mode: str = "absoluto", anomaly_drop: float = 0.5,
                  anomaly_alpha: float = 0.2, anomaly_frac: float = 0.5, anomaly_window_s: float = 1.0,
                  ue_offered_mbps: Optional[Dict[int, float]] = None, qp_mode: str = "emulado",
-                 ad_qp_models: Optional[str] = None):
+                 ad_qp_models: Optional[str] = None, qp_ue_model: Optional[str] = None):
         base = Path(os.environ.get("XAPPS_ORIGINAIS", os.path.expanduser("~/xapps-originais")))
         self.prefix = Path(prefix or base / "install")
         self.binary = base / "build-ts" / "src" / "ts_xapp" / "ts_xapp"
@@ -143,13 +143,18 @@ class TsOriginalDriver(XAppDriver):
         # dois rodam no processo auxiliar ad_qp_server.py (venv do Python 3.11, versões da época dos originais).
         if anomaly_mode not in ("oferta", "absoluto", "relativo", "ad_original"):
             raise ValueError(f"anomaly_mode {anomaly_mode!r}: use oferta | absoluto | relativo | ad_original")
-        if qp_mode not in ("emulado", "original"):
-            raise ValueError(f"qp_mode {qp_mode!r}: use emulado | original")
+        # qp_mode "ue" (docs/20 §6): QP por UE, melhoria sugerida pelo autor — regressão da vazão que o UE teria em
+        # cada célula (RSRP, RSRQ, carga, UEs, oferta), no lugar da previsão do tráfego da célula do QP original
+        if qp_mode not in ("emulado", "original", "ue"):
+            raise ValueError(f"qp_mode {qp_mode!r}: use emulado | original | ue")
         self.qp_mode = qp_mode
         root = Path(__file__).resolve().parents[2]
         self.ad_qp_models = Path(ad_qp_models) if ad_qp_models else root / "experiments" / "training" / "ad_qp"
         if not self.ad_qp_models.is_absolute():
             self.ad_qp_models = root / self.ad_qp_models
+        self.qp_ue_model = Path(qp_ue_model) if qp_ue_model else root / "experiments" / "training" / "qp_ue"
+        if not self.qp_ue_model.is_absolute():
+            self.qp_ue_model = root / self.qp_ue_model
         self.ad_qp: Optional[subprocess.Popen] = None
         # A taxa oferecida vem do HELLO do ns-3 (ue_offered_mbps, soma dos UdpClient por UE); a calculada pelo
         # catálogo (--ueGroups) fica como reserva. Sem nenhuma das duas, on_hello recusa o modo "oferta".
@@ -226,12 +231,17 @@ class TsOriginalDriver(XAppDriver):
         policy = {"operation": "CREATE", "policy_type_id": 20008, "policy_instance_id": "ts-limiar",
                   "payload": {"threshold": self.threshold_pct}}
         self.rmr.send(A1_POLICY_REQ, json.dumps(policy).encode())
-        if self.anomaly_mode == "ad_original" or self.qp_mode == "original":
+        if self.anomaly_mode == "ad_original" or self.qp_mode in ("original", "ue"):
             if not (self.ad_qp_models / "manifest.json").exists():
                 raise FileNotFoundError(f"modelos do AD/QP não treinados em {self.ad_qp_models} (docs/16 §10.18)")
             py = os.environ.get("AD_QP_PYTHON", os.path.expanduser("~/.venvs/oransc-aiml/bin/python"))
             server = Path(__file__).resolve().parent / "ad_qp_server.py"
-            self.ad_qp = subprocess.Popen([py, str(server), "--models", str(self.ad_qp_models)],
+            cmd = [py, str(server), "--models", str(self.ad_qp_models)]
+            if self.qp_mode == "ue":
+                if not (self.qp_ue_model / "manifest.json").exists():
+                    raise FileNotFoundError(f"QP por UE não treinado em {self.qp_ue_model} (qp_ue.py, docs/20 §6)")
+                cmd += ["--qp-ue", str(self.qp_ue_model / "qp_ue.joblib")]
+            self.ad_qp = subprocess.Popen(cmd,
                                           stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                           stderr=open(self.workdir / "ad_qp_stderr.log", "w"), text=True, bufsize=1)
             self._ad_qp_call({"op": "hello", "hello": hello})
@@ -244,6 +254,11 @@ class TsOriginalDriver(XAppDriver):
                                "ad_model_sha256": man.get("ad", {}).get("files", {}).get("model"),
                                "ad_valid_f1_macro": man.get("ad", {}).get("valid_f1_macro"),
                                "qp_models": {c: v.get("model") for c, v in man.get("qp", {}).get("cells", {}).items()}}
+            if self.qp_mode == "ue":
+                ue_man = json.loads((self.qp_ue_model / "manifest.json").read_text(encoding="utf-8"))
+                self.provenance["qp_ue"] = {"melhoria": "sugerida pelo autor (docs/20 §6)",
+                                            "model_sha256": ue_man.get("model_sha256"),
+                                            "valid_r2": ue_man.get("valid_r2")}
 
     def _ad_qp_call(self, msg: Dict[str, Any]) -> Dict[str, Any]:
         """Uma pergunta ao processo do AD/QP originais (uma linha JSON de ida, uma de volta)."""
@@ -262,7 +277,7 @@ class TsOriginalDriver(XAppDriver):
         cells = {}
         for cid, vals in pred.items():
             ul, dl = (vals + [None, None])[:2]
-            cells[cid.lstrip("c")] = [max(0, int(dl or 0)), max(0, int(ul or 0))]
+            cells[cid.lstrip("c").split("/")[0]] = [max(0, int(dl or 0)), max(0, int(ul or 0))]   # "c1/S13" -> "1"
         return {uid: cells}
 
     @property
@@ -353,6 +368,9 @@ class TsOriginalDriver(XAppDriver):
             ad = [{"du-id": 1010, "ue-id": uid, "measTimeStampRf": int(t * 1000), "Degradation": "RSRP RSSINR"}
                   for uid in anomalous]
         self.rmr.send(TS_ANOMALY_UPDATE, json.dumps(ad).encode())
+        # degradação que o AD apontou para cada UE (docs/20 §5): vai na proposta de handover como contexto, para a
+        # observação das famílias da RDL-N2 com HANDOVER; não muda a decisão do TS
+        ad_by_ue = {str(a.get("ue-id")): str(a.get("Degradation") or "") for a in ad}
         deadline = time.time() + 2.0
         answered = False
         while time.time() < deadline:
@@ -365,7 +383,12 @@ class TsOriginalDriver(XAppDriver):
             if mtype == TS_UE_LIST:
                 for uid in json.loads(payload.decode()).get("UEPredictionSet", []):
                     if uid in ues:
-                        pred = self._qp_original(uid) if self.qp_mode == "original" else self._prediction(ues[uid])
+                        if self.qp_mode == "original":
+                            pred = self._qp_original(uid)
+                        elif self.qp_mode == "ue":
+                            pred = {uid: self._ad_qp_call({"op": "predict_ue", "ues": [uid]}).get("pred", {}).get(uid, {})}
+                        else:
+                            pred = self._prediction(ues[uid])
                         self.rmr.send(TS_QOE_PREDICTION, json.dumps(pred).encode())
                 answered = True
                 deadline = time.time() + self.wait_s       # tempo para o TS decidir e chamar o REST
@@ -375,6 +398,9 @@ class TsOriginalDriver(XAppDriver):
             except queue.Empty:
                 break
             prop = self._to_proposal(post, t)
+            if prop is not None and str(prop["ue"]) in ad_by_ue:
+                prop["ad"] = {"degradation": ad_by_ue[str(prop["ue"])],
+                              "source": "ad_original" if self.anomaly_mode == "ad_original" else self.anomaly_mode}
             self.log.append({"t": t, "ctrl": post, "proposal": prop})
             if prop:
                 props.append(prop)

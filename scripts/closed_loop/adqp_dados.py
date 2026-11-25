@@ -38,8 +38,11 @@ AD_WINDOW_S = 1.0          # regra D3: janela da média
 AD_FRAC = 0.5              # regra D3: fração da taxa oferecida
 
 
-def cell_name(cell_id: int) -> str:
-    return f"c{int(cell_id)}"
+def cell_name(cell_id: int, scenario: Optional[str] = None) -> str:
+    """Identificador da célula para o AD e o QP. Com o cenário (``c1/S13``, no formato ``célula/banda`` do exemplo
+    do QP, como ``c6/B2``), células de cenários diferentes não compartilham o modelo VAR do QP (um por célula; docs/16
+    §10.24); sem o cenário, ``c1``."""
+    return f"c{int(cell_id)}" + (f"/{scenario}" if scenario else "")
 
 
 def timestamp(t: float) -> str:
@@ -64,7 +67,16 @@ class Rows:
     def __init__(self, hello: Dict[str, Any]):
         self.offered = {str(k): float(v) for k, v in (hello.get("ue_offered_mbps") or {}).items()}
         self.gnb_of_cell = {int(g["cell_id"]): int(g["gnb"]) for g in hello.get("gnbs", [])}
+        self.scenario = hello.get("scenario")
         self.hist: Dict[str, List[float]] = {}
+        self.faulted: set = set()     # gNBs desligados pelo fault_injector (rótulo real; docs/16 §10.24)
+
+    def actions(self, applied: List[Dict[str, Any]]) -> None:
+        """Ações aplicadas na janela: o desligamento de célula pelo fault_injector marca os UEs da célula como
+        anômalos até ela voltar (rótulo real, no lugar da regra D3)."""
+        for a in applied or []:
+            if a.get("xapp_id") == "fault_injector" and a.get("parameter") == "CELL_STATE":
+                (self.faulted.add if float(a.get("value", 1)) == 0.0 else self.faulted.discard)(int(a["gnb"]))
 
     def window(self, kpm: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
         t, w = float(kpm["t"]), float(kpm.get("window") or 0.2)
@@ -85,24 +97,34 @@ class Rows:
             hist.append(thp)
             del hist[:-n_hist]
             offered = self.offered.get(uid)
-            label = int(bool(offered) and len(hist) == n_hist and sum(hist) / n_hist < AD_FRAC * offered)
+            # rótulo: real quando o ns-3 o dá (degradação controlada, gt_degraded) ou quando a célula do UE foi
+            # desligada pelo fault_injector; senão, a regra D3 (docs/16 §10.18 e §10.24)
+            gnb = int(u.get("gnb", self.gnb_of_cell.get(serv, -1)))
+            if "gt_degraded" in u or gnb in self.faulted:
+                label, label_src = int(bool(u.get("gt_degraded")) or gnb in self.faulted), "real"
+            else:
+                label = int(bool(offered) and len(hist) == n_hist and sum(hist) / n_hist < AD_FRAC * offered)
+                label_src = "D3"
             nb = sorted((c for c in rsrp if c != serv), key=lambda c: -rsrp[c])
             pos = u.get("pos") or [None, None]
             cell = cells.get(serv, {})
             row = {"du-id": 1000 + int(u.get("gnb", self.gnb_of_cell.get(serv, 0))), "measTimeStampRf": ts,
-                   "nrCellIdentity": cell_name(serv),
+                   "nrCellIdentity": cell_name(serv, self.scenario),
                    "RRU.PrbUsedDl": None if cell.get("prb_util") is None else round(100.0 * float(cell["prb_util"]), 3),
                    "targetTput": None if offered is None else offered / 1024.0, "DRB.UEThpDl": thp / 1024.0,
                    "x": pos[0], "y": pos[1], "RF.serving.RSRP": rsrp[serv], "RF.serving.RSRQ": rsrq[serv],
-                   "RF.serving.RSSINR": float(u["sinr_db"]), "Viavi.UE.anomalies": label, "ue-id": uid}
+                   "RF.serving.RSSINR": float(u["sinr_db"]), "Viavi.UE.anomalies": label, "ue-id": uid,
+                   "label_src": label_src}
             for i in range(2):
                 c = nb[i] if i < len(nb) else None
-                row[f"nbCellIdentity_{i}"] = None if c is None else cell_name(c)
+                row[f"nbCellIdentity_{i}"] = None if c is None else cell_name(c, self.scenario)
                 row[f"rsrp_nb{i}"] = None if c is None else rsrp[c]
                 row[f"rsrq_nb{i}"] = None if c is None else rsrq.get(c)
             ue_rows.append(row)
-        cell_rows = [{"du-id": 1000 + int(c["gnb"]), "measTimeStampRf": ts, "nrCellIdentity": cell_name(cid),
-                      "throughput": float(c.get("thp_mbps") or 0.0), "x": 0.0, "y": 0.0, "pdcpBytesUl": 0.0,
+        cell_rows = [{"du-id": 1000 + int(c["gnb"]), "measTimeStampRf": ts, "nrCellIdentity": cell_name(cid, self.scenario),
+                      "throughput": float(c.get("thp_mbps") or 0.0), "x": 0.0, "y": 0.0,
+                      # subida do aquecimento (docs/16 §10.24); sem ela, 0 (cenários só de descida)
+                      "pdcpBytesUl": round(float(c.get("thp_ul_mbps") or 0.0) * 1e6 * w / 8.0, 1),
                       "pdcpBytesDl": round(float(c.get("thp_mbps") or 0.0) * 1e6 * w / 8.0, 1)}
                      for cid, c in sorted(cells.items())]
         return ue_rows, cell_rows
@@ -113,8 +135,9 @@ def extract(runs: Iterable[Path], min_t: float = 1.0) -> Tuple[List[Dict[str, An
     ues, cells = [], []
     for run in runs:
         header, windows = read_log(run)
-        rows = Rows(header.get("hello") or {})
+        rows = Rows(dict(header.get("hello") or {}, scenario=header.get("scenario")))
         for w in windows:
+            rows.actions(w.get("actions"))
             u, c = rows.window(w["kpm"])
             if float(w["t"]) >= min_t:
                 ues += [dict(r, run=Path(run).name) for r in u]

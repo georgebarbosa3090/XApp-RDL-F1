@@ -54,7 +54,9 @@
 #include <functional>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <map>
+#include <memory>
 #include <set>
 #include <sstream>
 #include <string>
@@ -62,6 +64,42 @@
 
 namespace ns3
 {
+
+// ---------------------------------------------------------------------------------------
+// Aquecimento do AD e do QP originais (docs/16 §10.24): tráfego de subida e degradações controladas
+// ---------------------------------------------------------------------------------------
+// Opcionais e desligados por padrão (0): só as execuções de aquecimento os ligam, pela linha de comando
+// (--RdlUlIntervalMs=..., --RdlDegradeEvents=...), que fica no manifesto da execução.
+static GlobalValue g_rdlUlIntervalMs("RdlUlIntervalMs",
+                                     "Intervalo (ms) do UDP de subida de cada UE até o host remoto; 0 desliga",
+                                     UintegerValue(0), MakeUintegerChecker<uint32_t>());
+static GlobalValue g_rdlUlPacketSize("RdlUlPacketSize", "Tamanho (bytes) do pacote UDP de subida",
+                                     UintegerValue(512), MakeUintegerChecker<uint32_t>(12, 65000));
+static GlobalValue g_rdlDegradeEvents("RdlDegradeEvents",
+                                      "Degradações controladas: o UE se desloca para longe do gNB mais próximo e "
+                                      "volta; 0 desliga",
+                                      UintegerValue(0), MakeUintegerChecker<uint32_t>());
+static GlobalValue g_rdlDegradeSpanS("RdlDegradeSpanS", "As degradações começam entre 2 s e este instante (s)",
+                                     DoubleValue(25.0), MakeDoubleChecker<double>(3.0));
+static GlobalValue g_rdlDegradeDurS("RdlDegradeDurS", "Duração de cada degradação (s)", DoubleValue(3.0),
+                                    MakeDoubleChecker<double>(0.2));
+static GlobalValue g_rdlDegradeDistM("RdlDegradeDistM", "Deslocamento do UE durante a degradação (m)",
+                                     DoubleValue(250.0), MakeDoubleChecker<double>(1.0));
+
+/** Servidores de subida e janelas de degradação por nó de UE (lidos pelo KPM da malha fechada). */
+struct RdlWarmupRegistry
+{
+    std::map<uint32_t, Ptr<UdpServer>> ulServer;
+    uint32_t ulPacketSize{0};
+    std::map<uint32_t, std::vector<std::pair<double, double>>> degraded;
+};
+
+inline RdlWarmupRegistry&
+RdlWarmup()
+{
+    static RdlWarmupRegistry r;
+    return r;
+}
 
 // ---------------------------------------------------------------------------------------
 // Escalonador PF com peso ajustável em execução (SCHEDULER_WEIGHT; docs/16 §10.17)
@@ -329,6 +367,104 @@ RdlBuildNrNetwork(NodeContainer gnbNodes,
 }
 
 /**
+ * Aquecimento (docs/16 §10.24), chamado pela instalação do tráfego de descida:
+ * - subida: com RdlUlIntervalMs > 0, um UdpClient em cada UE e um UdpServer no host remoto; o KPM reporta a vazão de
+ *   subida por UE e por célula (thp_ul_mbps), a série que o QP original precisa;
+ * - degradação controlada: RdlDegradeEvents episódios, cada um com UE, início (2 s a RdlDegradeSpanS) e duração
+ *   sorteados pelo gerador do ns-3 (a semente da execução); no início, o UE se desloca RdlDegradeDistM metros para
+ *   longe do gNB mais próximo (em 0,5 s, passo a passo) e volta no fim. O KPM marca o UE com gt_degraded enquanto dura: o rótulo real de
+ *   anomalia do AD, no lugar da regra D3.
+ */
+inline void
+RdlInstallWarmup(const RdlNrNetwork& net, NodeContainer ueNodes, ApplicationContainer& serverApps,
+                 ApplicationContainer& clientApps, uint16_t basePort)
+{
+    UintegerValue ulInterval, ulSize, nEvents;
+    DoubleValue span, dur, dist;
+    GlobalValue::GetValueByName("RdlUlIntervalMs", ulInterval);
+    GlobalValue::GetValueByName("RdlUlPacketSize", ulSize);
+    GlobalValue::GetValueByName("RdlDegradeEvents", nEvents);
+    GlobalValue::GetValueByName("RdlDegradeSpanS", span);
+    GlobalValue::GetValueByName("RdlDegradeDurS", dur);
+    GlobalValue::GetValueByName("RdlDegradeDistM", dist);
+    RdlWarmupRegistry& reg = RdlWarmup();
+    if (ulInterval.Get() > 0)
+    {
+        Ipv4Address remote = net.remoteHost->GetObject<Ipv4>()->GetAddress(1, 0).GetLocal();
+        reg.ulPacketSize = static_cast<uint32_t>(ulSize.Get());
+        for (uint32_t i = 0; i < ueNodes.GetN(); ++i)
+        {
+            uint16_t port = basePort + 2000 + i;
+            UdpServerHelper server(port);
+            ApplicationContainer s = server.Install(net.remoteHost);
+            serverApps.Add(s);
+            reg.ulServer[ueNodes.Get(i)->GetId()] = DynamicCast<UdpServer>(s.Get(0));
+            UdpClientHelper client(remote, port);
+            client.SetAttribute("MaxPackets", UintegerValue(0xFFFFFFFF));
+            client.SetAttribute("Interval", TimeValue(MilliSeconds(ulInterval.Get())));
+            client.SetAttribute("PacketSize", UintegerValue(ulSize.Get()));
+            clientApps.Add(client.Install(ueNodes.Get(i)));
+        }
+        std::cout << "[RDL-AQ] subida: " << ueNodes.GetN() << " UE(s), " << ulSize.Get() << " B a cada "
+                  << ulInterval.Get() << " ms" << std::endl;
+    }
+    if (nEvents.Get() > 0 && ueNodes.GetN() > 0)
+    {
+        Ptr<UniformRandomVariable> rv = CreateObject<UniformRandomVariable>();
+        for (uint32_t k = 0; k < nEvents.Get(); ++k)
+        {
+            uint32_t i = static_cast<uint32_t>(rv->GetInteger(0, ueNodes.GetN() - 1));
+            double t0 = rv->GetValue(2.0, std::max(2.5, span.Get()));
+            double t1 = t0 + dur.Get();
+            Ptr<Node> ue = ueNodes.Get(i);
+            reg.degraded[ue->GetId()].emplace_back(t0, t1);
+            auto shift = std::make_shared<Vector>(0.0, 0.0, 0.0);
+            NetDeviceContainer gnbs = net.gnbDevs;
+            double d = dist.Get();
+            Simulator::Schedule(Seconds(t0), [ue, gnbs, d, shift]() {
+                Ptr<MobilityModel> m = ue->GetObject<MobilityModel>();
+                Vector p = m->GetPosition();
+                Vector best;
+                double bestD = std::numeric_limits<double>::infinity();
+                for (uint32_t g = 0; g < gnbs.GetN(); ++g)
+                {
+                    Vector q = gnbs.Get(g)->GetNode()->GetObject<MobilityModel>()->GetPosition();
+                    double dd = CalculateDistance(p, q);
+                    if (dd < bestD)
+                    {
+                        bestD = dd;
+                        best = q;
+                    }
+                }
+                double dx = p.x - best.x, dy = p.y - best.y;
+                double n = std::sqrt(dx * dx + dy * dy);
+                *shift = n > 1e-6 ? Vector(d * dx / n, d * dy / n, 0.0) : Vector(d, 0.0, 0.0);
+            });
+            // Deslocamento gradual (kDegradeSteps passos de kDegradeStep, ida e volta): um salto de centenas de metros
+            // num instante muda o atraso de propagação de uma vez, e o 5G-LENA aborta com "gNB transmission overlaps
+            // in time with UE transmission" (S5, 400 m; docs/16 §10.24)
+            const uint32_t kDegradeSteps = 25;
+            const Time kDegradeStep = MilliSeconds(20);
+            for (uint32_t s = 1; s <= kDegradeSteps; ++s)
+            {
+                Simulator::Schedule(Seconds(t0) + kDegradeStep * s, [ue, shift, kDegradeSteps]() {
+                    Ptr<MobilityModel> m = ue->GetObject<MobilityModel>();
+                    Vector p = m->GetPosition();
+                    m->SetPosition(Vector(p.x + shift->x / kDegradeSteps, p.y + shift->y / kDegradeSteps, p.z));
+                });
+                Simulator::Schedule(Seconds(t1) + kDegradeStep * s, [ue, shift, kDegradeSteps]() {
+                    Ptr<MobilityModel> m = ue->GetObject<MobilityModel>();
+                    Vector p = m->GetPosition();
+                    m->SetPosition(Vector(p.x - shift->x / kDegradeSteps, p.y - shift->y / kDegradeSteps, p.z));
+                });
+            }
+        }
+        std::cout << "[RDL-AQ] " << nEvents.Get() << " degradação(ões) controlada(s), " << dur.Get() << " s, "
+                  << dist.Get() << " m" << std::endl;
+    }
+}
+
+/**
  * Tráfego UDP downlink: um UdpServer por UE e um UdpClient no host remoto.
  * intervalOf(i) define o intervalo entre pacotes do UE i.
  */
@@ -352,6 +488,7 @@ RdlInstallDownlinkUdp(const RdlNrNetwork& net,
         client.SetAttribute("PacketSize", UintegerValue(packetSize));
         clientApps.Add(client.Install(net.remoteHost));
     }
+    RdlInstallWarmup(net, ueNodes, serverApps, clientApps, basePort);
 }
 
 // ---------------------------------------------------------------------------------------
@@ -906,6 +1043,7 @@ class RdlActuation
         double now = Simulator::Now().GetSeconds();
         std::map<uint32_t, uint32_t> nUes;
         std::map<uint32_t, UeAcc> perGnb;
+        std::map<uint32_t, double> ulPerGnb;
         std::ostringstream ues;
         for (uint32_t u = 0; u < m_ueDevs.GetN(); ++u)
         {
@@ -945,7 +1083,33 @@ class RdlActuation
             }
             Ptr<MobilityModel> mob = m_ueDevs.Get(u)->GetNode()->GetObject<MobilityModel>();
             Vector pos = mob ? mob->GetPosition() : Vector(NAN, NAN, NAN);
-            ues << "},\"pos\":[" << Num(pos.x, 2) << "," << Num(pos.y, 2) << "]}";
+            ues << "},\"pos\":[" << Num(pos.x, 2) << "," << Num(pos.y, 2) << "]";
+            // aquecimento (docs/16 §10.24): vazão de subida e rótulo real de degradação, quando ligados
+            RdlWarmupRegistry& reg = RdlWarmup();
+            uint32_t nodeId = m_ueDevs.Get(u)->GetNode()->GetId();
+            auto ul = reg.ulServer.find(nodeId);
+            if (ul != reg.ulServer.end())
+            {
+                uint64_t rx = ul->second->GetReceived();
+                double ulMbps = (rx - m_ulPrev[nodeId]) * reg.ulPacketSize * 8.0 / (m_window * 1e6);
+                m_ulPrev[nodeId] = rx;
+                if (g >= 0 && connected)
+                {
+                    ulPerGnb[g] += ulMbps;
+                }
+                ues << ",\"thp_ul_mbps\":" << Num(ulMbps);
+            }
+            auto deg = reg.degraded.find(nodeId);
+            if (deg != reg.degraded.end())
+            {
+                bool on = false;
+                for (const auto& [t0, t1] : deg->second)
+                {
+                    on = on || (now >= t0 && now < t1);
+                }
+                ues << ",\"gt_degraded\":" << (on ? "true" : "false");
+            }
+            ues << "}";
         }
         std::ostringstream o;
         o << "{\"type\":\"kpm\",\"t\":" << Num(now, 3) << ",\"window\":" << Num(m_window, 3) << ",\"cells\":[";
@@ -962,7 +1126,12 @@ class RdlActuation
               << ",\"a3_offset_db\":" << Num(A3OffsetOf(gnb, g), 1)
               << ",\"prb_util\":" << Num(c.availReg > 0 ? c.usedReg / c.availReg : NAN)
               << ",\"n_ues\":" << nUes[g] << ",\"thp_mbps\":" << Num(pg.bytes * 8.0 / (m_window * 1e6))
-              << ",\"delay_ms\":" << Num(pg.packets ? pg.delaySumMs / pg.packets : NAN) << "}";
+              << ",\"delay_ms\":" << Num(pg.packets ? pg.delaySumMs / pg.packets : NAN);
+            if (!RdlWarmup().ulServer.empty())
+            {
+                o << ",\"thp_ul_mbps\":" << Num(ulPerGnb[g]);
+            }
+            o << "}";
         }
         o << "],\"ues\":[" << ues.str() << "],\"control_outcomes\":[";
         for (size_t i = 0; i < m_outcomes.size(); ++i)
@@ -1057,6 +1226,7 @@ class RdlActuation
     // (ACK/Failure no orquestrador), e a cota de PRB em vigor por gNB (estado aplicado para o KPM_t1)
     std::vector<std::string> m_outcomes;
     std::map<uint32_t, double> m_prbQuota;
+    std::map<uint32_t, uint64_t> m_ulPrev; // pacotes de subida já contados por nó de UE (docs/16 §10.24)
     const Time kHandoverSpacing = MilliSeconds(10);
     // Handover pendente por UE (docs/16 §10.20): até o HandoverEndOk/EndError do UE, ou este prazo
     const Time kHandoverPendingTimeout = Seconds(2);

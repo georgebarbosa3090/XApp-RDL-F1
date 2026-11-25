@@ -216,7 +216,10 @@ class HrdlStream:
         actions = [self._XAppAction(xapp_id=e["xapp_id"], node_id=f"gnb_{e['gnb']}", parameter=e["parameter"],
                                     value=e["value"], priority=e["priority"], action_id=e["id"],
                                     timestamp=t_close,
-                                    ue_id=int(e["ue"]) if int(e.get("ue", -1)) >= 0 else None)
+                                    ue_id=int(e["ue"]) if int(e.get("ue", -1)) >= 0 else None,
+                                    # contexto da xApp que propôs (ex.: degradação apontada pelo AD original no
+                                    # handover do TS; docs/20 §5), lido pela observação das famílias da RDL-N2
+                                    context_features={"ad": e["ad"]} if e.get("ad") else None)
                    for e in group]
         before, res_before, rej_before = len(self._dispatched), len(self._resolutions), len(self._rejections)
         guard = getattr(self.app, "guard_events", [])

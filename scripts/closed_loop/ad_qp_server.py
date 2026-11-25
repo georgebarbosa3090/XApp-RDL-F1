@@ -91,6 +91,8 @@ class Store:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", type=Path, required=True)
+    ap.add_argument("--qp-ue", type=Path, default=None,
+                    help="modelo do QP por UE (melhoria sugerida pelo autor; qp_ue.py, docs/20 §6)")
     a = ap.parse_args()
     models = a.models.resolve()
     import configparser
@@ -121,8 +123,15 @@ def main() -> int:
         op = msg.get("op")
         if op == "hello":
             rows = dados.Rows(msg["hello"])
+            qp_ue = None
+            if a.qp_ue is not None:
+                from qp_ue import QpUe
+                qp_ue = QpUe.load(a.qp_ue.resolve())
+                qp_ue.offered = {str(k): float(v) for k, v in (msg["hello"].get("ue_offered_mbps") or {}).items()}
+            last_kpm = None
             out = {"ok": True}
         elif op == "window":
+            last_kpm = msg["kpm"]
             ue_rows, cell_rows = rows.window(msg["kpm"])
             store.add(float(msg["kpm"]["t"]), ue_rows, cell_rows)
             out = {"anomalies": []}
@@ -138,6 +147,12 @@ def main() -> int:
                         if len(df_a) > 0:
                             df_a["time"] = df_a.index
                             out["anomalies"] = json.loads(df_a.loc[:, [store.ue, "time", "Degradation"]].to_json(orient="records"))
+        elif op == "predict_ue":
+            # QP por UE (melhoria sugerida pelo autor): {ue: {célula: [DL, UL]}} em kb/s, na ordem que o TS lê
+            if qp_ue is None or last_kpm is None:
+                out = {"error": "QP por UE sem modelo (--qp-ue) ou sem KPM"}
+            else:
+                out = {"pred": {str(ue): qp_ue.predict(last_kpm, str(ue)) for ue in msg.get("ues", [])}}
         elif op == "predict":
             pred = {}
             for ue in msg.get("ues", []):
