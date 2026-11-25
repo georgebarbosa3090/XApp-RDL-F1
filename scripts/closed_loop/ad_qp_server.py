@@ -91,6 +91,8 @@ class Store:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", type=Path, required=True)
+    ap.add_argument("--ad-derivado", type=Path, default=None,
+                    help="modelo do AD derivado (melhoria sugerida pelo autor; ad_derivado.py, docs/20 §7)")
     ap.add_argument("--qp-ue", type=Path, default=None,
                     help="modelo do QP por UE (melhoria sugerida pelo autor; qp_ue.py, docs/20 §6)")
     a = ap.parse_args()
@@ -124,6 +126,10 @@ def main() -> int:
         if op == "hello":
             rows = dados.Rows(msg["hello"])
             qp_ue = None
+            ad_der = None
+            if a.ad_derivado is not None:
+                from ad_derivado import AdDerivado
+                ad_der = AdDerivado.load(a.ad_derivado.resolve())
             if a.qp_ue is not None:
                 from qp_ue import QpUe
                 qp_ue = QpUe.load(a.qp_ue.resolve())
@@ -135,6 +141,8 @@ def main() -> int:
             ue_rows, cell_rows = rows.window(msg["kpm"])
             store.add(float(msg["kpm"]["t"]), ue_rows, cell_rows)
             out = {"anomalies": []}
+            if ad_der is not None:   # AD derivado: as mesmas linhas, com contexto temporal (formato 30003)
+                out["anomalies_derivado"] = ad_der.window(ue_rows, float(msg["kpm"]["t"]))
             df = store.recent()
             if df is not None and set(md.num).issubset(df.columns):
                 df = df.dropna(axis=0)
