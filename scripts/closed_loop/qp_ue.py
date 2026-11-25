@@ -180,8 +180,9 @@ class QpUe:
 
     def throughput(self, f: List[float], offered: float) -> float:
         b = self.bundle
-        if b.get("version", 1) == 1:
-            return min(max(float(b["model"].predict([f[:2] + f[3:6]])[0]), 0.0), offered)
+        if b.get("version", 1) in (1, 3):
+            idx = b.get("idx", [0, 1, 3, 4, 5])
+            return min(max(float(b["model"].predict([[f[i] for i in idx]])[0]), 0.0), offered)
         base = min(offered, b["scale"] * f[6])
         return min(max(base + float(b["residual_q"].predict([f])[0]), 0.0), offered)
 
@@ -215,7 +216,7 @@ class QpUe:
         return out
 
 
-def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path) -> Dict[str, Any]:
+def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path, version: int = 2) -> Dict[str, Any]:
     import joblib
     import numpy as np
     import sklearn
@@ -236,6 +237,28 @@ def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path) -> Dict[s
     if len(Xtr) < 1000 or len(Xva) < 300:
         raise SystemExit(f"dados insuficientes: treino {len(Xtr)}, validação {len(Xva)}")
     Xtr_a, ytr_a = np.asarray(Xtr), np.asarray(ytr)
+    if version in (1, 3):
+        # versão 1 (linha de base, docs/20 §7): RSRP, RSRQ, carga, UEs e oferta, monotônica;
+        # versão 3: a mesma com o SINR estimado por célula (a variável nova da v2, sem a base física e o quantil)
+        idx = [0, 1, 3, 4, 5] if version == 1 else [0, 1, 2, 3, 4, 5]
+        mono = [1, 1, -1, -1, 1] if version == 1 else [1, 1, 1, -1, -1, 1]
+        m1 = HistGradientBoostingRegressor(monotonic_cst=mono, random_state=SEED)
+        hX1 = [[h["x"][i] for i in idx] for h in Htr]
+        w1 = max(1.0, len(Xtr) / max(1, len(Htr)))
+        m1.fit(np.asarray([[x[i] for i in idx] for x in Xtr] + hX1), np.asarray(list(ytr) + [h["y"] for h in Htr]),
+               sample_weight=np.asarray([1.0] * len(Xtr) + [w1] * len(Htr)))
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / "qp_ue.joblib"
+        joblib.dump({"version": version, "model": m1, "idx": idx}, path)
+        pred1 = np.clip(m1.predict(np.asarray([[x[i] for i in idx] for x in Xva])), 0, np.asarray(Xva)[:, 5])
+        man = {"schema": f"xapp-rdl/qp-ue/v{version}", "features": [FEATURES[i] for i in idx],
+               "monotonic_cst": mono, "runs": [r.name for r in runs], "valid_seeds": list(valid_seeds),
+               "train_samples": len(Xtr), "valid_samples": len(Xva),
+               "handover_samples": {"train": len(Htr), "valid": len(Hva)},
+               "valid_mae_mbps": round(float(mean_absolute_error(yva, pred1)), 4),
+               "model_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+        (out / "manifest.json").write_text(json.dumps(man, indent=2, ensure_ascii=False), encoding="utf-8")
+        return man
     # escala física: amostras não saturadas (vazão abaixo de 95 % da oferta) da servidora
     uns = ytr_a < 0.95 * Xtr_a[:, 5]
     p = Xtr_a[uns, 6]
@@ -264,6 +287,14 @@ def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path) -> Dict[s
                                                                       np.asarray(lost_tr, dtype=int))
     elif Htr:
         loss_model = float(np.mean(lost_tr))
+    # o modelo de perda só entra se prever na validação (AUC ≥ 0,6); em 2026-11-25 deu 0,17 (pior que o acaso) com
+    # aq_adqp + cl_s9s15: nesses dados a perda no handover não é explicada pelo rádio do destino
+    loss_auc = None
+    lost_va = [int(h["lost"]) for h in Hva]
+    if loss_model is not None and not isinstance(loss_model, float) and Hva and 0 < sum(lost_va) < len(lost_va):
+        loss_auc = float(roc_auc_score(lost_va, loss_model.predict_proba(np.asarray([h["loss_x"] for h in Hva]))[:, 1]))
+        if loss_auc < 0.6:
+            loss_model = None
     bundle = {"version": 2, "scale": scale, "residual_q": model_q, "residual_mean": model_m, "loss": loss_model,
               "features": list(FEATURES), "quantile": QUANTILE}
     out.mkdir(parents=True, exist_ok=True)
@@ -279,9 +310,8 @@ def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path) -> Dict[s
     if Hva:
         hpred = [q.throughput(h["x"], h["x"][5]) for h in Hva]
         met["valid_handover_mae_mbps_q25"] = round(float(mean_absolute_error([h["y"] for h in Hva], hpred)), 4)
-        lost_va = [int(h["lost"]) for h in Hva]
-        if loss_model is not None and not isinstance(loss_model, float) and 0 < sum(lost_va) < len(lost_va):
-            met["valid_loss_auc"] = round(float(roc_auc_score(lost_va, [q.p_loss(h["x"], h["x_src"]) for h in Hva])), 4)
+    met["valid_loss_auc"] = None if loss_auc is None else round(loss_auc, 4)
+    met["loss_model_used"] = loss_model is not None
     sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()  # noqa: E731
     man = {"schema": "xapp-rdl/qp-ue/v2", "melhoria": "sugerida pelo autor; não é o QP original",
            "features": list(FEATURES), "monotonic_cst": MONOTONIC, "quantile": QUANTILE, "scale": round(scale, 5),
@@ -304,8 +334,9 @@ def main(argv=None) -> int:
     t.add_argument("--runs", nargs="+", required=True)
     t.add_argument("--valid-seeds", nargs="+", required=True)
     t.add_argument("--out", type=Path, required=True)
+    t.add_argument("--versao", type=int, default=2, choices=[1, 2, 3], help="1: linha de base; 3: v1 + SINR estimado")
     a = ap.parse_args(argv)
-    man = train([Path(r) for r in a.runs], a.valid_seeds, a.out)
+    man = train([Path(r) for r in a.runs], a.valid_seeds, a.out, a.versao)
     print(json.dumps({k: v for k, v in man.items() if k.startswith(("valid_", "train_", "handover", "scale"))},
                      ensure_ascii=False))
     return 0
