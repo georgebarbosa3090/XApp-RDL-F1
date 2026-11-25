@@ -63,7 +63,11 @@ def evaluate(models, runs):
                "spearman_ganho": round(float(spearmanr(gain_pred, gain_real).correlation), 4) if len(gain_pred) > 2 else None,
                "auc_perda": round(float(roc_auc_score(lost, p_loss)), 4) if 0 < sum(lost) < len(lost) and len(set(p_loss)) > 1 else None}
         for g, hs in groups.items():
+            sat = [min(1.0, h["y"] / h["x"][5]) for h in hs if h["x"][5] > 0]
+            dsat = [(h["y"] - h["y_before"]) / h["x"][5] for h in hs if h["y_before"] is not None and h["x"][5] > 0]
             res[g] = {"n": len(hs), "perda": round(sum(h["lost"] for h in hs) / len(hs), 4) if hs else None,
+                      "satisfacao_depois_mediana": round(st.median(sat), 4) if sat else None,
+                      "ganho_satisfacao_medio": round(st.mean(dsat), 4) if dsat else None,
                       "vazao_depois_mediana": round(st.median([h["y"] for h in hs]), 4) if hs else None,
                       "ganho_mediano": round(st.median([h["y"] - h["y_before"] for h in hs if h["y_before"] is not None]), 4)
                       if any(h["y_before"] is not None for h in hs) else None}
