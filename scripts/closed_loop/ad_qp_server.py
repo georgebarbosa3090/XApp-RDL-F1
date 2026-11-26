@@ -160,7 +160,11 @@ def main() -> int:
             if qp_ue is None or last_kpm is None:
                 out = {"error": "QP por UE sem modelo (--qp-ue) ou sem KPM"}
             else:
-                out = {"pred": {str(ue): qp_ue.predict(last_kpm, str(ue)) for ue in msg.get("ues", [])}}
+                # "conservador" (alternativa 1): limite inferior conformal nas vizinhas; "detalhe" vai à proposta de
+                # handover como contexto da RDL-N2 (alternativa 2)
+                cons = bool(msg.get("conservador"))
+                out = {"pred": {str(ue): qp_ue.predict(last_kpm, str(ue), conservative=cons) for ue in msg.get("ues", [])},
+                       "detalhe": {str(ue): qp_ue.detail(last_kpm, str(ue)) for ue in msg.get("ues", [])}}
         elif op == "predict":
             pred = {}
             for ue in msg.get("ues", []):

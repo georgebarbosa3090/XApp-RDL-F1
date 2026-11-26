@@ -49,6 +49,8 @@ for sc in $SCENARIOS; do
     extra=(--no-build)
     # aquecimento do AD/QP (docs/16 §10.24): subida e degradações controladas no ns-3
     [ "${RDL_AQUECIMENTO:-0}" = 1 ] && extra+=(--aquecimento)
+    # argumentos de driver desta rodada (execução pareada do QP), ex.: RDL_ARG_XAPP="traffic_steering.qp_margem=conformal"
+    for xa in ${RDL_ARG_XAPP:-}; do extra+=(--arg-xapp "$xa"); done
     say "INÍCIO $rid"
     python scripts/closed_loop/orchestrator.py --scenario "$sc" --baseline "$bl" --seed "$SEED" --xapps completo \
       --run-id "$rid" "${extra[@]}" 2>&1 | grep --line-buffered -E 'RDL-ACT|RDL-CTL|fim:|Traceback|Error' | grep --line-buffered -v Prometheus

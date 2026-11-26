@@ -155,3 +155,28 @@ Isso indica alguém agindo por fora da RDL, como a xApp maliciosa (Rogue) dos ce
 **Descrição:** cada handover do TS nas 105 execuções, classificado pela previsão do QP por UE no instante da decisão. Uma primeira versão, só com as amostras da servidora e sem restrições, extrapolava para RSRP muito baixo e pediria justamente os piores handovers (37 % de perda, destino 29 dB abaixo); por isso entraram as restrições monotônicas e as amostras de handover.
 
 **Limites.** A avaliação é por observação: o que teria acontecido com os handovers segurados não foi medido, e a satisfação deles também subiu na mediana (de 0,80 para 1,00). A prova é a comparação pareada em malha fechada (TS com `qp_mode: original` × `ue`). Há só 98 handovers no aquecimento; o próximo aquecimento (S9, S11, S13 e S15 incluídos) aumenta essa base.
+
+## 7. Previsão com margem e previsão na RDL-N2 (2026-11-26)
+
+Melhorias sugeridas pelo autor, das alternativas do relatório "TS, AD e QP". O TS e o AD continuam os originais.
+
+**Alternativa 1: limite inferior conformal.** `qp_ue.py calibrar` mede, em execuções fora do treino, o resíduo normalizado pela oferta, r = (vazão medida − prevista) / oferta, do UE na célula de destino no segundo depois de cada handover aplicado. Com menos de 50 handovers, usa o UE na servidora. O limite inferior é previsão + q · oferta, com q o quantil conformal de nível α (split conformal unilateral: o k-ésimo menor resíduo, k = ⌊α (n + 1)⌋). Sob troca de exemplos, a vazão fica acima do limite em pelo menos 1 − α dos casos. No modo `qp_margem: conformal` do driver do TS (exige `qp_mode: ue` e modelo calibrado), o adaptador entrega ao TS, nas vizinhas, o limite inferior; na servidora, a previsão pontual. O TS original segue comparando vizinha contra servidora + 5 % (A1 20008) e só pede o handover quando até o limite de baixo da vizinha supera a servidora. A calibração fica no manifesto do modelo (`conformal`) e na proveniência do log.
+
+**Teste com dados gravados** (v1 e v3 da comparação justa do §6; calibração nos handovers do `cl_s9s15` da semente 16914, n = 219; avaliação nos 312 handovers do TS da semente 16915, nenhum com perda):
+
+| Modelo e α | q (fração da oferta) | Cobertura no destino (16915) | Pediria sem margem | Pediria com margem | Barrados pela margem |
+| :-- | --: | --: | :-- | :-- | :-- |
+| v1, α = 0,1 | −0,145 | 85,6 % | 50 (+0,32) | 0 | 50 (+0,32) |
+| v1, α = 0,2 | −0,115 | 76,0 % | 50 (+0,32) | 20 (+0,63) | 30 (+0,12) |
+| v3, α = 0,1 | −0,145 | 90,4 % | 27 (+0,18) | 0 | 27 (+0,18) |
+| v3, α = 0,2 | −0,115 | 80,8 % | 27 (+0,18) | 6 (+0,40) | 21 (+0,12) |
+
+**Descrição:** cada linha é um modelo calibrado; entre parênteses, o ganho médio de satisfação do UE (vazão no segundo depois do handover menos a do segundo antes, sobre a oferta). Os handovers que o TS pediria mesmo com a margem são os de maior ganho; os barrados ganham menos que a média dos segurados (+0,15 na v1). Fonte: `avaliar_qp_conformal.py` sobre os modelos de `qp_ue.py calibrar`.
+
+**Limites.** Com α = 0,2, os 20 handovers que passam na v1 são todos do S15, de UEs com RSRP perto de −180 dBm na origem (praticamente sem sinal): a margem quase desliga o TS nos outros cenários. A cobertura da v1 na semente seguinte (76 %) ficou abaixo dos 80 % prometidos: a garantia vale sob troca de exemplos, e as sementes diferem. Sem perdas de conexão nos dados, o efeito sobre a perda não foi medido. A decisão sai da execução pareada em malha fechada.
+
+**Alternativa 2: a previsão do QP vai à RDL-N2.** Cada proposta de handover do TS leva o campo `qp` (`qp_ue.qp_context`): vazão prevista na origem e no destino, limite inferior no destino (se houver) e oferta do UE, em Mb/s, para qualquer `qp_mode`. Ele entra no `context_features` da ação (`run_conflict_experiment.py`), como a marca do AD, e a Fase 2 o põe na observação das famílias (`qp_flags`: presente, ganho previsto, ganho pelo limite inferior e incerteza, em fração da oferta). Para execuções gravadas antes do campo, `qp_ue.py anotar` recalcula a previsão com o mesmo KPM da janela da proposta, e `extrair_transicoes.py --anotacoes-qp` (Fase 2) a junta às propostas sem `qp`. Na semente 16915 do `cl_s9s15`, as 502 propostas de handover do TS receberam a previsão, e os 52 conflitos da família D (handover × potência) passaram a tê-la na observação. Políticas treinadas antes continuam com a observação antiga (`OBS_DIM_SEM_QP`).
+
+**Execução pareada.** `orchestrator.py --arg-xapp PAPEL.CHAVE=VALOR` (ou `RDL_ARG_XAPP` no `run_closed_loop_pilot.sh`) sobrepõe argumentos do driver nesta execução e fica no cabeçalho do log (`xapp_args_override`). Braços previstos: `traffic_steering.qp_mode=original`, `qp_mode=ue` com a v1 e com a v3, e `qp_margem=conformal`.
+
+**Próximos passos** (relatório "TS, AD e QP"): depois da rodada `aq_ex`, um modelo de efeito único do handover para o QP do TS e para o simulador da RDL-N2, treinado com correção causal pelas propensões do `N12X` (alternativas 3 e 4); no laço lento, o rApp de governança calibra o limiar da A1 20008 pelos resultados medidos (alternativa 5).
