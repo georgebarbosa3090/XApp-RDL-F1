@@ -217,9 +217,10 @@ class HrdlStream:
                                     value=e["value"], priority=e["priority"], action_id=e["id"],
                                     timestamp=t_close,
                                     ue_id=int(e["ue"]) if int(e.get("ue", -1)) >= 0 else None,
-                                    # contexto da xApp que propôs (ex.: degradação apontada pelo AD original no
-                                    # handover do TS; docs/20 §5), lido pela observação das famílias da RDL-N2
-                                    context_features={"ad": e["ad"]} if e.get("ad") else None)
+                                    # contexto da xApp que propôs (degradação apontada pelo AD no handover do TS,
+                                    # docs/20 §5; previsão do QP que o TS usou, relatório "TS, AD e QP",
+                                    # alternativa 2), lido pela observação das famílias da RDL-N2
+                                    context_features={k: e[k] for k in ("ad", "qp") if e.get(k)} or None)
                    for e in group]
         before, res_before, rej_before = len(self._dispatched), len(self._resolutions), len(self._rejections)
         guard = getattr(self.app, "guard_events", [])

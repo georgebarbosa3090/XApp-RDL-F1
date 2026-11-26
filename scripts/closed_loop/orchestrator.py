@@ -34,7 +34,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
 for p in (ROOT, ROOT / "scripts" / "certification"):
@@ -171,8 +171,25 @@ class Ns3Link:
 SHIM_BUILD = os.environ.get("RDL_SHIM_BUILD", os.path.expanduser("~/xapps-originais/shim-build"))
 
 
+def parse_xapp_args(items: List[str]) -> Dict[str, Dict[str, Any]]:
+    """``--arg-xapp PAPEL.CHAVE=VALOR`` (execução pareada do QP: ``traffic_steering.qp_mode=original``): sobrepõe
+    argumentos do driver do closed_loop.json nesta execução. O valor é lido como JSON e, se não for, como texto."""
+    out: Dict[str, Dict[str, Any]] = {}
+    for it in items:
+        key, sep, val = it.partition("=")
+        role, dot, name = key.partition(".")
+        if not sep or not dot or not role or not name:
+            raise SystemExit(f"--arg-xapp {it!r}: use PAPEL.CHAVE=VALOR")
+        try:
+            v: Any = json.loads(val)
+        except ValueError:
+            v = val
+        out.setdefault(role, {})[name] = v
+    return out
+
+
 def build_drivers(kind: str, spec: Dict[str, Any], window: float, run_id: str,
-                  derivado: tuple = ()) -> List[XAppDriver]:
+                  derivado: tuple = (), xapp_args: Optional[Dict[str, Dict[str, Any]]] = None) -> List[XAppDriver]:
     if kind == "replay":
         return [ReplayDriver(rce.expand_proposals(spec), window)]
     if kind == "es-orange":
@@ -182,7 +199,7 @@ def build_drivers(kind: str, spec: Dict[str, Any], window: float, run_id: str,
         return [FlexricXAppDriver("es-orange", "energy_saving", os.path.join(SHIM_BUILD, "xapp_es_with_cell_util_rdl"),
                                   "es", priority=60, workdir=work)]
     if kind == "completo":
-        return build_full_drivers(spec, run_id, derivado)
+        return build_full_drivers(spec, run_id, derivado, xapp_args)
     raise SystemExit(f"--xapps {kind}: desconhecido (replay | es-orange | completo)")
 
 
@@ -339,7 +356,8 @@ def ue_offered_mbps(spec: Dict[str, Any], default_packet_bytes: int = 1024) -> D
     return out
 
 
-def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple = ()) -> List[XAppDriver]:
+def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple = (),
+                       xapp_args: Optional[Dict[str, Dict[str, Any]]] = None) -> List[XAppDriver]:
     """Todas as xApps do cenário em malha fechada, pelo papel no catálogo e pelo closed_loop.json.
 
     ``derivado``: papéis que rodam com a derivada em Python no lugar do original (controle pareado, docs/16 §7).
@@ -373,6 +391,7 @@ def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple =
             cls = getattr(importlib.import_module(rc["driver"]), rc["class"])
             work = os.path.join(tempfile.gettempdir(), f"rdl_xapp_{role}_{run_id or os.getpid()}")
             kw = dict(rc.get("args", {}))
+            kw.update((xapp_args or {}).get(role, {}))
             if kw.get("anomaly_mode") == "oferta":
                 kw["ue_offered_mbps"] = ue_offered_mbps(spec)
             drivers.append(cls(workdir=work, **kw))
@@ -470,7 +489,8 @@ def run(args) -> int:
         os.environ["CARDL_EXPLORE"] = str(EXPLORE_EPSILON)
         os.environ["CARDL_EXPLORE_SEED"] = str(args.seed)
     baseline = WindowBaseline(args.baseline)
-    drivers = build_drivers(args.xapps, spec, window, run_id, tuple(args.derivado))
+    xapp_args = parse_xapp_args(args.arg_xapp)
+    drivers = build_drivers(args.xapps, spec, window, run_id, tuple(args.derivado), xapp_args)
     rapp = None
     if args.xapps == "completo":
         cfg = json.loads(CLOSED_LOOP_CFG.read_text(encoding="utf-8"))
@@ -504,6 +524,7 @@ def run(args) -> int:
                                  "window_s": window, "hello": hello, "rdl_n2": baseline.n2_info,
                                  "driver_provenance": {d.name: d.provenance for d in drivers
                                                        if getattr(d, "provenance", None)},
+                                 "xapp_args_override": xapp_args or None,
                                  "governanca": rapp.governance_enabled if rapp is not None else None},
                                 ensure_ascii=False) + "\n")
         if use_chain:                             # ciclo NORI S8 (docs/16 §10.1): setup e subscrições
@@ -595,6 +616,8 @@ def main(argv=None) -> int:
                     help="ciclo NORI S8 (docs/16 §10.1): auto = ligado com --xapps completo")
     ap.add_argument("--derivado", action="append", default=[], metavar="PAPEL",
                     help="papel que roda com a derivada em Python (controle pareado), ex.: traffic_steering")
+    ap.add_argument("--arg-xapp", action="append", default=[], metavar="PAPEL.CHAVE=VALOR",
+                    help="sobrepõe um argumento do driver do closed_loop.json, ex.: traffic_steering.qp_margem=conformal")
     args = ap.parse_args(argv)
     if os.name == "nt":
         raise SystemExit("rode no Ubuntu do WSL: o ns-3 e o socket Unix ficam no Linux")

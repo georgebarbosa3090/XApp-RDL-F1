@@ -28,7 +28,13 @@ conexão no handover:
 A saída tem o formato do QP original (``{ue: {célula: [DL, UL]}}``, em kb/s), na ordem que o TS lê; o UL fica 0. O
 TS e o AD continuam os originais. Roda no venv dos originais (Python 3.11, scikit-learn 1.3.2).
 
+**Margem e contexto (2026-11-26; docs/20 §7).** ``calibrar``: limite inferior conformal, entregue ao TS nas vizinhas
+com ``qp_margem: conformal`` (alternativa 1). ``qp_context`` e ``anotar``: a previsão que o TS usou vai à proposta de
+handover e à observação da RDL-N2 (alternativa 2).
+
 Uso: ``python qp_ue.py treinar --runs <aquecimento...> --valid-seeds 16805 16825 --out experiments/training/qp_ue``
+``python qp_ue.py calibrar --modelo <pasta> --runs <fora do treino...> --alpha 0.2 --out <pasta nova>``
+``python qp_ue.py anotar --modelo <pasta> --runs <execuções...> --out anotacoes_qp.jsonl``
 """
 import argparse
 import hashlib
@@ -194,8 +200,16 @@ class QpUe:
             return m
         return float(m.predict_proba([[f[2], f[0] - f_src[0]]])[0][1])
 
-    def predict(self, kpm: Dict[str, Any], ue_id: str) -> Dict[str, List[int]]:
-        """``{célula: [DL, UL]}`` em kb/s, servidora primeiro (o TS assume que a primeira é a servidora)."""
+    def lower(self, thp: float, offered: float) -> Optional[float]:
+        """Limite inferior conformal da vazão (Mb/s), se o modelo foi calibrado (``calibrate``); senão ``None``."""
+        c = self.bundle.get("conformal")
+        if not c:
+            return None
+        return min(max(thp + float(c["q"]) * offered, 0.0), offered)
+
+    def detail(self, kpm: Dict[str, Any], ue_id: str) -> Dict[str, Any]:
+        """Previsão do UE em cada célula, em Mb/s: ``{"servidora", "oferta_mbps", "cells": {célula: {"mbps",
+        "low_mbps"}}}``; ``low_mbps`` é o limite inferior conformal (``None`` sem calibração)."""
         ue = next((u for u in kpm.get("ues", []) if str(u.get("ue")) == str(ue_id) and u.get("connected")), None)
         if ue is None or str(ue_id) not in self.offered:
             return {}
@@ -204,7 +218,7 @@ class QpUe:
         offered = self.offered[str(ue_id)]
         sinr = sinr_estimates(ue)
         fs = features(ue, cells[serv], offered, sinr) if serv in cells else None
-        out: Dict[str, List[int]] = {}
+        out: Dict[str, Dict[str, Optional[float]]] = {}
         for cid in [serv] + sorted(c for c in cells if c != serv):
             f = features(ue, cells[cid], offered, sinr)
             if f is None:
@@ -212,8 +226,135 @@ class QpUe:
             thp = self.throughput(f, offered)
             if cid != serv and fs is not None:
                 thp *= 1.0 - self.p_loss(f, fs)
-            out[str(cid)] = [int(round(thp * 1000.0)), 0]
+            out[str(cid)] = {"mbps": thp, "low_mbps": self.lower(thp, offered)}
+        return {"servidora": str(serv), "oferta_mbps": offered, "cells": out}
+
+    def predict(self, kpm: Dict[str, Any], ue_id: str, conservative: bool = False) -> Dict[str, List[int]]:
+        """``{célula: [DL, UL]}`` em kb/s, servidora primeiro (o TS assume que a primeira é a servidora).
+
+        ``conservative`` (alternativa 1 do relatório "TS, AD e QP"; melhoria sugerida pelo autor): nas vizinhas vai o
+        limite inferior conformal, na servidora a previsão pontual. O TS original continua comparando vizinha contra
+        servidora + 5 % (A1 20008), então só pede o handover quando até o limite de baixo da vizinha supera a
+        servidora."""
+        d = self.detail(kpm, ue_id)
+        out: Dict[str, List[int]] = {}
+        for cid, v in (d.get("cells") or {}).items():
+            thp = v["mbps"]
+            if conservative and cid != d["servidora"] and v["low_mbps"] is not None:
+                thp = v["low_mbps"]
+            out[cid] = [int(round(thp * 1000.0)), 0]
         return out
+
+
+def qp_context(cells_kbps: Dict[str, Sequence[float]], src: str, dst: str, offered: Optional[float],
+               low_kbps: Optional[Dict[str, Optional[float]]] = None, fonte: str = "") -> Optional[Dict[str, Any]]:
+    """Previsão do QP que o TS usou num handover, para a observação da RDL-N2 (alternativa 2 do relatório "TS, AD e
+    QP"; melhoria sugerida pelo autor): vazão prevista na origem e no destino, limite inferior no destino (se houver)
+    e oferta do UE, em Mb/s. Vale para qualquer ``qp_mode`` (no original e no emulado, a previsão é da célula)."""
+    src, dst = str(src), str(dst)
+    if src not in cells_kbps or dst not in cells_kbps:
+        return None
+    low = (low_kbps or {}).get(dst)
+    return {"fonte": fonte, "srv_mbps": round(float(cells_kbps[src][0]) / 1000.0, 4),
+            "dst_mbps": round(float(cells_kbps[dst][0]) / 1000.0, 4),
+            "dst_low_mbps": None if low is None else round(float(low) / 1000.0, 4),
+            "oferta_mbps": None if offered is None else float(offered)}
+
+
+def _conformal_q(residuals: Sequence[float], alpha: float) -> Optional[float]:
+    """Quantil inferior conformal (split conformal, unilateral): o k-ésimo menor resíduo, k = ⌊α (n + 1)⌋."""
+    r = sorted(residuals)
+    k = int(math.floor(alpha * (len(r) + 1)))
+    return None if k < 1 else float(r[k - 1])
+
+
+def calibrate(model_dir: Path, runs: Sequence[Path], out: Path, alpha: float = 0.2, min_ho: int = 50) -> Dict[str, Any]:
+    """Calibração conformal do QP por UE (alternativa 1 do relatório "TS, AD e QP"; melhoria sugerida pelo autor).
+
+    Resíduo normalizado pela oferta, r = (vazão medida − prevista) / oferta, nas execuções de calibração, que não
+    podem estar no treino do modelo. Grupo preferido: o UE na célula de destino, no segundo depois de cada handover
+    aplicado (``handover_samples``), que é o caso em que o TS usa a vizinha; com menos de ``min_ho`` handovers, o UE
+    na servidora (``samples``). Limite inferior = previsão + q · oferta, com q o quantil conformal de nível α: sob
+    troca de exemplos (exchangeability), a vazão fica acima do limite em pelo menos 1 − α dos casos do grupo."""
+    import joblib
+    import shutil
+    if out.resolve() == model_dir.resolve():
+        raise SystemExit("a saída da calibração tem de ser outra pasta (o modelo base fica intacto)")
+    man = json.loads((model_dir / "manifest.json").read_text(encoding="utf-8"))
+    overlap = sorted(set(man.get("runs", [])) & {r.name for r in runs})
+    valid_seeds = man.get("valid_seeds") or []
+    overlap = [r for r in overlap if not any(r.endswith(f"seed{s}") for s in valid_seeds)]
+    if overlap:
+        raise SystemExit(f"execuções de calibração usadas no treino do modelo: {overlap}")
+    bundle = joblib.load(model_dir / "qp_ue.joblib")
+    q = QpUe(bundle)
+    r_ho, r_srv = [], []
+    for run in runs:
+        hello, windows = read_run(run)
+        for h in handover_samples(hello, windows):
+            off = h["x"][5]
+            if off > 0:
+                r_ho.append((h["y"] - q.throughput(h["x"], off)) / off)
+        X, y = samples(hello, windows)
+        for f, v in zip(X, y):
+            if f[5] > 0:
+                r_srv.append((v - q.throughput(f, f[5])) / f[5])
+    group, res = ("destino_handover", r_ho) if len(r_ho) >= min_ho else ("servidora", r_srv)
+    qv = _conformal_q(res, alpha)
+    if qv is None:
+        raise SystemExit(f"resíduos insuficientes para α = {alpha}: {len(res)} no grupo {group}")
+    new = dict(q.bundle)
+    new["conformal"] = {"alpha": alpha, "q": qv, "grupo": group, "n": len(res)}
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / "qp_ue.joblib"
+    joblib.dump(new, path)
+    cover_srv = sum(1 for r in r_srv if r >= qv) / len(r_srv) if r_srv else None
+    cover_ho = sum(1 for r in r_ho if r >= qv) / len(r_ho) if r_ho else None
+    sha = lambda f: hashlib.sha256(Path(f).read_bytes()).hexdigest()  # noqa: E731
+    man_out = dict(man)
+    man_out.update({"base_model_sha256": man.get("model_sha256"), "model_sha256": sha(path),
+                    "conformal": {"melhoria": "sugerida pelo autor (relatório TS, AD e QP, alternativa 1)",
+                                  "alpha": alpha, "q_normalizado": round(qv, 5), "grupo": group, "n": len(res),
+                                  "n_destino_handover": len(r_ho), "n_servidora": len(r_srv),
+                                  "cobertura_destino_handover": None if cover_ho is None else round(cover_ho, 4),
+                                  "cobertura_servidora": None if cover_srv is None else round(cover_srv, 4),
+                                  "runs": [r.name for r in runs],
+                                  "run_manifest_sha256": {r.name: sha(r / "execution_manifest.json") for r in runs}}})
+    shutil.copy2(model_dir / "manifest.json", out / "manifest_base.json")
+    (out / "manifest.json").write_text(json.dumps(man_out, indent=2, ensure_ascii=False), encoding="utf-8")
+    return man_out["conformal"]
+
+
+def annotate(model_dir: Path, runs: Sequence[Path], out: Path) -> Dict[str, Any]:
+    """Recalcula, para execuções já gravadas, a previsão do QP por UE de cada handover proposto pelo TS (mesmo KPM da
+    janela da proposta) e grava ``{run_id, id, qp}`` por linha: a observação da RDL-N2 em dados anteriores à marca
+    ``qp`` nas propostas (alternativa 2; ``extrair_transicoes.py --anotacoes-qp`` da Fase 2)."""
+    import joblib
+    q = QpUe(joblib.load(model_dir / "qp_ue.joblib"))
+    sha = hashlib.sha256((model_dir / "qp_ue.joblib").read_bytes()).hexdigest()
+    n = 0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as fo:
+        for run in runs:
+            hello, windows = read_run(run)
+            q.offered = {str(k): float(v) for k, v in (hello.get("ue_offered_mbps") or {}).items()}
+            cell_of_gnb = {int(g["gnb"]): str(g["cell_id"]) for g in hello.get("gnbs", [])}
+            for w in windows:
+                for p in w.get("proposals") or []:
+                    if p.get("parameter") != "HANDOVER" or int(p.get("ue", -1)) < 0:
+                        continue
+                    d = q.detail(w["kpm"], str(p["ue"]))
+                    if not d:
+                        continue
+                    src, dst = cell_of_gnb.get(int(p["gnb"])), cell_of_gnb.get(int(round(float(p["value"]))))
+                    cells = {c: [v["mbps"] * 1000.0, 0] for c, v in d["cells"].items()}
+                    lows = {c: (None if v["low_mbps"] is None else v["low_mbps"] * 1000.0) for c, v in d["cells"].items()}
+                    ctx = qp_context(cells, src, dst, d["oferta_mbps"], lows, fonte="ue")
+                    if ctx is None:
+                        continue
+                    fo.write(json.dumps({"run_id": run.name, "id": p["id"], "qp": ctx}, ensure_ascii=False) + "\n")
+                    n += 1
+    return {"anotacoes": n, "model_sha256": sha, "saida": out.name}
 
 
 def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path, version: int = 2) -> Dict[str, Any]:
@@ -335,7 +476,22 @@ def main(argv=None) -> int:
     t.add_argument("--valid-seeds", nargs="+", required=True)
     t.add_argument("--out", type=Path, required=True)
     t.add_argument("--versao", type=int, default=2, choices=[1, 2, 3], help="1: linha de base; 3: v1 + SINR estimado")
+    c = sub.add_parser("calibrar", help="limite inferior conformal (alternativa 1)")
+    c.add_argument("--modelo", type=Path, required=True, help="pasta do modelo treinado (qp_ue.joblib, manifest.json)")
+    c.add_argument("--runs", nargs="+", required=True, help="execuções fora do treino do modelo")
+    c.add_argument("--alpha", type=float, default=0.2)
+    c.add_argument("--out", type=Path, required=True)
+    n = sub.add_parser("anotar", help="previsão do QP nos handovers do TS de execuções gravadas (alternativa 2)")
+    n.add_argument("--modelo", type=Path, required=True)
+    n.add_argument("--runs", nargs="+", required=True)
+    n.add_argument("--out", type=Path, required=True, help="arquivo .jsonl")
     a = ap.parse_args(argv)
+    if a.cmd == "calibrar":
+        print(json.dumps(calibrate(a.modelo, [Path(r) for r in a.runs], a.out, a.alpha), ensure_ascii=False))
+        return 0
+    if a.cmd == "anotar":
+        print(json.dumps(annotate(a.modelo, [Path(r) for r in a.runs], a.out), ensure_ascii=False))
+        return 0
     man = train([Path(r) for r in a.runs], a.valid_seeds, a.out, a.versao)
     print(json.dumps({k: v for k, v in man.items() if k.startswith(("valid_", "train_", "handover", "scale"))},
                      ensure_ascii=False))

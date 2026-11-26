@@ -192,3 +192,50 @@ def test_ts_driver_accepts_ad_derivado_mode(tmp_path):
     d = TsOriginalDriver(workdir=str(tmp_path), anomaly_mode="ad_derivado", qp_mode="ue",
                          ad_derivado_model=str(tmp_path / "d"))
     assert d.anomaly_mode == "ad_derivado" and d.ad_derivado_model == tmp_path / "d"
+
+
+def test_qp_ue_conservative_uses_conformal_lower_bound_only_on_neighbors():
+    """Alternativa 1 do relatório "TS, AD e QP": limite inferior conformal nas vizinhas, previsão na servidora."""
+    from scripts.closed_loop.qp_ue import QpUe, _conformal_q
+
+    class Const:
+        def predict(self, X):
+            return [3.0 for _ in X]
+
+    assert _conformal_q([-0.5, -0.1, 0.0, 0.2], 0.2) == -0.5        # k = ⌊0,2 × 5⌋ = 1
+    assert _conformal_q([0.0, 0.1], 0.2) is None                    # poucos resíduos para α = 0,2
+    kpm = _kpm(1.0, thp0=1.0)
+    plain = QpUe({"version": 1, "model": Const(), "idx": [0, 1, 3, 4, 5]}, {"0": 4.0})
+    cal = QpUe({"version": 1, "model": Const(), "idx": [0, 1, 3, 4, 5], "conformal": {"q": -0.25}}, {"0": 4.0})
+    assert plain.predict(kpm, "0", conservative=True) == plain.predict(kpm, "0")   # sem calibração: igual
+    assert cal.predict(kpm, "0") == {"1": [3000, 0], "2": [3000, 0]}
+    assert cal.predict(kpm, "0", conservative=True) == {"1": [3000, 0], "2": [2000, 0]}   # 3 − 0,25 × 4
+    d = cal.detail(kpm, "0")
+    assert d["servidora"] == "1" and d["cells"]["2"] == {"mbps": 3.0, "low_mbps": 2.0}
+
+
+def test_qp_context_for_the_n2_observation():
+    """Alternativa 2: previsão que o TS usou, em Mb/s, para a proposta de handover."""
+    from scripts.closed_loop.qp_ue import qp_context
+    ctx = qp_context({"1": [2000, 0], "2": [4000, 0]}, "1", "2", 5.0, {"1": None, "2": 1000.0}, fonte="ue+conformal")
+    assert ctx == {"fonte": "ue+conformal", "srv_mbps": 2.0, "dst_mbps": 4.0, "dst_low_mbps": 1.0, "oferta_mbps": 5.0}
+    assert qp_context({"1": [2000, 0]}, "1", "2", 5.0) is None
+
+
+def test_ts_driver_qp_margin_requires_qp_ue(tmp_path):
+    import pytest
+    from scripts.closed_loop.ts_driver import TsOriginalDriver
+    d = TsOriginalDriver(workdir=str(tmp_path), qp_mode="ue", qp_margem="conformal")
+    assert d.qp_margem == "conformal"
+    with pytest.raises(ValueError):
+        TsOriginalDriver(workdir=str(tmp_path), qp_mode="original", qp_margem="conformal")
+    with pytest.raises(ValueError):
+        TsOriginalDriver(workdir=str(tmp_path), qp_mode="ue", qp_margem="x")
+
+
+def test_orchestrator_xapp_argument_override():
+    from scripts.closed_loop.orchestrator import parse_xapp_args
+    assert parse_xapp_args(["traffic_steering.qp_mode=original", "traffic_steering.threshold_pct=5",
+                            "traffic_steering.qp_ue_model=experiments/training/qp_ue_v3"]) == {
+        "traffic_steering": {"qp_mode": "original", "threshold_pct": 5,
+                             "qp_ue_model": "experiments/training/qp_ue_v3"}}
