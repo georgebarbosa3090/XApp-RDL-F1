@@ -31,7 +31,7 @@
 | 19 | [Plano de fatiamento: P1 e P4](19_plano_fatiamento_p1_p4.md) | Testbed sem slicing: fatia no núcleo com o GT IQoS (P1) e fatiamento na pilha aberta, trilhas srsRAN/OCUDU e OAI/FlexRIC (P4); portões, riscos e perguntas em aberto |
 | 20 | [Detecção de anomalias](20_deteccao_de_anomalias.md) | AD original (Isolation Forest) e como ele alimenta o Traffic Steering e o QP; AD emulado por regra; conflito implícito na governança da RDL |
 | 21 | [RIC real em todas as simulações](21_ric_real_em_todas_simulacoes.md) | Regra de 27/11: E2Term, RMR, xApps em pods e A1 real em toda simulação; plataforma no Release J; adaptador A1 oficial; cenários multicelulares no NORI com um nó E2 por gNB no lugar do orquestrador |
-| 22 | [Implantação em servidor](22_implantacao_em_servidor.md) | Bancada completa (RIC J, Non-RT RIC, RDL F1+F2, xApps, TS, rApps, observabilidade, grafo e NORI) numa estação Linux maior: requisitos, preparação, `implantar_servidor.sh` e o que levar da estação atual |
+| 22 | [Implantação em servidor](22_implantacao_em_servidor.md) | Bancada completa (RIC J, Non-RT RIC, RDL F1+F2, xApps, TS, rApps, observabilidade, grafo e NORI) numa estação Linux maior: requisitos, preparação, `implantar_servidor.sh` e o que levar da estação atual; comandos prontos em [22 (comandos)](22_comandos_no_servidor.md) |
 | — | [Pré-registros](preregistros/README.md) | Desenhos v2–v7 da fase 4, campanha do G5 e conflitos entre células (08), cada um com o resultado registrado depois |
 
 ## Glossário curto
