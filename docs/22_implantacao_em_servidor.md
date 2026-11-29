@@ -101,7 +101,7 @@ O TS original (`ric-app-ts` `beb44e0`) roda num pod com um pacote montado por `h
 
 ### 3.6 RtMgr corrigido
 
-A fase `rtmgr` compila o binário se ele não existir ([docs/04](04_instalacao_e_operacao.md) §7.2). Ela baixa o Go 1.18.10 e o go-swagger v0.19.0 e compila num pod com a imagem oficial. Outra opção é copiar `~/oran/rtmgr-rdl/rtmgr` da estação atual para o mesmo caminho no servidor e conferir o sha256, que deve começar por `4e1527ff602f`.
+A fase `rtmgr` compila o binário se ele não existir ([docs/04](04_instalacao_e_operacao.md) §7.2). Ela baixa o Go 1.18.10 e o go-swagger v0.19.0 e compila num pod com a imagem oficial. Outra opção é copiar `~/oran/rtmgr-rdl/rtmgr` da estação atual para o mesmo caminho no servidor e conferir o sha256, que deve começar por `4e1527ff602f`. Os comandos da cópia estão no [§5 dos comandos](22_comandos_no_servidor.md#5-pacote-do-ts-original-e-binário-do-rtmgr).
 
 ## 4. Implantação
 
