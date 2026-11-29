@@ -12,10 +12,11 @@ data:
 {{ .Files.Get "files/kpm_probe.py" | indent 4 }}
   proponentes.py: |
 {{ .Files.Get "files/proponentes.py" | indent 4 }}
-  # Pacote do src/ do repositório (git archive de um commit, tar.gz em base64): codec E2 v3,
-  # ponte RDL-N1 e o próprio RDL-N1. Gerado por scripts/deploy_kpm_probe.sh, sem cópia no chart.
-  src.tar.gz.b64: |
-{{ required "use scripts/deploy_kpm_probe.sh (pacote do src/ de um commit)" .Values.srcBundle | indent 4 }}
+  rdl_pod.py: |
+{{ .Files.Get "files/rdl_pod.py" | indent 4 }}
+# Os pacotes (src/ do repositório e, com N12, a RDL-N2 do XApp-RDL-F2) ficam fora da release, nos ConfigMaps
+# kpm-probe-bundle-src e kpm-probe-bundle-f2 que o scripts/deploy_kpm_probe.sh aplica antes do helm: nos
+# valores e no manifesto, eles passavam do limite de 1 MiB do segredo do Helm.
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
@@ -75,12 +76,12 @@ spec:
       labels:
         {{- include "kpm-probe.selector" . | nindent 8 }}
       annotations:
-        checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/kpm_probe.py") .Values.srcBundle | sha256sum }}
+        checksum/scripts: {{ printf "%s%s%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/kpm_probe.py") (.Files.Get "files/rdl_pod.py") (required "srcSha256 ausente: use scripts/deploy_kpm_probe.sh" .Values.srcSha256) .Values.rdl.f2Sha256 | sha256sum }}
         checksum/values: {{ toJson .Values | sha256sum }}
     spec:
       containers:
         - name: kpm-probe
-          image: {{ .Values.image }}
+          image: {{ if eq .Values.rdl.level "N12" }}{{ .Values.rdl.n12Image }}{{ else }}{{ .Values.image }}{{ end }}
           command: ["bash", "/scripts/entrypoint.sh"]
           env:
             - { name: XAPP_NAME, value: {{ include "kpm-probe.name" . | quote }} }
@@ -113,7 +114,17 @@ spec:
             - { name: RC_DECISION, value: {{ .Values.rc.decision | quote }} }
             - { name: RC_SCENARIO, value: {{ .Values.rc.scenario | default "S8" | quote }} }
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
+            - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
+            - { name: RDL_LEVEL, value: {{ .Values.rdl.level | quote }} }
+            - { name: RDL_PERSISTENT, value: {{ .Values.rdl.persistent | quote }} }
+            {{- if eq .Values.rdl.level "N12" }}
+            - { name: RDL_F2_COMMIT, value: {{ required "f2Commit ausente" .Values.rdl.f2Commit | quote }} }
+            - { name: RDL_F2_SHA256, value: {{ required "f2Sha256 ausente: use scripts/deploy_kpm_probe.sh com RDL_LEVEL=N12" .Values.rdl.f2Sha256 | quote }} }
+            - { name: PIP_TORCH, value: {{ .Values.rdl.torch.spec | quote }} }
+            - { name: PIP_TORCH_INDEX, value: {{ .Values.rdl.torch.index | quote }} }
+            - { name: PIP_TORCH_DEPS, value: {{ join " " .Values.rdl.torch.deps | quote }} }
+            {{- end }}
           ports:
             - { name: http, containerPort: 8080 }
             - { name: rmr-data, containerPort: 4560 }
@@ -122,10 +133,14 @@ spec:
             httpGet: { path: /ric/v1/health/ready, port: 8080 }
             periodSeconds: 10
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}
+            {{- toYaml (eq .Values.rdl.level "N12" | ternary .Values.rdl.n12Resources .Values.resources) | nindent 12 }}
           volumeMounts:
             - { name: data, mountPath: /data }
             - { name: scripts, mountPath: /scripts }
+            - { name: bundle, mountPath: /bundle }
+            {{- if eq .Values.rdl.level "N12" }}
+            - { name: f2, mountPath: /f2 }
+            {{- end }}
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -133,6 +148,14 @@ spec:
         - name: scripts
           configMap:
             name: {{ include "kpm-probe.name" . }}-scripts
+        - name: bundle
+          configMap:
+            name: {{ include "kpm-probe.name" . }}-bundle-src
+        {{- if eq .Values.rdl.level "N12" }}
+        - name: f2
+          configMap:
+            name: {{ include "kpm-probe.name" . }}-bundle-f2
+        {{- end }}
 {{- if .Values.proponentes.enabled }}
 {{- /*
 xApps proponentes da malha fechada no NORI (docs/16 §10.2): RANSlicer-GreenRAN, derivada do xSlice e
@@ -177,7 +200,7 @@ spec:
         app.kubernetes.io/name: nori-proponentes
         rdl.governance/proposer: "true"
       annotations:
-        checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/proponentes.py") .Values.srcBundle | sha256sum }}
+        checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/proponentes.py") .Values.srcSha256 | sha256sum }}
         checksum/values: {{ toJson .Values | sha256sum }}
     spec:
       containers:
@@ -215,6 +238,7 @@ spec:
             - { name: KPM_MEAS_NAMES, value: {{ reverse .Values.kpm.measNames | join "," | quote }} }
             - { name: PROPONENTES, value: {{ join "," .Values.proponentes.xapps | quote }} }
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
+            - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
           ports:
             - { name: http, containerPort: 8080 }
             - { name: rmr-data, containerPort: 4560 }
@@ -227,6 +251,7 @@ spec:
           volumeMounts:
             - { name: data, mountPath: /data }
             - { name: scripts, mountPath: /scripts }
+            - { name: bundle, mountPath: /bundle }
       volumes:
         - name: data
           persistentVolumeClaim:
@@ -234,4 +259,7 @@ spec:
         - name: scripts
           configMap:
             name: {{ include "kpm-probe.name" . }}-scripts
+        - name: bundle
+          configMap:
+            name: {{ include "kpm-probe.name" . }}-bundle-src
 {{- end }}

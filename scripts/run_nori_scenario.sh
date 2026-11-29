@@ -47,6 +47,14 @@ if [ -e "$REPO/experiments/runs/$RUN_ID" ]; then
 fi
 for i in $(seq 1 120); do ready && break; sleep 5; done
 ready || { say "xApp kpm-probe não está pronta em modo ${RC_MODE:-catalog} (pod único)"; exit 3; }
+# Ordem de subida da bancada (docs/04 §7.0): E2Term depois do RtMgr, rota do E2 Setup no E2Term, AppMgr só
+# com xApps que têm pod e NORI livre. Sem isso a execução sai sem cadeia E2 (E2 Setup Failure ou sem rota).
+if [ "${SKIP_ORDER_CHECK:-0}" != 1 ]; then
+  bash "$REPO/scripts/bancada_ordem.sh" verificar || {
+    say "bancada fora de ordem: rode bash scripts/bancada_ordem.sh reparar (SKIP_ORDER_CHECK=1 pula a verificação)"
+    exit 5
+  }
+fi
 kubectl -n ricxapp exec deploy/kpm-probe -- sh -c "echo $SCENARIO > /data/rdl_scenario; echo $BASELINE > /data/rdl_baseline"
 XAPP_SRC_COMMIT="$(kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'grep "event\": \"start\"" /data/logs/kpm_probe_events.jsonl | tail -1' | grep -o '"src_commit": "[0-9a-f]*' | cut -d'"' -f4 || true)"
 say "cenário $SCENARIO gravado na xApp; xApp com src/ de ${XAPP_SRC_COMMIT:0:7} (repositório em ${COMMIT:0:7})"

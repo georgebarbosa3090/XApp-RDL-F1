@@ -143,6 +143,53 @@ Validadores mais antigos, complementares: `scripts/validate_provenance.py`, `scr
 
 ## 7. Bancada E2 real: Near-RT RIC, NORI e xApp
 
+### 7.0 Sequência de implantação (manual e automatizada)
+
+A cadeia E2 só sobe se os componentes subirem e reiniciarem numa ordem certa. As tentativas `nori_S8_B3_simtime_seed9306` a `9308` (29/11) saíram sem cadeia E2 por três quebras dessa ordem ([doc 21](21_ric_real_em_todas_simulacoes.md) §6.4, achado 75).
+
+| Ordem | Componente | Depende de | Por quê | Sinal de pronto |
+| --: | :-- | :-- | :-- | :-- |
+| 1 | k3s | WSL com memória livre | todo o resto roda nele | `kubectl get nodes` em `Ready` |
+| 2 | DBaaS | k3s | RNIB, subscrições e estado das xApps | pod `statefulset-ricplt-dbaas-server-0` pronto |
+| 3 | AppMgr | DBaaS | registro das xApps | pod pronto |
+| 4 | RtMgr (com patch) | AppMgr | lê as xApps no AppMgr e distribui as rotas; os E2T chegam quando o E2Term sobe (passo 6) | pod pronto; `sha256sum /rtmgr` = binário do patch |
+| 5 | E2Mgr, SubMgr, A1 Mediator | DBaaS, RtMgr | E2 Setup, subscrições e A1 | pods prontos |
+| 6 | E2Term | E2Mgr e RtMgr já de pé | ao subir, registra-se no E2Mgr, que repassa ao RtMgr (`AddE2T`) | log do RtMgr com `AddE2T Request Success` depois do início do E2Term |
+| 7 | rotas no E2Term | RtMgr e E2Term | o E2 Setup (12001) precisa de rota para o E2Mgr | tabela completa com `mse|12001|-1|...e2mgr` depois do início do E2Term |
+| 8 | xApps | AppMgr e RtMgr | registram-se no AppMgr; o RtMgr gera as rotas delas | AppMgr lista exatamente as xApps que têm pod |
+| 9 | NORI | tudo acima | ao conectar, manda o E2 Setup | `/workspace/READY` no pod e nenhuma simulação rodando |
+
+Descrição: cada linha é um passo da subida, do primeiro ao último. A coluna "Sinal de pronto" diz o que conferir antes de seguir.
+
+**Regras de reinício** (valem também depois de reiniciar o WSL ou de uma sobrecarga):
+- **Reiniciou o RtMgr:** reinicie em seguida o E2Term e as xApps. Senão, o RtMgr não conhece o E2T e recusa a associação do nó: o E2Mgr responde E2 Setup Failure, com "E2TAddress doesn't exist" no log do RtMgr.
+- **Reiniciou o E2Term:** espere a próxima tabela do RtMgr chegar antes de rodar o NORI, coisa de 10 a 30 s. Senão, o E2Term descarta o E2 Setup com `RMR_ERR_NOENDPT` para o tipo 12001.
+- **Escalou uma xApp para zero:** confira se ela saiu do AppMgr. Uma xApp registrada sem pod faz o RtMgr esperar cerca de 12 s por ela a cada distribuição ("invalid Wormhole ID"), o que atrasa as rotas das subscrições além do prazo do SubMgr.
+
+**Sequência manual:**
+
+```bash
+bash scripts/deploy_ric.sh                         # passos 2 a 6, na ordem de COMPONENTS (RtMgr antes do E2Term)
+kubectl -n ricplt rollout restart deploy/deployment-ricplt-e2term-alpha   # só se o RtMgr reiniciou depois do E2Term
+kubectl -n ricplt rollout status deploy/deployment-ricplt-e2term-alpha
+bash scripts/deploy_kpm_probe.sh ...               # passo 8 (e os charts das demais xApps)
+helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim   # passo 9 (só na primeira vez ou ao mudar patches)
+bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 antes de rodar
+```
+
+**Sequência automatizada:** [`bancada_ordem.sh`](../scripts/bancada_ordem.sh).
+- `verificar` só lê. Ele confere os nove passos pelos instantes de início dos contêineres, pela última tabela completa do RtMgr, pelo registro do AppMgr e pelo estado do NORI. Termina com código 0 quando está tudo em ordem.
+- `reparar` reinicia, na ordem, só o que estiver fora dela: primeiro o E2Term, se for anterior ao RtMgr, esperando a tabela com a rota 12001; depois as xApps anteriores ao RtMgr. No fim, verifica de novo.
+- O [`run_nori_scenario.sh`](../scripts/run_nori_scenario.sh) chama o `verificar` antes de cada execução e para com código 5 se a bancada estiver fora de ordem. `SKIP_ORDER_CHECK=1` pula a verificação.
+- A checagem de "simulação rodando" ignora processos zumbis (`<defunct>`), que sobram no pod do NORI quando uma execução é interrompida.
+
+```bash
+bash scripts/bancada_ordem.sh verificar
+bash scripts/bancada_ordem.sh reparar
+```
+
+**Bancada completa numa estação maior.** [`implantar_servidor.sh`](../scripts/implantar_servidor.sh) sobe todos os componentes nessa ordem, inclusive o Non-RT RIC, os rApps, a observabilidade, o grafo e o NORI, depois de conferir a estação (`pre`). Requisitos e preparação estão no [docs/22](22_implantacao_em_servidor.md).
+
 ### 7.1 k3s nativo
 
 O k3s v1.26.5 do WSL roda como serviço systemd permanente, instalado uma vez com [`install_k3s_service.sh`](../scripts/install_k3s_service.sh) (requer `systemd=true` em `/etc/wsl.conf`; kubeconfig legível sem sudo):
@@ -161,16 +208,23 @@ wsl -d Ubuntu -- sleep infinity      # no PowerShell; feche para liberar o WSL
 
 Clusters k3d e o Rancher (Docker) que existam no WSL disputam a memória com o RIC e o NORI; pare-os antes (`sudo k3d cluster stop --all`, `sudo docker stop <rancher>`; reversível). Não use `sudo k3s server ... &`: em segundo plano o `sudo` não consegue pedir a senha.
 
-### 7.2 Near-RT RIC O-RAN SC Release I
+### 7.2 Near-RT RIC O-RAN SC Release J
 
-[`deploy_ric_i_release.sh`](../scripts/deploy_ric_i_release.sh) implanta, sem sudo e em primeiro plano, só os componentes da cadeia E2 (DBaaS, AppMgr, RtMgr, E2Mgr, E2Term, SubMgr) e o A1 Mediator a partir do `ric-dep` (branch `i-release`, commit `0a6f18e`), com a receita [`recipe_ric_i_release_e2.yaml`](../deploy/ric/recipe_ric_i_release_e2.yaml) (mesmas imagens e tags da receita oficial da Release I):
+[`deploy_ric.sh`](../scripts/deploy_ric.sh) implanta, sem sudo e em primeiro plano, só os componentes da cadeia E2 (DBaaS, AppMgr, RtMgr, E2Mgr, E2Term, SubMgr) e o A1 Mediator a partir do `ric-dep`. O padrão é o Release J (branch `j-release`, commit `505e5ef`, receita [`recipe_ric_j_release_e2.yaml`](../deploy/ric/recipe_ric_j_release_e2.yaml)); com `RIC_RELEASE=i`, o Release I (commit `0a6f18e`, [`recipe_ric_i_release_e2.yaml`](../deploy/ric/recipe_ric_i_release_e2.yaml)). As receitas têm as mesmas imagens e tags das receitas oficiais; no J mudam E2Term e E2Mgr (6.0.6), SubMgr (0.10.2) e AppMgr (0.5.8), e RtMgr, A1 Mediator e DBaaS ficam iguais ao I ([docs/21](21_ric_real_em_todas_simulacoes.md) §2):
 
 ```bash
-bash scripts/deploy_ric_i_release.sh            # implanta ou atualiza
-bash scripts/deploy_ric_i_release.sh --status   # pods, serviços e releases
+bash deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh tudo   # uma vez: RtMgr 0.9.6 com o patch das rotas de ACK
+bash scripts/deploy_ric.sh                    # implanta ou atualiza (Release J)
+RIC_RELEASE=i bash scripts/deploy_ric.sh      # Release I
+RTMGR_PATCHED=0 bash scripts/deploy_ric.sh    # RtMgr com o binário da imagem oficial
+bash scripts/deploy_ric.sh --status           # pods, serviços e releases
 ```
 
-- Os charts da Release I usam APIs removidas no Kubernetes 1.22 (RBAC e Ingress `v1beta1`). O plugin pós-renderizador do Helm 4 [`deploy/ric/helm-postrenderer`](../deploy/ric/helm-postrenderer/plugin.yaml) troca o RBAC para `v1` e remove os Ingress (usados só com o Kong, que não é implantado); os charts oficiais não são alterados.
+- **RtMgr com patch** ([docs/21](21_ric_real_em_todas_simulacoes.md) §6.2): o pod usa a imagem oficial 0.9.6 com um binário montado sobre `/rtmgr`, compilado do j-release com o patch [`0001-rotas-ack-so-para-quem-declara.patch`](../deploy/ric/rtmgr-rdl/0001-rotas-ack-so-para-quem-declara.patch).
+  - Com o patch, as rotas de ACK sem subscrição ficam só para a xApp que declara recebê-las.
+  - [`build_rtmgr_rdl.sh`](../deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh) baixa o Go 1.18.10 e o go-swagger v0.19.0, e compila num pod temporário com a própria imagem oficial (Ubuntu 20.04, glibc 2.31). Ele instala só o gcc pelo apt.
+  - Sem o binário compilado, o `deploy_ric.sh` para com erro, a menos que se use `RTMGR_PATCHED=0`.
+- Os charts do I e do J usam APIs removidas no Kubernetes 1.22 (RBAC e Ingress `v1beta1`). O plugin pós-renderizador do Helm 4 [`deploy/ric/helm-postrenderer`](../deploy/ric/helm-postrenderer/plugin.yaml) troca o RBAC para `v1` e remove os Ingress (usados só com o Kong, que não é implantado); os charts oficiais não são alterados.
 - O chart `ric-common` é servido por HTTP local (127.0.0.1:8879) em vez do `chartmuseum` do instalador oficial, que exige sudo.
 - O A1 Mediator não participa da cadeia E2, mas o RtMgr o tem fixo em `PlatformComponents`. Sem ele, cada distribuição de rotas espera o timeout do *wormhole* para o A1, e a criação da rota de uma subscrição (`/ric/v1/handles/xapp-subscription-handle`) estoura o prazo do SubMgr: a subscrição volta com `ErrorSource: RTMGR`, "context deadline exceeded" (observado em 2026-11-08 antes de incluí-lo).
 - Fora da receita: Kong, Prometheus, O1, VES, alarmes, InfluxDB e Jaeger.
@@ -187,7 +241,16 @@ helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim --create-namespac
 kubectl -n ricsim logs -f deploy/nori-ns3                               # preparo e compilação (horas na 1ª vez)
 ```
 
-O chart aplica os patches do projeto sobre o NORI listados no `versions.lock` (hoje um: [`0001-rc-control-ack.patch`](../deploy/helm/nori-ns3/files/patches/0001-rc-control-ack.patch), que faz a função E2SM-RC responder ao RIC Control com ACK; ver [06 §5.3](06_metodologia_e_resultados.md#53-fase-3-ric-control-e2sm-rc-com-ack-2026-11-08)) e recompila incrementalmente; `BUILD_INFO.json` e cada manifesto registram `nori_patches`.
+O chart aplica os patches do projeto sobre o NORI listados no `versions.lock`, na ordem do nome, e recompila incrementalmente. O `BUILD_INFO.json` e cada manifesto registram `nori_patches`. Patch no NORI só entra pelo chart, nunca à mão no pod (achado 74).
+
+| Patch | O que faz |
+| :-- | :-- |
+| [`0001-rc-control-ack`](../deploy/helm/nori-ns3/files/patches/0001-rc-control-ack.patch) | a função E2SM-RC responde ao RIC Control com ACK ([06 §5.3](06_metodologia_e_resultados.md#53-fase-3-ric-control-e2sm-rc-com-ack-2026-11-08)) |
+| [`0002-rdl-controles-e2`](../deploy/helm/nori-ns3/files/patches/0002-rdl-controles-e2.patch) | controles da RDL em várias células: handover, offset A3 e peso do escalonador (E2SM-RC); estado e potência da célula (E2SM-CCC), com ACK ou Failure ([21 §4](21_ric_real_em_todas_simulacoes.md)) |
+| [`0003-rdl-cenarios-multicelula`](../deploy/helm/nori-ns3/files/patches/0003-rdl-cenarios-multicelula.patch) | exemplo `nori-rdl-multicell`, com um nó E2 por gNB ([21 §4](21_ric_real_em_todas_simulacoes.md)) |
+| [`0004-rdl-control-no-tempo-simulado`](../deploy/helm/nori-ns3/files/patches/0004-rdl-control-no-tempo-simulado.patch) | o RIC Control e o primeiro relatório de cada subscrição rodam no tempo simulado corrente, e não no de parede ([21 §6.2](21_ric_real_em_todas_simulacoes.md), achado 73) |
+
+Descrição: cada linha é um patch do projeto sobre o NORI `8a30867`, na ordem em que o chart os aplica.
 
 O exemplo `nori-rc-slicing-demo` instala um FlowMonitor mas nunca o grava. O chart gera, em `scratch/`, a variante `nori-rc-slicing-flowmon`, idêntica ao exemplo exceto por gravar `flowmonitor.xml` ao fim de `Simulator::Run()` (os fontes do NORI ficam intactos; o manifesto registra o sha256 do fonte compilado em `scenario_source`). Execução ao vivo, com o período de relatório E2 alinhado ao da subscrição:
 
@@ -214,7 +277,26 @@ bash scripts/deploy_kpm_probe.sh            # pacote do src/ do commit atual (re
 kubectl -n ricxapp logs -f deploy/kpm-probe | grep --line-buffered -v "RMR \[INFO\] sends"
 ```
 
-O script gera o pacote do `src/` com `git archive` do commit atual e o passa ao chart em base64; a xApp registra o commit no evento `start` e em cada decisão.
+O script gera o pacote do `src/` com `git archive` do commit atual; a xApp registra o commit no evento `start` e em cada decisão.
+
+**Pacotes fora da release do Helm (29/11).** O segredo de uma release do Helm tem limite de 1 MiB. Com os pacotes nos valores e no manifesto, o `helm upgrade` da `kpm-probe` N12 passou a falhar ("data: Too long").
+- O script aplica os pacotes, com *server-side apply*, nos ConfigMaps `kpm-probe-bundle-src` (o `src/`) e `kpm-probe-bundle-f2` (a RDL-N2, com `RDL_LEVEL=N12`), com o commit e o sha256 em anotações.
+- À release vão só o commit e o sha256 (`srcCommit`, `srcSha256`, `rdl.f2Commit`, `rdl.f2Sha256`).
+- O pod monta os pacotes em `/bundle` e `/f2`, confere o sha256 de cada um ao subir e reinicia quando ele muda.
+- O `.helmignore` do chart deixa de fora `__pycache__` e outros arquivos gerados.
+- Resultado: os valores da release caíram de cerca de 312 KB (os dois pacotes em base64) para 366 B, e o manifesto de 397 KB para 88 KB. O `helm upgrade --reuse-values`, que falhava, voltou a funcionar (revisões 33 a 35).
+- O mesmo vale para os charts `xapps-proponentes` (ConfigMap `xapps-proponentes-bundle-src`, [`deploy_xapps.sh`](../scripts/deploy_xapps.sh)) e `xapp-ts-original` (ConfigMap `xapp-ts-adqp-bundle-src`, [`deploy_ts_original.sh`](../scripts/deploy_ts_original.sh)). Os três scripts usam a função comum de [`lib_pacote.sh`](../scripts/lib_pacote.sh) e mostram o tamanho do segredo da release no fim.
+
+| Release | Segredo antes | Manifesto antes → depois | Pacote do chart depois |
+| :-- | --: | :-- | --: |
+| `kpm-probe` | — | 397 KB → 88 KB | 28 KB |
+| `xapps-proponentes` | 589 KB | 266 KB → 78 KB | 11 KB |
+| `xapp-ts-original` | 583 KB | 221 KB → 34 KB | 12 KB |
+
+Descrição: tamanhos das releases antes da mudança (medidos no cluster) e depois (por `helm template` e `helm package`). O segredo da `kpm-probe` antes da mudança não foi registrado.
+- O `xapps-proponentes` foi reimplantado com o chart novo em 29/11 (o `helm upgrade` terminou com código 0 e trouxe as 10 xApps de volta).
+- Com as 10 xApps no ar, a estação de 8 GB ficou sem memória e o WSL parou de responder. Por isso o tamanho da release nova e o registro no AppMgr não foram conferidos.
+- O `xapp-ts-original` não foi reimplantado. A bancada completa vai para uma estação maior ([docs/22](22_implantacao_em_servidor.md)).
 
 Desde a fase 3, a xApp também envia, depois da N-ésima Indication de cada conexão (`rc.afterIndications`), um RIC Control E2SM-RC v3.01 por RMR (tipo 12040, MEID do nó) com cotas de PRB por fatia, e registra o ACK/Failure. Com `rc.decision: hrdl` (fase 4, padrão) as cotas são decididas pelo RDL-N1 sobre o KPM_t0 (`decision_source: H_RDL`); com `rc.decision: fixed`, vêm de `rc.sliceQuotas` (`FIXED_PROBE`).
 

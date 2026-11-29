@@ -1,0 +1,217 @@
+{{- $ns := .Release.Namespace }}
+{{- $tsSvc := printf "service-%s-xapp-ts-original-rmr.%s" $ns $ns }}
+{{- $adSvc := printf "service-%s-xapp-ts-adqp-rmr.%s" $ns $ns }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xapp-ts-original-config
+  namespace: {{ $ns }}
+  labels: {app.kubernetes.io/part-of: xapp-ts-original}
+data:
+  config-file.json: |
+{{ required "use scripts/deploy_ts_original.sh (descritor original do TS)" .Values.tsDescriptor | indent 4 }}
+  # Tabela estática do TS (RMR_RTG_SVC=-1): o TS_UE_LIST (30000) e o TS_ANOMALY_ACK (30004) vão só ao pod AD/QP;
+  # a resposta da A1 (20011) vai ao A1 Mediator. Sem rota do TS para a RDL.
+  ts_routes.rt: |
+    newrt|start
+    rte|30000|{{ $adSvc }}:4560
+    rte|30004|{{ $adSvc }}:4560
+    rte|20011|{{ .Values.ric.a1mediatorRmr }}
+    newrt|end
+  start-ts.sh: |
+    #!/usr/bin/env bash
+    # TS original pelo carregador dinâmico do pacote (bibliotecas do Ubuntu em que foi compilado), sem alteração
+    set -euo pipefail
+    cd /opt/ts
+    sha256sum --quiet -c MANIFEST.sha256
+    echo "[$(date -u +%H:%M:%S)] pacote do TS conferido: $(grep '^ts_xapp' ORIGEM.txt)"
+    cp /config/config-file.json /config/ts_routes.rt /work/
+    cd /work
+    exec /opt/ts/lib/ld-linux-x86-64.so.2 --library-path /opt/ts/lib /opt/ts/ts_xapp
+  route_sink.py: |
+    # Porta de rotas (4561) do TS, que usa tabela estática (RMR_RTG_SVC=-1). O RtMgr 0.9.6 abre uma conexão com a
+    # 4561 de cada xApp registrada e, se não consegue, descarta a xApp inteira (pkg/sbi/sbi.go, updateEndpoints):
+    # sem isso, o A1 Mediator não tem a rota 20010/20008 para o TS, nem o pod AD/QP a do 30002/30003. Este processo
+    # só aceita a conexão e descarta a tabela recebida; o TS continua com a tabela estática (30000 só para o AD/QP).
+    import socket, threading, time
+    def serve(conn, addr):
+        n = 0
+        with conn:
+            while True:
+                data = conn.recv(65536)
+                if not data:
+                    break
+                n += len(data)
+        print(f"{time.strftime('%H:%M:%S')} conexao de rotas de {addr[0]} encerrada: {n} B descartados", flush=True)
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+    s.bind(("0.0.0.0", 4561))
+    s.listen(8)
+    print("porta de rotas 4561 aceitando conexoes do RtMgr (tabela descartada)", flush=True)
+    while True:
+        conn, addr = s.accept()
+        print(f"{time.strftime('%H:%M:%S')} conexao de rotas de {addr[0]}", flush=True)
+        threading.Thread(target=serve, args=(conn, addr), daemon=True).start()
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xapp-ts-adqp-scripts
+  namespace: {{ $ns }}
+  labels: {app.kubernetes.io/part-of: xapp-ts-original}
+data:
+  entrypoint.sh: |
+{{ .Files.Get "files/entrypoint.sh" | indent 4 }}
+  ts_adqp.py: |
+{{ .Files.Get "files/ts_adqp.py" | indent 4 }}
+# O pacote do src/ do pod AD/QP fica fora da release, no ConfigMap xapp-ts-adqp-bundle-src que o
+# scripts/deploy_ts_original.sh aplica antes do helm (docs/04 §7.4).
+{{- $_ := required "srcSha256 ausente: use scripts/deploy_ts_original.sh" .Values.srcSha256 }}
+{{- range $pod := list "xapp-ts-original" "xapp-ts-adqp" }}
+{{- range $svc := list "http" "rmr" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-{{ $ns }}-{{ $pod }}-{{ $svc }}
+  namespace: {{ $ns }}
+  labels: {app.kubernetes.io/part-of: xapp-ts-original}
+spec:
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: {{ $pod }}
+  ports:
+    - { name: http, port: 8080, targetPort: 8080, protocol: TCP }
+    - { name: rmr-data, port: 4560, targetPort: 4560, protocol: TCP }
+    - { name: rmr-route, port: 4561, targetPort: 4561, protocol: TCP }
+    {{- if eq $pod "xapp-ts-adqp" }}
+    - { name: ts-control, port: 5000, targetPort: 5000, protocol: TCP }
+    {{- end }}
+{{- end }}
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xapp-ts-original
+  namespace: {{ $ns }}
+  labels: {app.kubernetes.io/part-of: xapp-ts-original}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: xapp-ts-original}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: xapp-ts-original, app.kubernetes.io/part-of: xapp-ts-original}
+      annotations:
+        checksum/config: {{ printf "%s%s" .Values.tsDescriptor .Values.ric.a1mediatorRmr | sha256sum }}
+    spec:
+      containers:
+        - name: ts
+          image: {{ .Values.image }}
+          command: ["bash", "/config/start-ts.sh"]
+          env:
+            - { name: RMR_SEED_RT, value: /work/ts_routes.rt }
+            - { name: RMR_RTG_SVC, value: "-1" }
+            - { name: RMR_SRC_ID, value: {{ $tsSvc | quote }} }
+            - { name: XAPP_DESCRIPTOR_PATH, value: /work }
+          ports:
+            - { name: rmr-data, containerPort: 4560 }
+          resources:
+            {{- toYaml .Values.resources.ts | nindent 12 }}
+          volumeMounts:
+            - { name: bundle, mountPath: /opt/ts, readOnly: true }
+            - { name: config, mountPath: /config }
+            - { name: work, mountPath: /work }
+        - name: rmr-route-sink
+          image: {{ .Values.image }}
+          command: ["python3", "-u", "/config/route_sink.py"]
+          ports:
+            - { name: rmr-route, containerPort: 4561 }
+          resources:
+            requests: {cpu: 5m, memory: 8Mi}
+            limits: {memory: 32Mi}
+          volumeMounts:
+            - { name: config, mountPath: /config }
+      volumes:
+        - name: bundle
+          hostPath: {path: {{ required "tsBundleHostPath: diretório do pacote do TS (scripts/deploy_ts_original.sh)" .Values.tsBundleHostPath }}, type: Directory}
+        - name: config
+          configMap: {name: xapp-ts-original-config}
+        - name: work
+          emptyDir: {sizeLimit: 16Mi}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: xapp-ts-adqp
+  namespace: {{ $ns }}
+  labels: {app.kubernetes.io/part-of: xapp-ts-original}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app.kubernetes.io/name: xapp-ts-adqp}
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: xapp-ts-adqp, app.kubernetes.io/part-of: xapp-ts-original, rdl.governance/proposer: "true"}
+      annotations:
+        checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/ts_adqp.py") (.Files.Get "files/entrypoint.sh") .Values.srcSha256 | sha256sum }}
+        checksum/values: {{ toJson .Values.adqp | sha256sum }}
+    spec:
+      containers:
+        - name: adqp
+          image: {{ .Values.image }}
+          command: ["bash", "/scripts/entrypoint.sh"]
+          env:
+            - { name: XAPP_NAME, value: xapp-ts-adqp }
+            - { name: TS_XAPP_NAME, value: xapp-ts-original }
+            - { name: XAPP_HTTP_HOST, value: "service-{{ $ns }}-xapp-ts-adqp-http.{{ $ns }}" }
+            - { name: XAPP_RMR_HOST, value: "service-{{ $ns }}-xapp-ts-adqp-rmr.{{ $ns }}" }
+            - { name: RMR_SRC_ID, value: {{ $adSvc | quote }} }
+            - { name: TS_RMR_HOST, value: {{ $tsSvc | quote }} }
+            - { name: RMR_RTG_SVC, value: "4561" }
+            - { name: RMR_VERSION, value: {{ .Values.pins.rmr.version | quote }} }
+            - { name: RMR_SHA256, value: {{ .Values.pins.rmr.sha256 | quote }} }
+            - { name: PIP_RICXAPPFRAME, value: {{ .Values.pins.python.ricxappframe | quote }} }
+            - { name: PIP_ASN1TOOLS, value: {{ .Values.pins.python.asn1tools | quote }} }
+            - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
+            - name: NORI_ASN_FILES
+              value: {{ range $f, $h := .Values.pins.noriAsn.files }}{{ $f }}={{ $h }} {{ end }}
+            - { name: E2MGR_URL, value: {{ .Values.ric.e2mgrUrl | quote }} }
+            - { name: SUBMGR_URL, value: {{ .Values.ric.submgrUrl | quote }} }
+            - { name: APPMGR_URL, value: {{ .Values.ric.appmgrUrl | quote }} }
+            - { name: A1MEDIATOR_URL, value: {{ .Values.ric.a1mediatorUrl | quote }} }
+            - { name: KPM_RAN_FUNCTION_ID, value: {{ .Values.kpm.ranFunctionId | quote }} }
+            - { name: KPM_REPORT_STYLE, value: {{ .Values.kpm.reportStyle | quote }} }
+            - { name: KPM_REPORTING_PERIOD_MS, value: {{ .Values.kpm.reportingPeriodMs | quote }} }
+            - { name: KPM_GRANULARITY_PERIOD_MS, value: {{ .Values.kpm.granularityPeriodMs | quote }} }
+            - { name: KPM_MEAS_NAMES, value: {{ join "," .Values.kpm.measNames | quote }} }
+            - { name: KPM_MEAS_PERM, value: {{ .Values.kpm.measPerm | quote }} }
+            - { name: AD_THP_MBPS, value: {{ .Values.adqp.adThpMbps | quote }} }
+            - { name: TS_PRIORITY, value: {{ .Values.adqp.tsPriority | quote }} }
+            - { name: TS_POLICY_TYPE, value: {{ toJson .Values.policyType | quote }} }
+            - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
+            - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: rmr-data, containerPort: 4560 }
+            - { name: rmr-route, containerPort: 4561 }
+            - { name: ts-control, containerPort: 5000 }
+          readinessProbe:
+            httpGet: { path: /ric/v1/health/ready, port: 8080 }
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources.adqp | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: scripts, mountPath: /scripts }
+            - { name: bundle, mountPath: /bundle }
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: {{ .Values.dataClaim }}}
+        - name: scripts
+          configMap: {name: xapp-ts-adqp-scripts}
+        - name: bundle
+          configMap: {name: xapp-ts-adqp-bundle-src}

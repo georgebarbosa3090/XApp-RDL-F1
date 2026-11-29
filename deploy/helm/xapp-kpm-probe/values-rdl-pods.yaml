@@ -1,0 +1,10 @@
+# kpm-probe como a RDL completa do RIC (docs/21 §5): modo xapps (propostas das xApps em pods pelo RMR 30000),
+# decisor persistente com /governance. As proponentes rodam uma por pod (chart xapps-proponentes), então o pod
+# nori-proponentes sai. Com RDL_LEVEL=N12 no scripts/deploy_kpm_probe.sh, a RDL leva a RDL-N2 da Fase 2.
+# Uso: bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml
+rc:
+  decision: xapps
+proponentes:
+  enabled: false
+rdl:
+  persistent: true

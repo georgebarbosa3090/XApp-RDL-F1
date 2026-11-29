@@ -7,7 +7,7 @@
 #   a criação da rota de subscrição (xapp-subscription-handle) estoura o prazo do submgr.
 # Fora: infrastructure (Kong, Prometheus, tiller do Helm 2), o1mediator, vespamgr, alarmmanager,
 # influxdb e jaegeradapter — não participam da cadeia e não cabem nos 5 GB do WSL.
-# Implantação: scripts/deploy_ric_i_release.sh
+# Implantação: RIC_RELEASE=i bash scripts/deploy_ric.sh
 common:
   releasePrefix: r4
 extsvcplt:

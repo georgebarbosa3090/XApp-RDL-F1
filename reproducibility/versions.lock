@@ -31,7 +31,14 @@ deployment = "helm: deploy/helm/nori-ns3"
 # patch (NORI intacto) também conferem; um patch fora desta lista reprova R6.
 #   0001-rc-control-ack.patch: o NORI 8a30867 aplica o RIC Control E2SM-RC mas não envia
 #   RICcontrolAcknowledge (só a CCC envia); o patch o envia quando o Control traz cotas de PRB.
-nori_patches = "0001-rc-control-ack.patch:94a1d0911eb276ec279eb878fd8d0ab8a6d46af68a4a44973a7ade6e1516e3eb"
+#   0002-rdl-controles-e2.patch: controles da RDL em cenários multicelulares (HANDOVER, A3_OFFSET,
+#   SCHEDULER_WEIGHT pelo E2SM-RC; estado e potência da célula pelo E2SM-CCC O-NrCellDu), com ACK
+#   ou Failure (docs/21 §4).
+#   0003-rdl-cenarios-multicelula.patch: exemplo nori-rdl-multicell (um nó E2 por gNB, docs/21 §4).
+#   0004-rdl-control-no-tempo-simulado.patch: o trabalho que chega pela thread do E2 (RIC Control e
+#   primeiro relatório de cada subscrição) passa a rodar no tempo simulado corrente, e não no tempo
+#   de parede decorrido; com a simulação atrasada, o Control caía depois do fim (achado 73).
+nori_patches = "0001-rc-control-ack.patch:94a1d0911eb276ec279eb878fd8d0ab8a6d46af68a4a44973a7ade6e1516e3eb,0002-rdl-controles-e2.patch:a91f7aa9a44813e2251a806e449a6dc97adc813b5097853a35bf6fdb566fb4fe,0003-rdl-cenarios-multicelula.patch:cece4d9304ac5bbe470213738c5778aa2b6e410d859e39174558042cf7ce25d2,0004-rdl-control-no-tempo-simulado.patch:08fd7889ea0fa362fb0d32ab0da6c84e7a13d54933903a327c4762c67a91201f"
 
 # Pilha nativa sem NORI (FlowMonitor dos cenários de conflito S0-S7; sem E2).
 [profile.native]

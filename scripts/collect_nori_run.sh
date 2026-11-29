@@ -44,13 +44,28 @@ for line in sys.stdin:
 print("%d eventos em [%s, %s + 5 s]" % (n, m["started_at_utc"], m["finished_at_utc"]), file=sys.stderr)
 ' "$DEST/execution_manifest.json" > "$XLOG/$3"
 }
+has_pod() {  # o deployment tem ao menos um pod pronto? (xApp escalada para zero não tem de onde ler)
+  [ "$(kubectl -n ricxapp get deploy "$1" -o jsonpath='{.status.readyReplicas}' 2>/dev/null)" -ge 1 ] 2>/dev/null
+}
 if kubectl -n ricxapp get deploy kpm-probe >/dev/null 2>&1; then
   mkdir -p "$XLOG"
   cut_events kpm-probe /data/logs/kpm_probe_events.jsonl kpm_probe_events.jsonl
   # malha fechada com xApps reais (docs/16 §10.2): eventos das proponentes (KPM, decisões, propostas, recusas)
-  if kubectl -n ricxapp get deploy nori-proponentes >/dev/null 2>&1; then
+  if has_pod nori-proponentes; then
     cut_events nori-proponentes /data/logs/proponentes_events.jsonl proponentes_events.jsonl
   fi
+  # uma xApp por pod (docs/21 §5): chart xapps-proponentes e o pod AD/QP do TS original; eventos em
+  # /data/logs/<deploy>_events.jsonl no mesmo volume
+  for d in $(kubectl -n ricxapp get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o name 2>/dev/null) \
+           $(kubectl -n ricxapp get deploy xapp-ts-adqp -o name 2>/dev/null); do
+    d="${d#deployment.apps/}"
+    if has_pod "$d"; then
+      cut_events "$d" "/data/logs/${d}_events.jsonl" "${d}_events.jsonl"
+    else
+      say "$d sem pod pronto (escalada para zero?): eventos não recortados"
+      rm -f "$XLOG/${d}_events.jsonl"
+    fi
+  done
   ( cd "$XLOG" && sha256sum ./*.jsonl > hashes.sha256 )
 else
   say "xApp kpm-probe não implantada: sem recorte de eventos"

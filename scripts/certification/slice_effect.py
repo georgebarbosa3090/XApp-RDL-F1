@@ -96,8 +96,27 @@ def wall_to_sim(series: Dict[int, List[Tuple[float, float, float]]], wall: float
     return None
 
 
+SIMTIME_PATCH = "0004-rdl-control-no-tempo-simulado.patch"
+DRAIN_PERIOD_S = 0.001   # patch 0004: a fila da thread do E2 é esvaziada a cada 1 ms simulado
+
+
+def applies_in_sim_time(run_dir: Path) -> bool:
+    """O NORI da execução tem o patch 0004 (Control aplicado no tempo simulado corrente)?"""
+    manifest = run_dir / "execution_manifest.json"
+    if not manifest.exists():
+        return False
+    patches = json.loads(manifest.read_text(encoding="utf-8")).get("nori_patches") or []
+    return any(isinstance(p, dict) and p.get("file") == SIMTIME_PATCH for p in patches)
+
+
+def apply_time_sim(series: Dict[int, List[Tuple[float, float, float]]], wall: float) -> Optional[float]:
+    """Instante de aplicação com o patch 0004: o tempo simulado da recepção, mais até um período da fila."""
+    t = wall_to_sim(series, wall)
+    return None if t is None else t + DRAIN_PERIOD_S
+
+
 def apply_time(series: Dict[int, List[Tuple[float, float, float]]], wall: float) -> Optional[float]:
-    """Instante simulado em que o NORI aplica o Control (desenho v5).
+    """Instante simulado em que o NORI aplica o Control (desenho v5, NORI sem o patch 0004).
 
     O NORI agenda o Control a partir da thread do E2 com ``ScheduleWithContext(MicroSeconds(0))``; no
     ``RealtimeSimulatorImpl`` o evento cai no tempo de relógio decorrido desde o início da simulação,
@@ -108,6 +127,27 @@ def apply_time(series: Dict[int, List[Tuple[float, float, float]]], wall: float)
     if first is None:
         return None
     return wall - (first[1] - first[0])
+
+
+def realtime_diagnostics(series: Dict[int, List[Tuple[float, float, float]]],
+                         dissection: Dict[str, Any], sim_time_apply: bool = False) -> Dict[str, Any]:
+    """Atraso da simulação em tempo real e quantos Controls do PCAP o NORI aplicou antes do fim da série.
+
+    Com a âncora de aplicação (v5), o Control cai no tempo de parede decorrido desde o início. Se a
+    simulação atrasa mais do que o tempo que falta para o fim, o Control fica agendado depois do fim e
+    não chega à RAN, embora o ACK (enviado na recepção) volte normalmente (docs/21 §6.2).
+    """
+    rows = sorted({(t, w) for rs in series.values() for t, w, _ in rs})
+    if not rows:
+        return {}
+    (t0, w0), (t_end, w_end) = rows[0], rows[-1]
+    ctrls = [m for m in dissection.get("messages", []) if m.get("role") == "control_request"
+             and m.get("direction") == "RIC->E2_NODE" and m.get("time_epoch") is not None]
+    at = apply_time_sim if sim_time_apply else apply_time
+    applied = [at(series, float(m["time_epoch"])) for m in ctrls]
+    return {"simulation_end_s": t_end, "realtime_lag_end_s": round((w_end - w0) - (t_end - t0), 3),
+            "controls_in_pcap": len(ctrls),
+            "controls_applied_within_simulation": sum(1 for a in applied if a is not None and a <= t_end)}
 
 
 def throughput_mbps(rows: List[Tuple[float, float, float]], start: float, end: float) -> Optional[float]:
@@ -374,8 +414,15 @@ def analyze(run_id: str, runs_dir: Path = ROOT / "experiments" / "runs",
                 cv = json.loads(Path(curve).read_text(encoding="utf-8"))
                 if cv.get("anchor") == "apply":
                     # v5: janelas ancoradas no instante de aplicação do Control (docs/preregistros/04_fase4_v5.md)
-                    t_c = apply_time(series, float(ctrl["time_epoch"]))
-                    out.update(rule="v5-curve-apply", anchor="apply", control_apply_time_s=t_c)
+                    # Com o patch 0004 o NORI aplica no tempo simulado da recepção (achado 73); sem ele,
+                    # no tempo de parede decorrido desde o início (modelo do desenho v5).
+                    sim_apply = applies_in_sim_time(run_dir)
+                    at = apply_time_sim if sim_apply else apply_time
+                    t_c = at(series, float(ctrl["time_epoch"]))
+                    out.update(rule="v5-curve-apply", anchor="apply",
+                               apply_model="sim-time (patch 0004)" if sim_apply else "wall-elapsed",
+                               control_apply_time_s=t_c,
+                               **realtime_diagnostics(series, dissection, sim_time_apply=sim_apply))
                 try:
                     cv_rel = Path(curve).resolve().relative_to(ROOT).as_posix()
                 except ValueError:
@@ -383,6 +430,11 @@ def analyze(run_id: str, runs_dir: Path = ROOT / "experiments" / "runs",
                 out.update(calibration=cv_rel, calibration_sha256=hashlib.sha256(Path(curve).read_bytes()).hexdigest())
                 if cv.get("valid") is not True:
                     out.update(verdict="NOT_TESTABLE", reason="curva teto -> vazão inválida")
+                elif out.get("anchor") == "apply" and t_c is not None and t_c > out["simulation_end_s"]:
+                    out.update(verdict="NOT_TESTABLE",
+                               reason=(f"Control aplicado depois do fim da simulação (t = {t_c:.1f} s, fim em "
+                                       f"{out['simulation_end_s']:.1f} s): a simulação em tempo real atrasou "
+                                       f"{out['realtime_lag_end_s']:.0f} s"))
                 else:
                     if rule == "v6":
                         out.update(rule="v6-ratio-apply", constants={**out["constants"], "tolerance": TOLERANCE_V6})
@@ -429,6 +481,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"Efeito do Control ({args.run}, regra {r['rule']}): {r['verdict']}" + (f" — {r['reason']}" if r.get("reason") else ""))
     if r.get("control_sim_time_s") is not None:
         print(f"  Control no quadro {r['control_frame']}, t_sim = {r['control_sim_time_s']:.2f} s; cotas do PCAP: {r['quotas_from_pcap']}")
+    if r.get("apply_model"):
+        print(f"  Modelo de aplicação: {r['apply_model']}; aplicação em t = {r['control_apply_time_s']:.2f} s")
+    if r.get("controls_in_pcap") is not None:
+        print(f"  Tempo real: atraso de {r['realtime_lag_end_s']:.0f} s no fim da simulação; "
+              f"{r['controls_applied_within_simulation']} de {r['controls_in_pcap']} Controls aplicados antes do fim")
     for sst, s in (r.get("slices") or {}).items():
         share = (f"parte antes {s['share_before_pct']:.1f} %" if "share_before_pct" in s
                  else f"PRB usado (calibrado) {s['prb_used_before_pct_est']:.1f} %" if "prb_used_before_pct_est" in s
