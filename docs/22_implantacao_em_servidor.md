@@ -8,7 +8,7 @@ Como levar a bancada inteira para uma estação Linux com mais recursos e implan
 - observabilidade e grafo;
 - NORI (ns-3 e 5G-LENA).
 
-O passo a passo detalhado de cada componente continua no [docs/04](04_instalacao_e_operacao.md) §7; aqui ficam a preparação da estação, a sequência completa e o que levar da estação atual.
+O passo a passo detalhado de cada componente continua no [docs/04](04_instalacao_e_operacao.md) §7; aqui ficam a preparação da estação, a sequência completa e o que levar da estação atual. Os comandos, prontos para copiar na ordem, estão em [22_comandos_no_servidor.md](22_comandos_no_servidor.md).
 
 ## 1. Por que mudar de estação
 
