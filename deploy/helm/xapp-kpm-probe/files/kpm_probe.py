@@ -172,8 +172,9 @@ class Handler(BaseHTTPRequestHandler):
             self._reply(200 if READY.is_set() else 503)
         elif self.path.startswith("/ric/v1/config"):
             self._reply(200, json.dumps([xapp_config()]).encode())
-        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl"):
-            # Visões da RDL (doc 11; lidas pelos rApps no nonrtric): as mesmas da RDLxApp, do decisor persistente
+        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg"):
+            # Visões da RDL (doc 11; lidas pelos rApps no nonrtric e, o /kg, pelo CronJob do kg-neo4j): as mesmas da
+            # RDLxApp, do decisor persistente
             import rdl_pod
             from urllib.parse import parse_qs, urlparse
             url = urlparse(self.path)
@@ -181,6 +182,8 @@ class Handler(BaseHTTPRequestHandler):
                 body = rdl_pod.info()
             elif url.path == "/governance":
                 body = rdl_pod.governance()
+            elif url.path == "/kg":
+                body = rdl_pod.knowledge_graph(parse_qs(url.query))
             else:
                 body = rdl_pod.rejections(parse_qs(url.query))
             if body is None:

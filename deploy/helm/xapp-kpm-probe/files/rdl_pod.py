@@ -120,6 +120,26 @@ def governance() -> Optional[Dict[str, Any]]:
     return view
 
 
+def knowledge_graph(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
+    """O mesmo ``GET /kg`` da ``RDLxApp`` (``src/observability/health_server.py``): contagens, ou o grafo inteiro com
+    ``full=true``, que o CronJob do chart kg-neo4j grava no Neo4j (docs/11, docs/22 §6)."""
+    d = _decider
+    if d is None:
+        return None
+    full = (query.get("full") or ["false"])[0].strip().lower() in ("1", "true", "yes")
+    kg = d.app.knowledge_graph
+    # O grafo é alterado pela thread do RMR enquanto o HTTP o lê. O to_dict() usa a trava do grafo; o stats() não, e
+    # uma contagem que pegue uma alteração no meio é refeita (RuntimeError: dicionário mudou de tamanho)
+    for attempt in range(5):
+        try:
+            return kg.to_dict() if full else kg.stats()
+        except RuntimeError:
+            if attempt == 4:
+                raise
+            time.sleep(0.05)
+    return None
+
+
 def rejections(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
     d = _decider
     if d is None:

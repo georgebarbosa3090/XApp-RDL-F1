@@ -126,15 +126,17 @@ bash scripts/implantar_servidor.sh xapps ts  # só as fases dadas
 | 6 | `xapps` | as 10 xApps proponentes, uma por pod | `scripts/deploy_xapps.sh` | `ricxapp` |
 | 7 | `ts` | TS original, pod AD/QP e política A1 20008 | `scripts/deploy_ts_original.sh` | `ricxapp` |
 | 8 | `rapps` | rApp GreenRAN ResourceOptimizer e rApp de governança | `scripts/deploy_rapps.sh` | `nonrtric` |
-| 9 | `observabilidade` | InfluxDB 2 e Grafana, com o dashboard das simulações | `scripts/observe/deploy_observability.sh` | `monitoring` |
-| 10 | `grafo` | Neo4j e o exportador do grafo (§6) | `helm upgrade --install kg-neo4j` | `nonrtric` |
-| 11 | `nori` | chart `nori-ns3`, com os patches 0001 a 0004 | `helm upgrade --install nori-ns3` | `ricsim` |
-| 12 | `ordem` | repara e verifica a ordem de subida | `scripts/bancada_ordem.sh` | |
+| 9 | `governanca` | NetworkPolicies do `ric-governance` para a bancada de pods e teste da conectividade permitida e bloqueada (§6.2) | `helm upgrade --install ric-governance` | `ricplt`, `ricxapp` |
+| 10 | `observabilidade` | InfluxDB 2 e Grafana, com o dashboard das simulações | `scripts/observe/deploy_observability.sh` | `monitoring` |
+| 11 | `grafo` | Neo4j e o exportador, que lê `GET /kg` da RDL na `kpm-probe` (§6.1) | `helm upgrade --install kg-neo4j` | `nonrtric` |
+| 12 | `nori` | chart `nori-ns3`, com os patches 0001 a 0004 | `helm upgrade --install nori-ns3` | `ricsim` |
+| 13 | `ordem` | repara e verifica a ordem de subida | `scripts/bancada_ordem.sh` | |
 
 Descrição: cada linha é uma fase do script, na ordem de `tudo`.
 - O RIC sobe antes das xApps, porque elas se registram no AppMgr e o RtMgr gera as rotas delas.
 - A RDL sobe antes das proponentes e do TS, porque os pods deles usam o venv e a RMR do volume da `kpm-probe`.
 - O A1-PMS sobe antes do TS e dos rApps, porque os dois publicam políticas por ele.
+- A governança sobe depois de todas as xApps e rApps, porque o teste de conectividade dela parte desses pods.
 - O NORI pode compilar a qualquer momento: ele só se conecta ao E2Term quando um cenário roda.
 
 **Tempo.**
@@ -155,9 +157,10 @@ RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/val
 bash scripts/deploy_xapps.sh
 bash scripts/deploy_ts_original.sh
 bash scripts/deploy_rapps.sh
+helm upgrade --install ric-governance deploy/helm/ric-governance -n ricplt -f deploy/helm/ric-governance/values-rdl-pods.yaml
+bash scripts/implantar_servidor.sh governanca   # reaplica (idempotente) e testa a conectividade
 bash scripts/observe/deploy_observability.sh
-python scripts/kg/dump_catalog_kg.py --out /tmp/kg_catalogo.json
-helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --set testSource.enabled=true --set-file testSource.kgJson=/tmp/kg_catalogo.json
+helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace
 helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim --create-namespace --set build.jobs=8 --set resources.limits.memory=12Gi
 kubectl -n ricsim logs -f deploy/nori-ns3          # até a compilação terminar
 bash scripts/bancada_ordem.sh verificar
@@ -180,21 +183,49 @@ As regras de reinício do [docs/04](04_instalacao_e_operacao.md) §7.0 valem igu
 
 Descrição: cada linha é um ajuste que a estação de desenvolvimento não comportava. As sugestões de 32 GB são pontos de partida, não medições; confira com `bash scripts/observe/pods_memory.sh` depois de subir.
 
-## 6. Limitações conhecidas
+## 6. Grafo, governança e versões
 
-- **Grafo sem fonte real na bancada de pods.**
-  - O CronJob do `kg-neo4j` lê `GET /kg` do serviço `service-ricxapp-iqos-xapp-rdl-http`, da xApp RDL autônoma, que não é implantada na bancada de pods.
-  - A RDL da `kpm-probe` não abre o servidor HTTP da `RDLxApp` (`rdl_pod.py`).
-  - Por isso a fase `grafo` usa por padrão `KG_FONTE=teste`, o grafo do RDL-N1 decidindo o catálogo sem ns-3, que não é evidência experimental ([docs/11](11_governanca_hierarquica_xapps.md)).
-  - Para ter o grafo das execuções, falta a `kpm-probe` expor `GET /kg`.
-- **Governança (NetworkPolicy) fora de `tudo`.**
-  - O chart `ric-governance` restringe quem manda RIC Control ao E2Term e quem propõe à RDL ([docs/11](11_governanca_hierarquica_xapps.md)).
-  - Ele também leva a lista de rotas interceptadas da RC xApp ([docs/21](21_ric_real_em_todas_simulacoes.md) §6.2).
-  - A política da porta da RDL ainda aponta para os rótulos da xApp RDL autônoma, e o chart não foi verificado com a bancada de pods. Por isso é a fase opcional `governanca`. Confira a cadeia E2 com um cenário depois de aplicá-la.
+### 6.1 Grafo das execuções
+
+A RDL da `kpm-probe` serve `GET /kg` na porta 8080, a mesma visão da `RDLxApp` (`src/observability/health_server.py`).
+- Sem parâmetro, devolve as contagens por tipo de nó; com `full=true`, o grafo inteiro (`xapp-rdl/knowledge-graph/v1`).
+- O grafo é o do decisor persistente (`rdl_pod.knowledge_graph`), que acumula conflitos e decisões durante a vida do pod.
+- O CronJob do `kg-neo4j` lê `service-ricxapp-kpm-probe-http.ricxapp:8080` por padrão (`source.url`) e grava no Neo4j a cada minuto. A fase `grafo` usa essa fonte (`KG_FONTE=rdl`).
+- `KG_FONTE=teste` continua disponível para conferir o Neo4j sem a RDL no ar: grava o grafo do RDL-N1 decidindo o catálogo, sem ns-3, que não é evidência experimental ([docs/11](11_governanca_hierarquica_xapps.md)).
+- Com a xApp RDL autônoma (chart `iqos-xapp-rdl`), use `--set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080`.
+- Teste: `tests/unit/test_kpm_probe_kg.py`.
+
+### 6.2 Governança na bancada de pods
+
+O chart `ric-governance` restringe quem manda RIC Control ao E2Term e quem fala com a RDL ([docs/11](11_governanca_hierarquica_xapps.md)). Os valores padrão são da xApp RDL autônoma. [`values-rdl-pods.yaml`](../deploy/helm/ric-governance/values-rdl-pods.yaml) adapta o chart à bancada de pods:
+- a RDL e o único controlador do E2Term passam a ser a `kpm-probe` (`app.kubernetes.io/name: kpm-probe`);
+- as proponentes e o pod AD/QP já levam o rótulo `rdl.governance/proposer: "true"`, então alcançam a porta RMR da RDL. O TS original não tem o rótulo e não a alcança, como na regra do RMR 30000 ([docs/16](16_xapps_originais_malha_fechada.md) §4.3);
+- a tabela estática de rotas (`routes`) fica desligada: na bancada de pods as rotas vêm do RtMgr, e o TS tem a própria tabela. A interceptação da RC xApp por essa tabela só vale com a RC xApp implantada, o que a bancada de pods ainda não faz.
+
+A fase `governanca` aplica o chart e testa a conectividade a partir dos próprios pods. Ela termina com código 1 se alguma das cinco ligações não se comportar como esperado, e diz como desfazer (`helm -n ricplt uninstall ric-governance`):
+
+| Origem | Destino | Esperado |
+| :-- | :-- | :-- |
+| RDL (`kpm-probe`) | E2Term, RMR 38000 | permitida |
+| xApp proponente | E2Term, RMR 38000 | bloqueada |
+| xApp proponente | RDL, RMR 4560 | permitida |
+| TS original | RDL, RMR 4560 | bloqueada |
+| rApp (`nonrtric`) | RDL, HTTP 8080 | permitida |
+
+Descrição: cada linha é uma ligação TCP aberta de dentro de um pod de origem, depois de aplicar as políticas. A fase também confere se as políticas selecionam algum pod: o E2Term pelo rótulo `app=ricplt-e2term-alpha` e a RDL pelo rótulo da `kpm-probe`.
+
+Ainda não foi executada em cluster: a estação de 8 GB parou de responder antes. A primeira execução no servidor é o teste. Depois dela, rode um cenário e confira a cadeia E2 completa (§7).
+
+### 6.3 Versões no `reproducibility/versions.lock`
+
+- **`[infrastructure]`:** k3s `v1.26.5+k3s1` (Kubernetes v1.26.5) e Helm `v4`, os da bancada atual. A versão exata do Helm 4 não foi registrada; anote a do servidor (`helm version`). k3d e Rancher ficam marcados como da bancada anterior.
+- **`[oran-sc]`:** as imagens da receita do Release J: SubMgr 0.10.2, E2Mgr e E2Term 6.0.6, AppMgr 0.5.8, A1 Mediator 3.2.2, DBaaS 0.6.4 e RtMgr 0.9.6 com o patch. Também o commit do `ric-dep`.
+- **`profile.nori`:** `oran_sc_release = "J"`, o RIC das execuções NORI desde 27/11.
+- **Certificador:** só confere os commits, as versões do ns-3 e do 5G-LENA e os patches do NORI (R6), e o SO (R7). O R7 usa o SO de cada perfil: `profile.nori` é o pod (Ubuntu 20.04) e `profile.native` é "Ubuntu 24.04". Num servidor com outro SO, as execuções da pilha nativa terão R7 em `WARN` até o perfil registrar o SO novo.
+
+### 6.4 Outras limitações
+
 - **`hostPath`.** O RtMgr corrigido e o pacote do TS precisam estar no nó onde os pods rodam. Num cluster com mais de um nó, use um nó só para a bancada ou fixe os pods nele.
-- **`reproducibility/versions.lock`.**
-  - Os campos `k3s` (v1.28.8) e `helm` (v3.14+) de `[infrastructure]` não correspondem à bancada atual (k3s v1.26.5 e Helm 4), e `oran_sc_release` ainda diz "I". O certificador não lê esses campos, mas eles devem ser corrigidos antes de citar o lock como referência de ambiente.
-  - O certificador lê `[infrastructure].os` ("Ubuntu 24.04 LTS (WSL2)") no R7, quando o perfil da execução não declara o próprio SO. As execuções do NORI usam o SO do perfil `profile.nori`, o do pod, e não mudam. Já uma execução da pilha nativa no servidor terá R7 em `WARN` até o lock registrar o SO do servidor.
 - **Rancher.** Não entra em `tudo`. Com memória sobrando, [`deploy_rancher.sh`](../scripts/observe/deploy_rancher.sh) instala o cert-manager e o Rancher.
 
 ## 7. Verificação depois de subir
@@ -215,13 +246,6 @@ A semente 9401 é só um exemplo. Os cenários, sementes e regras de campanha se
 
 ## 8. O que levar da estação atual
 
-1. **Commits e push.** O servidor clona do GitHub, e o `pre` falha se a bancada não estiver no git. Na estação atual, faltam entrar no git:
-   - os scripts `deploy_ric.sh`, `deploy_xapps.sh`, `deploy_ts_original.sh`, `deploy_rapps.sh`, `lib_pacote.sh`, `bancada_ordem.sh`, `build_ts_pod_bundle.sh` e `implantar_servidor.sh`;
-   - os charts `xapps-proponentes`, `xapp-ts-original` e `rapps`;
-   - o patch do RtMgr, a receita do Release J e os patches 0002 a 0004 do NORI;
-   - o docs/21 e este documento;
-   - as alterações em `src/`, na `kpm-probe` e nos certificadores.
-
-   O ramo `malha-fechada` do F1 e o `main` do F2 também têm commits que ainda não foram enviados ao GitHub. Os scripts de implantação empacotam o `src/` pelo `git archive` do commit, então só o que estiver commitado entra nos pods.
+1. **Código.** O servidor clona do GitHub, e o `pre` falha se os arquivos da bancada não estiverem no git. Desde 29/11, a bancada está no ramo `malha-fechada` do F1 e no `main` do F2, os dois enviados ao GitHub. Os scripts de implantação empacotam o `src/` pelo `git archive` do commit, então só o que estiver commitado entra nos pods: antes de clonar no servidor, confira que o ramo local não tem commits por enviar (`git status -sb`).
 2. **Arquivos fora do git, opcionais:** o pacote do TS (§3.5) e o binário do RtMgr (§3.6). Os dois podem ser refeitos no servidor.
 3. **Dados.** As execuções em `experiments/` e os relatórios seguem as regras de cada campanha. A bancada nova não precisa deles para subir.

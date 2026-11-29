@@ -18,15 +18,15 @@
 #   xapps           xApps proponentes, uma por pod
 #   ts              TS original e pod AD/QP, com a política A1 20008
 #   rapps           rApps (GreenRAN ResourceOptimizer e governança)
+#   governanca      NetworkPolicies do ric-governance (values-rdl-pods.yaml) e teste da conectividade permitida e bloqueada
 #   observabilidade InfluxDB 2 e Grafana no namespace monitoring
-#   grafo           Neo4j com o exportador do grafo
+#   grafo           Neo4j com o exportador do grafo, lendo GET /kg da RDL na kpm-probe
 #   nori            chart nori-ns3 (a primeira compilação leva horas; a fase não espera)
 #   ordem           bancada_ordem.sh reparar e verificar
-# Fase opcional, fora de "tudo": governanca (NetworkPolicies do chart ric-governance; ver docs/22 §6).
 #
 # Variáveis: KUBECONFIG (padrão /etc/rancher/k3s/k3s.yaml), F2_REPO (padrão ../XApp-RDL-F2), ORAN_DIR (padrão
 # ~/oran), XAPPS_ORIGINAIS (padrão ~/xapps-originais), VENV (padrão ~/.venvs/xapp-rdl), NORI_JOBS (padrão 2),
-# NORI_MEM (padrão 3584Mi), KG_FONTE (teste|rdl, padrão teste), HEAD_ONLY (repassado aos scripts de xApps).
+# NORI_MEM (padrão 3584Mi), KG_FONTE (rdl|teste, padrão rdl), HEAD_ONLY (repassado aos scripts de xApps).
 # =============================================================================
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -39,10 +39,10 @@ export VENV="${VENV:-$HOME/.venvs/xapp-rdl}"
 export PYTHON="${PYTHON:-$VENV/bin/python}"
 NORI_JOBS="${NORI_JOBS:-2}"
 NORI_MEM="${NORI_MEM:-3584Mi}"
-KG_FONTE="${KG_FONTE:-teste}"
+KG_FONTE="${KG_FONTE:-rdl}"
 TS_BUNDLE_DIR="${TS_BUNDLE_DIR:-$XAPPS_ORIGINAIS/ts-pod-bundle}"
 RTMGR_BIN="${RTMGR_RDL_DIR:-$ORAN_DIR/rtmgr-rdl}/rtmgr"
-FASES_TUDO=(pre rtmgr ric nonrtric rdl xapps ts rapps observabilidade grafo nori ordem)
+FASES_TUDO=(pre rtmgr ric nonrtric rdl xapps ts rapps governanca observabilidade grafo nori ordem)
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 ok() { echo "  ok    $*"; }
@@ -117,16 +117,17 @@ fase_observabilidade() { bash scripts/observe/deploy_observability.sh; }
 fase_grafo() {
   case "$KG_FONTE" in
     teste)
-      # A RDL da kpm-probe não serve GET /kg (docs/22 §6): o grafo vem do RDL-N1 decidindo o catálogo, sem ns-3.
-      # Não é evidência experimental (docs/11).
+      # Grafo do RDL-N1 decidindo o catálogo, sem ns-3, para conferir o Neo4j sem a RDL no ar. Não é evidência
+      # experimental (docs/11).
       local kg; kg="$(mktemp --suffix=.json)"
       "$PYTHON" scripts/kg/dump_catalog_kg.py --out "$kg"
       helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace \
         --set testSource.enabled=true --set-file testSource.kgJson="$kg"
       rm -f "$kg" ;;
     rdl)
+      # O CronJob lê GET /kg?full=true da RDL na kpm-probe (source.url do chart; docs/22 §6)
       helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace ;;
-    *) echo "KG_FONTE inválido: $KG_FONTE (teste|rdl)" >&2; return 64 ;;
+    *) echo "KG_FONTE inválido: $KG_FONTE (rdl|teste)" >&2; return 64 ;;
   esac
   kubectl -n nonrtric rollout status deploy/kg-neo4j --timeout=600s
 }
@@ -139,7 +140,53 @@ fase_nori() {
   echo "  kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto"
 }
 
-fase_governanca() { helm upgrade --install ric-governance deploy/helm/ric-governance -n ricplt; }
+pod_de() {  # pod_de <ns> <seletor> -> nome do primeiro pod pronto, ou vazio
+  kubectl -n "$1" get pods -l "$2" --field-selector=status.phase=Running -o jsonpath='{.items[0].metadata.name}' 2>/dev/null || true
+}
+
+conecta() {  # conecta <ns> <pod> <host> <porta> -> 0 se a conexão TCP abre em 3 s
+  kubectl -n "$1" exec "$2" -- python3 -c \
+    'import socket, sys; socket.create_connection((sys.argv[1], int(sys.argv[2])), 3).close()' "$3" "$4" >/dev/null 2>&1
+}
+
+espera_conexao() {  # espera_conexao <permitida|bloqueada> <descrição> <ns> <pod> <host> <porta>
+  local esperado="$1" desc="$2" ns="$3" pod="$4" host="$5" porta="$6"
+  if [ -z "$pod" ]; then aviso "$desc: sem pod de origem pronto, não conferido"; return; fi
+  if conecta "$ns" "$pod" "$host" "$porta"; then r=permitida; else r=bloqueada; fi
+  [ "$r" = "$esperado" ] && ok "$desc: $r" || falha "$desc: $r, esperado $esperado"
+}
+
+verificar_governanca() {
+  FALHAS=0; AVISOS=0
+  local e2t=service-ricplt-e2term-rmr-alpha.ricplt rdl_rmr=service-ricxapp-kpm-probe-rmr.ricxapp
+  local rdl_http=service-ricxapp-kpm-probe-http.ricxapp
+  say "governança: as políticas selecionam pods?"
+  [ -n "$(pod_de ricplt app=ricplt-e2term-alpha)" ] && ok "E2Term (app=ricplt-e2term-alpha)" || falha "nenhum pod com app=ricplt-e2term-alpha: ajuste ricplt.e2termPodLabels"
+  [ -n "$(pod_de ricxapp app.kubernetes.io/name=kpm-probe)" ] && ok "RDL (kpm-probe)" || falha "kpm-probe sem pod pronto"
+  say "governança: conectividade (o kube-router aplica as políticas em alguns segundos)"
+  sleep 10
+  local probe prop ts rapp
+  probe="$(pod_de ricxapp app.kubernetes.io/name=kpm-probe)"
+  prop="$(pod_de ricxapp app.kubernetes.io/part-of=xapps-proponentes)"
+  ts="$(pod_de ricxapp app.kubernetes.io/name=xapp-ts-original)"
+  rapp="$(pod_de nonrtric app.kubernetes.io/part-of=rdl-rapps)"
+  espera_conexao permitida "RDL -> E2Term RMR 38000 (RIC Control)" ricxapp "$probe" "$e2t" 38000
+  espera_conexao bloqueada "proponente -> E2Term RMR 38000" ricxapp "$prop" "$e2t" 38000
+  espera_conexao permitida "proponente -> RDL RMR 4560 (propostas)" ricxapp "$prop" "$rdl_rmr" 4560
+  espera_conexao bloqueada "TS original (sem rótulo de proponente) -> RDL RMR 4560" ricxapp "$ts" "$rdl_rmr" 4560
+  espera_conexao permitida "rApp (nonrtric) -> RDL HTTP 8080 (/governance, /kg)" nonrtric "$rapp" "$rdl_http" 8080
+  say "governança: $FALHAS falha(s), $AVISOS aviso(s)"
+  if [ "$FALHAS" -ne 0 ]; then
+    echo "  para desfazer: helm -n ricplt uninstall ric-governance" >&2
+    return 1
+  fi
+}
+
+fase_governanca() {
+  helm upgrade --install ric-governance deploy/helm/ric-governance -n ricplt \
+    -f deploy/helm/ric-governance/values-rdl-pods.yaml
+  verificar_governanca
+}
 
 fase_ordem() {
   bash scripts/bancada_ordem.sh reparar || true
