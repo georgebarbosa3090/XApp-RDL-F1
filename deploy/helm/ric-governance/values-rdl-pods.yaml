@@ -1,0 +1,17 @@
+# ric-governance na bancada de pods (docs/21 §5, docs/22 §6): a RDL roda na kpm-probe, e não na xApp RDL autônoma.
+# Uso: helm upgrade --install ric-governance deploy/helm/ric-governance -n ricplt -f deploy/helm/ric-governance/values-rdl-pods.yaml
+# (fase governanca de scripts/implantar_servidor.sh, que depois confere a conectividade permitida e a bloqueada).
+ricxapp:
+  # Só a RDL (kpm-probe) manda RIC Control ao E2Term; as proponentes e o TS só propõem pelo RMR 30000
+  e2Controllers:
+    - {app.kubernetes.io/name: kpm-probe}
+  rdl:
+    podLabels: {app.kubernetes.io/name: kpm-probe}
+    rmrDataPort: 4560
+    # rótulo que o xapps-proponentes e o xapp-ts-adqp já põem nos pods
+    proposerLabel: {rdl.governance/proposer: "true"}
+
+# A tabela estática (RMR_SEED_RT) é da xApp RDL autônoma. Na bancada de pods as rotas vêm do RtMgr, e o TS original
+# tem a própria tabela (chart xapp-ts-original); nenhum pod lê o ConfigMap rdl-governance-routes.
+routes:
+  enabled: false

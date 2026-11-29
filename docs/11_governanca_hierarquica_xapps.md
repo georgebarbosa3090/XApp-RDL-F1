@@ -203,7 +203,8 @@ O chart [`deploy/helm/kg-neo4j`](../deploy/helm/kg-neo4j) instala, no namespace 
 ```bash
 python scripts/kg/dump_catalog_kg.py --out kg_catalogo.json
 helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --set testSource.enabled=true --set-file testSource.kgJson=kg_catalogo.json
-# com a RDL implantada: sem testSource; o CronJob lê service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080
+# com a RDL implantada: sem testSource; o CronJob lê GET /kg da RDL na kpm-probe (service-ricxapp-kpm-probe-http.ricxapp:8080,
+# docs/22 §6.1); com a xApp RDL autônoma: --set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080
 ```
 
 **Verificado na bancada em 2026-11-11:**

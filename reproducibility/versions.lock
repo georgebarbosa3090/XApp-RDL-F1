@@ -25,7 +25,8 @@ asn1c_commit = "8b8028a80aa8f5545dfcaa9d357150ac0c475f70"
 e2ap = "v03.01"
 e2sm_kpm = "v03.00"
 e2sm_rc = "v03.01"
-oran_sc_release = "I"
+# Near-RT RIC das execuções NORI: Release J desde 2026-11-27 (docs/21 §2; antes, Release I)
+oran_sc_release = "J"
 deployment = "helm: deploy/helm/nori-ns3"
 # Patches do projeto aceitos sobre o NORI (arquivo:sha256, separados por vírgula). Execuções sem
 # patch (NORI intacto) também conferem; um patch fora desta lista reprova R6.
@@ -75,12 +76,19 @@ nori_ns3 = "3.42"
 nori_commit = "8a30867c8105d328aa50a7daaab3bcb2b4603763" # lasseufpa/nori
 
 [oran-sc]
+# Imagens da receita deploy/ric/recipe_ric_j_release_e2.yaml (ric-dep j-release 505e5ef, scripts/deploy_ric.sh)
 release = "J"
+ric_dep_commit = "505e5efb5f40706adccdfdc7a5289456cd01fe8a"
 ric_plt_xapp_frame_py = "3.2.2"
-ric_plt_submgr = "0.9.1"
-ric_plt_e2mgr = "5.4.9"
-ric_plt_e2term = "6.0.4"
-ric_plt_dbaas = "0.6.1"
+ric_plt_submgr = "0.10.2"
+ric_plt_e2mgr = "6.0.6"
+ric_plt_e2term = "6.0.6"
+ric_plt_appmgr = "0.5.8"
+ric_plt_a1 = "3.2.2"
+ric_plt_dbaas = "0.6.4"
+# imagem oficial 0.9.6 com o binário do patch 0001-rotas-ack-so-para-quem-declara (deploy/ric/rtmgr-rdl, docs/21 §6.2)
+ric_plt_rtmgr = "0.9.6"
+rtmgr_patch = "0001-rotas-ack-so-para-quem-declara.patch"
 
 [python-dependencies]
 python = ">=3.10,<3.13"
@@ -99,10 +107,13 @@ scipy = ">=1.10.0"
 # Host da bancada; cada perfil acima declara o SO em que as execuções dele rodam (até 2026-11-13 só havia
 # este valor, 22.04, que nenhuma execução usava, e R7 avisava em todas)
 os = "Ubuntu 24.04 LTS (WSL2)"
-kubernetes = "v1.28+"
-k3s = "v1.28.8+k3s1"
+# Cluster da bancada: k3s nativo (docs/04 §7.1; no servidor, docs/22 §3.2). Os charts do RIC J usam APIs
+# removidas no Kubernetes 1.22, tratadas pelo pós-renderizador, que é um plugin do Helm 4 (postrenderer/v1).
+kubernetes = "v1.26.5"
+k3s = "v1.26.5+k3s1"
+helm = "v4"
+# k3d (v5.6.0) e Rancher (v2.8.5) eram da bancada anterior e não fazem parte da atual (docs/04 §7.1)
 k3d = "v5.6.0"
-helm = "v3.14+"
 rancher = "v2.8.5"
 cmake = ">=3.25.2"
 ninja = ">=1.10.1"
