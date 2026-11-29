@@ -41,7 +41,7 @@ Se algum commit não existir, a preparação falha (sem fallback). O NORI implem
   ```
 - WSL com 5 GB de memória (`%UserProfile%\.wslconfig`: `memory=5GB`). O limite do pod é 3,5 GiB com `build.jobs: 2`; não aumente os processos de compilação.
 - ~25 GB livres no volume (`storage.size`).
-- Para E2 real: Near-RT RIC Release I implantado com `bash scripts/deploy_ric_i_release.sh` ([guia operacional, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-i)), com o E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (valor padrão de `ric.e2termAddress`).
+- Para E2 real: Near-RT RIC Release J implantado com `bash scripts/deploy_ric.sh` ([guia operacional, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-j)), com o E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (valor padrão de `ric.e2termAddress`).
 
 ## Uso
 

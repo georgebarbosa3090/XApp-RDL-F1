@@ -69,7 +69,7 @@ native-campaign:
 # Near-RT RIC Release I, bancada NORI e xApp kpm-probe (E2 real)
 # -------------------------------------------------------------
 deploy-ric:
-	bash scripts/deploy_ric_i_release.sh
+	bash scripts/deploy_ric.sh
 
 deploy-kpm-probe:
 	bash scripts/deploy_kpm_probe.sh --set rc.decision=catalog --set rc.afterIndications=12

@@ -103,7 +103,7 @@ from src.conflict_types import (
 )
 
 from src.infrastructure.ran_backend_factory import get_ran_backend_adapter
-from src.infrastructure.ric_request_id_allocator import get_ric_request_id_allocator
+from src.infrastructure.ric_request_id_allocator import RicRequestIdAllocator
 
 logger = setup_logger("rdl_xapp")
 
@@ -227,8 +227,6 @@ class RDLxApp:
         self.rc_encoder = RCEncoder()
         self.rc_mapper = RCMapper(ran_function_id=3)
         self.backend = get_ran_backend_adapter(os.getenv("RAN_BACKEND"))
-        self.allocator = get_ric_request_id_allocator()
-
         # Subscrição E2 via API REST do SubMgr (O-RAN SC). Em modo estrito usa o endereço
         # padrão da plataforma; fora dele, só quando SUBMGR_URL é configurado.
         submgr_url = os.getenv("SUBMGR_URL") or (
@@ -238,6 +236,13 @@ class RDLxApp:
             SubscriptionManager(submgr_url=submgr_url) if submgr_url else None
         )
         self.health.subscription_callback = self._subscription_notification_handler
+        # Com o SubMgr, todo Control usa o ricInstanceID da subscrição desta xApp no nó, e um nó sem
+        # subscrição própria não recebe Control: o E2Term devolve o ACK ao dono do número (docs/21 §6.1).
+        self.allocator = RicRequestIdAllocator()
+        self.allocator.require_subscription = self.subscription_manager is not None
+        # Resposta direta do RDL_ACTION_RESULT (30001): origem RMR de cada xApp e wormholes abertos (docs/21 §6.3)
+        self._proposer_src: Dict[str, str] = {}
+        self._result_wormholes: Dict[str, int] = {}
 
         # Decision Window properties (Feature 1 + Fast-Flush URLLC)
         self.proposal_buffer: List[XAppAction] = []
@@ -325,7 +330,8 @@ class RDLxApp:
             rmr_client=self.xapp,
             sdl_repo=self.memory,
             backend=self.backend,
-            default_timeout_s=5.0
+            default_timeout_s=5.0,
+            allocator=self.allocator,
         )
 
         self.xapp.register_callback(self._kpm_indication_handler, RIC_INDICATION)
@@ -554,6 +560,9 @@ class RDLxApp:
         ctx, success = result
         if success:
             self.active_subscriptions[ctx.meid] = True
+            instance = getattr(ctx, "e2_event_instance_id", None)
+            if instance is not None:
+                self.allocator.bind_subscription_instance(ctx.meid, instance)
             self.health.set_state(AppState.READY)
             self.metrics.ready_state.set(1)
             logger.info("Subscrição E2 confirmada pelo SubMgr", meid=ctx.meid, subscription_id=ctx.subscription_id)
@@ -562,6 +571,7 @@ class RDLxApp:
                 threading.Thread(target=self._decision_loop, daemon=True).start()
         else:
             self.active_subscriptions.pop(ctx.meid, None)
+            self.allocator.unbind_subscription_instance(ctx.meid)
             self.metrics.subs_failures.inc()
             logger.error("Subscrição E2 recusada", meid=ctx.meid, cause=ctx.error_cause)
             if not any(self.active_subscriptions.values()):
@@ -594,7 +604,10 @@ class RDLxApp:
         failed_meid = summary.get("meid") if isinstance(summary, dict) else None
         if failed_meid and failed_meid in self.active_subscriptions:
             self.active_subscriptions.pop(failed_meid, None)
+            self.allocator.unbind_subscription_instance(failed_meid)
         else:
+            for meid in list(self.active_subscriptions):
+                self.allocator.unbind_subscription_instance(meid)
             self.active_subscriptions.clear()
         if not self.active_subscriptions:
             self.health.set_state(AppState.DEGRADED)
@@ -688,6 +701,8 @@ class RDLxApp:
                     self._reject(action, preg.UNAUTHORIZED, why)
                     self._safe_rmr_free(xapp_instance, sbuf)
                     return
+                if source:
+                    self._proposer_src[xapp_id] = source   # destino do 30001 (resposta direta, docs/21 §6.3)
                 try:
                     self._enqueue(action)
                 except OverflowError:
@@ -1031,10 +1046,42 @@ class RDLxApp:
             "action_id", "xapp_id", "node_id", "parameter", "value", "reason", "detail",
             "retry_after_ms", "deferred", "decision_id", "winner_xapp_id")}}
         try:
-            if self.xapp.rmr_send(json.dumps(payload).encode("utf-8"), RDL_ACTION_RESULT):
+            delivery = self._send_result(json.dumps(payload).encode("utf-8"), entry["xapp_id"])
+            if delivery != "failed":
                 self.metrics.rmr_tx.inc()
         except Exception as exc:  # o aviso nunca bloqueia a decisão
             logger.warning("Falha ao enviar RDL_ACTION_RESULT", error=str(exc))
+
+    def _send_result(self, body: bytes, xapp_id: str) -> str:
+        """Envia o 30001 direto à xApp que propôs, por wormhole até a origem RMR da proposta (docs/21 §6.3).
+
+        O RtMgr 0.9.6 gera várias linhas para o mesmo tipo e remetente, e a RMR guarda só a última: pela
+        tabela de rotas, o 30001 pode chegar a uma proponente só, e não à autora. Sem origem conhecida ou
+        com falha no wormhole, cai na tabela. Devolve "wormhole", "route_table" ou "failed".
+        """
+        target = self._proposer_src.get(xapp_id)
+        mrc = getattr(self.xapp, "_mrc", None)
+        if target and mrc is not None:
+            try:
+                from ricxappframe.rmr import rmr
+                whid = self._result_wormholes.get(target)
+                if whid is None:
+                    whid = rmr.rmr_wh_open(mrc, target.encode())
+                    if whid is not None and whid >= 0:
+                        self._result_wormholes[target] = whid
+                if whid is not None and whid >= 0:
+                    sbuf = rmr.rmr_alloc_msg(mrc, len(body), payload=body, gen_transaction_id=True,
+                                             mtype=RDL_ACTION_RESULT)
+                    sbuf = rmr.rmr_wh_send_msg(mrc, whid, sbuf)
+                    state = rmr.message_summary(sbuf)[rmr.RMR_MS_MSG_STATE]
+                    rmr.rmr_free_msg(sbuf)
+                    if state == rmr.RMR_OK:
+                        return "wormhole"
+                    rmr.rmr_wh_close(mrc, whid)
+                    self._result_wormholes.pop(target, None)
+            except Exception as exc:  # cai na tabela de rotas
+                logger.warning("Wormhole para o RDL_ACTION_RESULT falhou", target=target, error=str(exc))
+        return "route_table" if self.xapp.rmr_send(body, RDL_ACTION_RESULT) else "failed"
 
     def _rejections_view(self, xapp_id: Optional[str] = None, node_id: Optional[str] = None,
                          reason: Optional[str] = None, since: float = 0.0, limit: int = 100) -> Dict[str, Any]:

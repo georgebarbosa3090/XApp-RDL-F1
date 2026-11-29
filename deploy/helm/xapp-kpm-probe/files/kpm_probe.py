@@ -63,7 +63,8 @@ RDL_ACTION_PROPOSAL, RDL_ACTION_RESULT = 30000, 30001
 # Perfil do backend do testbed (NORI, srsRAN do GERCOM, OAI do LACIS; doc 12 §4). Sem perfil: leiaute do NORI.
 BACKEND_PROFILE = ENV.get("RDL_BACKEND_PROFILE", "")
 RC_PARAM_IDS = None
-DECISION_SOURCE = "FIXED_PROBE" if RC_DECISION == "fixed" else "H_RDL"
+DECISION_SOURCE = "FIXED_PROBE" if RC_DECISION == "fixed" or (RC_DECISION == "multicell" and RC_FIXED_ACTIONS) \
+    else "H_RDL"
 # Modo catalog (porte S0–S8 para o NORI): cenário lido a cada decisão deste arquivo (escrito pelo
 # roteiro antes de cada execução), ou de RC_SCENARIO
 RC_SCENARIO = ENV.get("RC_SCENARIO", "S8")
@@ -73,6 +74,12 @@ RC_SCENARIO_FILE = ENV.get("RC_SCENARIO_FILE", "/data/rdl_scenario")
 RC_BASELINE_FILE = ENV.get("RC_BASELINE_FILE", "/data/rdl_baseline")
 # A decisão só dispara com o par de KPM do período completo (nó + UEs chegados dentro desta janela; achado 48)
 RC_PAIR_WINDOW_S = float(ENV.get("RC_PAIR_WINDOW_S", "0.5"))
+# Modo multicell (docs/21 §4): um nó E2 por gNB; a decisão sai quando RC_EXPECTED_NODES nós têm o par de KPM
+# completo, e cada ação vira RIC Control no nó do gNB de destino (src/closed_loop/multicell_loop.py). Com
+# RC_FIXED_ACTIONS (JSON), as ações são fixas (validação da cadeia, FIXED_PROBE); sem ele, o RDL-N1 arbitra as
+# propostas do cenário do catálogo.
+RC_EXPECTED_NODES = int(ENV.get("RC_EXPECTED_NODES", "1"))
+RC_FIXED_ACTIONS = ENV.get("RC_FIXED_ACTIONS", "")
 APP_DIR = ENV.get("XAPP_RDL_APP_DIR", "/data/app")
 SRC_COMMIT = ENV.get("XAPP_RDL_SRC_COMMIT", "")
 
@@ -95,8 +102,12 @@ RMR_TYPES = {12010: "RIC_SUB_REQ", 12011: "RIC_SUB_RESP", 12012: "RIC_SUB_FAILUR
              12040: "RIC_CONTROL_REQ", 12041: "RIC_CONTROL_ACK", 12042: "RIC_CONTROL_FAILURE",
              20010: "A1_POLICY_REQ", 20011: "A1_POLICY_RESP", 20012: "A1_POLICY_QUERY",
              30000: "RDL_ACTION_PROPOSAL", 30001: "RDL_ACTION_RESULT"}
-RX = ["RIC_SUB_RESP", "RIC_SUB_FAILURE", "RIC_SUB_DEL_RESP", "RIC_INDICATION",
-      "RIC_CONTROL_ACK", "RIC_CONTROL_FAILURE"] + (["A1_POLICY_REQ"] if A1 is not None else []) \
+# RIC_CONTROL_ACK e RIC_CONTROL_FAILURE ficam fora de propósito (docs/21 §6.1): os ACKs desta xApp chegam pela
+# rota da própria subscrição (o Control usa o ricInstanceID dela), que o RtMgr cria para o dono da subscrição.
+# Declarar as duas faria o RtMgr com o patch 0001 dar a esta xApp a rota sem subscrição (subid -1), que é de
+# quem manda Control sem subscrição (a ric-app-rc).
+RX = ["RIC_SUB_RESP", "RIC_SUB_FAILURE", "RIC_SUB_DEL_RESP", "RIC_INDICATION"] \
+    + (["A1_POLICY_REQ"] if A1 is not None else []) \
     + (["TS_UE_LIST"] if RC_DECISION == "xapps" else [])
 TX = ["RIC_SUB_REQ", "RIC_SUB_DEL_REQ", "RIC_CONTROL_REQ"] + (["A1_POLICY_RESP", "A1_POLICY_QUERY"] if A1 is not None else []) \
     + (["TS_QOE_PRED_REQ"] if RC_DECISION == "xapps" else [])
@@ -161,6 +172,21 @@ class Handler(BaseHTTPRequestHandler):
             self._reply(200 if READY.is_set() else 503)
         elif self.path.startswith("/ric/v1/config"):
             self._reply(200, json.dumps([xapp_config()]).encode())
+        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl"):
+            # Visões da RDL (doc 11; lidas pelos rApps no nonrtric): as mesmas da RDLxApp, do decisor persistente
+            import rdl_pod
+            from urllib.parse import parse_qs, urlparse
+            url = urlparse(self.path)
+            if url.path == "/rdl":
+                body = rdl_pod.info()
+            elif url.path == "/governance":
+                body = rdl_pod.governance()
+            else:
+                body = rdl_pod.rejections(parse_qs(url.query))
+            if body is None:
+                self._reply(503, b'{"error": "decisor da RDL ainda nao criado"}')
+            else:
+                self._reply(200, json.dumps(body, default=str).encode())
         else:
             self._reply(404)
 
@@ -284,9 +310,17 @@ def unsubscribe(sub_id: str, meid: str) -> None:
 COUNTS = {}
 PLMN = {}            # meid -> PLMN Identity (bytes) lido do E2Mgr
 CONTROL = {}         # meid -> estado do último Control enviado neste ciclo de conexão
-PENDING = {}         # ric_instance_id -> estado de cada Control enviado (o B0 envia mais de um)
+PENDING = {}         # meid -> Controls enviados e ainda sem ACK/Failure, na ordem de envio (o B0 envia mais de um)
 LAST_KPM = {}        # meid -> {"node": ..., "node_sha256": ..., "ues": ..., "ues_sha256": ...}
-_control_instance = [0]
+# RICrequestID do Control (docs/21 §6): o SubMgr do O-RAN SC usa o ricInstanceID como identificador da
+# subscrição, e o E2Term devolve o ACK/Failure com o subid RMR igual ao ricInstanceID do pedido. Um
+# ricInstanceID que coincida com a subscrição de outra xApp leva o ACK para ela. Por isso o Control usa o
+# ricInstanceID da subscrição da própria kpm-probe (subid das Indications que ela recebe). O
+# ricRequestorID fica fixo (o NORI escolhe o tipo de controle por ele: 1003 = fatiamento), então o
+# RICrequestID se repete entre Controls e a correlação é pela ordem: o nó responde na ordem dos pedidos
+# (uma associação SCTP, aplicação sequencial), e cada ACK/Failure fecha o pedido pendente mais antigo.
+OWN_SUBID = {}       # meid -> subid RMR das Indications da subscrição desta xApp
+_control_seq = [0]
 WINDOW = None        # modo xapps: propostas das xApps reais desde a última decisão (src/closed_loop/xapps_loop.py)
 XAPPS_CONTROLS = {}  # meid -> controles enviados no modo xapps
 if RC_DECISION == "xapps":
@@ -338,6 +372,27 @@ def _quota_objs(spec):
     return [codec.SlicePrbQuota(q["sst"], q["max_prb_ratio"], q["min_prb_ratio"], q["dedicated_prb_ratio"]) for q in spec]
 
 
+RDL_PERSISTENT = ENV.get("RDL_PERSISTENT", "true").lower() == "true"
+
+
+def rdl_decider():
+    """A RDL do pod (rdl_pod.py): decisor persistente, com governança e /governance; None com RDL_PERSISTENT=false
+    (cada decisão cria e fecha um RDLxApp, como antes de 27/11). Falha ao montar a N2 vira evento e derruba o pod."""
+    if RC_DECISION != "xapps" or not RDL_PERSISTENT:
+        return None
+    import rdl_pod
+    if rdl_pod.decider() is None:
+        started = time.monotonic()
+        try:
+            rdl_pod.build()
+        except Exception as exc:  # noqa: BLE001 - sem a RDL pedida (N1 ou N12) a xApp não serve
+            event("rdl_error", level=rdl_pod.LEVEL, detail=f"{type(exc).__name__}: {exc}")
+            STOP.set()
+            raise
+        event("rdl_ready", seconds=round(time.monotonic() - started, 3), **rdl_pod.info())
+    return rdl_pod.decider()
+
+
 def decide(meid: str):
     """Cotas de cada RIC Control a enviar (na ordem) e registro da decisão (RDL-N1 sobre o KPM_t0, baseline
     do G5 ou cota fixa). Só o B0 produz mais de um Control."""
@@ -347,8 +402,14 @@ def decide(meid: str):
     if RC_DECISION == "xapps":
         from src.closed_loop.xapps_loop import decide_xapps
         policies = dict(A1.active_policies) if A1 is not None else {}
-        record = decide_xapps(current_baseline(), meid, kpm.get("node") or {}, kpm.get("ues") or [], WINDOW.drain(),
-                              a1_policies=policies or None)
+        baseline = current_baseline()
+        # B3: a RDL do pod (decisor persistente, N1 ou N1+N2 conforme RDL_LEVEL; rdl_pod.py, docs/21 §5)
+        decider = rdl_decider() if baseline == "B3" else None
+        record = decide_xapps(baseline, meid, kpm.get("node") or {}, kpm.get("ues") or [], WINDOW.drain(),
+                              decider=decider, a1_policies=policies or None)
+        if decider is not None:
+            import rdl_pod
+            record["rdl"] = rdl_pod.info()
     elif RC_DECISION == "catalog":
         from src.closed_loop.catalog_loop import decide_baseline, decide_catalog, load_catalog
         catalog = load_catalog(os.path.join(APP_DIR, "simulations", "ns3", "conflicts", "catalog.json"))
@@ -385,8 +446,10 @@ def warm_up_decision() -> None:
         if RC_DECISION == "xapps":
             from src.closed_loop.xapps_loop import decide_xapps
             warm = [{"xapp_id": "warm-up", "parameter": "PRB_QUOTA", "value": 50, "priority": 50, "_seq": 0}]
+            # o aquecimento usa um decisor descartável: a proposta fictícia não entra no registro da RDL do pod
             decide_xapps("B3", "warm-up", node, ues, warm)
-        elif RC_DECISION == "catalog":
+            rdl_decider()            # cria a RDL do pod (e carrega a N2 com RDL_LEVEL=N12) antes do primeiro KPM
+        elif RC_DECISION in ("catalog", "multicell"):
             from src.closed_loop.catalog_loop import decide_catalog, load_catalog
             decide_catalog("S8", "warm-up", node, ues,
                            load_catalog(os.path.join(APP_DIR, "simulations", "ns3", "conflicts", "catalog.json")))
@@ -413,6 +476,40 @@ def send_control(rmr, ctx, meid: str, trigger_sha: str, trigger_seq: int) -> Non
         _send_one_control(rmr, ctx, meid, quotas, decision, source, trigger_sha, trigger_seq, order, len(quota_sets))
 
 
+# Resposta direta à proponente (docs/21 §6.3): o RtMgr 0.9.6 gera várias linhas para o mesmo tipo e
+# remetente (mse|30001,<kpm-probe>|-1|<uma xApp>, uma por proponente, e a linha com todas); a RMR guarda só
+# a última, e a ordem muda a cada regeneração. Então o 30001 vai pelo endereço RMR de origem que veio na
+# proposta, por wormhole (rmr_wh_open), sem depender da tabela. Sem origem conhecida ou com falha no
+# wormhole, cai na tabela de rotas, e o evento registra o caminho usado.
+PROPOSER_SRC = {}    # xapp_id -> origem RMR (host:porta) da última proposta dessa xApp
+WORMHOLES = {}       # origem RMR -> wormhole aberto
+
+
+def _send_result(rmr, ctx, body: bytes, xapp_id):
+    """Envia um RDL_ACTION_RESULT; devolve (caminho, destino, estado RMR)."""
+    target = PROPOSER_SRC.get(xapp_id)
+    if target:
+        whid = WORMHOLES.get(target)
+        if whid is None:
+            whid = rmr.rmr_wh_open(ctx, target.encode())
+            if whid is not None and whid >= 0:
+                WORMHOLES[target] = whid
+        if whid is not None and whid >= 0:
+            sbuf = rmr.rmr_alloc_msg(ctx, len(body), payload=body, gen_transaction_id=True, mtype=RDL_ACTION_RESULT)
+            sbuf = rmr.rmr_wh_send_msg(ctx, whid, sbuf)
+            state = rmr.message_summary(sbuf)[rmr.RMR_MS_MSG_STATE]
+            rmr.rmr_free_msg(sbuf)
+            if state == rmr.RMR_OK:
+                return "wormhole", target, state
+            rmr.rmr_wh_close(ctx, whid)   # conexão caída: fecha e tenta pela tabela
+            WORMHOLES.pop(target, None)
+    sbuf = rmr.rmr_alloc_msg(ctx, len(body), payload=body, gen_transaction_id=True, mtype=RDL_ACTION_RESULT)
+    sbuf = rmr.rmr_send_msg(ctx, sbuf)
+    state = rmr.message_summary(sbuf)[rmr.RMR_MS_MSG_STATE]
+    rmr.rmr_free_msg(sbuf)
+    return "route_table", target, state
+
+
 def notify_refusals(rmr, ctx, decision) -> None:
     """Modo xapps: devolve RDL_ACTION_RESULT (30001) às xApps cujas propostas não foram selecionadas."""
     by_id = {p["action_id"]: p for p in decision.get("proposals", [])}
@@ -420,23 +517,26 @@ def notify_refusals(rmr, ctx, decision) -> None:
         p = by_id.get(aid, {})
         body = json.dumps({"xapp_id": p.get("xapp_id"), "action_id": aid, "parameter": p.get("parameter"),
                            "node_id": str(p.get("target", "")).split("#")[0], "reason": "NOT_SELECTED"}).encode("utf-8")
-        sbuf = rmr.rmr_alloc_msg(ctx, len(body), payload=body, gen_transaction_id=True, mtype=RDL_ACTION_RESULT)
-        sbuf = rmr.rmr_send_msg(ctx, sbuf)
-        state = rmr.message_summary(sbuf)[rmr.RMR_MS_MSG_STATE]
-        rmr.rmr_free_msg(sbuf)
-        event("action_result", action_id=aid, xapp_id=p.get("xapp_id"), reason="NOT_SELECTED", rmr_state=state)
+        delivery, target, state = _send_result(rmr, ctx, body, p.get("xapp_id"))
+        event("action_result", action_id=aid, xapp_id=p.get("xapp_id"), reason="NOT_SELECTED", rmr_state=state,
+              delivery=delivery, target=target)
 
 
 def _send_one_control(rmr, ctx, meid, quotas, decision, source, trigger_sha, trigger_seq, order, total) -> None:
-    _control_instance[0] += 1
-    instance = _control_instance[0]
+    _control_seq[0] += 1
+    requestor = RC_REQUESTOR_ID
+    instance = OWN_SUBID.get(meid)
+    if instance is None:
+        # sem Indication da própria subscrição ainda: não há ricInstanceID seguro (falha fechado)
+        event("control_blocked", meid=meid, reason="subid da própria subscrição desconhecido")
+        return
     if BACKEND_PROFILE and RC_PARAM_IDS is None:
         # perfil sem IDs de RC confirmados com a equipe do laboratório: falha fechado
         event("control_blocked", meid=meid, reason=f"perfil {BACKEND_PROFILE} sem IDs de RC confirmados")
         return
     header = E2SM.rc_slice_quota_header(PLMN.get(meid, b"\x00\xf1\x10"))
     message = E2SM.rc_slice_quota_message(quotas, param_ids=RC_PARAM_IDS)
-    pdu = codec.encode_ric_control_request(RC_REQUESTOR_ID, instance, RC_RAN_FUNCTION_ID, header, message,
+    pdu = codec.encode_ric_control_request(requestor, instance, RC_RAN_FUNCTION_ID, header, message,
                                            ack_request=True)
     sbuf = rmr.rmr_alloc_msg(ctx, len(pdu), payload=pdu, gen_transaction_id=True, mtype=12040,
                              meid=meid.encode())
@@ -448,15 +548,98 @@ def _send_one_control(rmr, ctx, meid, quotas, decision, source, trigger_sha, tri
             break
         time.sleep(0.1)
     rmr.rmr_free_msg(sbuf)
-    CONTROL[meid] = {"requestor": RC_REQUESTOR_ID, "instance": instance, "ran_function_id": RC_RAN_FUNCTION_ID,
-                     "sent_at": time.monotonic(), "outcome": None}
-    PENDING[instance] = CONTROL[meid]
-    event("control_request", meid=meid, rmr_state=state, rmr_ok=state == rmr.RMR_OK,
-          ric_requestor_id=RC_REQUESTOR_ID, ric_instance_id=instance, ran_function_id=RC_RAN_FUNCTION_ID,
+    CONTROL[meid] = {"requestor": requestor, "instance": instance, "ran_function_id": RC_RAN_FUNCTION_ID,
+                     "sent_at": time.monotonic(), "outcome": None, "seq": _control_seq[0]}
+    PENDING.setdefault(meid, []).append(CONTROL[meid])
+    event("control_request", meid=meid, rmr_state=state, rmr_ok=state == rmr.RMR_OK, control_seq=_control_seq[0],
+          ric_requestor_id=requestor, ric_instance_id=instance, ran_function_id=RC_RAN_FUNCTION_ID,
           quotas=[q.__dict__ for q in quotas], control_header_hex=header.hex(), control_message_hex=message.hex(),
           length=len(pdu), sha256=hashlib.sha256(pdu).hexdigest(), pdu_hex=pdu.hex(),
           decision_source=source, decision=decision, trigger_kpm_sha256=trigger_sha,
           trigger_kpm_seq=trigger_seq, control_order=order, control_total=total)
+
+
+# ---------------------------------------------------------------------------
+# Modo multicell (docs/21 §4): um nó E2 por gNB
+# ---------------------------------------------------------------------------
+
+MULTICELL = {"done": False}
+
+
+def multicell_ready() -> bool:
+    """Todos os nós esperados com subscrição própria, Indications suficientes e o par de KPM completo."""
+    ready = [m for m, sub in OWN_SUBID.items()
+             if COUNTS.get((12050, sub), 0) >= RC_AFTER_INDICATIONS
+             and pair_complete(LAST_KPM.get(m, {}), RC_PAIR_WINDOW_S)]
+    return len(ready) >= RC_EXPECTED_NODES
+
+
+def decide_multicell_now():
+    from src.closed_loop import multicell_loop as mc
+    nodes = mc.nodes_by_gnb(list(OWN_SUBID))
+    if RC_FIXED_ACTIONS:
+        record = mc.fixed_decision(mc.parse_fixed_actions(RC_FIXED_ACTIONS), nodes, LAST_KPM)
+    else:
+        from src.closed_loop.catalog_loop import load_catalog
+        catalog = load_catalog(os.path.join(APP_DIR, "simulations", "ns3", "conflicts", "catalog.json"))
+        policies = dict(A1.active_policies) if A1 is not None else {}
+        record = mc.decide_multicell(current_scenario(), nodes, LAST_KPM, catalog, a1_policies=policies or None)
+    record.update(src_commit=SRC_COMMIT,
+                  kpm_sha256={m: {"node": (LAST_KPM.get(m) or {}).get("node_sha256"),
+                                  "ues": (LAST_KPM.get(m) or {}).get("ues_sha256")} for m in nodes.values()})
+    return record
+
+
+def send_multicell(rmr, ctx, trigger_meid: str, trigger_sha: str, trigger_seq: int) -> None:
+    """Uma decisão para todos os nós; cada controle vai ao nó E2 do gNB de destino, na ordem."""
+    decision = decide_multicell_now()
+    controls = decision.get("controls") or []
+    source = decision.get("decision_source", DECISION_SOURCE)
+    event("control_decision", meid=trigger_meid, sent=bool(controls), decision_source=source, decision=decision,
+          trigger_kpm_sha256=trigger_sha, trigger_kpm_seq=trigger_seq, controls=len(controls))
+    for order, ctl in enumerate(controls, start=1):
+        if ctl["parameter"] == "PRB_QUOTA":
+            from src.closed_loop.hrdl_slice_loop import quotas_for
+            _send_one_control(rmr, ctx, ctl["meid"], quotas_for(ctl["value"]), decision, source, trigger_sha,
+                              trigger_seq, order, len(controls))
+        else:
+            _send_rdl_control(rmr, ctx, ctl, decision, source, trigger_sha, trigger_seq, order, len(controls))
+
+
+def _send_rdl_control(rmr, ctx, ctl, decision, source, trigger_sha, trigger_seq, order, total) -> None:
+    """RIC Control de HANDOVER, A3_OFFSET, SCHEDULER_WEIGHT (E2SM-RC) ou TX_POWER, CELL_STATE (E2SM-CCC)."""
+    _control_seq[0] += 1
+    meid = ctl["meid"]
+    instance = OWN_SUBID.get(meid)
+    if instance is None:
+        event("control_blocked", meid=meid, reason="subid da própria subscrição desconhecido", control=ctl)
+        return
+    built = codec.build_rdl_control(E2SM, ctl["parameter"], ctl["value"], PLMN.get(meid, b"\x00\xf1\x10"),
+                                    ctl["cell_id"], ue_id=ctl.get("ue_id"), target_cell_id=ctl.get("target_cell_id"))
+    pdu = codec.encode_ric_control_request(built["requestor"], instance, built["ran_function_id"], built["header"],
+                                           built["message"], ack_request=True)
+    sbuf = rmr.rmr_alloc_msg(ctx, len(pdu), payload=pdu, gen_transaction_id=True, mtype=12040, meid=meid.encode())
+    state = None
+    for _ in range(10):
+        sbuf = rmr.rmr_send_msg(ctx, sbuf)
+        state = sbuf.contents.state
+        if state != rmr.RMR_ERR_RETRY:
+            break
+        time.sleep(0.1)
+    rmr.rmr_free_msg(sbuf)
+    entry = {"requestor": built["requestor"], "instance": instance, "ran_function_id": built["ran_function_id"],
+             "sent_at": time.monotonic(), "outcome": None, "seq": _control_seq[0], "parameter": ctl["parameter"]}
+    CONTROL[meid] = entry
+    PENDING.setdefault(meid, []).append(entry)
+    event("control_request", meid=meid, rmr_state=state, rmr_ok=state == rmr.RMR_OK, control_seq=_control_seq[0],
+          parameter=ctl["parameter"], value=ctl["value"], ue_id=ctl.get("ue_id"),
+          target_cell_id=ctl.get("target_cell_id"), cell_id=ctl["cell_id"], action_id=ctl.get("action_id"),
+          xapp_id=ctl.get("xapp_id"), service_model=built["service_model"], ric_style_type=built["style"],
+          ric_control_action_id=built["action"], ric_requestor_id=built["requestor"], ric_instance_id=instance,
+          ran_function_id=built["ran_function_id"], control_header_hex=built["header"].hex(),
+          control_message_hex=built["message"].hex(), length=len(pdu), sha256=hashlib.sha256(pdu).hexdigest(),
+          pdu_hex=pdu.hex(), decision_source=source, trigger_kpm_sha256=trigger_sha, trigger_kpm_seq=trigger_seq,
+          control_order=order, control_total=total)
 
 
 def _relayed_outcome(payload: bytes):
@@ -471,24 +654,46 @@ def _relayed_outcome(payload: bytes):
     return None
 
 
-def handle_control_outcome(meid: str, mtype: int, payload: bytes, relayed_by=None) -> None:
+def handle_control_outcome(meid: str, mtype: int, payload: bytes, relayed_by=None, rmr_sub_id=None) -> None:
+    """Fecha o Control pendente mais antigo do nó com o mesmo RICrequestID e RAN Function (docs/21 §6.1).
+
+    Um ACK/Failure sem pendente correspondente é de Control de outra xApp (por exemplo a ric-app-rc, que
+    numera o ricInstanceID com um contador e pode coincidir com a subscrição desta xApp): vira o evento
+    ``control_outcome_foreign`` e não consome a fila. ``sub_id_matches_own`` diz se o subid RMR com que o
+    E2Term entregou a mensagem é o da subscrição desta xApp (alarme da certificação).
+    """
+    sha = hashlib.sha256(payload).hexdigest()
+    own = OWN_SUBID.get(meid)
+    sub_match = None if rmr_sub_id is None else rmr_sub_id == own
     try:
         out = codec.parse_ric_control_outcome(payload)
     except codec.CodecError as exc:
-        event("control_outcome", meid=meid, mtype=mtype, decode_error=str(exc), sha256=hashlib.sha256(payload).hexdigest())
+        event("control_outcome", meid=meid, mtype=mtype, decode_error=str(exc), sha256=sha,
+              rmr_sub_id=rmr_sub_id, own_sub_id=own, sub_id_matches_own=sub_match)
         return
-    pending = (PENDING.get(out.get("ric_instance_id")) or CONTROL.get(meid)
-               or next((c for c in CONTROL.values() if c.get("instance") == out.get("ric_instance_id")), None))
-    correlated = bool(pending) and (pending["requestor"], pending["instance"], pending["ran_function_id"]) == (
-        out.get("ric_requestor_id"), out.get("ric_instance_id"), out.get("ran_function_id"))
-    latency = round((time.monotonic() - pending["sent_at"]) * 1000, 3) if pending else None
-    if pending:
-        pending["outcome"] = out["outcome"]
+    key = (out.get("ric_requestor_id"), out.get("ric_instance_id"), out.get("ran_function_id"))
+    queue = PENDING.get(meid) if meid else None
+    if not queue and (relayed_by or not meid):
+        # repasse sem nó confiável: procura em todos os nós
+        queue = next((q for q in PENDING.values()
+                      if any((p["requestor"], p["instance"], p["ran_function_id"]) == key for p in q)), None)
+    queue = queue or []
+    idx = next((i for i, p in enumerate(queue) if (p["requestor"], p["instance"], p["ran_function_id"]) == key), None)
+    if idx is None:
+        event("control_outcome_foreign", meid=meid, mtype=mtype, outcome=out["outcome"],
+              ric_requestor_id=key[0], ric_instance_id=key[1], ran_function_id=key[2], pending=len(queue),
+              rmr_sub_id=rmr_sub_id, own_sub_id=own, sub_id_matches_own=sub_match, length=len(payload),
+              sha256=sha, cause_raw=out.get("cause_raw"), relayed_by=relayed_by)
+        return
+    pending = queue.pop(idx)
+    latency = round((time.monotonic() - pending["sent_at"]) * 1000, 3)
+    pending["outcome"] = out["outcome"]
     event("control_outcome", meid=meid, mtype=mtype, outcome=out["outcome"],
-          ric_requestor_id=out.get("ric_requestor_id"), ric_instance_id=out.get("ric_instance_id"),
-          ran_function_id=out.get("ran_function_id"), correlated_with_request=correlated, latency_ms=latency,
-          length=len(payload), sha256=hashlib.sha256(payload).hexdigest(), cause_raw=out.get("cause_raw"),
-          relayed_by=relayed_by)
+          control_seq=pending.get("seq"), parameter=pending.get("parameter"),
+          ric_requestor_id=key[0], ric_instance_id=key[1], ran_function_id=key[2],
+          correlated_with_request=True, fifo_position=idx, latency_ms=latency,
+          rmr_sub_id=rmr_sub_id, own_sub_id=own, sub_id_matches_own=sub_match,
+          length=len(payload), sha256=sha, cause_raw=out.get("cause_raw"), relayed_by=relayed_by)
 
 
 def rmr_loop() -> None:
@@ -558,14 +763,19 @@ def rmr_loop() -> None:
                 handle_control_outcome(r_meid, relay["mtype"], r_payload, relayed_by=relay.get("relayed_by"))
                 continue
             item = WINDOW.add(payload, time.monotonic(), meid)
+            if item and item.get("xapp_id") and s[rmr.RMR_MS_MSG_SOURCE]:
+                PROPOSER_SRC[item["xapp_id"]] = s[rmr.RMR_MS_MSG_SOURCE]   # destino do 30001 (resposta direta)
             event("proposal", accepted=item is not None, xapp_id=(item or {}).get("xapp_id"),
                   parameter=(item or {}).get("parameter"), value=(item or {}).get("value"),
                   priority=(item or {}).get("priority"), node_id=(item or {}).get("node_id"), sha256=sha)
             continue
         if mtype == 12050 and meid:
+            if sub_id is not None and sub_id >= 0 and OWN_SUBID.get(meid) != sub_id:
+                OWN_SUBID[meid] = sub_id
+                event("own_subscription", meid=meid, sub_id=sub_id)
             track_kpm(meid, payload, sha)
         if mtype in (12041, 12042):
-            handle_control_outcome(meid, mtype, payload)
+            handle_control_outcome(meid, mtype, payload, rmr_sub_id=sub_id)
         elif (mtype == 12050 and RC_ENABLED and RC_DECISION == "xapps" and meid
               and COUNTS[(mtype, sub_id)] >= RC_AFTER_INDICATIONS
               and XAPPS_CONTROLS.get(meid, 0) < RC_XAPPS_MAX_CONTROLS
@@ -576,7 +786,14 @@ def rmr_loop() -> None:
                 send_control(rmr, ctx, meid, sha, COUNTS[(mtype, sub_id)])
             except Exception as exc:  # noqa: BLE001 - registra e segue recebendo KPM
                 event("control_error", meid=meid, detail=f"{type(exc).__name__}: {exc}")
-        elif (mtype == 12050 and RC_ENABLED and RC_DECISION != "xapps" and meid and meid not in CONTROL
+        elif (mtype == 12050 and RC_ENABLED and RC_DECISION == "multicell" and meid and not MULTICELL["done"]
+              and multicell_ready()):
+            MULTICELL["done"] = True
+            try:
+                send_multicell(rmr, ctx, meid, sha, COUNTS[(mtype, sub_id)])
+            except Exception as exc:  # noqa: BLE001 - registra e segue recebendo KPM
+                event("control_error", meid=meid, detail=f"{type(exc).__name__}: {exc}")
+        elif (mtype == 12050 and RC_ENABLED and RC_DECISION not in ("xapps", "multicell") and meid and meid not in CONTROL
               and COUNTS[(mtype, sub_id)] >= RC_AFTER_INDICATIONS
               and pair_complete(LAST_KPM.get(meid, {}), RC_PAIR_WINDOW_S)):
             try:

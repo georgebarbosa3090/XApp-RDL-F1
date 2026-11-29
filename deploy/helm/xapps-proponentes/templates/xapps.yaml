@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: xapps-proponentes-scripts
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "xp.labels" . | nindent 4 }}
+data:
+  entrypoint.sh: |
+{{ .Files.Get "files/entrypoint.sh" | indent 4 }}
+  xapp_pod.py: |
+{{ .Files.Get "files/xapp_pod.py" | indent 4 }}
+# O pacote do src/ (git archive de um commit, tar.gz em base64) fica fora da release, no ConfigMap
+# xapps-proponentes-bundle-src que o scripts/deploy_xapps.sh aplica antes do helm (docs/04 §7.4).
+{{- $_ := required "srcSha256 ausente: use scripts/deploy_xapps.sh" .Values.srcSha256 }}
+{{- range $x := .Values.xapps }}
+{{- if $x.enabled }}
+{{- $name := printf "xapp-%s" $x.name }}
+{{- range $svc := list "http" "rmr" }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-{{ $.Release.Namespace }}-{{ $name }}-{{ $svc }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "xp.labels" $ | nindent 4 }}
+spec:
+  # o pod só fica pronto quando o RMR recebe a tabela de rotas, que o RtMgr entrega pela porta 4561 do serviço
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+  ports:
+    - { name: http, port: 8080, targetPort: 8080, protocol: TCP }
+    - { name: rmr-data, port: 4560, targetPort: 4560, protocol: TCP }
+    - { name: rmr-route, port: 4561, targetPort: 4561, protocol: TCP }
+{{- end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Release.Namespace }}
+  labels:
+    {{- include "xp.labels" $ | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: {{ $name }}
+        app.kubernetes.io/part-of: xapps-proponentes
+        rdl.governance/proposer: "true"
+      annotations:
+        checksum/scripts: {{ printf "%s%s%s" ($.Files.Get "files/entrypoint.sh") ($.Files.Get "files/xapp_pod.py") $.Values.srcSha256 | sha256sum }}
+        checksum/values: {{ toJson $x | sha256sum }}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ $.Values.image }}
+          command: ["bash", "/scripts/entrypoint.sh"]
+          env:
+            - { name: XAPP_NAME, value: {{ $name | quote }} }
+            - { name: XAPP_KIND, value: {{ $x.kind | quote }} }
+            - { name: XAPP_VERSION, value: {{ $.Chart.AppVersion | quote }} }
+            - { name: XAPP_HTTP_HOST, value: "service-{{ $.Release.Namespace }}-{{ $name }}-http.{{ $.Release.Namespace }}" }
+            - { name: XAPP_RMR_HOST, value: "service-{{ $.Release.Namespace }}-{{ $name }}-rmr.{{ $.Release.Namespace }}" }
+            - { name: RMR_SRC_ID, value: "service-{{ $.Release.Namespace }}-{{ $name }}-rmr.{{ $.Release.Namespace }}" }
+            - { name: RMR_RTG_SVC, value: "4561" }
+            - { name: RMR_VERSION, value: {{ $.Values.pins.rmr.version | quote }} }
+            - { name: RMR_SHA256, value: {{ $.Values.pins.rmr.sha256 | quote }} }
+            - { name: PIP_RICXAPPFRAME, value: {{ $.Values.pins.python.ricxappframe | quote }} }
+            - { name: PIP_ASN1TOOLS, value: {{ $.Values.pins.python.asn1tools | quote }} }
+            - { name: PIP_HRDL_DEPS, value: {{ join " " $.Values.pins.python.hrdl | quote }} }
+            - name: NORI_ASN_FILES
+              value: {{ range $f, $h := $.Values.pins.noriAsn.files }}{{ $f }}={{ $h }} {{ end }}
+            - { name: E2MGR_URL, value: {{ $.Values.ric.e2mgrUrl | quote }} }
+            - { name: SUBMGR_URL, value: {{ $.Values.ric.submgrUrl | quote }} }
+            - { name: APPMGR_URL, value: {{ $.Values.ric.appmgrUrl | quote }} }
+            - { name: KPM_RAN_FUNCTION_ID, value: {{ $.Values.kpm.ranFunctionId | quote }} }
+            - { name: KPM_REPORT_STYLE, value: {{ $.Values.kpm.reportStyle | quote }} }
+            - { name: KPM_REPORTING_PERIOD_MS, value: {{ $.Values.kpm.reportingPeriodMs | quote }} }
+            - { name: KPM_GRANULARITY_PERIOD_MS, value: {{ $.Values.kpm.granularityPeriodMs | quote }} }
+            - { name: KPM_MEAS_NAMES, value: {{ join "," $.Values.kpm.measNames | quote }} }
+            - { name: KPM_MEAS_PERM, value: {{ $x.measPerm | quote }} }
+            - { name: A1_POLICY_TYPES, value: {{ join "," ($x.a1Types | default list) | quote }} }
+            - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" $.Values.srcCommit | quote }} }
+            - { name: XAPP_RDL_SRC_SHA256, value: {{ $.Values.srcSha256 | quote }} }
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: rmr-data, containerPort: 4560 }
+            - { name: rmr-route, containerPort: 4561 }
+          readinessProbe:
+            httpGet: { path: /ric/v1/health/ready, port: 8080 }
+            periodSeconds: 10
+          resources:
+            {{- toYaml ($x.resources | default $.Values.resources) | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: scripts, mountPath: /scripts }
+            - { name: bundle, mountPath: /bundle }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: {{ $.Values.dataClaim }}
+        - name: scripts
+          configMap:
+            name: xapps-proponentes-scripts
+        - name: bundle
+          configMap:
+            name: xapps-proponentes-bundle-src
+{{- end }}
+{{- end }}

@@ -1,0 +1,9 @@
+# Fora do pacote do chart (e, portanto, do segredo da release no Helm, limitado a 1 MiB)
+__pycache__/
+*.pyc
+*.pyo
+*.md
+.pytest_cache/
+*.orig
+*.rej
+*~

@@ -126,9 +126,13 @@ for pf in /scripts/*.patch; do
   fi
 done
 if [ "$PATCHED" = 1 ]; then
-  log "recompilação incremental após patches (-j${JOBS})"
+  # Reconfigura antes: um patch pode criar exemplo novo (0003: nori-rdl-multicell), e o ./ns3 só
+  # conhece os alvos registrados na última configuração.
+  log "reconfiguração e recompilação incremental após patches (-j${JOBS})"
+  EX_FLAG=$([ "${ENABLE_EXAMPLES}" = "true" ] && echo --enable-examples || echo --disable-examples)
   set -o pipefail
-  su developer -c "cd '$NS3' && ./ns3 build -j${JOBS}" 2>&1 | tee "$W/logs/build_patches_$(date -u +%Y%m%dT%H%M%SZ).log"
+  su developer -c "cd '$NS3' && ./ns3 configure -d '${BUILD_PROFILE}' ${EX_FLAG} >/dev/null && ./ns3 build -j${JOBS}" \
+    2>&1 | tee "$W/logs/build_patches_$(date -u +%Y%m%dT%H%M%SZ).log"
 fi
 
 # Variante do projeto em scratch/ (os fontes do NORI ficam intactos), gerada do exemplo RC:

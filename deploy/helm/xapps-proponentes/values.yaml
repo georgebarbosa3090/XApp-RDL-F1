@@ -1,0 +1,69 @@
+# Uma xApp proponente por pod (docs/21 §5, etapa 5). Sem Docker: imagem Python oficial; o RMR, o venv e o ASN.1 do
+# NORI vêm do volume da kpm-probe (a RDL), que os instala e confere por sha256. O src/ é o "git archive" de um
+# commit (scripts/deploy_xapps.sh), igual ao da kpm-probe.
+
+image: python:3.10-slim-bookworm   # a mesma da kpm-probe: o venv do volume é do Python 3.10
+
+# Volume da kpm-probe (release kpm-probe, chart xapp-kpm-probe). Implante a kpm-probe antes.
+dataClaim: kpm-probe-data
+
+# Iguais aos da kpm-probe (o marcador do venv é o sha256 destas versões; com divergência, o pod não sobe)
+pins:
+  rmr:
+    version: 4.9.4
+    sha256: 76b48a28fc7b3fe38b1f3784e2ef958bd85265613b4793f8ec2c6b09bd10f84a
+  python:
+    ricxappframe: "3.2.2"
+    asn1tools: "0.169.0"
+    hrdl: ["pydantic==2.13.5", "numpy==2.2.6", "pycrate==0.8.1", "requests==2.34.2", "structlog==26.1.0"]
+  noriAsn:
+    files:
+      e2sm-v03.01.asn: 2e3a0ec42bafec8a8084ada1e92a968004cfa199d2ec86d8356f0ee42a2b202e
+      e2sm-kpm-v03.00.asn: 9f13a077601f701685296fb777d57891d0c9691af3711b6b234fdef135fd84b6
+      e2sm-rc-v03.01.asn: ec0a8d603301854199ce86e85d7c19576aa82d3757540ee1bdec9e6b003f211b
+
+ric:
+  e2mgrUrl: http://service-ricplt-e2mgr-http.ricplt:3800
+  submgrUrl: http://service-ricplt-submgr-http.ricplt:8088
+  appmgrUrl: http://service-ricplt-appmgr-http.ricplt:8080
+
+kpm:
+  ranFunctionId: 200
+  reportStyle: 1
+  reportingPeriodMs: 1000
+  granularityPeriodMs: 1000
+  # As mesmas métricas da RDL; cada xApp as pede numa permutação própria (measPerm, 1 a 119): a Action Definition
+  # fica diferente, o SubMgr não funde as subscrições e cada xApp recebe as Indications pelo próprio subid.
+  # A permutação 0 é a ordem da RDL; a 119 (ordem inversa) era a das nori-proponentes.
+  measNames: [RRU.PrbUsedDl, RRU.PrbAvailDl, RRU.PrbTotDl, DRB.MeanActiveUeDl, RRC.ConnMean]
+
+# Pacote do src/: fica no ConfigMap xapps-proponentes-bundle-src, fora da release (docs/04 §7.4); o
+# scripts/deploy_xapps.sh passa aqui só o commit e o sha256 do pacote, que o pod confere ao subir
+srcCommit: ""
+srcSha256: ""
+
+# Recursos padrão de cada pod (limite a partir do memory.current medido; docs/21 §7)
+resources:
+  requests:
+    cpu: 20m
+    memory: 64Mi
+  limits:
+    memory: 192Mi
+
+# kind: chave de CLASSES em files/xapp_pod.py; a1Types: tipos A1 que a xApp trata (20010 do A1 Mediator)
+xapps:
+  - {name: ranslicer, kind: ranslicer, measPerm: 1, a1Types: [21000], enabled: true}
+  - {name: energysaver, kind: energysaver, measPerm: 2, a1Types: [21001], enabled: true}
+  - {name: embb-throughput, kind: embb_throughput, measPerm: 3, enabled: true}
+  - {name: qslice, kind: qslice, measPerm: 4, enabled: true}
+  - {name: cco, kind: cco, measPerm: 5, enabled: true}
+  - {name: ue-scheduler, kind: ue_scheduler, measPerm: 6, enabled: true}
+  - {name: mro, kind: mro, measPerm: 7, enabled: true}
+  - {name: load-balancer, kind: load_balancer, measPerm: 8, enabled: true}
+  - {name: beamformer, kind: beamformer, measPerm: 9, enabled: true}
+  - {name: isac-radar, kind: isac_radar, measPerm: 10, enabled: true}
+  # Papéis com outra fonte: Energy Saving = ES Orange pelo libe42_shim; Traffic Steering = ric-app-ts original
+  # (chart xapp-ts-original); rogue = teste de segurança do S7 e do S15.
+  - {name: energy-saving-derivada, kind: energy_saving, measPerm: 11, enabled: false}
+  - {name: ts-derivada, kind: traffic_steering_derivada, measPerm: 12, enabled: false}
+  - {name: rogue, kind: rogue_xapp, measPerm: 13, enabled: false}

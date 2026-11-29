@@ -26,18 +26,40 @@ fi
 dpkg --install "$DEB" >/dev/null && ldconfig
 log "RMR ${RMR_VERSION} instalado (sha256 ${RMR_SHA256})"
 
-STAMP="$D/.stamp-venv-$(echo "ricxappframe${PIP_RICXAPPFRAME} asn1tools${PIP_ASN1TOOLS} ${PIP_HRDL_DEPS}" | sha256sum | cut -c1-16)"
+# Um venv por versão do Python da imagem: o da 3.10 (kpm-probe com a RDL-N1 e as xApps proponentes, que o usam
+# pelo mesmo volume) fica em venv/; outra versão (3.12 da RDL com N1 e N2, por causa do PyTorch) em venv-py<ver>/.
+PYVER="$(python3 -c 'import sys; print(f"{sys.version_info[0]}{sys.version_info[1]}")')"
+if [ "$PYVER" = "310" ]; then VENV="$D/venv"; SUFFIX=""; else VENV="$D/venv-py${PYVER}"; SUFFIX="-py${PYVER}"; fi
+# Com RDL_LEVEL=N12 o venv também leva o PyTorch CPU e as dependências dele (PIP_TORCH, PIP_TORCH_DEPS)
+TORCH_SPEC=""
+if [ "${RDL_LEVEL:-N1}" = "N12" ]; then TORCH_SPEC="${PIP_TORCH:?RDL_LEVEL=N12 exige PIP_TORCH} ${PIP_TORCH_DEPS:-}"; fi
+STAMP="$D/.stamp-venv${SUFFIX}-$(echo "ricxappframe${PIP_RICXAPPFRAME} asn1tools${PIP_ASN1TOOLS} ${PIP_HRDL_DEPS}" | sha256sum | cut -c1-16)"
+# flock: as xApps proponentes esperam este marcador; dois pods da kpm-probe nunca instalam ao mesmo tempo
+exec 9>"$D/.venv${SUFFIX}.lock"
+flock 9
 if [ ! -f "$STAMP" ]; then
-  log "venv: ricxappframe==${PIP_RICXAPPFRAME} (sem dependências) asn1tools==${PIP_ASN1TOOLS}"
-  rm -rf "$D/venv" && python3 -m venv "$D/venv"
+  log "venv ${VENV}: ricxappframe==${PIP_RICXAPPFRAME} (sem dependências) asn1tools==${PIP_ASN1TOOLS}"
+  rm -rf "$VENV" && python3 -m venv "$VENV"
   # Só o módulo ricxappframe.rmr é usado, e ele depende apenas da biblioteca padrão (ctypes).
   # As dependências declaradas (ricsdl -> hiredis) exigiriam compilador C na imagem.
-  "$D/venv/bin/pip" install -q --no-cache-dir --no-deps "ricxappframe==${PIP_RICXAPPFRAME}"
+  "$VENV/bin/pip" install -q --no-cache-dir --no-deps "ricxappframe==${PIP_RICXAPPFRAME}"
   # --no-compile: compilar o bytecode dos módulos grandes do pycrate estoura a memória do pod
-  "$D/venv/bin/pip" install -q --no-cache-dir --no-compile "asn1tools==${PIP_ASN1TOOLS}" ${PIP_HRDL_DEPS}
-  "$D/venv/bin/python" -c "from ricxappframe.rmr import rmr; import asn1tools, pydantic, numpy, pycrate_asn1rt, structlog"
+  "$VENV/bin/pip" install -q --no-cache-dir --no-compile "asn1tools==${PIP_ASN1TOOLS}" ${PIP_HRDL_DEPS}
+  "$VENV/bin/python" -c "from ricxappframe.rmr import rmr; import asn1tools, pydantic, numpy, pycrate_asn1rt, structlog"
   touch "$STAMP"
 fi
+if [ -n "$TORCH_SPEC" ]; then
+  TSTAMP="$D/.stamp-torch${SUFFIX}-$(echo "$TORCH_SPEC" | sha256sum | cut -c1-16)"
+  if [ ! -f "$TSTAMP" ]; then
+    log "venv ${VENV}: ${TORCH_SPEC} (índice ${PIP_TORCH_INDEX})"
+    # --no-deps: as dependências do torch vão fixadas em PIP_TORCH_DEPS (versões conferidas), sem resolução
+    "$VENV/bin/pip" install -q --no-cache-dir --no-compile --no-deps --index-url "$PIP_TORCH_INDEX" "$PIP_TORCH"
+    "$VENV/bin/pip" install -q --no-cache-dir --no-compile --no-deps ${PIP_TORCH_DEPS:-}
+    "$VENV/bin/python" -c "import torch; print('torch', torch.__version__)"
+    touch "$TSTAMP"
+  fi
+fi
+flock -u 9
 
 for entry in $NORI_ASN_FILES; do
   f="${entry%%=*}"; h="${entry#*=}"
@@ -47,15 +69,35 @@ for entry in $NORI_ASN_FILES; do
   log "ASN.1 $f sha256 $h"
 done
 
-# Código do repositório (src/) do commit XAPP_RDL_SRC_COMMIT, entregue em base64 pelo chart. Um diretório por
-# processo (kpm-probe e as xApps proponentes dividem o volume e podem subir ao mesmo tempo).
+# Código do repositório (src/) do commit XAPP_RDL_SRC_COMMIT, em base64 no ConfigMap kpm-probe-bundle-src (fora da
+# release do Helm), montado em /bundle. Um diretório por processo (kpm-probe e as xApps proponentes dividem o
+# volume e podem subir ao mesmo tempo).
+confere_pacote() {  # confere_pacote <arquivo> <sha256 esperado>: o pod recebeu o pacote que o deploy declarou?
+  local got; got=$(sha256sum "$1" | cut -d' ' -f1)
+  if [ -n "$2" ] && [ "$got" != "$2" ]; then
+    log "ERRO: $1 tem sha256 $got, esperado $2 (ConfigMap de outro deploy?)"; exit 1
+  fi
+}
+confere_pacote /bundle/src.tar.gz.b64 "${XAPP_RDL_SRC_SHA256:-}"
 ROOT_APP="$D/app-${XAPP_NAME:-kpm-probe}"
 APP="$ROOT_APP/${XAPP_RDL_SRC_COMMIT}"
 if [ ! -d "$APP/src" ]; then
   rm -rf "$ROOT_APP" && mkdir -p "$APP"
-  base64 -d /scripts/src.tar.gz.b64 | tar -xz -C "$APP"
+  base64 -d /bundle/src.tar.gz.b64 | tar -xz -C "$APP"
 fi
 log "src/ do commit ${XAPP_RDL_SRC_COMMIT} em $APP"
 
+# RDL-N2: código da Fase 2 (cardl/, seleção do modelo e checkpoints) do commit RDL_F2_COMMIT, entregue pelo chart
+if [ "${RDL_LEVEL:-N1}" = "N12" ]; then
+  F2="$ROOT_APP/f2-${RDL_F2_COMMIT:?RDL_LEVEL=N12 exige o pacote da Fase 2}"
+  confere_pacote /f2/f2.tar.gz.b64 "${RDL_F2_SHA256:-}"
+  if [ ! -d "$F2/cardl" ]; then
+    rm -rf "$F2" && mkdir -p "$F2"
+    base64 -d /f2/f2.tar.gz.b64 | tar -xz -C "$F2"
+  fi
+  export RDL_F2_DIR="$F2"
+  log "RDL-N2 (Fase 2) do commit ${RDL_F2_COMMIT} em $F2"
+fi
+
 export ASN_DIR="$D/asn" EVENTS_FILE="${EVENTS_FILE:-$D/logs/kpm_probe_events.jsonl}" XAPP_RDL_APP_DIR="$APP" XAPP_RDL_ASN1_DIR="$D/asn"
-exec "$D/venv/bin/python" -u "/scripts/${XAPP_MAIN:-kpm_probe.py}"
+exec "$VENV/bin/python" -u "/scripts/${XAPP_MAIN:-kpm_probe.py}"
