@@ -40,22 +40,51 @@ python3 -m venv ~/.venvs/xapp-rdl
 ~/.venvs/xapp-rdl/bin/pip install "pydantic>=2.0.0" "structlog>=23.1.0" "prometheus-client>=0.19.0" "pycrate>=0.7.0" "requests>=2.31.0" "numpy>=1.24.0" "fastapi>=0.100.0" "uvicorn>=0.20.0" "PyYAML>=6.0.1"
 ```
 
-## 5. Pacote do TS original
+## 5. Pacote do TS original e binário do RtMgr
 
-Copiado da estação de desenvolvimento. O pacote leva o próprio carregador dinâmico e serve em qualquer Linux x86_64. Na estação de desenvolvimento (Ubuntu do WSL):
+Os dois ficam fora do git e são copiados da estação de desenvolvimento:
+- **Pacote do TS:** leva o próprio carregador dinâmico e serve em qualquer Linux x86_64.
+- **Binário do RtMgr:** é o RtMgr 0.9.6 com o patch das rotas de ACK, compilado contra a imagem oficial. Com ele no lugar, a fase `rtmgr` não compila, e o servidor não precisa baixar o Go nem o go-swagger.
+
+### 5.1 Na estação de desenvolvimento (Ubuntu do WSL)
+
+Gere o pacote do TS e confira os dois artefatos:
 
 ```bash
+(cd ~/xapps-originais/ts-pod-bundle && sha256sum --quiet -c MANIFEST.sha256)
 tar -C ~/xapps-originais -czf ~/ts-pod-bundle.tgz ts-pod-bundle
+(cd ~ && sha256sum ts-pod-bundle.tgz > ts-pod-bundle.tgz.sha256)
+(cd ~/oran/rtmgr-rdl && sha256sum rtmgr > rtmgr.sha256 && cat rtmgr.sha256)
 ```
 
-Copie o `ts-pod-bundle.tgz` para o servidor (por exemplo com `scp`). No servidor:
+O sha256 do RtMgr deve começar com `4e1527ff602f`, o valor registrado no [docs/21](21_ric_real_em_todas_simulacoes.md) §6.2.
+
+Envie os quatro arquivos num único `scp` (troque `<servidor>` pelo endereço SSH):
 
 ```bash
+scp ~/ts-pod-bundle.tgz ~/ts-pod-bundle.tgz.sha256 ~/oran/rtmgr-rdl/rtmgr ~/oran/rtmgr-rdl/rtmgr.sha256 <servidor>:~/
+```
+
+### 5.2 No servidor
+
+Confira a cópia e coloque cada artefato onde o `implantar_servidor.sh` o procura:
+
+```bash
+cd ~ && sha256sum -c ts-pod-bundle.tgz.sha256 && sha256sum -c rtmgr.sha256
 mkdir -p ~/xapps-originais && tar -C ~/xapps-originais -xzf ~/ts-pod-bundle.tgz
 (cd ~/xapps-originais/ts-pod-bundle && sha256sum --quiet -c MANIFEST.sha256)
+mkdir -p ~/oran/rtmgr-rdl && mv ~/rtmgr ~/rtmgr.sha256 ~/oran/rtmgr-rdl/
+chmod +x ~/oran/rtmgr-rdl/rtmgr
 ```
 
-Para compilar o TS no próprio servidor em vez de copiar, veja o [docs/22](22_implantacao_em_servidor.md) §3.5.
+| Artefato | Lugar no servidor | Variável que muda o lugar |
+| :-- | :-- | :-- |
+| pacote do TS | `~/xapps-originais/ts-pod-bundle` | `TS_BUNDLE_DIR` |
+| binário do RtMgr | `~/oran/rtmgr-rdl/rtmgr` | `RTMGR_RDL_DIR` (diretório) |
+
+**Descrição:** cada linha diz onde o script espera o artefato e qual variável de ambiente aponta para outro lugar.
+
+Para compilar no próprio servidor em vez de copiar, veja o [docs/22](22_implantacao_em_servidor.md) §3.5 (TS) e §3.6 (RtMgr). Sem o binário, a fase `rtmgr` do `tudo` compila sozinha.
 
 ## 6. Conferir a estação e implantar tudo
 
@@ -67,7 +96,7 @@ NORI_JOBS=8 NORI_MEM=12Gi bash scripts/implantar_servidor.sh tudo
 
 - Com 16 GB de RAM, use o padrão (2 processos e 3,5 GiB): tire `NORI_JOBS=8 NORI_MEM=12Gi`.
 - O `pre` só confere a estação e termina com código 1 se faltar algo obrigatório.
-- O `tudo` compila o RtMgr com o patch e depois sobe, na ordem:
+- O `tudo` compila o RtMgr com o patch só se o binário do §5 não estiver no lugar. Depois sobe, na ordem:
   - RIC e A1-PMS;
   - RDL N12, as 10 xApps, o TS e os rApps;
   - a governança, com o teste de conectividade;
