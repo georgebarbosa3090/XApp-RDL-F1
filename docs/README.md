@@ -53,6 +53,7 @@
 | [`compliance/`](compliance/README.md) | Perfis de compatibilidade, política de evidência, matriz de rastreabilidade, perfil O-RAN SC |
 | [`e2/`](e2/version-matrix.md) | Matriz de versões E2 e fontes das especificações |
 | [`figures/`](figures/README.md) | Figuras e diagramas |
+| [`osc/`](osc/rtmgr-ack-default-routes-report.md) | Relatório técnico em inglês para o O-RAN SC: rotas -1 de ACK do RtMgr com várias xApps, com o patch proposto |
 | [`preregistros/`](preregistros/README.md) | Pré-registros das avaliações |
 
 ## Outros documentos do repositório

@@ -226,7 +226,7 @@ O efeito foi medido na execução `nori_S8_B0_relj_seed9301` (J, subscrições s
 
 **RC xApp original** (`ric-app-rc`, que recebe o handover do TS por gRPC; `control/rcControl.go` igual no master e no m-release, última mudança de lógica em 2023):
 - não cria subscrição E2;
-- numera o `ricInstanceID` com um contador global que começa em 1 (`GetSequenceNumber`) e envia o 12040 com subid RMR -1;
+- numera o `ricInstanceID` com um contador global que parte de zero (`GetSequenceNumber`), chamado duas vezes por pedido, então os números saem 2, 4, 6…; envia o 12040 com subid RMR -1;
 - declara `rxMessages` como uma única string com vírgulas (`"RIC_CONTROL_ACK, RIC_CONTROL_FAILURE, RIC_ERROR_INDICATION"`);
 - ao receber 12041 ou 12042, só marca o pedido como respondido e registra no log.
 
@@ -239,7 +239,7 @@ Com a RC xApp em pod, os ACKs dela colidem com os números das subscrições das
 | 1. Alarme na certificação | contar os ACKs entregues com outro subid, por repasse, ou de Control alheio | feito (`ack_routing` no dissecador) |
 | 2. Patch no RtMgr 0.9.6 | rotas -1 de ACK e FAILURE só para quem declara recebê-las, separando a string por vírgulas (por causa da RC xApp) | compilado; implantação na seção 6.2 |
 | 3. Executor único de Control | só a RDL manda Control ao E2Term; as outras xApps propõem pelo RMR 30000, e o 12040 das originais é interceptado | em vigor na bancada NORI; as originais em pods na seção 6.2 |
-| Relato ao O-RAN SC | RtMgr (rotas -1 para todas as xApps) e RC xApp (contador sem subscrição) | com o autor |
+| Relato ao O-RAN SC | RtMgr (rotas -1 para todas as xApps) e RC xApp (contador sem subscrição) | relatório técnico e patch em inglês prontos em [`docs/osc`](osc/rtmgr-ack-default-routes-report.md); submissão no Jira e no Gerrit com o autor |
 
 Descrição: cada linha é uma solução para os ACKs desviados, o que ela muda e em que pé está. O número à esquerda é o da solução escolhida pelo autor em 27/11. Só a solução 2 mexe num componente do O-RAN SC.
 

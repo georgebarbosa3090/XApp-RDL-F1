@@ -1,0 +1,50 @@
+--- a/pkg/rpe/rpe.go
++++ b/pkg/rpe/rpe.go
+@@ -36,6 +36,7 @@
+ 	"routing-manager/pkg/sbi"
+ 	"runtime"
+ 	"strconv"
++	"strings"
+ 
+ 	"gerrit.o-ran-sc.org/r/ric-plt/xapp-frame/pkg/xapp"
+ )
+@@ -159,6 +160,20 @@
+ 	//	xapp.Logger.Trace("Route added: MessageType: %v, Tx: %v, Rx: %v, SubId: %v", messageId, tx, rx, SubId)
+ }
+ 
++// declaresRxMessage reports whether the xApp lists msg in its rxMessages. An item may hold
++// several comma-separated names (ric-app-rc declares
++// "RIC_CONTROL_ACK, RIC_CONTROL_FAILURE, RIC_ERROR_INDICATION" as a single string).
++func declaresRxMessage(ep *rtmgr.Endpoint, msg string) bool {
++	for _, item := range ep.RxMessages {
++		for _, name := range strings.Split(item, ",") {
++			if strings.TrimSpace(name) == msg {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ func (r *Rpe) generateXappRoutes(xAppEp *rtmgr.Endpoint, subManEp *rtmgr.Endpoint, routeTable *rtmgr.RouteTable) {
+ 	xapp.Logger.Debug("rpe.generateXappRoutes invoked")
+ 	xapp.Logger.Debug("Endpoint: %v, xAppType: %v", xAppEp.Name, xAppEp.XAppType)
+@@ -173,8 +188,16 @@
+ 		//E2 Termination -> xApp
+ 		///		r.addRoute("RIC_CONTROL_ACK", e2TermEp, xAppEp, routeTable, -1, "")
+ 		///		r.addRoute("RIC_CONTROL_FAILURE", e2TermEp, xAppEp, routeTable, -1, "")
+-		r.addRoute("RIC_CONTROL_ACK", nil, xAppEp, routeTable, -1, "")
+-		r.addRoute("RIC_CONTROL_FAILURE", nil, xAppEp, routeTable, -1, "")
++		// Default (subid -1) routes only for xApps that declare these messages. Emitting them
++		// for every xApp yields one "mse|12041|-1|<xapp>" line per xApp; RMR keeps only the
++		// last line for a given (mtype, subid) key, and the order follows Go map iteration,
++		// so the owner of the default route changes on every route table regeneration.
++		if declaresRxMessage(xAppEp, "RIC_CONTROL_ACK") {
++			r.addRoute("RIC_CONTROL_ACK", nil, xAppEp, routeTable, -1, "")
++		}
++		if declaresRxMessage(xAppEp, "RIC_CONTROL_FAILURE") {
++			r.addRoute("RIC_CONTROL_FAILURE", nil, xAppEp, routeTable, -1, "")
++		}
+ 	}
+ 	//xApp->A1Mediator
+ 	if xAppEp.XAppType != sbi.PlatformType && len(xAppEp.Policies) > 0 {
