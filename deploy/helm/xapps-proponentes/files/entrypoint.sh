@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Preparo de uma xApp proponente sem Docker (docs/21 §5). O volume é o da kpm-probe (RDL): o .deb do RMR, o venv
+# Preparo de uma xApp proponente sem Docker (docs/17 §5). O volume é o da kpm-probe (RDL): o .deb do RMR, o venv
 # com ricxappframe/asn1tools/dependências do src/ e o ASN.1 do NORI já estão lá, instalados e conferidos por ela.
 # Este pod não instala o venv (o limite de memória dele não comporta o pip): espera o marcador da kpm-probe.
 set -euo pipefail

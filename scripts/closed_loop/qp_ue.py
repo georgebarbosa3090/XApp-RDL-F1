@@ -2,8 +2,8 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-QP por UE: melhoria sugerida pelo autor para a previsão que o Traffic Steering original consome (docs/20 §6 e §7;
-docs/16 §10.22; relatório "TS, AD e QP").
+QP por UE: melhoria sugerida pelo autor para a previsão que o Traffic Steering original consome (docs/16 §6 e §7;
+docs/12 §10.22; relatório "TS, AD e QP").
 
 **Problema.** A documentação oficial do QP (``ric-app-qp``) e do TS promete, para cada UE pedido, a previsão da vazão
 de descida e de subida em cada célula, nessa ordem. O código prevê a série de bytes PDCP da **célula inteira**, igual
@@ -28,7 +28,7 @@ conexão no handover:
 A saída tem o formato do QP original (``{ue: {célula: [DL, UL]}}``, em kb/s), na ordem que o TS lê; o UL fica 0. O
 TS e o AD continuam os originais. Roda no venv dos originais (Python 3.11, scikit-learn 1.3.2).
 
-**Margem e contexto (2026-11-26; docs/20 §7).** ``calibrar``: limite inferior conformal, entregue ao TS nas vizinhas
+**Margem e contexto (2026-11-26; docs/16 §7).** ``calibrar``: limite inferior conformal, entregue ao TS nas vizinhas
 com ``qp_margem: conformal`` (alternativa 1). ``qp_context`` e ``anotar``: a previsão que o TS usou vai à proposta de
 handover e à observação da RDL-N2 (alternativa 2).
 
@@ -379,7 +379,7 @@ def train(runs: Sequence[Path], valid_seeds: Sequence[str], out: Path, version: 
         raise SystemExit(f"dados insuficientes: treino {len(Xtr)}, validação {len(Xva)}")
     Xtr_a, ytr_a = np.asarray(Xtr), np.asarray(ytr)
     if version in (1, 3):
-        # versão 1 (linha de base, docs/20 §7): RSRP, RSRQ, carga, UEs e oferta, monotônica;
+        # versão 1 (linha de base, docs/16 §7): RSRP, RSRQ, carga, UEs e oferta, monotônica;
         # versão 3: a mesma com o SINR estimado por célula (a variável nova da v2, sem a base física e o quantil)
         idx = [0, 1, 3, 4, 5] if version == 1 else [0, 1, 2, 3, 4, 5]
         mono = [1, 1, -1, -1, 1] if version == 1 else [1, 1, 1, -1, -1, 1]

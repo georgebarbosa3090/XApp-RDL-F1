@@ -3,7 +3,7 @@
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
 rApp-ResourceOptimizer do GreenRAN (atividade A1.7): coordena o RANSlicer-GreenRAN e o EnergySaver-GreenRAN
-na escala Non-RT (> 1 s), por políticas A1 publicadas no A1-PMS (doc 12).
+na escala Non-RT (> 1 s), por políticas A1 publicadas no A1-PMS (doc 11).
 
 Entradas:
 - **Intenção do operador:** arquivo JSON (``--intents``) ou texto (``--intent-text``), traduzido por um

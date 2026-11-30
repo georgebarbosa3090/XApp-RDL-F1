@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Resumo de uma execução NORI com as xApps em pods (docs/21 §5): para cada xApp, o subid RMR das Indications que
+Resumo de uma execução NORI com as xApps em pods (docs/17 §5): para cada xApp, o subid RMR das Indications que
 recebeu (subscrição própria) e as propostas que enviou; para a RDL (kpm-probe), as decisões com as propostas de
 cada xApp, as resoluções de conflito com o nível (RDL-N1 ou RDL-N2) e a origem, e os Controls com ACK.
 

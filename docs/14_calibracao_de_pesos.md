@@ -1,4 +1,4 @@
-# 18. Calibração dos pesos da arbitragem (TVS/EEVS) com dados
+# 14 — Calibração dos pesos da arbitragem (TVS/EEVS) com dados
 
 Status: **desenho**, escrito em 2026-11-12 durante a campanha 10. Nada aqui está implementado. Este arquivo só entra no git depois da campanha 10, porque o executor grava o HEAD em cada execução.
 
@@ -6,7 +6,7 @@ Status: **desenho**, escrito em 2026-11-12 durante a campanha 10. Nada aqui est�
 - Aprovados, para depois da campanha 10:
   - os campos opcionais da proposta `scope`, `slice_sst` e `ratio_kind`;
   - o motivo de recusa `SLA_PROTECTION`, separado de `LOST_ARBITRATION`.
-- **Ordem:** o pré-registro 13 espera o doc 16 e roda em malha fechada, com as xApps originais no laço. Não há exceção para malha aberta.
+- **Ordem:** o pré-registro 13 espera o doc 12 e roda em malha fechada, com as xApps originais no laço. Não há exceção para malha aberta.
   - Em malha fechada, a decisão deixa de ser constante por partes nos pesos, porque as propostas reagem ao KPM. Por isso a enumeração exata da Parte B (seção 5.2) tem de ser revista antes do registro.
   - O merge de `eevs-aditivo-padrao`, já previsto para o fim da campanha 10, vem antes da calibração.
 
@@ -97,7 +97,7 @@ Nenhum vetor de pesos faz a decisão certa pelo motivo certo. Por isso a Parte A
   - `scope`: `cell` ou `slice`;
   - `slice_sst`;
   - `ratio_kind`: `max`, `min` ou `dedicated`, os três campos do RRM Policy Ratio que o codec já monta: `SlicePrbQuota(sst, max_prb_ratio, min_prb_ratio, dedicated_prb_ratio)` em `src/e2/v3/codec.py`.
-- **Padrão por backend:** declarado no perfil de backend (`docs/12` §4), e não inferido.
+- **Padrão por backend:** declarado no perfil de backend (`docs/11` §4), e não inferido.
   - ns-3 nativo: `scope = cell`;
   - NORI: `scope = slice`, SST 1, com complemento no SST 2, como faz `quotas_for`;
   - srsRAN e OAI: campo a confirmar no TB0.
@@ -122,7 +122,7 @@ Nenhum vetor de pesos faz a decisão certa pelo motivo certo. Por isso a Parte A
 - s_SLA(a) = min, sobre as fatias com SLA, de min(1, T̂_s(a′)/T_s^req).
   - T_s^req vem da política A1 21000 (`embb_min_thp_mbps` das câmeras) ou, sem SLA declarado, é T_s^livre.
   - Fatia com SLA: prioridade ≥ 90 ou declarada na política.
-- s_energia(a): pelo modelo do docs/17, a partir da ocupação prevista Σ_s min(teto_s, demanda_s). Com cotas complementares que somam 100 % e demanda que satura, as duas opções empatam, como deve ser.
+- s_energia(a): pelo modelo do docs/13, a partir da ocupação prevista Σ_s min(teto_s, demanda_s). Com cotas complementares que somam 100 % e demanda que satura, as duas opções empatam, como deve ser.
 
 ### 4.4 Guarda de SLA (restrição, não peso)
 
@@ -135,7 +135,7 @@ Nenhum vetor de pesos faz a decisão certa pelo motivo certo. Por isso a Parte A
 ### 4.5 Modo heurístico
 
 - Sem curva válida para o backend e a condição, ou sem informação de fatia, a RDL usa os escores atuais e registra `effect_model: "heuristic"` no log de decisão. Com o modelo de efeito, registra `effect_model: "curve:<sha256>"`.
-- **Em malha aberta no ns-3:** as propostas do catálogo têm `scope = cell` e não há KPM. A Parte A **não muda nenhum cronograma do ns-3**, o que se verifica antes do registro (H14.0). Ela age onde há fatia e modelo de efeito: no NORI, no testbed e na malha fechada do docs/16.
+- **Em malha aberta no ns-3:** as propostas do catálogo têm `scope = cell` e não há KPM. A Parte A **não muda nenhum cronograma do ns-3**, o que se verifica antes do registro (H14.0). Ela age onde há fatia e modelo de efeito: no NORI, no testbed e na malha fechada do docs/12.
 
 ### 4.6 Previsões do desenho (a confirmar na implementação)
 
@@ -161,7 +161,7 @@ O S8b mostra o que a Parte A não resolve: o termo de prioridade continua favore
 
 - **TVS:** `w_sla`, `w_throughput`, `w_stability` e `w_priority`, com `w_energy` = 0,15 fixo. Como o argmax não muda se todos os pesos forem multiplicados pela mesma constante positiva, normaliza-se a soma em 0,85, um simplex de 3 dimensões.
 - **EEVS:** `w_qos_ind`, `w_fairness_ind` e `w_viol_ind`, com `w_energy_ind` = 0,20 fixo e soma 0,80, um simplex de 2 dimensões.
-- **Agregação do EEVS:** a que for padrão depois do merge de `eevs-aditivo-padrao` (pendência citada no status do `docs/16`), declarada no pré-registro.
+- **Agregação do EEVS:** a que for padrão depois do merge de `eevs-aditivo-padrao` (pendência citada no status do `docs/12`), declarada no pré-registro.
 - **Valores de preferência fixados** (`w_energy` e `w_energy_ind`): continuam ajustáveis por A1. A avaliação confere as decisões nos pontos `DAY`, `NIGHT` e "SLA em risco" do rApp.
 
 ### 5.2 Por que enumeração exata e não otimização bayesiana
@@ -170,7 +170,7 @@ O S8b mostra o que a Parte A não resolve: o termo de prioridade continua favore
 - Cada decisão do TVS é o argmax de w·s_a sobre as candidatas. Cada decisão do EEVS é o argmax de w·(Q, E, J, −V) sobre os subconjuntos compatíveis. Ambas são lineares em w.
 - O cronograma de um cenário é, então, constante dentro das células de um arranjo de hiperplanos w·(s_a − s_b) = 0.
 - Um processo gaussiano supõe um objetivo suave, mas aqui o objetivo é feito de platôs com degraus. A otimização bayesiana gastaria avaliações caras do ns-3 para reaprender degraus que a programação linear acha de forma exata e barata.
-- A otimização bayesiana volta a fazer sentido na malha fechada do docs/16, em que a decisão depende do KPM e cada avaliação é uma co-simulação. Fica como extensão.
+- A otimização bayesiana volta a fazer sentido na malha fechada do docs/12, em que a decisão depende do KPM e cada avaliação é uma co-simulação. Fica como extensão.
 
 ### 5.3 Algoritmo (`scripts/calibration/decision_regions.py`, novo, depois da campanha)
 
@@ -219,7 +219,7 @@ As métricas vêm de `analyze_conflict_runs.py`, na janela de conflito do catál
 ### 5.7 Limites honestos da Parte B
 
 - **Identificabilidade:** com 8 cenários de ns-3 e o S8, várias regiões produzem os mesmos cronogramas em todos os cenários e são indistinguíveis pelos dados. A afirmação possível é sobre **decisões**, não sobre "pesos verdadeiros".
-- **Malha aberta:** as regiões valem para propostas fixas do catálogo. Na malha fechada (docs/16), o mapa muda com o estado, e a calibração em malha aberta é só o ponto de partida.
+- **Malha aberta:** as regiões valem para propostas fixas do catálogo. Na malha fechada (docs/12), o mapa muda com o estado, e a calibração em malha aberta é só o ponto de partida.
 - **Sobreajuste:** a defesa é a avaliação em cenários que não entraram na calibração (S1–S7 e S8b), e não só em sementes novas. Em malha aberta, a decisão não depende da semente, e sementes novas testam só a variância do ns-3.
 
 ## 6. O que reaproveitar da Fase 2
@@ -252,7 +252,7 @@ As métricas vêm de `analyze_conflict_runs.py`, na janela de conflito do catál
 | C18.2 | `Reasoning.apply_policy` | não renormaliza: com `DAY`, a soma do TVS é 1,15, e margens de políticas diferentes não são comparáveis | renormalizar os pesos não fixados, ou documentar que a escala muda |
 | C18.3 | `Reasoning._calculate_action_scores` (`PRB_QUOTA`) | s_vazão, s_SLA e s_energia supõem "*v* maior = mais recurso de quem propõe". Isso só vale na célula inteira (ns-3), não na cota por fatia (NORI) | Parte A |
 | C18.4 | `docs/02` §4 e catálogo | a semântica de `PRB_QUOTA` por backend não está escrita. O S8 diz "teto eMBB 25 %", e o G1 diz "reserva 80 % para as câmeras", o que no ns-3 é um teto da célula inteira | documentar por backend; no G1, dizer "teto de 80 % da célula" |
-| C18.5 | `docs/16` §9 | o rascunho do pré-registro 11 usa as sementes 12001–12005, já usadas no pré-registro 09 | trocar, por exemplo, para 16001–16005 |
+| C18.5 | `docs/12` §9 | o rascunho do pré-registro 11 usa as sementes 12001–12005, já usadas no pré-registro 09 | trocar, por exemplo, para 16001–16005 |
 | C18.6 | artigo SBRC, Limitações | o texto fala só da margem | acrescentar que a política `DAY` também escolhe o eMBB (−0,0108) e que o termo de vazão ordena as opções ao contrário da vazão total medida (−18,79 Mb/s) |
 
 ## 9. Rascunho do pré-registro 13 (não registrado)

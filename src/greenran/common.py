@@ -67,7 +67,7 @@ class CellSample:
     # potência de transmissão em vigor (dBm), quando o KPM a traz (malha fechada do ns-3: tx_power_dbm da célula);
     # None numa célula dormindo (CELL_STATE = 0) ou sem a medida
     tx_power_dbm: Optional[float] = None
-    # margem do A3 em vigor (dB), com handover automático ajustável (RdlMroHandoverAlgorithm; docs/16 §10.17)
+    # margem do A3 em vigor (dB), com handover automático ajustável (RdlMroHandoverAlgorithm; docs/12 §10.17)
     a3_offset_db: Optional[float] = None
 
     @property
@@ -95,14 +95,14 @@ def ue_slice(ue: Dict[str, Any], ue_sst: Optional[Dict[int, int]] = None) -> Opt
 
 def samples_from_closed_loop(kpm: Dict[str, Any], ue_sst: Optional[Dict[int, int]] = None) -> Dict[str, CellSample]:
     """
-    Amostras por célula a partir do KPM da malha fechada (ns-3, ``rdl-nr-common.h``; docs/16 §3.1).
+    Amostras por célula a partir do KPM da malha fechada (ns-3, ``rdl-nr-common.h``; docs/12 §3.1).
     As células são nomeadas ``gnb_<índice>``, como nos ``node_id`` das propostas.
 
     A fatia de cada UE vem do próprio KPM (campo ``sst`` por UE, como a medida DRB.NetworkSlicing.SST; o ns-3 a
     reporta desde 2026-11-21, ``RdlActuation::SetUeSst``). ``ue_sst`` (índice do UE -> SST, do closed_loop.json)
     só vale para registros antigos, sem o campo. O ns-3 não mede PRB por UE: a parcela de PRB
     de cada fatia (``SliceKpi.prb_used``) é aproximada pela vazão da fatia, ou seja, supõe a mesma
-    eficiência espectral entre as fatias da célula (docs/16).
+    eficiência espectral entre as fatias da célula (docs/12).
     """
     t = float(kpm["t"])
     gnb_of_cell = {int(c["cell_id"]): int(c["gnb"]) for c in kpm.get("cells", [])}

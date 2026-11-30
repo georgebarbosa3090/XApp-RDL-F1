@@ -1,6 +1,6 @@
-# 22 — Comandos para rodar no servidor
+# 19 — Comandos para rodar no servidor
 
-Sequência pronta para copiar e colar, na ordem, numa estação Ubuntu 22.04 ou 24.04 (x86_64) com `sudo`. Requisitos, explicações e limitações estão no [docs/22](22_implantacao_em_servidor.md).
+Sequência pronta para copiar e colar, na ordem, numa estação Ubuntu 22.04 ou 24.04 (x86_64) com `sudo`. Requisitos, explicações e limitações estão no [docs/18](18_implantacao_em_servidor.md).
 
 ## 1. Pacotes do sistema e SCTP
 
@@ -57,7 +57,7 @@ tar -C ~/xapps-originais -czf ~/ts-pod-bundle.tgz ts-pod-bundle
 (cd ~/oran/rtmgr-rdl && sha256sum rtmgr > rtmgr.sha256 && cat rtmgr.sha256)
 ```
 
-O sha256 do RtMgr deve começar com `4e1527ff602f`, o valor registrado no [docs/21](21_ric_real_em_todas_simulacoes.md) §6.2.
+O sha256 do RtMgr deve começar com `4e1527ff602f`, o valor registrado no [docs/17](17_ric_real_em_todas_simulacoes.md) §6.2.
 
 Envie os quatro arquivos num único `scp` (troque `<servidor>` pelo endereço SSH):
 
@@ -84,7 +84,7 @@ chmod +x ~/oran/rtmgr-rdl/rtmgr
 
 **Descrição:** cada linha diz onde o script espera o artefato e qual variável de ambiente aponta para outro lugar.
 
-Para compilar no próprio servidor em vez de copiar, veja o [docs/22](22_implantacao_em_servidor.md) §3.5 (TS) e §3.6 (RtMgr). Sem o binário, a fase `rtmgr` do `tudo` compila sozinha.
+Para compilar no próprio servidor em vez de copiar, veja o [docs/18](18_implantacao_em_servidor.md) §3.5 (TS) e §3.6 (RtMgr). Sem o binário, a fase `rtmgr` do `tudo` compila sozinha.
 
 ## 6. Conferir a estação e implantar tudo
 

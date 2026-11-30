@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Compila o RtMgr 0.9.6 do O-RAN SC com o patch 0001-rotas-ack-so-para-quem-declara.patch (docs/21 §6.1).
+# Compila o RtMgr 0.9.6 do O-RAN SC com o patch 0001-rotas-ack-so-para-quem-declara.patch (docs/17 §6.1).
 # Roda no terminal do WSL/Ubuntu, sem sudo e sem Docker. Duas fases:
 #
 #   bash deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh fontes    # Go, go-swagger, fontes fixadas e patch (no WSL)

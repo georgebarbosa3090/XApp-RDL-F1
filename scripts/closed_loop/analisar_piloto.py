@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Resumo das execuções de malha fechada (piloto E7 do docs/16): por execução, propostas por xApp e parâmetro,
+Resumo das execuções de malha fechada (piloto E7 do docs/12): por execução, propostas por xApp e parâmetro,
 janelas com conflito (duas ou mais propostas para o mesmo gNB e recurso), decisões, ações por status,
 reversões de PRB_QUOTA (oscilação), políticas A1 e KPIs agregados das células.
 
@@ -127,7 +127,7 @@ def main() -> None:
             "nao_selecionadas", "aplicadas", "recusadas",
             "reversoes_prb_quota", "vazao_media_mbps", "atraso_medio_ms"]
     md = [f"# Piloto da malha fechada, semente {a.seed}", "",
-          "Gerado por `scripts/closed_loop/analisar_piloto.py`. Exploratório (docs/16, E7): serve para fixar o "
+          "Gerado por `scripts/closed_loop/analisar_piloto.py`. Exploratório (docs/12, E7): serve para fixar o "
           "pré-registro 11, não para conclusões.", "",
           "| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
     md += ["| " + " | ".join(str(r[c]) for c in cols) + " |" for r in rows]

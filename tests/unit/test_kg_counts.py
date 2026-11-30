@@ -1,4 +1,4 @@
-"""Contagem de consultas e escritas no grafo de conhecimento (painel de campanha, docs/16 §10.4)."""
+"""Contagem de consultas e escritas no grafo de conhecimento (painel de campanha, docs/12 §10.4)."""
 import sys
 from pathlib import Path
 

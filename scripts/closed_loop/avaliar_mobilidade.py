@@ -1,4 +1,4 @@
-"""Medidas de mobilidade numa execução do S5 em malha fechada (proposta P3, docs/16 §10.15).
+"""Medidas de mobilidade numa execução do S5 em malha fechada (proposta P3, docs/12 §10.15).
 
 Complementa ``avaliar_pingpong.py`` (voltas em até 5 s, ações justificadas, perdas depois de handover) com o
 que muda quando parte dos UEs anda entre as células (``--ueSpeed`` no ``scenario_rdl_temporal_pingpong.cc``):

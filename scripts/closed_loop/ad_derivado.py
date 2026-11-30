@@ -2,12 +2,12 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-AD derivado: detecção de anomalias com contexto temporal e rótulo real (melhoria sugerida pelo autor; docs/20 §7;
+AD derivado: detecção de anomalias com contexto temporal e rótulo real (melhoria sugerida pelo autor; docs/16 §7;
 relatório "TS, AD e QP"). **Não é o AD original** (``ric-app-ad``), que continua disponível como ``ad_original``.
 
 **Por que.** O AD original (Isolation Forest) olha cada linha isolada; a degradação de um UE é uma queda em relação ao
 próprio histórico, que no original só a análise de causa (CAUSE) vê, depois do modelo. Com o aquecimento de
-2026-11-25 (docs/16 §10.24) há rótulo real (degradação controlada do ns-3 e célula desligada pelo ``fault_injector``),
+2026-11-25 (docs/12 §10.24) há rótulo real (degradação controlada do ns-3 e célula desligada pelo ``fault_injector``),
 o que permite um classificador supervisionado.
 
 **Variáveis** (por UE e janela, das mesmas linhas que o AD original recebe, ``adqp_dados.Rows``): RSRP, RSRQ e SINR da

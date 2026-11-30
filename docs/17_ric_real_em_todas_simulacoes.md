@@ -1,4 +1,4 @@
-# 21. RIC real em todas as simulações e demonstrações
+# 17 — RIC real em todas as simulações e demonstrações
 
 ## 1. Decisão do autor (2026-11-27)
 
@@ -31,7 +31,7 @@ Descrição: cada linha é um componente da plataforma, com a versão antes e de
 
 - **Implantação:** `bash scripts/deploy_ric.sh` (Release J por padrão; `RIC_RELEASE=i` volta ao I) e `bash scripts/smo/deploy_a1pms.sh`.
 - **Charts:** os charts do ric-dep no commit do J diferem dos do I só no Ingress do E2Mgr e no modo de arquivo de um script de limpeza do E2Term. O pós-renderizador `ric-k8s122` continua necessário.
-- **RtMgr:** o J usa a mesma imagem do I (0.9.6). O defeito de rotas duplicadas com várias xApps (docs/16 §10.6) continua e é tratado no §6.
+- **RtMgr:** o J usa a mesma imagem do I (0.9.6). O defeito de rotas duplicadas com várias xApps (docs/12 §10.6) continua e é tratado no §6.
 - **Verificado em 27/11:**
   - os 7 pods do `ricplt` estão prontos com as imagens da tabela;
   - o NORI fez E2 Setup e as duas subscrições KPM pelo E2Term 6.0.6 e recebeu RIC Control (execução `nori_S8_B0_relj_seed9301`).
@@ -58,7 +58,7 @@ O NORI (`contrib/nori`, no chart `nori-ns3`) é o módulo E2 do ns-3 para o 5G-L
 ns-3 + 5G-LENA + NORI (pod nori-ns3)          Near-RT RIC J (ricplt)               xApps (ricxapp)
   gNB_0 --E2Interface--SCTP-->  E2Term --RMR 12050 (Indication)-->  RDL (N1+N2), TS, AD, QP, RANSlicer,
   gNB_1 --E2Interface--SCTP-->  E2Mgr / SubMgr / RtMgr               EnergySaver, xSlice, ES Orange, derivadas
-  gNB_2 --E2Interface--SCTP-->  E2Term <--RMR 12040 (Control)---  só a RDL envia Control (governança, doc 11)
+  gNB_2 --E2Interface--SCTP-->  E2Term <--RMR 12040 (Control)---  só a RDL envia Control (governança, doc 10)
                                  A1 Mediator <--A1-- A1-PMS (nonrtric) <-- rApps
 ```
 
@@ -76,7 +76,7 @@ ns-3 + 5G-LENA + NORI (pod nori-ns3)          Near-RT RIC J (ricplt)            
 Descrição: cada linha é uma ação que a RDL decide, onde ela é aplicada hoje (socket do orquestrador) e onde passa a ser aplicada (NORI, pela E2 real). Os identificadores exatos de estilo, ação e parâmetro de cada linha nova são conferidos contra o ASN.1 do E2SM-RC v3.01 e do E2SM-CCC que o NORI compila, antes de codificar.
 
 **KPM do NORI:** o `DRB.UEThpDl` vem sempre 0 (docs/01).
-- Desde a correção de 21/11 (docs/16 §10.16), a RANSlicer-GreenRAN trata isso como medida ausente e não propõe.
+- Desde a correção de 21/11 (docs/12 §10.16), a RANSlicer-GreenRAN trata isso como medida ausente e não propõe.
 - No S8 com o código atual, só a `embb_throughput` propõe (80 %), e não há conflito para a RDL arbitrar. É o que mostram `nori_S8_B0_relj_ack_seed9303` e `nori_S8_B3_demo_seed9304`, as duas com um único Control.
 - O patch do NORI precisa preencher a vazão por UE no relatório E2 (`E2-report`). Sem isso, as xApps de fatiamento não têm entrada real.
 
@@ -98,7 +98,7 @@ Etapas 4 e 5 (§8), implantadas em 27/11 no RIC J. Todos os charts seguem o padr
 | derivadas: `embb_throughput`, qSlice, CCO, escalonador por UE, MRO, Load Balancer, Beamformer, ISAC | `xapp-<nome>`, uma por pod | idem | no ar |
 | Traffic Steering original (`ric-app-ts` `beb44e0`, C++) | `xapp-ts-original` | `xapp-ts-original`; `scripts/build_ts_pod_bundle.sh` e `scripts/deploy_ts_original.sh` | no ar; A1 20008 chega, mas o TS não lê o limiar (§5.3) |
 | AD e QP do TS (papéis da D3) e destino do `HandOff` | `xapp-ts-adqp` | idem | no ar, emulados (§5.3) |
-| xSlice, ES Orange (FlexRIC) | — | backend OSC do `libe42_shim` (docs/16 §7.1) | outra sessão |
+| xSlice, ES Orange (FlexRIC) | — | backend OSC do `libe42_shim` (docs/12 §7.1) | outra sessão |
 | rApp-ResourceOptimizer do GreenRAN | `rapp-greenran-optimizer` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` | no ar, publica 20001, 21000 e 21001 (§5.2) |
 | rApp de governança | `rapp-governance` (`nonrtric`) | idem | no ar; leu o `/governance` e publicou a 20000, aplicada pela RDL (§5.2) |
 
@@ -134,7 +134,7 @@ Verificado em 27/11, 16:31 UTC, com o `rapp-greenran-optimizer` em pod no `nonrt
 
 ### 5.3 Traffic Steering original em pod
 
-- **Sem Docker e sem download:** `scripts/build_ts_pod_bundle.sh` junta o `ts_xapp` compilado no WSL (docs/16 §4.3), as 84 bibliotecas que ele carrega e o carregador dinâmico do Ubuntu 24.04 (glibc 2.39), em 39 MB, com `MANIFEST.sha256`. O pod monta o pacote por hostPath, confere o manifesto e roda o binário pelo carregador do pacote. O `ts_xapp` tem sha256 `bda317ab2f38…`.
+- **Sem Docker e sem download:** `scripts/build_ts_pod_bundle.sh` junta o `ts_xapp` compilado no WSL (docs/12 §4.3), as 84 bibliotecas que ele carrega e o carregador dinâmico do Ubuntu 24.04 (glibc 2.39), em 39 MB, com `MANIFEST.sha256`. O pod monta o pacote por hostPath, confere o manifesto e roda o binário pelo carregador do pacote. O `ts_xapp` tem sha256 `bda317ab2f38…`.
 - **Descritor:** o original do repositório, só com o `ts_control_ep` apontando para o pod `xapp-ts-adqp` (`ts_control_api: rest`, o padrão do descritor). O TS nunca envia 12040, porque o executor é só a RDL (§6.2). A RC xApp não é implantada.
 - **Rotas que separam o 30000:** o TS roda com tabela estática (`RMR_SEED_RT`, `RMR_RTG_SVC=-1`): 30000 e 30004 vão só ao `xapp-ts-adqp`, e 20011 ao A1 Mediator. O `xapp-ts-adqp` registra o TS no AppMgr sem `TS_UE_LIST` entre as mensagens enviadas e com a política 20008. O RtMgr cria então só `mse|20010|20008|ts`, `mse|30002,adqp|-1|ts` e `mse|30003,adqp|-1|ts`, e o 30000 do TS nunca chega à RDL.
 - **Achado: o RtMgr descarta xApp sem porta de rotas.** Na primeira tentativa, o RtMgr não gerou nenhuma rota para o TS. Ao registrar uma xApp, ele abre uma conexão com a porta 4561 dela. Se não consegue, descarta o endpoint inteiro (`pkg/sbi/sbi.go`, `updateEndpoints`, `continue` depois do erro de `AddEndpoint`). Um contêiner `rmr-route-sink` no pod do TS passou a aceitar essa conexão e descartar a tabela recebida. Com ele, as três rotas acima apareceram.
@@ -143,7 +143,7 @@ Verificado em 27/11, 16:31 UTC, com o `rapp-greenran-optimizer` em pod no `nonrt
   - **QP emulada:** vazão medida na servidora e, nas vizinhas, a medida escalada por Shannon.
   - **`HandOff`:** o pedido do TS por REST vira proposta `HANDOVER` (`xapp_impl: original`) à RDL pelo 30000.
   - **Limite no NORI:** o KPM do NORI não traz RSRP das vizinhas e tem uma célula só. Com isso, a QP só tem a servidora, e o TS não pede handover até o NORI multicelular (§4).
-  - **AD e QP originais:** os do O-RAN SC treinados no aquecimento (docs/16 §10.18) leem RSRP, RSRQ, SINR e posição, que o KPM do NORI não tem. O autor autorizou em 27/11 o download das bibliotecas deles (pandas 1.5.3, scikit-learn 1.3.2, statsmodels 0.14.0, scipy 1.11.4 e numpy 1.26.4, cerca de 92 MB), mas o modo `original` no pod espera o KPM multicelular.
+  - **AD e QP originais:** os do O-RAN SC treinados no aquecimento (docs/12 §10.18) leem RSRP, RSRQ, SINR e posição, que o KPM do NORI não tem. O autor autorizou em 27/11 o download das bibliotecas deles (pandas 1.5.3, scikit-learn 1.3.2, statsmodels 0.14.0, scipy 1.11.4 e numpy 1.26.4, cerca de 92 MB), mas o modo `original` no pod espera o KPM multicelular.
 - **A1 20008 pelo A1-PMS:** o `deploy_ts_original.sh` registra o tipo (pelo pod AD/QP) e publica a instância `ts-limiar` no A1-PMS. O TS recebeu o 20010 (log: `Policy Callback got a message, type=20010`).
 - **Achado: o TS original não lê a política do A1 Mediator 3.2.2.** O mediador manda o `payload` como texto JSON (`"payload":"{\"threshold\":5}"`), e o `PolicyHandler` do TS espera um objeto (`"payload": {"threshold": 5}`, comentário em `ts_xapp.cpp`). O TS não acha o `threshold`, fica com o limiar 0 e não responde 20011. A instância fica `NOT_ENFORCED`. São dois componentes do O-RAN SC incompatíveis entre si; o TS fica sem alteração.
 
@@ -151,7 +151,7 @@ Verificado em 27/11, 16:31 UTC, com o `rapp-greenran-optimizer` em pod no `nonrt
 
 A RDL é a `kpm-probe` no modo `xapps`: o caminho E2 verificado (codec v3, subscrição, Control com o `ricInstanceID` da própria subscrição, ACK) e a decisão pelo pipeline real da `RDLxApp` (`src/rdl_xapp.py`, `process_actions`).
 - **Decisor persistente** (`files/rdl_pod.py`): antes, cada decisão criava e fechava uma `RDLxApp`, e nada passava de uma decisão para a outra. Agora o decisor vive o tempo do pod: o registro de xApps, as recusas, o grafo de conhecimento, a histerese e as políticas A1 continuam entre as decisões. `RDL_PERSISTENT=false` volta ao comportamento anterior.
-- **Governança:** `GET /governance`, `GET /rejections` e `GET /rdl` na porta 8080 da `kpm-probe` são as mesmas visões da `RDLxApp` (doc 11). O rApp de governança lê o `/governance`.
+- **Governança:** `GET /governance`, `GET /rejections` e `GET /rdl` na porta 8080 da `kpm-probe` são as mesmas visões da `RDLxApp` (doc 10). O rApp de governança lê o `/governance`.
 - **RDL-N2:** com `RDL_LEVEL=N12`, o raciocínio da `RDLxApp` é trocado pelo hierárquico da Fase 2 (`cardl.hierarchy.attach_hierarchical`), como no braço N12 das campanhas.
   - O pacote vem de um commit do XApp-RDL-F2 (`cardl/`, `experiments/training/selection.json` e os três checkpoints), gerado pelo `deploy_kpm_probe.sh`.
   - O PyTorch 2.15.0+cpu, o mesmo do venv das campanhas N12, não tem roda para o Python 3.10. Por isso a RDL com N2 usa a imagem `python:3.12-slim-bookworm` e um venv próprio (`venv-py312`). O venv do Python 3.10, usado pelas proponentes, fica como está.
@@ -212,7 +212,7 @@ O efeito foi medido na execução `nori_S8_B0_relj_seed9301` (J, subscrições s
 - as proponentes não registraram ACK desviado nem repasse;
 - cadeia completa com concordância do tshark, efeito `CONSISTENT`.
 
-**Subscrição fundida no J** (`nori_S8_B0_relj_fundida_seed9302`): as duas xApps receberam as 70 Indications da subscrição única. No I, só a `kpm-probe` recebia (docs/16 §10.6). No J, a entrega das Indications com subscrição fundida funciona.
+**Subscrição fundida no J** (`nori_S8_B0_relj_fundida_seed9302`): as duas xApps receberam as 70 Indications da subscrição única. No I, só a `kpm-probe` recebia (docs/12 §10.6). No J, a entrega das Indications com subscrição fundida funciona.
 
 ### 6.1 Rotas com subid -1, RMR e a RC xApp (27/11)
 

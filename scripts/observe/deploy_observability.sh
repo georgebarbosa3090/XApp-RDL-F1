@@ -6,7 +6,7 @@
 #   Remover: helm -n monitoring uninstall grafana influxdb2
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 NS=monitoring
 INFLUX_CHART_VERSION=2.1.2     # InfluxDB 2.7.4
 GRAFANA_CHART_VERSION=10.5.15  # Grafana 12.3.1

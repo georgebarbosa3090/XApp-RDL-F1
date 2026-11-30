@@ -1,5 +1,5 @@
 """
-Modo --xapps completo do orquestrador (docs/16): todas as xApps de cada cenário (pelo papel no catálogo e
+Modo --xapps completo do orquestrador (docs/12): todas as xApps de cada cenário (pelo papel no catálogo e
 pelo closed_loop.json) recebem KPM e propõem; sem ns-3.
 """
 import json
@@ -27,7 +27,7 @@ def _kpm(t, spec, cells=3):
     ues = []
     for u in range(n):
         g = u % cells
-        # vizinhas 1 a 3 dB mais fracas: UEs de borda que o Load Balancer pode transferir (docs/16 §10.13), sem
+        # vizinhas 1 a 3 dB mais fracas: UEs de borda que o Load Balancer pode transferir (docs/12 §10.13), sem
         # vizinha mais forte para o TS
         rsrp = {str(c + 1): (-80.0 if c == g else -81.0 - c) for c in range(cells)}
         ues.append({"ue": u, "cell_id": g + 1, "gnb": g, "connected": True, "thp_mbps": 0.5, "delay_ms": 15.0,

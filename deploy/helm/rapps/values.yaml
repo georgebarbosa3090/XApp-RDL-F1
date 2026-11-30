@@ -1,4 +1,4 @@
-# rApps como Deployments no nonrtric (docs/21 §5, etapa 4). Sem Docker: imagem Python oficial; o requests (única
+# rApps como Deployments no nonrtric (docs/17 §5, etapa 4). Sem Docker: imagem Python oficial; o requests (única
 # dependência dos rApps) vai para um venv no volume. O código é o "git archive" de rapps/ num commit
 # (scripts/deploy_rapps.sh). Caminho A1 real: rApp -> A1-PMS -> A1 Mediator -> RMR 20010 -> xApp.
 

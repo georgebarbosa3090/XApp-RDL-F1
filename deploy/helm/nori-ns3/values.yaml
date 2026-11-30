@@ -5,6 +5,17 @@
 
 image: ubuntu:20.04          # mesma base do Dockerfile oficial do NORI
 
+# Origem do gcc-11 exigido pelo NORI:
+#   ppa    — PPA ubuntu-toolchain-r/test, como no Dockerfile oficial (com image: ubuntu:20.04)
+#   distro — repositório da própria distribuição; use com image: ubuntu:22.04 (gcc-11 é o padrão),
+#            em redes sem acesso ao Launchpad. Desvio da receita oficial: BUILD_INFO.json registra
+#            gcc11_source, o SO e o compilador (docs/20 §8)
+toolchain:
+  gcc11Source: ppa
+
+# Espelho do apt dentro do pod (vazio: o da imagem). Ex.: http://br.archive.ubuntu.com/ubuntu/
+aptMirror: ""
+
 pins:
   nori:
     repo: https://github.com/lasseufpa/nori.git

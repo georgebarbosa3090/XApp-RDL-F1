@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Autor: George Barbosa
 # Campanha em malha fechada com várias sementes (regra do autor de 2026-11-21: 5 sementes, só no modo multinível, com
-# todos os componentes, e o painel do docs/16 §10.4 por semente). Roda scripts/run_closed_loop_pilot.sh uma vez por
+# todos os componentes, e o painel do docs/12 §10.4 por semente). Roda scripts/run_closed_loop_pilot.sh uma vez por
 # semente, em sequência e em primeiro plano; é retomável (o executor pula as execuções já concluídas com SUCCESS).
 #
 # Uso (Ubuntu do WSL):

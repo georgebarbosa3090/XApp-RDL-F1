@@ -1,5 +1,5 @@
 """
-Detecção de conflito implícito (nível 3 da governança; doc 09 §2.6).
+Detecção de conflito implícito (nível 3 da governança; doc 08 §2.6).
 
 Um conflito implícito é uma mudança na RAN que nenhuma ação confirmada pela RDL explica: outra
 xApp (ou um operador) agiu por fora. A RDL compara o KPM medido com o que a ação confirmada

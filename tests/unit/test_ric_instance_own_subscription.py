@@ -1,5 +1,5 @@
 """
-RICrequestID do Control com o ricInstanceID da subscrição própria da xApp (docs/21 §6.1).
+RICrequestID do Control com o ricInstanceID da subscrição própria da xApp (docs/17 §6.1).
 
 O E2Term do O-RAN SC devolve o ACK/Failure com o subid RMR igual ao ricInstanceID do pedido, e o
 SubMgr usa esse número como identificador da subscrição. O Control precisa usar o número da

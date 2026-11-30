@@ -66,7 +66,7 @@ def _counted(kind: str, fn):
 
 class KnowledgeGraph:
     def __init__(self, max_events: int = 5000):
-        self.op_counts: Dict[str, int] = {"queries": 0, "writes": 0}   # painel de campanha (docs/16 §10.4)
+        self.op_counts: Dict[str, int] = {"queries": 0, "writes": 0}   # painel de campanha (docs/12 §10.4)
         self._tls = threading.local()
         self.max_events = int(max_events)
         self._nodes: Dict[str, Node] = {}

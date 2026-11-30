@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Memória ocupada por pod (memory.current do cgroup v2 do pod, em MB) e o limite de cada um, mais o disponível no
-# WSL (docs/21 §7). Lê /sys/fs/cgroup/kubepods.slice; não usa o metrics-server.
+# WSL (docs/17 §7). Lê /sys/fs/cgroup/kubepods.slice; não usa o metrics-server.
 # Uso (Ubuntu do WSL): bash scripts/observe/pods_memory.sh [--json] [namespace ...]
 #   sem namespace: todos menos kube-system
 set -euo pipefail
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 JSON=0
 if [ "${1:-}" = "--json" ]; then JSON=1; shift; fi
 NS_FILTER="$*"

@@ -1,7 +1,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Malha fechada na bancada NORI com xApps reais (docs/16 §10.2, opção C do híbrido).
+Malha fechada na bancada NORI com xApps reais (docs/12 §10.2, opção C do híbrido).
 
 No modo ``RC_DECISION=xapps`` da kpm-probe, as propostas não vêm do catálogo: chegam pelo RMR 30000
 (``RDL_ACTION_PROPOSAL``) das xApps que rodam no Near-RT RIC e leem o KPM real do gNB do NORI (RANSlicer-GreenRAN,

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Implanta os rApps da RDL no nonrtric (chart rapps, docs/21 §5): rApp-ResourceOptimizer do GreenRAN e rApp de
+# Implanta os rApps da RDL no nonrtric (chart rapps, docs/17 §5): rApp-ResourceOptimizer do GreenRAN e rApp de
 # governança, com o código de rapps/ num commit exato. Recusa rapps/ com alterações não commitadas.
 # Uso (Ubuntu do WSL): bash scripts/deploy_rapps.sh [args extras do helm]
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 cd "$REPO"
 if [ -n "$(git -c core.autocrlf=true status --porcelain -- rapps)" ]; then
   echo "rapps/ tem alterações não commitadas; faça o commit antes de implantar:" >&2

@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ include "iqos-xapp-rdl.fullname" . }}-http
+  name: service-{{ include "iqos-xapp-rdl.fullname" . }}-http
   labels:
     {{- include "iqos-xapp-rdl.labels" . | nindent 4 }}
 spec:

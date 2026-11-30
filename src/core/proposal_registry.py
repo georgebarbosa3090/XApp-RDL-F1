@@ -1,5 +1,5 @@
 """
-Registro de propostas não atendidas (doc 09 §2.4).
+Registro de propostas não atendidas (doc 08 §2.4).
 
 Toda proposta que entra na RDL e não vira RIC Control fica registrada com o motivo, para consulta
 posterior (``GET /rejections``), para o aviso à xApp (RMR ``RDL_ACTION_RESULT``) e para o retorno

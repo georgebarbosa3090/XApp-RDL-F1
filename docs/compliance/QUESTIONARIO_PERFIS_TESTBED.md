@@ -51,4 +51,4 @@ O NORI usa um leiaute plano com outros IDs: list = 1, sst = 3, max = 4, min = 5 
 
 1. Preencher os YAML e conferir com `python -c "from src.e2.backends.testbed_profiles import load_profile, pending_fields; print(pending_fields(load_profile('SRSRAN_PROJECT')))"` (lista vazia = TB0 passa).
 2. Se a resposta da pergunta 10 for "aninhado" ou "modelo do FlexRIC", abrir a extensão do codec antes do TB5.
-3. Atualizar a tabela de prontidão (`artigos/tabelas/p3_tab_prontidao_testbed.tex`, via `scripts/gerar_tabelas.py`) e o doc 12 §4.
+3. Atualizar a tabela de prontidão (`artigos/tabelas/p3_tab_prontidao_testbed.tex`, via `scripts/gerar_tabelas.py`) e o doc 11 §4.

@@ -1,4 +1,4 @@
-"""Perfis de backend do testbed UFPA: NORI (referência), srsRAN (GERCOM) e OAI (LACIS) — doc 12 §4."""
+"""Perfis de backend do testbed UFPA: NORI (referência), srsRAN (GERCOM) e OAI (LACIS) — doc 11 §4."""
 import pytest
 
 from src.e2.backends import testbed_profiles as tp

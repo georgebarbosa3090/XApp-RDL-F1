@@ -178,7 +178,7 @@ class RDLxApp:
                 logger.warning("SDL indisponível no ambiente local. Utilizando MemoryModule.")
                 self.memory = MemoryModule()
 
-        # Decisões da proteção da ação recente no ping-pong (docs/16 §10.10), no formato das resoluções do
+        # Decisões da proteção da ação recente no ping-pong (docs/12 §10.10), no formato das resoluções do
         # Reasoning, para os logs de decisão e o painel (não passam pelo TVS/EEVS)
         self.guard_events: List[Dict[str, Any]] = []
         # Regras entre células compartilhadas pela percepção (detecção) e pelo raciocínio (EEVS)
@@ -204,7 +204,7 @@ class RDLxApp:
         }
         self.a1_policies = A1PolicyManager()
         owners_file = os.getenv("RDL_A1_FIELD_OWNERS")
-        if owners_file:  # dono e precedência por campo da A1 (doc 11 §5.1)
+        if owners_file:  # dono e precedência por campo da A1 (doc 10 §5.1)
             with open(owners_file, "r", encoding="utf-8") as fh:
                 self.a1_policies.set_field_owners(json.load(fh))
         self.a1_policies.add_listener(self._apply_a1_policy)
@@ -237,10 +237,10 @@ class RDLxApp:
         )
         self.health.subscription_callback = self._subscription_notification_handler
         # Com o SubMgr, todo Control usa o ricInstanceID da subscrição desta xApp no nó, e um nó sem
-        # subscrição própria não recebe Control: o E2Term devolve o ACK ao dono do número (docs/21 §6.1).
+        # subscrição própria não recebe Control: o E2Term devolve o ACK ao dono do número (docs/17 §6.1).
         self.allocator = RicRequestIdAllocator()
         self.allocator.require_subscription = self.subscription_manager is not None
-        # Resposta direta do RDL_ACTION_RESULT (30001): origem RMR de cada xApp e wormholes abertos (docs/21 §6.3)
+        # Resposta direta do RDL_ACTION_RESULT (30001): origem RMR de cada xApp e wormholes abertos (docs/17 §6.3)
         self._proposer_src: Dict[str, str] = {}
         self._result_wormholes: Dict[str, int] = {}
 
@@ -251,7 +251,7 @@ class RDLxApp:
         self.window_start: float = 0.0
         self.WINDOW_DURATION_MS = 200
         self.MAX_PROPOSALS = 4096
-        # Classes de urgência e janela adaptativa (doc 09 §2.2), ligada por padrão desde 2026-11-11;
+        # Classes de urgência e janela adaptativa (doc 08 §2.2), ligada por padrão desde 2026-11-11;
         # RDL_ADAPTIVE_WINDOW=false volta à janela fixa de 200 ms (prioridade >= 80 antecipa o fechamento).
         self.decision_window = AdaptiveDecisionWindow(WindowConfig(
             base_window_ms=float(self.WINDOW_DURATION_MS),
@@ -264,7 +264,7 @@ class RDLxApp:
         window_cfg.proposal_max_age_ms = float(os.getenv("RDL_PROPOSAL_MAX_AGE_MS", "1000"))
         window_cfg.defer_max_ttl_ms = float(os.getenv("RDL_DEFER_MAX_TTL_MS", "3000"))
         self._critical_targets_baseline = set(window_cfg.critical_targets)
-        # Governança (doc 11): registro de xApps, modo sob demanda, interceptação e conflito implícito
+        # Governança (doc 10): registro de xApps, modo sob demanda, interceptação e conflito implícito
         self.xapp_registry = XAppRegistry.from_env()
         self.on_demand_queue: List[XAppAction] = []
         self.on_demand_lookback_s = float(os.getenv("RDL_ON_DEMAND_LOOKBACK_S", "2.0"))
@@ -319,7 +319,7 @@ class RDLxApp:
                 self.reasoning.memory = self.memory
                 self.refinement.memory = self.memory
 
-        # Registro de propostas não atendidas (doc 09 §2.4): consulta em GET /rejections
+        # Registro de propostas não atendidas (doc 08 §2.4): consulta em GET /rejections
         self.proposals = ProposalRegistry(max_entries=int(os.getenv("RDL_REJECTION_LOG_SIZE", "5000")),
                                           store=self.memory)
         self.health.rejections_provider = self._rejections_view
@@ -702,7 +702,7 @@ class RDLxApp:
                     self._safe_rmr_free(xapp_instance, sbuf)
                     return
                 if source:
-                    self._proposer_src[xapp_id] = source   # destino do 30001 (resposta direta, docs/21 §6.3)
+                    self._proposer_src[xapp_id] = source   # destino do 30001 (resposta direta, docs/17 §6.3)
                 try:
                     self._enqueue(action)
                 except OverflowError:
@@ -1053,7 +1053,7 @@ class RDLxApp:
             logger.warning("Falha ao enviar RDL_ACTION_RESULT", error=str(exc))
 
     def _send_result(self, body: bytes, xapp_id: str) -> str:
-        """Envia o 30001 direto à xApp que propôs, por wormhole até a origem RMR da proposta (docs/21 §6.3).
+        """Envia o 30001 direto à xApp que propôs, por wormhole até a origem RMR da proposta (docs/17 §6.3).
 
         O RtMgr 0.9.6 gera várias linhas para o mesmo tipo e remetente, e a RMR guarda só a última: pela
         tabela de rotas, o 30001 pode chegar a uma proponente só, e não à autora. Sem origem conhecida ou
@@ -1238,7 +1238,7 @@ class RDLxApp:
             ):
                 continue  # a oposição foi eliminada no estágio direto
             if conflict.rule == HANDOVER_PING_PONG:
-                # Proteção da ação recente (docs/16 §10.10): o handover já confirmado não pode ser desfeito, e a
+                # Proteção da ação recente (docs/12 §10.10): o handover já confirmado não pode ser desfeito, e a
                 # volta dentro da janela de ping-pong só passa com prioridade maior que a dele pela margem
                 # configurada. Sem isso, o EEVS (que pondera prioridade, não estabilidade) deixava passar a volta
                 # de uma xApp de prioridade um pouco maior, e o ping-pong acontecia (S5 em malha fechada).
@@ -1442,12 +1442,12 @@ class RDLxApp:
 
             self._release_deferred()
             for action in self._take_on_demand():
-                # Supervisão sob demanda: sem disputa, a proposta é decidida sozinha (doc 11 §3)
+                # Supervisão sob demanda: sem disputa, a proposta é decidida sozinha (doc 10 §3)
                 self.metrics.on_demand.inc()
                 self._process_action_group([action], on_demand=True)
             critical, batch = self._take_ready_actions()
             if critical:
-                # Caminho rápido: ação crítica decidida sem esperar a janela (doc 09 §2.2)
+                # Caminho rápido: ação crítica decidida sem esperar a janela (doc 08 §2.2)
                 logger.info("Caminho crítico", actions=len(critical))
                 self._process_action_group(critical, fast_path=True)
             if batch:

@@ -1,4 +1,4 @@
-# 11 — Governança hierárquica das xApps sob a RDL
+# 10 — Governança hierárquica das xApps sob a RDL
 
 Implementado em 2026-11-11 (achado 62 de [`07`](07_certificacao_e_achados.md)). Responde a duas perguntas:
 
@@ -113,7 +113,7 @@ Cada xApp tem um modo, definido no registro ou na política A1 20000 (`xapp_mode
 
 ## 4. Nível 3 — conflito implícito
 
-Comparação com as outras detecções de anomalia do projeto (AD original e AD emulado): [doc 20](20_deteccao_de_anomalias.md).
+Comparação com as outras detecções de anomalia do projeto (AD original e AD emulado): [doc 16](16_deteccao_de_anomalias.md).
 
 A RDL confere cada relatório KPM contra as ações que o nó confirmou:
 
@@ -204,7 +204,7 @@ O chart [`deploy/helm/kg-neo4j`](../deploy/helm/kg-neo4j) instala, no namespace 
 python scripts/kg/dump_catalog_kg.py --out kg_catalogo.json
 helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --set testSource.enabled=true --set-file testSource.kgJson=kg_catalogo.json
 # com a RDL implantada: sem testSource; o CronJob lê GET /kg da RDL na kpm-probe (service-ricxapp-kpm-probe-http.ricxapp:8080,
-# docs/22 §6.1); com a xApp RDL autônoma: --set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080
+# docs/18 §6.1); com a xApp RDL autônoma: --set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080
 ```
 
 **Verificado na bancada em 2026-11-11:**

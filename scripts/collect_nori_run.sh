@@ -12,7 +12,7 @@ set -euo pipefail
 RUN_ID="$1"
 [[ "$RUN_ID" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "run_id inválido" >&2; exit 64; }
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 DEST="$REPO/experiments/runs/$RUN_ID"
 XLOG="$REPO/experiments/xapp_logs/$RUN_ID"
 say() { echo "[$(date +%H:%M:%S)] $*"; }
@@ -50,11 +50,11 @@ has_pod() {  # o deployment tem ao menos um pod pronto? (xApp escalada para zero
 if kubectl -n ricxapp get deploy kpm-probe >/dev/null 2>&1; then
   mkdir -p "$XLOG"
   cut_events kpm-probe /data/logs/kpm_probe_events.jsonl kpm_probe_events.jsonl
-  # malha fechada com xApps reais (docs/16 §10.2): eventos das proponentes (KPM, decisões, propostas, recusas)
+  # malha fechada com xApps reais (docs/12 §10.2): eventos das proponentes (KPM, decisões, propostas, recusas)
   if has_pod nori-proponentes; then
     cut_events nori-proponentes /data/logs/proponentes_events.jsonl proponentes_events.jsonl
   fi
-  # uma xApp por pod (docs/21 §5): chart xapps-proponentes e o pod AD/QP do TS original; eventos em
+  # uma xApp por pod (docs/17 §5): chart xapps-proponentes e o pod AD/QP do TS original; eventos em
   # /data/logs/<deploy>_events.jsonl no mesmo volume
   for d in $(kubectl -n ricxapp get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o name 2>/dev/null) \
            $(kubectl -n ricxapp get deploy xapp-ts-adqp -o name 2>/dev/null); do

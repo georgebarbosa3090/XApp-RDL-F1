@@ -1,4 +1,4 @@
-# 09 — Frameworks avaliados e ações críticas fora da janela de 200 ms
+# 08 — Frameworks avaliados e ações críticas fora da janela de 200 ms
 
 Avaliação feita em 2026-11-10 para o projeto GreenRAN (testbed UFPA). Para cada framework: o que oferece, o que acrescentaria à RDL e o custo de adoção nesta bancada (host com 7,7 GB de RAM; WSL com 5 GB).
 
@@ -6,8 +6,8 @@ Avaliação feita em 2026-11-10 para o projeto GreenRAN (testbed UFPA). Para cad
 
 | Framework | O que é | O que acrescentaria | Custo / risco | Recomendação |
 | :-- | :-- | :-- | :-- | :-- |
-| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp-ResourceOptimizer chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 10) |
-| **SMO completo (ONAP + O-RAN SC)** | orquestração, O1/O2, inventário, rApps, AI/ML workflow | fidelidade ao GreenRAN (Rede-5G-Green com SMO) | dezenas de GB de RAM; só no testbed | **documentar passo a passo** para o testbed (doc 10 §4) |
+| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp-ResourceOptimizer chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 09) |
+| **SMO completo (ONAP + O-RAN SC)** | orquestração, O1/O2, inventário, rApps, AI/ML workflow | fidelidade ao GreenRAN (Rede-5G-Green com SMO) | dezenas de GB de RAM; só no testbed | **documentar passo a passo** para o testbed (doc 09 §4) |
 | **NORI** (UFPA/LASSE, já em uso) | ns-3 + 5G-LENA com E2 real para o Near-RT RIC do O-RAN SC | já é a bancada E2 do projeto | atraso de aplicação do Control (achado 36), KPM limitado (achados 30–31) | **manter**; propor upstream o ACK do RC (achado 26) |
 | **ns-O-RAN** (Mavenir/Northeastern, [artigo](https://deepai.org/publication/ns-o-ran-simulating-o-ran-5g-systems-in-ns-3)) e seu ambiente Gym | ns-3 (mmWave/LTE) ligado ao RIC; Gym para DRL | ambiente Gym de referência para comparar o MAPPO | pilha diferente da do projeto (ns-3-mmwave, não 5G-LENA) | **referência metodológica**; não trocar a pilha |
 | **OpenRAN Gym / ColO-RAN / SCOPE** ([artigo](https://arxiv.org/pdf/2207.12362)) | coleta de dados, RIC leve e teste de xApps em Colosseum, Arena, POWDER | transferência simulação → testbed real | depende de Colosseum/PAWR (EUA) | **referência**; útil se houver acesso a testbed PAWR |
@@ -86,7 +86,7 @@ As escalas do O-RAN são: tempo real (DU/CU) abaixo de 10 ms, Near-RT RIC de 10 
 
 ### 2.6 xApps fora do "guarda-chuva" da RDL (implementado em 2026-11-11)
 
-Uma xApp que manda RIC Control (12040) direto ao E2Term passa por fora da RDL. Desde 2026-11-11 a governança é hierárquica, em quatro níveis, descrita no [doc 11](11_governanca_hierarquica_xapps.md):
+Uma xApp que manda RIC Control (12040) direto ao E2Term passa por fora da RDL. Desde 2026-11-11 a governança é hierárquica, em quatro níveis, descrita no [doc 10](10_governanca_hierarquica_xapps.md):
 
 1. **Plataforma:**
    - registro de xApps (identidade pela origem RMR);
@@ -97,6 +97,6 @@ Uma xApp que manda RIC Control (12040) direto ao E2Term passa por fora da RDL. D
 3. **Conflito implícito:** KPM incoerente com a ação confirmada vira `IMPLICIT`, com suspeitas.
 4. **Non-RT/SMO:** o rApp de governança põe a xApp em quarentena ou limita a prioridade dela por A1, ou recomenda retirá-la.
 
-O doc 11 também traz a supervisão sob demanda (modo `ON_DEMAND`) e onde ficam o dbaas, o NetworkX e o Neo4j.
+O doc 10 também traz a supervisão sob demanda (modo `ON_DEMAND`) e onde ficam o dbaas, o NetworkX e o Neo4j.
 
 No GreenRAN, o RANSlicer-GreenRAN e o EnergySaver-GreenRAN são do próprio projeto: bastam o nível 1 e as propostas por RMR 30000. A interceptação só é necessária para xApps prontas de terceiros.

@@ -1,5 +1,5 @@
 {
-  "_comment": "Dono e precedência por campo da política A1 (RDL_A1_FIELD_OWNERS; doc 11 §5.1). Para cada tipo e campo, padrões (glob) de policy_instance_id em ordem de precedência: o primeiro vence. O A1 Mediator só repassa o ID da instância (o policy_id dado pelo rApp no A1-PMS), não o serviço. Convenção: instâncias do operador começam com 'operator'. Campo fora do mapa: livre, vale a escrita mais recente.",
+  "_comment": "Dono e precedência por campo da política A1 (RDL_A1_FIELD_OWNERS; doc 10 §5.1). Para cada tipo e campo, padrões (glob) de policy_instance_id em ordem de precedência: o primeiro vence. O A1 Mediator só repassa o ID da instância (o policy_id dado pelo rApp no A1-PMS), não o serviço. Convenção: instâncias do operador começam com 'operator'. Campo fora do mapa: livre, vale a escrita mais recente.",
   "20000": {
     "urllc_priority_boost": [
       "operator*"
