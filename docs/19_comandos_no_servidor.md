@@ -115,10 +115,11 @@ bash scripts/implantar_servidor.sh ordem
 
 ```bash
 bash scripts/bancada_ordem.sh verificar
-bash scripts/run_nori_scenario.sh S8 9401
-bash scripts/collect_nori_run.sh <run_id>
-~/.venvs/xapp-rdl/bin/python scripts/certification/certify_chain.py
+RC_MODE=xapps bash scripts/run_nori_scenario.sh S8 9401     # já coleta, disseca e mede o efeito
+~/.venvs/xapp-rdl/bin/python scripts/certification/certify_chain.py --run nori_S8_B3_seed9401
 ```
+
+`RC_MODE=xapps` é obrigatório na bancada do `implantar_servidor.sh`: a fase `rdl` implanta a kpm-probe com `rc.decision: xapps` (`values-rdl-pods.yaml`), e sem a variável o script procura o modo `catalog` e para com código 3 ("xApp kpm-probe não está pronta em modo catalog"). Se a dissecação rodou sem o `tshark` (R14 em `WARN`, G1/G3 não certificados), instale-o e refaça só a coleta: `bash scripts/collect_nori_run.sh <run_id>` (mova antes `experiments/e2_dissection/<run_id>`).
 
 A semente 9401 é só um exemplo; as campanhas seguem os pré-registros em [`docs/preregistros`](preregistros).
 
