@@ -1,0 +1,78 @@
+[RDL-MOB] UE 0 anda a 5 m/s, y=27.8499: x=38.467 -> x=140 (t=20.3066 s) -> x=10 (t=46.3066 s)
+[RDL-MOB] UE 1 anda a 5 m/s, y=-26.7847: x=13.0704 -> x=10 (t=0.614075 s) -> x=140 (t=26.6141 s) -> x=10 (t=52.6141 s)
+[RDL-MOB] UE 2 anda a 5 m/s, y=21.1385: x=46.666 -> x=140 (t=18.6668 s) -> x=10 (t=44.6668 s)
+[RDL-MOB] UE 3 anda a 5 m/s, y=-10.8939: x=48.4993 -> x=10 (t=7.69985 s) -> x=140 (t=33.6999 s)
+[RDL-MOB] UE 4 anda a 5 m/s, y=6.20436: x=33.5772 -> x=140 (t=21.2846 s) -> x=10 (t=47.2846 s)
+[RDL-MOB] UE 5 anda a 5 m/s, y=-4.94698: x=34.0695 -> x=10 (t=4.81391 s) -> x=140 (t=30.8139 s)
+[RDL-MOB] UE 6 anda a 5 m/s, y=0.988355: x=27.9467 -> x=140 (t=22.4107 s) -> x=10 (t=48.4107 s)
+[RDL-MOB] UE 7 anda a 5 m/s, y=-14.2753: x=40.3516 -> x=10 (t=6.07032 s) -> x=140 (t=32.0703 s)
+[RDL-MOB] UE 8 anda a 5 m/s, y=19.1671: x=20.0956 -> x=140 (t=23.9809 s) -> x=10 (t=49.9809 s)
+[RDL-MOB] UE 9 anda a 5 m/s, y=24.631: x=19.6849 -> x=10 (t=1.93698 s) -> x=140 (t=27.937 s) -> x=10 (t=53.937 s)
+[RDL-MOB] UE 10 anda a 5 m/s, y=-24.7085: x=59.717 -> x=140 (t=16.0566 s) -> x=10 (t=42.0566 s)
+[RDL-MOB] UE 11 anda a 5 m/s, y=-0.284641: x=48.4328 -> x=10 (t=7.68657 s) -> x=140 (t=33.6866 s)
+[RDL-MOB] Mobilidade P3: 12 de 24 UEs andam entre x=10 e x=140 m
+[RDL-AQ] 6 degradação(ões) controlada(s), 3 s, 400 m
+[RDL-CTL] malha fechada: socket /tmp/rdl_ctl_453242.sock, janela 0.2 s
+[RDL-KPI] t=1.0s vazao=0.00 Mbps atraso=0.00 ms
+[RDL-ACT] t=2.000s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-2.000-1 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=2.000s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-2.000-2 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=2.0s vazao=81.80 Mbps atraso=10.94 ms
+[RDL-ACT] t=2.600s gnb=0 cell=1 A3_OFFSET=4.000 xapp=mro id=mro-g0-A3_OFFSET-2.600-1 -> APPLIED (A3 offset=4 dB)
+[RDL-KPI] t=3.0s vazao=80.16 Mbps atraso=11.17 ms
+[RDL-KPI] t=4.0s vazao=81.92 Mbps atraso=10.95 ms
+[RDL-KPI] t=5.0s vazao=82.82 Mbps atraso=11.63 ms
+[RDL-KPI] t=6.0s vazao=82.17 Mbps atraso=11.49 ms
+[RDL-ACT] t=6.800s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-6.800-1 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=7.0s vazao=87.08 Mbps atraso=12.64 ms
+[RDL-ACT] t=7.800s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-7.800-3 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=7.800s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-7.800-4 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=7.800s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-7.800-5 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=8.0s vazao=87.94 Mbps atraso=10.64 ms
+[RDL-ACT] t=8.400s gnb=0 cell=1 A3_OFFSET=5.000 xapp=mro id=mro-g0-A3_OFFSET-8.400-2 -> APPLIED (A3 offset=5 dB)
+[RDL-KPI] t=9.0s vazao=86.75 Mbps atraso=9.96 ms
+[RDL-KPI] t=10.0s vazao=86.92 Mbps atraso=12.44 ms
+[RDL-ACT] t=10.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-10.600-7 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=11.0s vazao=82.62 Mbps atraso=10.94 ms
+[RDL-KPI] t=12.0s vazao=82.90 Mbps atraso=19.80 ms
+[RDL-KPI] t=13.0s vazao=82.41 Mbps atraso=10.20 ms
+[RDL-ACT] t=13.600s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-13.600-6 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=13.600s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-13.600-7 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=14.0s vazao=89.70 Mbps atraso=8.70 ms
+[RDL-ACT] t=14.200s gnb=0 cell=1 A3_OFFSET=6.000 xapp=mro id=mro-g0-A3_OFFSET-14.200-3 -> APPLIED (A3 offset=6 dB)
+[RDL-KPI] t=15.0s vazao=85.57 Mbps atraso=9.58 ms
+[RDL-KPI] t=16.0s vazao=84.42 Mbps atraso=10.42 ms
+[RDL-KPI] t=17.0s vazao=86.79 Mbps atraso=18.72 ms
+[RDL-KPI] t=18.0s vazao=85.28 Mbps atraso=9.65 ms
+[RDL-KPI] t=19.0s vazao=86.96 Mbps atraso=10.06 ms
+[RDL-ACT] t=19.400s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-19.400-8 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=19.400s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-19.400-9 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=20.000s gnb=0 cell=1 A3_OFFSET=7.000 xapp=mro id=mro-g0-A3_OFFSET-20.000-4 -> APPLIED (A3 offset=7 dB)
+[RDL-KPI] t=20.0s vazao=86.84 Mbps atraso=8.97 ms
+[RDL-KPI] t=21.0s vazao=88.76 Mbps atraso=9.07 ms
+[RDL-ACT] t=21.800s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-21.800-12 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=22.0s vazao=88.51 Mbps atraso=8.85 ms
+[RDL-KPI] t=23.0s vazao=84.38 Mbps atraso=14.79 ms
+[RDL-KPI] t=24.0s vazao=79.95 Mbps atraso=18.86 ms
+[RDL-ACT] t=24.800s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-24.800-20 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=25.0s vazao=86.26 Mbps atraso=8.27 ms
+[RDL-ACT] t=25.800s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-25.800-10 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=25.800s gnb=0 cell=1 HANDOVER=1.000 xapp=load_balancer id=load_balancer-g0-HANDOVER-25.800-11 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=26.000s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-26.000-21 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=26.0s vazao=93.31 Mbps atraso=14.93 ms
+[RDL-ACT] t=26.400s gnb=0 cell=1 A3_OFFSET=8.000 xapp=mro id=mro-g0-A3_OFFSET-26.400-5 -> APPLIED (A3 offset=8 dB)
+[RDL-KPI] t=27.0s vazao=86.63 Mbps atraso=9.66 ms
+[RDL-KPI] t=28.0s vazao=84.38 Mbps atraso=9.65 ms
+[RDL-KPI] t=29.0s vazao=82.17 Mbps atraso=11.08 ms
+[RDL-ACT] t=29.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-29.600-25 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-MOB] t=29.999s UE 0 em x=91.538 m
+[RDL-MOB] t=29.999s UE 1 em x=123.075 m
+[RDL-MOB] t=29.999s UE 2 em x=83.339 m
+[RDL-MOB] t=29.999s UE 3 em x=121.496 m
+[RDL-MOB] t=29.999s UE 4 em x=-114.955 m
+[RDL-MOB] t=29.999s UE 5 em x=135.925 m
+[RDL-MOB] t=29.999s UE 6 em x=102.058 m
+[RDL-MOB] t=29.999s UE 7 em x=129.643 m
+[RDL-MOB] t=29.999s UE 8 em x=109.909 m
+[RDL-MOB] t=29.999s UE 9 em x=129.690 m
+[RDL-MOB] t=29.999s UE 10 em x=70.288 m
+[RDL-MOB] t=29.999s UE 11 em x=121.562 m

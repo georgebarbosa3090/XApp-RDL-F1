@@ -1,0 +1,82 @@
+[
+  {
+    "execucao": "val_n12x_S11_N12X_completo_seed16999",
+    "cenario": "S11",
+    "baseline": "N12X",
+    "semente": 16999,
+    "status": "SUCCESS",
+    "commit": "1c30374",
+    "drivers": [
+      "propria:load_balancer",
+      "original:traffic_steering"
+    ],
+    "gnbs": 3,
+    "ues": 30,
+    "janelas": 149,
+    "duracao_s": 1499,
+    "ues_registrados": 30,
+    "handovers_observados": 19,
+    "ping_pong": 0,
+    "janelas_celula_dormindo": 0,
+    "mudancas_potencia": 0,
+    "indicacoes_kpm": 447,
+    "propostas_rmr_30000": 15,
+    "propostas_por_xapp": {
+      "load_balancer/HANDOVER": 15
+    },
+    "recusas_devolvidas": 0,
+    "politicas_a1": {
+      "20001": 3,
+      "21000": 3,
+      "21001": 3
+    },
+    "conflitos_mesma_janela": 0,
+    "conflitos_em_sequencia": 0,
+    "pares_em_conflito": {},
+    "regras_de_decisao": {
+      "hrdl-pipeline": 6
+    },
+    "resolucoes_por_estrategia": {},
+    "tipos_de_conflito": {},
+    "resolucoes_entre_xapps_legitimas": 0,
+    "resolucoes_com_xapp_de_teste": 0,
+    "consultas_grafo": 0,
+    "escritas_grafo": 6,
+    "acoes_ran_por_status": {
+      "APPLIED": 15
+    },
+    "acoes_ran_por_parametro": {
+      "HANDOVER:APPLIED": 15
+    },
+    "ajustes_por_gnb": {
+      "gnb_0": {
+        "HANDOVER": 11
+      },
+      "gnb_1": {
+        "HANDOVER": 4
+      }
+    },
+    "oscilacoes": 0,
+    "cadeia_e2": {
+      "e2_setup": 3,
+      "subscription": 6,
+      "kpm_t0": 447,
+      "decision": 149,
+      "control_request": 15,
+      "control_ack": 15,
+      "control_failure": 0,
+      "control_timeout": 0,
+      "kpm_t1": 15
+    },
+    "cadeia_veredito": "CADEIA_COMPLETA",
+    "ts_original": {
+      "anomalias_AD_30003": 134,
+      "predicoes_QP_30002": 8000,
+      "handoff_REST": 0,
+      "mantidos_na_servidora": 8000,
+      "a1_20008": 1
+    },
+    "vazao_media_mbps": 20.127,
+    "atraso_medio_ms": 56.137
+  }
+]

@@ -1,0 +1,4 @@
+time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
+1.2,0,1,PRB_QUOTA,25,-1,urllc_slice_guard,urllc_slice_guard-g0-PRB_QUOTA-1.200-1,APPLIED,RBG 133/533
+1.4,0,1,SCHEDULER_WEIGHT,20,-1,ue_scheduler,ue_scheduler-g0-SCHEDULER_WEIGHT-1.400-1,APPLIED,PF FairnessIndex=0.2
+5.2,0,1,TX_POWER,1,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-5.200-1,APPLIED,TxPower=1 dBm
