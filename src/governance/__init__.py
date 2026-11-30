@@ -1,5 +1,5 @@
 """
-Governança hierárquica das xApps sob a RDL (doc 09 §2.6 e doc 11).
+Governança hierárquica das xApps sob a RDL (doc 08 §2.6 e doc 10).
 
 Nível 1 — plataforma: registro de xApps (identidade pela origem RMR), descritores e NetworkPolicy
           (``deploy/helm/ric-governance``) tornam a RDL o único caminho de RIC Control.

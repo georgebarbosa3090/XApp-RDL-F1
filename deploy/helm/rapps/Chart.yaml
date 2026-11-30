@@ -1,6 +1,6 @@
 apiVersion: v2
 name: rapps
-description: rApps da RDL no Non-RT RIC (rApp-ResourceOptimizer do GreenRAN e rApp de governança), publicando políticas pelo A1-PMS e lendo o /governance da RDL (docs/21 §5, etapa 4)
+description: rApps da RDL no Non-RT RIC (rApp-ResourceOptimizer do GreenRAN e rApp de governança), publicando políticas pelo A1-PMS e lendo o /governance da RDL (docs/17 §5, etapa 4)
 type: application
 version: 0.1.0
 appVersion: "0.1.0"

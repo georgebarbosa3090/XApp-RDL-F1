@@ -1,5 +1,5 @@
 """
-Exportação periódica do grafo de conhecimento da RDL para o Neo4j (CronJob do chart kg-neo4j; doc 11 §6).
+Exportação periódica do grafo de conhecimento da RDL para o Neo4j (CronJob do chart kg-neo4j; doc 10 §6).
 
 Só biblioteca padrão: lê ``GET $SOURCE_URL/kg?full=true`` e grava pela API HTTP transacional do Neo4j
 (``POST /db/<banco>/tx/commit``), com o mesmo esquema de ``src/core/kg_export.py``: nós ``RdlNode``

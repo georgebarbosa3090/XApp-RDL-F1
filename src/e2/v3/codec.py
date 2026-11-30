@@ -61,7 +61,7 @@ RC_PARAM_SST, RC_PARAM_MAX_PRB, RC_PARAM_MIN_PRB, RC_PARAM_DEDICATED_PRB = 3, 4,
 NORI_RC_SLICE_IDS = {"list": RC_PARAM_RRM_POLICY_RATIO_LIST, "sst": RC_PARAM_SST, "max": RC_PARAM_MAX_PRB,
                      "min": RC_PARAM_MIN_PRB, "dedicated": RC_PARAM_DEDICATED_PRB}
 
-# Controles da RDL em cenários multicelulares (docs/21 §4; patch 0002-rdl-controles-e2 do chart nori-ns3).
+# Controles da RDL em cenários multicelulares (docs/17 §4; patch 0002-rdl-controles-e2 do chart nori-ns3).
 # O NORI escolhe o tipo de controle pelo ricRequestorID (model/ric-control-message.cc) e confere estilo e
 # ação no cabeçalho E2SM-RC. Handover Control (estilo 3, ação 1, parâmetros 1 > 2 > 3 > 4) segue o E2SM-RC,
 # conferido em duas implementações abertas: srsRAN (lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp)

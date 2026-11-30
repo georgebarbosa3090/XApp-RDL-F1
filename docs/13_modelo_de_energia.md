@@ -1,4 +1,4 @@
-# 17. Modelo de energia: instrumentação no ns-3, modelo de potência da estação base e métrica por cenário
+# 13 — Modelo de energia: instrumentação no ns-3, modelo de potência da estação base e métrica por cenário
 
 Status: **desenho**, escrito em 2026-11-12 durante a campanha 10. Nada aqui está implementado. Este arquivo só entra no git depois da campanha 10, porque o executor grava o HEAD em cada execução.
 
@@ -6,7 +6,7 @@ Status: **desenho**, escrito em 2026-11-12 durante a campanha 10. Nada aqui est�
 - Aprovados, para depois da campanha 10:
   - a correção **C17.1** (`P_SLEEP_W` de 4,3 W para 75 W, coerente com a macro de `P0_W = 130`);
   - o modo **`UniformPowerAllocBw`** na campanha de energia.
-- **Ordem:** o pré-registro 12 espera o doc 16 e roda em malha fechada, com as xApps originais no laço. Não há exceção para malha aberta. O desenho do pré-registro (seção final) tem de ser ajustado a isso antes do registro.
+- **Ordem:** o pré-registro 12 espera o doc 12 e roda em malha fechada, com as xApps originais no laço. Não há exceção para malha aberta. O desenho do pré-registro (seção final) tem de ser ajustado a isso antes do registro.
 
 Limite que este desenho resolve (artigo SBRC, seção Limitações): *"A energia não é medida, só aproximada por PRBs ativos e células ligadas; no 5G-LENA, a célula desligada é emulada por potência muito baixa."*
 
@@ -74,7 +74,7 @@ Consequências:
 
 ### 3.2 Nova classe `RdlCellEnergySampler` e arquivo `raw/rdl_cell_state.csv`
 
-Os contadores são **cumulativos e monotônicos**, por célula. Cada janela é a diferença entre dois fechamentos. É isso que permite dividir a classe com o docs/16 (seção 7).
+Os contadores são **cumulativos e monotônicos**, por célula. Cada janela é a diferença entre dois fechamentos. É isso que permite dividir a classe com o docs/12 (seção 7).
 
 Uma linha por célula e janela, **para todas as células, inclusive as ociosas e as desligadas**:
 
@@ -100,7 +100,7 @@ Os dois somatórios ponderados pela potência (`reg_ptx_mw` e `sym_ptx_mw`) cobr
 Esqueleto (o desenho; a assinatura de `MakeBoundCallback` com dois argumentos ligados se confirma na compilação):
 
 ```cpp
-// ---- Energia (docs/17): contadores por célula; o modelo de potência é aplicado em Python ----
+// ---- Energia (docs/13): contadores por célula; o modelo de potência é aplicado em Python ----
 struct RdlCellCounters {            // cumulativos desde t = 0
   uint64_t slots{0}, activeSlots{0}, dataReg{0}, ctrlReg{0}, dataSym{0}, ctrlSym{0}, schedUe{0};
   uint64_t sleepSlots{0}, sleepDataReg{0}, dlTbBytes{0}, ulTbBytes{0};
@@ -111,8 +111,8 @@ class RdlCellEnergySampler {
  public:
   RdlCellEnergySampler(NetDeviceContainer gnbDevs, NetDeviceContainer ueDevs,
                        const RdlActuation* actuation, double periodS, double simTime,
-                       bool ownTimer = true);           // ownTimer=false: quem fecha a janela é o exportador do docs/16
-  const RdlCellCounters& Cumulative(uint16_t cellId) const;   // leitura pelo RdlKpmExporter (docs/16)
+                       bool ownTimer = true);           // ownTimer=false: quem fecha a janela é o exportador do docs/12
+  const RdlCellCounters& Cumulative(uint16_t cellId) const;   // leitura pelo RdlKpmExporter (docs/12)
   uint32_t ConnectedUes(uint16_t cellId) const;
   void CloseWindow();                                    // escreve uma linha por célula (diferenças) e guarda o fechamento
  private:
@@ -281,12 +281,12 @@ A comparação entre baselines é pareada por semente:
 
 O texto dos artigos troca então "energia aproximada por PRBs ativos" por "energia estimada pelo modelo do 3GPP TR 38.864 a partir da ocupação de recursos medida no simulador". Não se escreve "energia medida".
 
-### 6.2 Gate GR4 (testbed, `docs/12` §6, item 6)
+### 6.2 Gate GR4 (testbed, `docs/11` §6, item 6)
 
 O GR4 só fecha com medição física. Desenho do gate, a pré-registrar com o laboratório:
 
 1. **Medidor:** potência AC em linha em cada elemento que a decisão afeta (RU/SDR, servidor do DU/CU), com registro ≥ 1 Hz e exatidão declarada pelo fabricante. No servidor, também a energia de CPU por RAPL, quando houver. As séries vão para `raw/` da execução, com hash, pela mesma cadeia de certificação, e são sincronizadas por NTP com o relógio da xApp.
-2. **Ocupação de PRB pelo E2:** medida KPM de uso de PRB DL do 3GPP TS 28.552 (`RRU.PrbUsedDl`, a confirmar na especificação e no perfil TB0 de cada agente E2). As medidas PEE (`PEE.AvgPower`, `PEE.Energy`) do TS 28.552 também ficam a confirmar na especificação e no suporte do agente. Os perfis srsRAN e OAI têm 14 e 15 campos pendentes (`docs/12`), e o TB0 não passa com pendência.
+2. **Ocupação de PRB pelo E2:** medida KPM de uso de PRB DL do 3GPP TS 28.552 (`RRU.PrbUsedDl`, a confirmar na especificação e no perfil TB0 de cada agente E2). As medidas PEE (`PEE.AvgPower`, `PEE.Energy`) do TS 28.552 também ficam a confirmar na especificação e no suporte do agente. Os perfis srsRAN e OAI têm 14 e 15 campos pendentes (`docs/11`), e o TB0 não passa com pendência.
    - **Cuidado já documentado:** no NORI, o `RRU.PrbUsedDl` do nó passou dos PRBs disponíveis (225 de 139 a 100 Mb/s), e o `DRB.UEThpDl` sai sempre 0 (`docs/06` §5.4).
    - O GR4 confere, então, o uso de PRB do KPM contra o log do escalonador do agente antes de usá-lo no modelo. Se não bater, a ocupação vem do log do escalonador.
 3. **Calibração do modelo para o equipamento** (o mesmo padrão da curva teto → vazão da Fase 2):
@@ -298,17 +298,17 @@ O GR4 só fecha com medição física. Desenho do gate, a pré-registrar com o l
    - (b) o sinal da diferença pareada B3 − B0 na energia medida coincide com o previsto em ≥ 4 de 5 pares.
 5. **Limite que o testbed não resolve:** num testbed com SDR, a RU tem consumo quase estático e o DU em CPU domina. O GR4 valida a cadeia instrumentação → modelo → métrica e o sinal das decisões **naquele equipamento**, não os watts de uma macro. O desligamento de célula também depende de o agente expor um canal de desligamento ("canais de potência e desligamento" do perfil, pendentes).
 
-## 7. Convivência com o docs/16 (malha fechada), que também altera `rdl-nr-common.h`
+## 7. Convivência com o docs/12 (malha fechada), que também altera `rdl-nr-common.h`
 
-O docs/16 (§3.1, etapa E1) prevê ampliar o `RdlKpiSampler` com "uso de PRB, UEs conectados, estado (ligada, desligada) e potência" por célula, e criar o `RdlKpmExporter` e o modo `--control-socket`. Esses campos por célula são exatamente os deste desenho. Regras para as duas mudanças não colidirem:
+O docs/12 (§3.1, etapa E1) prevê ampliar o `RdlKpiSampler` com "uso de PRB, UEs conectados, estado (ligada, desligada) e potência" por célula, e criar o `RdlKpmExporter` e o modo `--control-socket`. Esses campos por célula são exatamente os deste desenho. Regras para as duas mudanças não colidirem:
 
-1. **Uma fonte por grandeza.** O `RdlCellEnergySampler` é o único consumidor de `SlotDataStats`, `SlotCtrlStats`, `DlScheduling` e `UlScheduling`. O exportador do docs/16 lê `Cumulative(cellId)` e `ConnectedUes(cellId)` e calcula as diferenças da janela de decisão (0,2 s) por conta própria. Como os contadores são cumulativos, as duas cadências (0,1 s do CSV e 0,2 s do KPM) não interferem.
-2. **Estado da célula:** a única fonte é `RdlActuation::IsSleeping`. O modo em passo travado do docs/16 reutiliza o `RdlActuation::Apply` atual, então o estado continua coerente.
-3. **Fechamento da janela:** com `ownTimer = true` (modo cronograma), o sampler agenda o próprio `CloseWindow()`. No passo travado, o exportador do docs/16 pode chamar `CloseWindow()` na barreira, desde que o sampler seja criado com `ownTimer = false`. Nunca há dois temporizadores.
-4. **Formato:** o `rdl_kpi_timeseries.csv` não muda de cabeçalho nos dois desenhos. O que for por UE ou por fatia (docs/16) vai para arquivos novos.
-5. **Ordem:** este desenho entra primeiro, como etapa "E1a" do docs/16. O exportador consome a classe pronta, e o gate H13.0 (instrumentação neutra) vale também para o E1 do docs/16.
-6. **Código:** um bloco delimitado (`// ---- Energia (docs/17) ----`) logo depois do `RdlKpiSampler`; o exportador do docs/16 vem depois dele. Cada mudança é um commit próprio, com o pré-registro que a usa, nunca durante campanha. O sha256 do `rdl-nr-common.h` no manifesto separa as execuções de cada versão.
-7. **Conflito de sementes (achado ao ler o docs/16):** o rascunho do pré-registro 11 (docs/16 §9) usa as sementes 12001–12005, que o pré-registro 09 já usou (`experiments/runs/nr_{S2,S13,S15}_{B3,B3A}_seed12001..12005`). Sugestão: 16001–16005, livres em `experiments/runs/`.
+1. **Uma fonte por grandeza.** O `RdlCellEnergySampler` é o único consumidor de `SlotDataStats`, `SlotCtrlStats`, `DlScheduling` e `UlScheduling`. O exportador do docs/12 lê `Cumulative(cellId)` e `ConnectedUes(cellId)` e calcula as diferenças da janela de decisão (0,2 s) por conta própria. Como os contadores são cumulativos, as duas cadências (0,1 s do CSV e 0,2 s do KPM) não interferem.
+2. **Estado da célula:** a única fonte é `RdlActuation::IsSleeping`. O modo em passo travado do docs/12 reutiliza o `RdlActuation::Apply` atual, então o estado continua coerente.
+3. **Fechamento da janela:** com `ownTimer = true` (modo cronograma), o sampler agenda o próprio `CloseWindow()`. No passo travado, o exportador do docs/12 pode chamar `CloseWindow()` na barreira, desde que o sampler seja criado com `ownTimer = false`. Nunca há dois temporizadores.
+4. **Formato:** o `rdl_kpi_timeseries.csv` não muda de cabeçalho nos dois desenhos. O que for por UE ou por fatia (docs/12) vai para arquivos novos.
+5. **Ordem:** este desenho entra primeiro, como etapa "E1a" do docs/12. O exportador consome a classe pronta, e o gate H13.0 (instrumentação neutra) vale também para o E1 do docs/12.
+6. **Código:** um bloco delimitado (`// ---- Energia (docs/13) ----`) logo depois do `RdlKpiSampler`; o exportador do docs/12 vem depois dele. Cada mudança é um commit próprio, com o pré-registro que a usa, nunca durante campanha. O sha256 do `rdl-nr-common.h` no manifesto separa as execuções de cada versão.
+7. **Conflito de sementes (achado ao ler o docs/12):** o rascunho do pré-registro 11 (docs/12 §9) usa as sementes 12001–12005, que o pré-registro 09 já usou (`experiments/runs/nr_{S2,S13,S15}_{B3,B3A}_seed12001..12005`). Sugestão: 16001–16005, livres em `experiments/runs/`.
 
 ## 8. Lista de correções (divergências achadas ao escrever este desenho)
 

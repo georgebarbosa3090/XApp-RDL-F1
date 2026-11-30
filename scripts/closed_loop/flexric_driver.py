@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Driver das xApps originais do FlexRIC na malha fechada (docs/16 §4.1, §4.2 e §7.1).
+Driver das xApps originais do FlexRIC na malha fechada (docs/12 §4.1, §4.2 e §7.1).
 
 Lança o binário original da xApp ligado ao libe42_shim (xapps-originais/shim), conversa com ele pelo
 protocolo de texto descrito em e42_shim.c e converte o RC Control que sai em propostas da RDL.

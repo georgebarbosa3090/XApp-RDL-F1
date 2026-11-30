@@ -16,7 +16,7 @@ O mesmo fluxo em três formatos, alinhado ao código e sem valores medidos (a tr
 
 ### Governança hierárquica das xApps (2026-11-11)
 
-Descritas no [doc 11](../11_governanca_hierarquica_xapps.md) e alinhadas ao código de 2026-11-11. São SVG autônomos, com cores fixas e fundo branco.
+Descritas no [doc 10](../10_governanca_hierarquica_xapps.md) e alinhadas ao código de 2026-11-11. São SVG autônomos, com cores fixas e fundo branco.
 
 | Arquivo | Conteúdo |
 | :-- | :-- |

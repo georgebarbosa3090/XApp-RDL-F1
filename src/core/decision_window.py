@@ -1,5 +1,5 @@
 """
-Janela de decisão adaptativa e classes de urgência (doc 09 §2.2).
+Janela de decisão adaptativa e classes de urgência (doc 08 §2.2).
 
 - ``CRITICAL``: prioridade ≥ ``critical_priority`` ou (xApp, parâmetro) marcado como crítico
   (por configuração ou política A1). Vai pelo caminho rápido: é decidida na hora, junto com as

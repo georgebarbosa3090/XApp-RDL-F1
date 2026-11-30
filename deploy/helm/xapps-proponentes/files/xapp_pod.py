@@ -2,8 +2,8 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Uma xApp proponente por pod no Near-RT RIC (docs/21 §5, etapa 5): GreenRAN (RANSlicer e EnergySaver) e as
-derivadas de docs/16 (embb_throughput, qSlice, CCO, escalonador por UE, MRO, Load Balancer e as demais), sem
+Uma xApp proponente por pod no Near-RT RIC (docs/17 §5, etapa 5): GreenRAN (RANSlicer e EnergySaver) e as
+derivadas de docs/12 (embb_throughput, qSlice, CCO, escalonador por UE, MRO, Load Balancer e as demais), sem
 alteração na regra de decisão, lendo o KPM real do nó E2 pelo RIC.
 
 Fluxo:
@@ -19,8 +19,8 @@ Fluxo:
   5. a política A1 do tipo da xApp (21000 na RANSlicer, 21001 na EnergySaver) chega pelo 20010 e é respondida
      pelo 20011; na partida, o 20012 pede as instâncias já existentes.
 
-No RtMgr 0.9.6, 30000 e 30001 têm os nomes TS_UE_LIST e TS_QOE_PRED_REQ (colisão do docs/16 §4.3): as xApps
-declaram esses nomes só para o RtMgr criar as rotas. O TS original não declara o TS_UE_LIST (docs/21 §5).
+No RtMgr 0.9.6, 30000 e 30001 têm os nomes TS_UE_LIST e TS_QOE_PRED_REQ (colisão do docs/12 §4.3): as xApps
+declaram esses nomes só para o RtMgr criar as rotas. O TS original não declara o TS_UE_LIST (docs/17 §5).
 Cada evento vai para stdout e para EVENTS_FILE (JSON Lines).
 """
 
@@ -387,7 +387,7 @@ def rmr_loop():
                   policy_instance_id=response.get("policy_instance_id"), response_rmr_state=state,
                   request=payload.decode("utf-8", "replace")[:500], policy=APP.policy())
         elif mtype in (12041, 12042):
-            # O RtMgr 0.9.6 cria rotas 12041/12042 com subid -1 para todas as xApps (docs/21 §6): o que cai aqui é da
+            # O RtMgr 0.9.6 cria rotas 12041/12042 com subid -1 para todas as xApps (docs/17 §6): o que cai aqui é da
             # RDL. Repassa os bytes originais pelo 30000 (o sha256 continua casando com o PCAP).
             sha = hashlib.sha256(payload).hexdigest()
             OUTBOX.put({"relay_control_outcome": {"mtype": mtype, "meid": meid, "payload_hex": payload.hex(),

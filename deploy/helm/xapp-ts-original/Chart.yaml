@@ -1,6 +1,6 @@
 apiVersion: v2
 name: xapp-ts-original
-description: Traffic Steering original do O-RAN SC (ric-app-ts beb44e0, sem alteração) como pod no Near-RT RIC Release J, com o pod AD/QP (papéis D3) e rotas RMR que separam o 30000 do TS do 30000 da RDL (docs/21 §5)
+description: Traffic Steering original do O-RAN SC (ric-app-ts beb44e0, sem alteração) como pod no Near-RT RIC Release J, com o pod AD/QP (papéis D3) e rotas RMR que separam o 30000 do TS do 30000 da RDL (docs/17 §5)
 type: application
 version: 0.1.0
 appVersion: "beb44e0"

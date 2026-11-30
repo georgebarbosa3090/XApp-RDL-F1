@@ -1,4 +1,4 @@
-"""Resposta direta do RDL_ACTION_RESULT (30001) à proponente, por wormhole (docs/21 §6.3)."""
+"""Resposta direta do RDL_ACTION_RESULT (30001) à proponente, por wormhole (docs/17 §6.3)."""
 
 import importlib.util
 import os

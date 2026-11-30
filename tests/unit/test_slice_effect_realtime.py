@@ -1,4 +1,4 @@
-"""Diagnóstico de atraso do tempo real no slice_effect (docs/21 §6.2): Control aplicado depois do fim da simulação."""
+"""Diagnóstico de atraso do tempo real no slice_effect (docs/17 §6.2): Control aplicado depois do fim da simulação."""
 
 import importlib.util
 import sys

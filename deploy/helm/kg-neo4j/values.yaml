@@ -27,7 +27,7 @@ exporter:
     limits: {memory: 128Mi}
 
 # De onde o CronJob lê o grafo (GET <url>/kg?full=true): a RDL no namespace das xApps. Na bancada de pods a RDL roda
-# na kpm-probe (rdl_pod.py, docs/21 §5). Com a xApp RDL autônoma (chart iqos-xapp-rdl), use
+# na kpm-probe (rdl_pod.py, docs/17 §5). Com a xApp RDL autônoma (chart iqos-xapp-rdl), use
 # --set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080
 source:
   url: http://service-ricxapp-kpm-probe-http.ricxapp:8080

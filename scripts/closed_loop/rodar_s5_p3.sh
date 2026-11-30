@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rodada exploratória da proposta P3 do S5 em malha fechada (docs/16 §10.15: UEs em movimento entre as
+# Rodada exploratória da proposta P3 do S5 em malha fechada (docs/12 §10.15: UEs em movimento entre as
 # células). Para cada baseline, roda o S5 com as xApps completas, sobrepondo ao closed_loop.json a
 # mobilidade pelo --sim-arg do orquestrador, e avalia a execução com avaliar_pingpong.py (voltas em até
 # 5 s, ações justificadas, perdas depois de handover) e avaliar_mobilidade.py (perdas e reconexões por grupo).

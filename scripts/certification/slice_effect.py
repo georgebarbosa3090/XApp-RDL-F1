@@ -135,7 +135,7 @@ def realtime_diagnostics(series: Dict[int, List[Tuple[float, float, float]]],
 
     Com a âncora de aplicação (v5), o Control cai no tempo de parede decorrido desde o início. Se a
     simulação atrasa mais do que o tempo que falta para o fim, o Control fica agendado depois do fim e
-    não chega à RAN, embora o ACK (enviado na recepção) volte normalmente (docs/21 §6.2).
+    não chega à RAN, embora o ACK (enviado na recepção) volte normalmente (docs/17 §6.2).
     """
     rows = sorted({(t, w) for rs in series.values() for t, w, _ in rs})
     if not rows:

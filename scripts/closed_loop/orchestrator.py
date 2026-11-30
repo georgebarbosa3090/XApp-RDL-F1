@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Orquestrador da malha fechada (docs/16 §3): ns-3 (5G-LENA) ↔ xApps ↔ baseline, janela a janela.
+Orquestrador da malha fechada (docs/12 §3): ns-3 (5G-LENA) ↔ xApps ↔ baseline, janela a janela.
 
 Fluxo de uma execução:
   1. Abre um socket Unix e chama o executor certificado (scripts/certification/run_ns3_certified.sh)
@@ -52,7 +52,7 @@ EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
 HIERARCHICAL = {"N12", "N12X"}
-# N12X: rodada de exploração (docs/16 §10.23; docs/17 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
+# N12X: rodada de exploração (docs/12 §10.23; docs/17 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
 # B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
 # probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
 EXPLORE_EPSILON = 0.5
@@ -88,7 +88,7 @@ def hierarchical_factory():
             "min_confidence": float(os.getenv("CARDL_MIN_CONFIDENCE", "0.5")),
             "time_budget_ms": float(os.getenv("CARDL_TIME_BUDGET_MS", "20"))}
     return attach_hierarchical, info
-# B3S: ablação do slew-rate (docs/16, item 6a): o B3 com o Refinement limitando o passo em relação ao último
+# B3S: ablação do slew-rate (docs/12, item 6a): o B3 com o Refinement limitando o passo em relação ao último
 # valor aplicado (3 dB de potência, 30 pontos de PRB). Desligado no B3 porque muda a semântica pré-registrada.
 SLEW_RATE = {"B3S"}
 
@@ -119,7 +119,7 @@ class WindowBaseline:
                 self.stream.app.refinement.config["enforce_slew_rate"] = True
 
     def observe_kpm(self, kpm: Dict[str, Any], offered: Dict[str, float] | None) -> None:
-        """KPM da janela ao raciocínio que o aceita (RDL-N2: observação das políticas das famílias; docs/16 §10.23).
+        """KPM da janela ao raciocínio que o aceita (RDL-N2: observação das políticas das famílias; docs/12 §10.23).
         O B3 (RDL-N1) não tem ``observe_kpm`` e não muda."""
         reasoning = getattr(getattr(self.stream, "app", None), "reasoning", None) if self.stream is not None else None
         fn = getattr(reasoning, "observe_kpm", None)
@@ -360,7 +360,7 @@ def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple =
                        xapp_args: Optional[Dict[str, Dict[str, Any]]] = None) -> List[XAppDriver]:
     """Todas as xApps do cenário em malha fechada, pelo papel no catálogo e pelo closed_loop.json.
 
-    ``derivado``: papéis que rodam com a derivada em Python no lugar do original (controle pareado, docs/16 §7).
+    ``derivado``: papéis que rodam com a derivada em Python no lugar do original (controle pareado, docs/12 §7).
     """
     import importlib
     from scripts.closed_loop.drivers import PythonXAppDriver
@@ -387,7 +387,7 @@ def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple =
             if "derivado" not in rc:
                 raise SystemExit(f"--derivado {role}: o papel não tem derivada no closed_loop.json")
             rc = rc["derivado"]
-        if rc.get("driver"):                      # original em processo próprio (docs/16 §4.3)
+        if rc.get("driver"):                      # original em processo próprio (docs/12 §4.3)
             cls = getattr(importlib.import_module(rc["driver"]), rc["class"])
             work = os.path.join(tempfile.gettempdir(), f"rdl_xapp_{role}_{run_id or os.getpid()}")
             kw = dict(rc.get("args", {}))
@@ -414,14 +414,14 @@ def build_full_drivers(spec: Dict[str, Any], run_id: str = "", derivado: tuple =
     return drivers
 
 
-# Deslocamento da degradação controlada por canal, calibrado em 2026-11-25 (docs/16 §10.24): com ele, a satisfação
+# Deslocamento da degradação controlada por canal, calibrado em 2026-11-25 (docs/12 §10.24): com ele, a satisfação
 # mediana dos UEs marcados cai para 0,63 (S5, UMa, 400 m) e 0,90 (S11, RMa, 1.500 m), contra 0,97 e 1,00 fora da
 # degradação; com 250 m no RMa, só o RSRP caía (10 dB) e o rótulo sairia falso. RDL_AQ_DIST_M substitui (calibração).
 DEGRADE_DIST_M = {"UMa": 400.0, "RMa": 1500.0}
 
 
 def warmup_args(ns3_args: List[str]) -> List[str]:
-    """Aquecimento do AD e do QP (docs/16 §10.24): subida de 512 B a cada 20 ms por UE e 6 degradações controladas de
+    """Aquecimento do AD e do QP (docs/12 §10.24): subida de 512 B a cada 20 ms por UE e 6 degradações controladas de
     3 s (UE deslocado para longe do gNB mais próximo, ``DEGRADE_DIST_M`` pelo canal), começando entre 2 s e simTime − 4 s. As degradações só
     entram com canal 3GPP terrestre (--channel=UMa, RMa...): no canal padrão do 5G-LENA (S0, S3, S6, S7) o RSRP quase
     não depende da distância (2 valores distintos numa execução do S0), e nos NTN (S9, S15) o gNB está a 600 km; o
@@ -431,7 +431,7 @@ def warmup_args(ns3_args: List[str]) -> List[str]:
         if a.startswith("--simTime="):
             sim = float(a.split("=", 1)[1])
     # subida fora dos cenários com SRS desligado (S4, S5): lá o 5G-LENA aborta com "gNB transmission overlaps in time
-    # with UE transmission" (S5, 7,26 s, com ou sem degradação; docs/16 §10.24)
+    # with UE transmission" (S5, 7,26 s, com ou sem degradação; docs/12 §10.24)
     out = [] if "--disableSrs=true" in ns3_args else ["--RdlUlIntervalMs=20", "--RdlUlPacketSize=512"]
     channel = [a.split("=", 1)[1] for a in ns3_args if a.startswith("--channel=")]
     if channel and not channel[-1].startswith("NTN"):
@@ -443,7 +443,7 @@ def warmup_args(ns3_args: List[str]) -> List[str]:
 def run(args) -> int:
     catalog = rce.load_catalog()
     spec = dict(catalog["scenarios"][args.scenario], _id=args.scenario)
-    # Malha fechada (docs/16 §10.8): o closed_loop.json pode dar ao cenário argumentos ns-3 próprios (canal 3GPP,
+    # Malha fechada (docs/12 §10.8): o closed_loop.json pode dar ao cenário argumentos ns-3 próprios (canal 3GPP,
     # tráfego que exercite as xApps) e a vizinhança das células; o catálogo e a malha aberta não mudam.
     cl_args: List[str] = []
     if args.xapps == "completo":
@@ -515,7 +515,7 @@ def run(args) -> int:
         if not hello or hello.get("type") != "hello":
             raise RuntimeError(f"esperava hello do ns-3, recebi {hello!r}")
         for d in drivers:
-            # o cenário vai junto ao HELLO para o AD/QP qualificarem as células (c1/S13; docs/16 §10.24)
+            # o cenário vai junto ao HELLO para o AD/QP qualificarem as células (c1/S13; docs/12 §10.24)
             d.on_hello(dict(hello, scenario=args.scenario))
         run_dir.joinpath("raw").mkdir(parents=True, exist_ok=True)
         log_fh = open(run_dir / "raw" / "closed_loop_log.jsonl", "w", encoding="utf-8")
@@ -527,7 +527,7 @@ def run(args) -> int:
                                  "xapp_args_override": xapp_args or None,
                                  "governanca": rapp.governance_enabled if rapp is not None else None},
                                 ensure_ascii=False) + "\n")
-        if use_chain:                             # ciclo NORI S8 (docs/16 §10.1): setup e subscrições
+        if use_chain:                             # ciclo NORI S8 (docs/12 §10.1): setup e subscrições
             from scripts.closed_loop.e2_chain import E2Chain
             chain_fh = open(run_dir / "raw" / "e2_chain.jsonl", "w", encoding="utf-8")
             chain = E2Chain(chain_fh, window)
@@ -606,14 +606,14 @@ def main(argv=None) -> int:
                     help="desliga o rApp de governança (A1 20000) e a A1 20002 no Non-RT RIC simulado "
                          "(reproduz as rodadas anteriores a 2026-11-20)")
     ap.add_argument("--seed", type=int, required=True)
-    ap.add_argument("--xapps", default="replay", help="replay (gate E1) | originais (docs/16, E2–E4)")
+    ap.add_argument("--xapps", default="replay", help="replay (gate E1) | originais (docs/12, E2–E4)")
     ap.add_argument("--run-id", default=None)
     ap.add_argument("--no-build", action="store_true")
     ap.add_argument("--aquecimento", action="store_true",
-                    help="aquecimento do AD/QP: subida e degradações controladas no ns-3 (docs/16 §10.24)")
+                    help="aquecimento do AD/QP: subida e degradações controladas no ns-3 (docs/12 §10.24)")
     ap.add_argument("--sim-arg", action="append", default=[])
     ap.add_argument("--cadeia-e2", choices=["auto", "on", "off"], default="auto",
-                    help="ciclo NORI S8 (docs/16 §10.1): auto = ligado com --xapps completo")
+                    help="ciclo NORI S8 (docs/12 §10.1): auto = ligado com --xapps completo")
     ap.add_argument("--derivado", action="append", default=[], metavar="PAPEL",
                     help="papel que roda com a derivada em Python (controle pareado), ex.: traffic_steering")
     ap.add_argument("--arg-xapp", action="append", default=[], metavar="PAPEL.CHAVE=VALOR",

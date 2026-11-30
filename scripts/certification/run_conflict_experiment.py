@@ -197,7 +197,7 @@ class HrdlStream:
 
         # Motivo de cada proposta não atendida, inclusive sem conflito (Safety Guard, histerese do alvo): vai para o
         # registro da janela ("rejections"). Antes, uma recusa sem conflito só aparecia como proposta não selecionada
-        # (docs/16 §10.15 e §10.16).
+        # (docs/12 §10.15 e §10.16).
         self._rejections: List[Dict[str, Any]] = []
         original_record = self.app.proposals.record
 
@@ -212,13 +212,13 @@ class HrdlStream:
     def decide(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[str], Dict[str, Any]]:
         """Decide as propostas de uma janela. Retorna os ids selecionados e o registro da janela."""
         self._clock.now = t_close
-        # UE do handover no alvo (docs/16 §10.9), como no B1/B2 (_target); sem UE (catálogo: -1) o alvo não muda
+        # UE do handover no alvo (docs/12 §10.9), como no B1/B2 (_target); sem UE (catálogo: -1) o alvo não muda
         actions = [self._XAppAction(xapp_id=e["xapp_id"], node_id=f"gnb_{e['gnb']}", parameter=e["parameter"],
                                     value=e["value"], priority=e["priority"], action_id=e["id"],
                                     timestamp=t_close,
                                     ue_id=int(e["ue"]) if int(e.get("ue", -1)) >= 0 else None,
                                     # contexto da xApp que propôs (degradação apontada pelo AD no handover do TS,
-                                    # docs/20 §5; previsão do QP que o TS usou, relatório "TS, AD e QP",
+                                    # docs/16 §5; previsão do QP que o TS usou, relatório "TS, AD e QP",
                                     # alternativa 2), lido pela observação das famílias da RDL-N2
                                     context_features={k: e[k] for k in ("ad", "qp") if e.get(k)} or None)
                    for e in group]
@@ -235,7 +235,7 @@ class HrdlStream:
                  "selected": selected, "resolutions": self._resolutions[res_before:] + guard[guard_before:],
                  "rejections": self._rejections[rej_before:],
                  "decision_wall_ms": round(latency_ms, 3), "rule": "hrdl-pipeline"}
-        if kg_before is not None:                 # consultas e escritas no grafo nesta decisão (docs/16 §10.4)
+        if kg_before is not None:                 # consultas e escritas no grafo nesta decisão (docs/12 §10.4)
             after = kg.op_totals()
             entry["kg_queries"] = after["queries"] - kg_before["queries"]
             entry["kg_writes"] = after["writes"] - kg_before["writes"]

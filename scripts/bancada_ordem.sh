@@ -6,12 +6,12 @@
 #   bash scripts/bancada_ordem.sh verificar   # só lê; código 0 = pronta, 1 = algo fora de ordem
 #   bash scripts/bancada_ordem.sh reparar     # reinicia, na ordem, só o que estiver fora de ordem
 #
-# Dependências que a ordem precisa respeitar (achados de 27 e 29/11, docs/21 §6.4):
+# Dependências que a ordem precisa respeitar (achados de 27 e 29/11, docs/17 §6.4):
 #   1. DBaaS antes de tudo (estado do RNIB e das subscrições).
 #   2. AppMgr antes das xApps (registro), RtMgr antes do E2Term e das xApps: o E2Term se registra no
 #      E2Mgr ao subir, e o E2Mgr repassa ao RtMgr (POST /ric/v1/handles/e2t). Um RtMgr reiniciado depois
 #      do E2Term não conhece o E2T e recusa a associação do nó ("E2TAddress doesn't exist"): E2 Setup
-#      Failure. As xApps também devem subir depois do RtMgr (tabela de rotas limpa, docs/16 §10.6).
+#      Failure. As xApps também devem subir depois do RtMgr (tabela de rotas limpa, docs/12 §10.6).
 #   3. A tabela do RtMgr precisa chegar ao E2Term (rota 12001 E2 Setup -> E2Mgr) antes de o NORI
 #      conectar; sem ela o E2Term descarta o E2 Setup (RMR_ERR_NOENDPT).
 #   4. No AppMgr, só xApps com pod: xApp registrada sem pod faz o RtMgr esperar ~12 s por xApp a cada
@@ -19,7 +19,7 @@
 #   5. NORI por último, pronto (/workspace/READY) e sem simulação em andamento.
 # =============================================================================
 set -uo pipefail
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 RIC=ricplt; XNS=ricxapp; SIM=ricsim
 PLAT=(dbaas-server appmgr rtmgr e2mgr e2term-alpha submgr a1mediator)
 say() { echo "[$(date +%H:%M:%S)] $*"; }

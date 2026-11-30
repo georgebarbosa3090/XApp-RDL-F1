@@ -26,12 +26,26 @@ pin() {  # pin <dir> <repo> <commit>: clona e fixa o commit; falha se não exist
 }
 
 log "Dependências do sistema (iguais ao Dockerfile do NORI + tcpdump)"
+# Espelho do apt (opcional): para redes em que archive.ubuntu.com/security.ubuntu.com não respondem
+if [ -n "${APT_MIRROR:-}" ]; then
+  log "Espelho do apt: ${APT_MIRROR}"
+  for f in /etc/apt/sources.list /etc/apt/sources.list.d/ubuntu.sources; do
+    [ -f "$f" ] && sed -i -E "s#https?://(archive|security)\.ubuntu\.com/ubuntu/?#${APT_MIRROR%/}/#g" "$f"
+  done
+fi
+printf 'Acquire::http::Timeout "60";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/99nori-network
 apt-get update -q
 apt-get install -y -q build-essential cmake libsctp-dev autoconf automake libtool bison flex \
   libboost-all-dev sudo git python3 libc6-dev sqlite3 libsqlite3-dev libeigen3-dev \
   nlohmann-json3-dev software-properties-common wget tcpdump lksctp-tools >/dev/null
-add-apt-repository -y ppa:ubuntu-toolchain-r/test >/dev/null
-apt-get update -q
+# gcc-11: no ubuntu:20.04 (Dockerfile oficial) vem do PPA ubuntu-toolchain-r/test; no ubuntu:22.04+
+# vem do repositório da distribuição (GCC11_SOURCE=distro), para redes sem acesso ao Launchpad.
+if [ "${GCC11_SOURCE:-ppa}" = "ppa" ]; then
+  add-apt-repository -y ppa:ubuntu-toolchain-r/test >/dev/null
+  apt-get update -q
+else
+  log "gcc-11 do repositório da distribuição ($(. /etc/os-release && echo "$PRETTY_NAME"); sem PPA)"
+fi
 apt-get install -y -q gcc-11 g++-11 >/dev/null
 update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 20
 update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 20
@@ -314,6 +328,7 @@ info = {
                      for p in sorted(__import__("glob").glob("/scripts/*.patch"))],
     "build_profile": "${BUILD_PROFILE}",
     "compiler": first(["g++", "--version"]),
+    "gcc11_source": "${GCC11_SOURCE:-ppa}",
     "os": first(["bash", "-c", ". /etc/os-release && echo \$PRETTY_NAME"]),
 }
 json.dump(info, open("/workspace/BUILD_INFO.json", "w"), indent=2)

@@ -1,6 +1,6 @@
 apiVersion: v2
 name: xapps-proponentes
-description: Uma xApp proponente por pod no Near-RT RIC Release J (GreenRAN e derivadas), cada uma com subscrição KPM própria no SubMgr, propondo à RDL pelo RMR 30000 e recebendo a A1 do próprio tipo pelo 20010 (docs/21 §5)
+description: Uma xApp proponente por pod no Near-RT RIC Release J (GreenRAN e derivadas), cada uma com subscrição KPM própria no SubMgr, propondo à RDL pelo RMR 30000 e recebendo a A1 do próprio tipo pelo 20010 (docs/17 §5)
 type: application
 version: 0.1.0
 appVersion: "0.1.0"

@@ -1,4 +1,4 @@
-# ric-governance na bancada de pods (docs/21 §5, docs/22 §6): a RDL roda na kpm-probe, e não na xApp RDL autônoma.
+# ric-governance na bancada de pods (docs/17 §5, docs/18 §6): a RDL roda na kpm-probe, e não na xApp RDL autônoma.
 # Uso: helm upgrade --install ric-governance deploy/helm/ric-governance -n ricplt -f deploy/helm/ric-governance/values-rdl-pods.yaml
 # (fase governanca de scripts/implantar_servidor.sh, que depois confere a conectividade permitida e a bloqueada).
 ricxapp:

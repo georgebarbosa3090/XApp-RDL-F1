@@ -1,7 +1,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Dados do AD e do QP originais do O-RAN SC a partir do KPM da malha fechada do ns-3 (docs/16 §10.18).
+Dados do AD e do QP originais do O-RAN SC a partir do KPM da malha fechada do ns-3 (docs/12 §10.18).
 
 O AD (``ric-app-ad``) e o QP (``ric-app-qp``) leem relatórios de UE e de célula de um InfluxDB, com as colunas do
 conjunto da Viavi que acompanha cada repositório (``ue.csv``, ``cells.csv``). Este módulo monta essas linhas a partir
@@ -40,7 +40,7 @@ AD_FRAC = 0.5              # regra D3: fração da taxa oferecida
 
 def cell_name(cell_id: int, scenario: Optional[str] = None) -> str:
     """Identificador da célula para o AD e o QP. Com o cenário (``c1/S13``, no formato ``célula/banda`` do exemplo
-    do QP, como ``c6/B2``), células de cenários diferentes não compartilham o modelo VAR do QP (um por célula; docs/16
+    do QP, como ``c6/B2``), células de cenários diferentes não compartilham o modelo VAR do QP (um por célula; docs/12
     §10.24); sem o cenário, ``c1``."""
     return f"c{int(cell_id)}" + (f"/{scenario}" if scenario else "")
 
@@ -69,7 +69,7 @@ class Rows:
         self.gnb_of_cell = {int(g["cell_id"]): int(g["gnb"]) for g in hello.get("gnbs", [])}
         self.scenario = hello.get("scenario")
         self.hist: Dict[str, List[float]] = {}
-        self.faulted: set = set()     # gNBs desligados pelo fault_injector (rótulo real; docs/16 §10.24)
+        self.faulted: set = set()     # gNBs desligados pelo fault_injector (rótulo real; docs/12 §10.24)
 
     def actions(self, applied: List[Dict[str, Any]]) -> None:
         """Ações aplicadas na janela: o desligamento de célula pelo fault_injector marca os UEs da célula como
@@ -98,7 +98,7 @@ class Rows:
             del hist[:-n_hist]
             offered = self.offered.get(uid)
             # rótulo: real quando o ns-3 o dá (degradação controlada, gt_degraded) ou quando a célula do UE foi
-            # desligada pelo fault_injector; senão, a regra D3 (docs/16 §10.18 e §10.24)
+            # desligada pelo fault_injector; senão, a regra D3 (docs/12 §10.18 e §10.24)
             gnb = int(u.get("gnb", self.gnb_of_cell.get(serv, -1)))
             if "gt_degraded" in u or gnb in self.faulted:
                 label, label_src = int(bool(u.get("gt_degraded")) or gnb in self.faulted), "real"
@@ -123,7 +123,7 @@ class Rows:
             ue_rows.append(row)
         cell_rows = [{"du-id": 1000 + int(c["gnb"]), "measTimeStampRf": ts, "nrCellIdentity": cell_name(cid, self.scenario),
                       "throughput": float(c.get("thp_mbps") or 0.0), "x": 0.0, "y": 0.0,
-                      # subida do aquecimento (docs/16 §10.24); sem ela, 0 (cenários só de descida)
+                      # subida do aquecimento (docs/12 §10.24); sem ela, 0 (cenários só de descida)
                       "pdcpBytesUl": round(float(c.get("thp_ul_mbps") or 0.0) * 1e6 * w / 8.0, 1),
                       "pdcpBytesDl": round(float(c.get("thp_mbps") or 0.0) * 1e6 * w / 8.0, 1)}
                      for cid, c in sorted(cells.items())]

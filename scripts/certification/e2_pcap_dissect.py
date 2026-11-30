@@ -470,7 +470,7 @@ def assign_chain_roles(messages: List[Dict[str, Any]], kinds: Dict[int, str]) ->
     if not sub_resps:
         return roles
     # Com várias xApps assinando o mesmo nó, a cadeia é a da xApp que mandou o Control: pela regra do
-    # docs/21 §6.1, o Control usa o ricInstanceID da subscrição da própria xApp. Sem par, vale a primeira.
+    # docs/17 §6.1, o Control usa o ricInstanceID da subscrição da própria xApp. Sem par, vale a primeira.
     sub_resp = sub_resps[0]
     first_ctrl = first(lambda m: m.get("role") == "control_request" and m["direction"] == "RIC->E2_NODE"
                        and kinds.get((_req_key(m) or (0, 0, -1))[2]) in (None, "RC"), sub_resp["index"])
@@ -642,7 +642,7 @@ def xapp_crosscheck(messages: List[Dict[str, Any]], roles: Dict[str, Optional[in
 
 
 def ack_routing(outcomes: List[Dict[str, Any]], foreign: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """Alarme de ACK desviado (docs/21 §6.1).
+    """Alarme de ACK desviado (docs/17 §6.1).
 
     Cada ACK/Failure de Control da xApp deve chegar direto, pela rota da subscrição dela (subid RMR igual
     ao da própria subscrição). O alarme dispara com ACK entregue com outro subid, ACK que só chegou por

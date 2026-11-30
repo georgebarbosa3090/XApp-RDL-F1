@@ -1,4 +1,4 @@
-"""GET /kg da RDL no pod da kpm-probe, lido pelo CronJob do kg-neo4j (docs/22 §6)."""
+"""GET /kg da RDL no pod da kpm-probe, lido pelo CronJob do kg-neo4j (docs/18 §6)."""
 
 import importlib.util
 import sys

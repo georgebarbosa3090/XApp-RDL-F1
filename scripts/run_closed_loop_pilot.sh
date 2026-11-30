@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Autor: George Barbosa
-# Piloto da malha fechada (docs/16, etapa E7): todas as xApps do cenário lendo KPM, rApp com A1 no laço e
+# Piloto da malha fechada (docs/12, etapa E7): todas as xApps do cenário lendo KPM, rApp com A1 no laço e
 # a RDL (B3) ou nenhuma coordenação (B0), por cenário, em primeiro plano. Exploratório: serve para fixar o
 # pré-registro 11, não para conclusões. Retomável: pula execuções já concluídas com SUCCESS.
 #
@@ -47,7 +47,7 @@ for sc in $SCENARIOS; do
     if [ -f "$man" ] && grep -q '"run_status": "SUCCESS"' "$man"; then say "pula $rid (concluída)"; continue; fi
     rm -rf "experiments/runs/${rid}"
     extra=(--no-build)
-    # aquecimento do AD/QP (docs/16 §10.24): subida e degradações controladas no ns-3
+    # aquecimento do AD/QP (docs/12 §10.24): subida e degradações controladas no ns-3
     [ "${RDL_AQUECIMENTO:-0}" = 1 ] && extra+=(--aquecimento)
     # argumentos de driver desta rodada (execução pareada do QP), ex.: RDL_ARG_XAPP="traffic_steering.qp_margem=conformal"
     for xa in ${RDL_ARG_XAPP:-}; do extra+=(--arg-xapp "$xa"); done
@@ -59,5 +59,5 @@ for sc in $SCENARIOS; do
 done
 done
 say "rodada concluída ($PREFIX)"
-# painel de fim de campanha (docs/16 §10.4): conflitos, oscilações, cadeia E2, rede, mensagens, controle e regras
+# painel de fim de campanha (docs/12 §10.4): conflitos, oscilações, cadeia E2, rede, mensagens, controle e regras
 python scripts/closed_loop/resumo_campanha.py --prefix "${PREFIX}_" --seed "$SEED"

@@ -1,16 +1,16 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-xApps próprias para os papéis do catálogo sem original público (docs/16, decisão D2), guiadas por KPM:
+xApps próprias para os papéis do catálogo sem original público (docs/12, decisão D2), guiadas por KPM:
 
 - ``LoadBalancer``: se a carga de uma célula passa da vizinha menos carregada em ``lb_imbalance_pct``
   pontos, propõe o handover de **parte** dos UEs dela para essa vizinha: os de menor diferença de RSRP
   entre a servidora e a vizinha (a vizinha no máximo ``lb_max_rsrp_gap_db`` = 3 dB pior que a servidora,
-  docs/16 §10.13), em quantidade proporcional à metade
-  da diferença de carga e no máximo ``lb_max_ues``, com um pedido por UE (docs/16 §10.11). Sem RSRP por UE
+  docs/12 §10.13), em quantidade proporcional à metade
+  da diferença de carga e no máximo ``lb_max_ues``, com um pedido por UE (docs/12 §10.11). Sem RSRP por UE
   no KPM, propõe o handover da célula, como antes. Cada UE só é transferido depois de cumprir a condição
   por ``lb_ttt_s`` (tempo de disparo, como no evento A3). O ramo que abre a cota de PRB com desequilíbrio
-  moderado fica desligado por padrão (``lb_open_cap_enabled``; docs/16 §10.16).
+  moderado fica desligado por padrão (``lb_open_cap_enabled``; docs/12 §10.16).
 - ``Beamformer``: se o SINR médio dos UEs da célula cai abaixo de ``bf_min_sinr_db``, propõe subir a
   potência em ``bf_step_db`` (até a nominal medida mais ``bf_max_boost_db``, e no máximo ``bf_max_tx_dbm``);
   com SINR folgado, propõe voltar à nominal. A potência em vigor vem do KPM quando ele a traz.
@@ -36,7 +36,7 @@ from src.xapps.derivadas import _Kpm, _index
 class LoadBalancer(_Kpm):
     XAPP_ID = "load_balancer"
     A1_TYPE = ""
-    """Balanceamento de carga por handover, no estilo do MLB do 3GPP (docs/16 §10.16).
+    """Balanceamento de carga por handover, no estilo do MLB do 3GPP (docs/12 §10.16).
 
     A condição de transferência de um UE é a do evento A3 com deslocamento de célula (CIO):
     ``RSRP_vizinha + lb_max_rsrp_gap_db >= RSRP_servidora``, mantida por ``lb_ttt_s`` (tempo de disparo, um dos
@@ -88,7 +88,7 @@ class LoadBalancer(_Kpm):
     def _ues_to_move(self, cell: str, light: str, load: float, gap: float,
                      pol: Dict[str, Any], now: float = 0.0) -> Optional[List[int]]:
         """UEs a transferir da célula carregada para a vizinha: os que cumprem a condição A3 com CIO (a vizinha no
-        máximo ``lb_max_rsrp_gap_db`` pior que a servidora; docs/16 §10.12 e §10.13) há pelo menos ``lb_ttt_s``, em
+        máximo ``lb_max_rsrp_gap_db`` pior que a servidora; docs/12 §10.12 e §10.13) há pelo menos ``lb_ttt_s``, em
         ordem de menor diferença de RSRP; quantos: a fração ``gap / (2 load)`` dos UEs da célula, ao menos um e no
         máximo ``lb_max_ues``. ``None`` quando o KPM não traz RSRP por UE; lista vazia quando nenhum UE ouve a
         vizinha o bastante pelo tempo de disparo."""
@@ -120,11 +120,11 @@ class LoadBalancer(_Kpm):
 class Beamformer(_Kpm):
     XAPP_ID = "beamformer"
     A1_TYPE = ""
-    """Potência de referência (docs/16 §10.16): a nominal é a primeira potência medida da célula no KPM (sem a
+    """Potência de referência (docs/12 §10.16): a nominal é a primeira potência medida da célula no KPM (sem a
     medida, ``bf_nominal_tx_dbm``), e o máximo é a nominal mais ``bf_max_boost_db``, limitado a ``bf_max_tx_dbm``.
     A potência atual é a medida no KPM; sem ela, a última proposta. Antes, nominal e máximo eram ambos 43 dBm e a
     potência de referência começava na nominal: nenhuma das duas condições podia ser verdadeira e a xApp nunca
-    propunha (S6, docs/16 §10.7)."""
+    propunha (S6, docs/12 §10.7)."""
 
     DEFAULTS: Dict[str, Any] = {"bf_min_sinr_db": 10.0, "bf_ok_sinr_db": 20.0, "bf_step_db": 3.0,
                                 "bf_nominal_tx_dbm": 37.0, "bf_max_tx_dbm": 43.0, "bf_max_boost_db": 6.0,
@@ -302,7 +302,7 @@ class CoverageCapacityOptimizer(_Kpm):
 
     Entra nos cenários com energia (S4, S6) como contraparte da EnergySaver em ``TX_POWER``: o conflito direto CCO
     × ES em potência é o par da triagem de Wadud et al. (arXiv 2611.13516). xApp própria: as buscas não acharam
-    código público de CCO (docs/16 §10.17)."""
+    código público de CCO (docs/12 §10.17)."""
 
     XAPP_ID = "cco"
     A1_TYPE = ""
@@ -342,7 +342,7 @@ class CoverageCapacityOptimizer(_Kpm):
 
 class UeFairnessScheduler(_Kpm):
     """Escalonador por UE (justiça × eficiência): ajusta ``SCHEDULER_WEIGHT`` da célula, que no ns-3 vira o índice de
-    justiça do PF (peso / 100; 1 = PF clássico, perto de 0 = vazão igual entre os UEs; docs/16 §10.17).
+    justiça do PF (peso / 100; 1 = PF clássico, perto de 0 = vazão igual entre os UEs; docs/12 §10.17).
 
     Entrada medida no KPM: a vazão por UE da fatia ``usch_sst`` (eMBB) e a carga da célula.
     - **Injusto:** índice de Jain da vazão desses UEs abaixo de ``usch_unfair`` -> peso ``usch_fair_weight`` (mais
@@ -410,7 +410,7 @@ class UeFairnessScheduler(_Kpm):
 
 class MobilityRobustnessOptimizer(_Kpm):
     """MRO (otimização de robustez de mobilidade, função SON do 3GPP TS 28.313): ajusta a margem do evento A3 de cada
-    célula (``A3_OFFSET``) pelos defeitos de handover que observa no KPM (docs/16 §10.17).
+    célula (``A3_OFFSET``) pelos defeitos de handover que observa no KPM (docs/12 §10.17).
 
     Por célula de origem, numa janela de ``mro_window_s``:
     - **ping-pong:** o UE volta à célula de origem em até ``mro_pingpong_s`` depois de sair dela;

@@ -36,7 +36,7 @@ class Perception:
             "LOAD_THRESHOLD": ["RRU.PrbUsedDl", "DRB.UEThpDl"],
             "PING_INTERVAL": ["DRB.RlcSduDelayDl"],
             "CELL_STATE": ["DRB.UEThpDl", "RRU.PrbUsedDl", "L1M.DL-sinr"],
-            # MRO (docs/16 §10.17): a margem do A3 muda quem fica na célula, como o HANDOVER
+            # MRO (docs/12 §10.17): a margem do A3 muda quem fica na célula, como o HANDOVER
             "A3_OFFSET": ["DRB.UEThpDl", "RRU.PrbUsedDl"],
         }
         for parameter, kpis in self.kpi_dependency_graph.items():
@@ -135,14 +135,14 @@ class Perception:
                     if param_a not in proposals_by_param and param_b not in proposals_by_param:
                         continue
                     if base_parameter(param_a) == base_parameter(param_b):
-                        continue  # handovers de UEs diferentes são alvos independentes (docs/16 §10.9)
+                        continue  # handovers de UEs diferentes são alvos independentes (docs/12 §10.9)
                     common_kpis = set(self.kpi_dependency_graph.get(base_parameter(param_a), [])).intersection(
                         self.kpi_dependency_graph.get(base_parameter(param_b), [])
                     )
                     if not common_kpis:
                         continue
                     # Um handover já confirmado é um evento passado, não um estado do nó: só entra nas regras
-                    # entre células (ping-pong, célula reduzida), não em conflito indireto (docs/16 §10.10)
+                    # entre células (ping-pong, célula reduzida), não em conflito indireto (docs/12 §10.10)
                     if any(p not in candidates and base_parameter(p) == "HANDOVER" for p in (param_a, param_b)):
                         continue
                     members_a = candidates.get(param_a) or [committed[param_a]]

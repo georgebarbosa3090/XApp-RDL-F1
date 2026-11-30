@@ -116,8 +116,8 @@ Os resultados completos, com as tabelas geradas pelos scripts, ficam nos pré-re
 | Pré-registro | Desenho | Resultado |
 | :-- | :-- | :-- |
 | [08](preregistros/08_conflitos_entre_celulas_s4_s5.md) | regras entre células; S4/S5 × B0–B3 × sementes 1006–1010 | H9.1 confirmada (10/10); H9.2 refutada no S5/B3 (handovers sem UEs); H9.3 refutada (vazão do S4 menor no B3); no S4 a semente não varia o resultado (achado 54) |
-| [09](preregistros/09_eevs_aditivo.md) | EEVS aditivo (B3A) contra a média (B3) em S2, S13 e S15; sementes 12001–12005 | H10.1–H10.3 confirmadas; o B3A evacua a célula em falha no S13; o aditivo virou o padrão (achado 66) |
-| [10](preregistros/10_campanha_s9_s15_g1_g2.md) | S9–S13, S15, G1, G2 × B0–B3 × sementes 11001–11005 (S14 excluído antes da campanha) | H11.1–H11.5 confirmadas (5/5); penalidade de atraso no S9 e no S10 (o S15 reproduz o S9 semente a semente); ressalvas de replicação e de natureza das hipóteses no §6 do pré-registro |
+| [08](preregistros/09_eevs_aditivo.md) | EEVS aditivo (B3A) contra a média (B3) em S2, S13 e S15; sementes 12001–12005 | H10.1–H10.3 confirmadas; o B3A evacua a célula em falha no S13; o aditivo virou o padrão (achado 66) |
+| [09](preregistros/10_campanha_s9_s15_g1_g2.md) | S9–S13, S15, G1, G2 × B0–B3 × sementes 11001–11005 (S14 excluído antes da campanha) | H11.1–H11.5 confirmadas (5/5); penalidade de atraso no S9 e no S10 (o S15 reproduz o S9 semente a semente); ressalvas de replicação e de natureza das hipóteses no §6 do pré-registro |
 
 ## 5. Resultados com E2 real (bancada NORI)
 

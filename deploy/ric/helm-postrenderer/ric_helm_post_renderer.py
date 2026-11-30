@@ -8,7 +8,7 @@ Os charts da Release I ainda usam APIs removidas no Kubernetes 1.22:
     e não participa da cadeia E2 (os componentes se falam por Services internos e RMR).
 Os charts oficiais não são alterados. Cada alteração é registrada em stderr.
 
-RtMgr com patch (docs/21 §6.1): com RIC_RTMGR_BINARY apontando para o binário compilado por
+RtMgr com patch (docs/17 §6.1): com RIC_RTMGR_BINARY apontando para o binário compilado por
 deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh, o Deployment do RtMgr continua com a imagem oficial 0.9.6 e
 recebe esse binário montado sobre /rtmgr (hostPath, só leitura). O sha256 dele vai numa anotação do
 pod, para o Kubernetes recriar o pod quando o binário mudar. Sem a variável, nada muda.

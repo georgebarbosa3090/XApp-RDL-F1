@@ -1,4 +1,4 @@
-# 16. xApps originais em malha fechada nas simulações de cenário
+# 12 — xApps originais em malha fechada nas simulações de cenário
 
 Status (2026-11-13): **em implementação.** Desenho escrito em 2026-11-12, durante a campanha 10, e commitado depois dela. Implementado: co-simulação em passo travado e orquestrador (E0–E1, `13a68e44`), shim `libe42_shim` e driver das xApps originais do FlexRIC (E2, `cb770c8a`). Pendente: TS, pré-registro 11 e a cadeia pelo RMR (critério 2 abaixo): hoje o orquestrador decide o B3 no próprio processo (`RDLxApp.process_actions`), sem o RMR 30000, o registro de xApps e a janela.
 
@@ -185,7 +185,7 @@ Se o pip, o git, o ns-3 e os builds disputarem a RAM com uma campanha, nada diss
 | D3 | AD e QP são **emulados no adaptador**: anomalia quando a vazão do UE cai abaixo de um limiar fixado no pré-registro, e predição igual à vazão medida no ns-3. |
 | D4 | O PPO do xSlice parte de um **modelo pré-treinado** em execuções de aquecimento pré-registradas, com sementes separadas, e fica congelado nas campanhas. |
 | D5 | Os cenários que perdem o conflito (S3 com `TX_POWER` do xSlice; S0, S3, S4 e S10 com `TX_POWER` do ES) **mudam de parâmetro**: o conflito é refeito com `PRB_QUOTA`, `HANDOVER` ou `CELL_STATE`, que os originais propõem. A definição desses cenários muda e entra no pré-registro 11. Os derivados em Python dos originais ficam no repositório (seção 1). |
-| Ordem | Os pré-registros 12 (energia, doc 17) e 13 (calibração, doc 18) **esperam este desenho** e rodam já em malha fechada, sem exceção à regra. |
+| Ordem | Os pré-registros 12 (energia, doc 13) e 13 (calibração, doc 14) **esperam este desenho** e rodam já em malha fechada, sem exceção à regra. |
 | Sementes | O pré-registro 11 usa **16001 a 16005**. As 12001 a 12005 já foram rodadas no pré-registro 09. |
 | Derivados (a) | **Controle pareado.** Nos cenários em que o derivado e o original propõem o mesmo parâmetro, o cenário roda também com o derivado no papel do original, com as mesmas sementes e baselines: xSlice com `PRB_QUOTA` e Traffic Steering com `HANDOVER`. O objetivo é medir quanto a reimplementação se afasta do original e se os números já publicados (campanhas 01 a 10, cujo catálogo reproduz o papel dos derivados) continuam valendo. O Energy Saving não tem par direto: o derivado propõe `TX_POWER`, e o original, `HANDOVER` e `CELL_STATE`. Para a comparação ser justa, o derivado passa a ler o KPM do ns-3 pelo mesmo adaptador, sem mudar a regra de decisão documentada. As execuções com derivado são marcadas no manifesto (`xapp_impl: derivado`) e nunca contam como execução com o original. Cenários, métrica de afastamento e critério ficam no pré-registro 11, ou num 11b. **Revisão de 2026-11-21 (§10.16):** o papel `xslice` não tem mais derivado. A qSlice é declarada como xApp própria (`xapp_impl: propria`), e o controle pareado fica só para o Traffic Steering. |
 | Derivados (b) | **Ponte para o testbed.** No laboratório com srsRAN e OSC RIC (perfil GERCOM; ver `docs/compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md` §5), os originais do xSlice e do ES, que são xApps do FlexRIC, não rodam. Os derivados, que falam RMR com a RDL e já têm charts Helm, levam esses papéis à bancada real, inclusive no gate TB7 (arbitragem entre duas xApps reais). O papel vale até existir uma ponte E42 ↔ RMR. No laboratório com OAI e FlexRIC, rodam os originais. **Ressalva (2026-11-12):** a equipe informou que o testbed não terá fatiamento. Sem fatias, o papel do xSlice na bancada depende das propostas P1 (fatia no núcleo) ou P3 (teto de PRB da célula) da [varredura dos testbeds, §7](compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md). |
@@ -217,7 +217,7 @@ Texto original das perguntas:
   - **Backend OSC (testbed srsRAN do GERCOM):**
     - a subscrição passa pelo Subscription Manager do OSC;
     - as indicações chegam por RMR 12050;
-    - o controle sai por RMR 12040, em E2SM-RC, interceptado pela RDL (nível 2, doc 11).
+    - o controle sai por RMR 12040, em E2SM-RC, interceptado pela RDL (nível 2, doc 10).
   - **O que não muda:** o código e a lógica de decisão das xApps ficam intactos. Os codificadores ASN.1 de KPM e RC do próprio FlexRIC seguem as normas O-RAN e são reaproveitados nos dois backends.
   - **Efeito colateral:** resolve a "ponte E42 ↔ RMR" que hoje obriga os derivados em Python a fazerem os papéis de xSlice e ES na bancada (Derivados (b)).
   - **Ordem:** o backend ns-3 vem primeiro (etapa E2). O backend OSC vem depois, com o testbed.
@@ -240,7 +240,7 @@ Na simulação, nada da lista abaixo é instalado: o orquestrador e os adaptador
 | xSlice e ES Orange (FlexRIC) | **backend OSC do `libe42_shim`** (§7.1) e as xApps compiladas contra ele | API E42 sobre o Subscription Manager (subscrição), RMR 12050 (indicação) e RMR 12040 (controle E2SM-RC) |
 | | **agente PPO/GCN do xSlice** (`GNNRL/`, PyTorch) e o banco SQLite no esquema do FlexRIC, alimentado pelo shim | decisão do xSlice |
 | | **agente E2 do srsRAN com E2SM-KPM e E2SM-RC** anunciados no E2 Setup | KPM de entrada e RC Control de saída (gates TB1–TB6) |
-| Todas | **RDL e governança** (chart `ric-governance`, NetworkPolicy, interceptação do 12040, nível 2 do doc 11) | o controle das xApps passa pela RDL antes de chegar ao E2 |
+| Todas | **RDL e governança** (chart `ric-governance`, NetworkPolicy, interceptação do 12040, nível 2 do doc 10) | o controle das xApps passa pela RDL antes de chegar ao E2 |
 
 Alternativa para o TS no testbed: rodar o mesmo adaptador da simulação no lugar da QP, da AD e da RC xApp, alimentado pelo KPM real. O TS continua original, mas a QP e a AD emuladas (D3) também passam a valer no testbed, e isso tem de ser dito no relato.
 
@@ -313,7 +313,7 @@ Alternativa para o TS no testbed: rodar o mesmo adaptador da simulação no luga
 
 O projeto tem duas xApps próprias com a função de economia de energia:
 - a derivada em Python `reference-xapps/energy-saving/energy_saving_xapp.py`, inspirada no ES Orange;
-- a EnergySaver-GreenRAN (`src/greenran/energysaver_greenran.py`, doc 12 §3).
+- a EnergySaver-GreenRAN (`src/greenran/energysaver_greenran.py`, doc 11 §3).
 
 | Aspecto | ES Orange (original, C) | Derivada (`reference-xapps/energy-saving`) | EnergySaver-GreenRAN (GreenRAN) |
 | :-- | :-- | :-- | :-- |
@@ -739,7 +739,7 @@ Descrição: médias das 17 janelas de 0,2 s a partir de t = 26,6 s em `raw/clos
 | RANSlicer-GreenRAN | No NORI a vazão por UE vem sempre 0, e a xApp se via sempre em risco e pedia o máximo (§10.6) | Vazão eMBB 0 com PRB em uso é medida ausente: a célula não é decidida nem entra na média da eficiência |
 | Load Balancer | Calibrado ao longo das rodadas do S5, sem critério reconhecível; o ramo de teto de PRB gerava conflitos espúrios com o TS (13 no N12 do P3) | Condição A3 com CIO de 3 dB mantida por 640 ms (`lb_ttt_s`, valor de `TimeToTrigger` do TS 38.331), com o TTT recomeçando quando a condição cai. Ramo de teto de PRB desligado por padrão (`lb_open_cap_enabled`) |
 | Painel (`resumo_campanha.py`) | Resoluções com a Rogue e com o `fault_injector` inflavam a contagem de conflitos (25 de 32 no B3 do piloto 16902) | Bloco de conflitos com "resoluções entre xApps legítimas" e "com xApp de teste ou evento" separadas |
-| docs/16 | A tabela de energia (§8) descrevia a derivada de antes de 13/11; o rascunho do pré-registro 11 (§9) não declarava a hora fixa, as prioridades do projeto, o ISAC periódico nem a única xApp original | Coluna corrigida; item 8 de declarações no §9 |
+| docs/12 | A tabela de energia (§8) descrevia a derivada de antes de 13/11; o rascunho do pré-registro 11 (§9) não declarava a hora fixa, as prioridades do projeto, o ISAC periódico nem a única xApp original | Coluna corrigida; item 8 de declarações no §9 |
 
 **Descrição:** uma linha por problema apontado no comparativo, com a correção feita no código. Os números da coluna "Problema" vêm do comparativo e dos registros citados nele; nenhuma execução nova foi feita depois das correções.
 
@@ -862,7 +862,7 @@ As suítes `tests/unit` e `tests/integration` passam (524 testes), com uma exce�
 - **Modelos congelados:** o `main.py` do QP original treinaria de novo a cada predição sem modelo; aqui o treino só acontece no aquecimento.
 - **Escolha do modo:** o driver do TS ganha `anomaly_mode: ad_original` e `qp_mode: original`. Os modos emulados continuam para o controle pareado.
 
-Visão geral da detecção de anomalias no projeto (AD, AD emulado e conflito implícito): [doc 20](20_deteccao_de_anomalias.md).
+Visão geral da detecção de anomalias no projeto (AD, AD emulado e conflito implícito): [doc 16](16_deteccao_de_anomalias.md).
 
 **Treino** (`scripts/closed_loop/treinar_ad_qp.py`, 2026-11-22; manifesto em `experiments/training/ad_qp/manifest.json`, com os sha256 das 15 execuções de aquecimento, dos dados entregues, dos modelos e dos arquivos originais usados):
 
@@ -963,11 +963,11 @@ A xApp própria que faz o papel `xslice` (§10.16) passa a se chamar **qSlice**.
 
 ### 10.22 Traffic Steering com o QP por UE (melhoria sugerida pelo autor, 2026-11-24)
 
-O QP original prevê o tráfego da célula inteira, e não a vazão que o UE teria nela; com isso, o TS original escolhe a célula mais carregada. Na `cl_s9s15`, 71 % dos handovers do TS foram para células com RSRP pior que a de origem. A documentação oficial do QP descreve uma previsão por UE e não registra a limitação. A melhoria é um QP por UE (`scripts/closed_loop/qp_ue.py`): regressão da vazão do UE em cada célula a partir do RSRP, do RSRQ, da carga, do número de UEs e da oferta. Ele entra no mesmo caminho do QP original (RMR 30002, formato `[DL, UL]`), com o TS e o AD sem alteração. Desde 2026-11-24, `qp_mode: ue` é o padrão do `closed_loop.json`, e `qp_mode: original` continua para comparação pareada. A análise completa, o treino e a avaliação contra os handovers da `cl_s9s15` estão no [doc 20, §6](20_deteccao_de_anomalias.md).
+O QP original prevê o tráfego da célula inteira, e não a vazão que o UE teria nela; com isso, o TS original escolhe a célula mais carregada. Na `cl_s9s15`, 71 % dos handovers do TS foram para células com RSRP pior que a de origem. A documentação oficial do QP descreve uma previsão por UE e não registra a limitação. A melhoria é um QP por UE (`scripts/closed_loop/qp_ue.py`): regressão da vazão do UE em cada célula a partir do RSRP, do RSRQ, da carga, do número de UEs e da oferta. Ele entra no mesmo caminho do QP original (RMR 30002, formato `[DL, UL]`), com o TS e o AD sem alteração. Desde 2026-11-24, `qp_mode: ue` é o padrão do `closed_loop.json`, e `qp_mode: original` continua para comparação pareada. A análise completa, o treino e a avaliação contra os handovers da `cl_s9s15` estão no [doc 16, §6](16_deteccao_de_anomalias.md).
 
 ### 10.24 Aquecimento do AD e do QP com subida, rótulo real e os cenários do TS (2026-11-25)
 
-**Pedido do autor** (docs/20 §5): tráfego de subida no aquecimento, para o QP original passar no próprio teste de estacionariedade; rótulo real de anomalia no lugar da regra D3; e aquecimento também nos cenários em que o TS age (S9, S11, S13 e S15).
+**Pedido do autor** (docs/16 §5): tráfego de subida no aquecimento, para o QP original passar no próprio teste de estacionariedade; rótulo real de anomalia no lugar da regra D3; e aquecimento também nos cenários em que o TS age (S9, S11, S13 e S15).
 
 **Como entra** (`scripts/closed_loop/orchestrator.py --aquecimento`, ou `RDL_AQUECIMENTO=1` no `run_closed_loop_pilot.sh`), por parâmetros globais do ns-3 que ficam no comando registrado no manifesto e são desligados por padrão (as campanhas não mudam):
 
@@ -1006,4 +1006,4 @@ Até aqui, na malha fechada, o raciocínio da RDL não recebia o KPM: o orquestr
 - **KPM para a RDL-N2:** antes da decisão de cada janela, `WindowBaseline.observe_kpm` entrega o KPM e a taxa oferecida por UE ao raciocínio que os aceita (`CARDLReasoning.observe_kpm`). O B3 (só RDL-N1) não tem esse método e não muda.
 - **Proveniência:** o cabeçalho do log registra em `rdl_n2.families` as políticas de família carregadas (seleção e sha256) e em `rdl_n2.explore_epsilon` o ε da exploração.
 - **Braço `N12X`:** igual ao N12, mas a RDL-N2 sorteia, nas famílias B, C, D, E e M com duas candidatas, uma ação admissível com probabilidade ε = 0,5 (senão, segue a RDL-N1), e o traço de cada resolução registra a ação e a sua probabilidade (`family_action`, `propensity`). Serve para coletar o contrafactual que faltava ao treino das famílias (o que acontece quando a ação que a RDL-N1 escolheria é segurada). O `N12X` só coleta dados e nunca entra em comparação de braços.
-- **Marca do AD:** a proposta de handover do TS leva a degradação que o AD apontou (`ad`), e o `HrdlStream` a passa ao `XAppAction` (`context_features`), onde a observação das famílias com handover a lê (docs/20 §5).
+- **Marca do AD:** a proposta de handover do TS leva a degradação que o AD apontou (`ad`), e o `HrdlStream` a passa ao `XAppAction` (`context_features`), onde a observação das famílias com handover a lê (docs/16 §5).

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Driver do Traffic Steering original (o-ran-sc/ric-app-ts, sem alteração) na malha fechada (docs/16 §4.3, E3).
+Driver do Traffic Steering original (o-ran-sc/ric-app-ts, sem alteração) na malha fechada (docs/12 §4.3, E3).
 
 O TS roda como processo, compilado contra o RMR e o xapp-frame-cpp do O-RAN SC (xapps-originais/ts/build.sh),
 com o descritor original (controle por REST, ``ts_control_api: rest``) apontando para este adaptador. O adaptador
-faz os papéis que, no RIC, são de outras xApps (decisão D3 do docs/16):
+faz os papéis que, no RIC, são de outras xApps (decisão D3 do docs/12):
 
 - **AD (anomalia, RMR 30003):** UEs conectados com vazão abaixo de ``anomaly_thp_mbps`` na janela;
 - **QP (predição, RMR 30002):** para cada UE da lista que o TS envia (``TS_UE_LIST``, 30000), a vazão
@@ -140,13 +140,13 @@ class TsOriginalDriver(XAppDriver):
         # anomaly_window_s fica abaixo de anomaly_frac × a taxa oferecida pela aplicação do cenário
         # (--ueGroups/--packetSize). "absoluto": vazão < anomaly_thp_mbps. "relativo": vazão < anomaly_drop ×
         # média móvel da própria vazão do UE.
-        # "ad_original" (docs/16 §10.18): o AD original do O-RAN SC (ric-app-ad), com o modelo treinado nas execuções
+        # "ad_original" (docs/12 §10.18): o AD original do O-RAN SC (ric-app-ad), com o modelo treinado nas execuções
         # de aquecimento, decide as anomalias; qp_mode "original": o QP original (ric-app-qp) faz as predições. Os
         # dois rodam no processo auxiliar ad_qp_server.py (venv do Python 3.11, versões da época dos originais).
-        # "ad_derivado" (docs/20 §7): AD derivado do autor, com contexto temporal e rótulo real; não é o original
+        # "ad_derivado" (docs/16 §7): AD derivado do autor, com contexto temporal e rótulo real; não é o original
         if anomaly_mode not in ("oferta", "absoluto", "relativo", "ad_original", "ad_derivado"):
             raise ValueError(f"anomaly_mode {anomaly_mode!r}: use oferta | absoluto | relativo | ad_original")
-        # qp_mode "ue" (docs/20 §6): QP por UE, melhoria sugerida pelo autor — regressão da vazão que o UE teria em
+        # qp_mode "ue" (docs/16 §6): QP por UE, melhoria sugerida pelo autor — regressão da vazão que o UE teria em
         # cada célula (RSRP, RSRQ, carga, UEs, oferta), no lugar da previsão do tráfego da célula do QP original
         if qp_mode not in ("emulado", "original", "ue"):
             raise ValueError(f"qp_mode {qp_mode!r}: use emulado | original | ue")
@@ -249,17 +249,17 @@ class TsOriginalDriver(XAppDriver):
         self.rmr.send(A1_POLICY_REQ, json.dumps(policy).encode())
         if self.anomaly_mode in ("ad_original", "ad_derivado") or self.qp_mode in ("original", "ue"):
             if not (self.ad_qp_models / "manifest.json").exists():
-                raise FileNotFoundError(f"modelos do AD/QP não treinados em {self.ad_qp_models} (docs/16 §10.18)")
+                raise FileNotFoundError(f"modelos do AD/QP não treinados em {self.ad_qp_models} (docs/12 §10.18)")
             py = os.environ.get("AD_QP_PYTHON", os.path.expanduser("~/.venvs/oransc-aiml/bin/python"))
             server = Path(__file__).resolve().parent / "ad_qp_server.py"
             cmd = [py, str(server), "--models", str(self.ad_qp_models)]
             if self.anomaly_mode == "ad_derivado":
                 if not (self.ad_derivado_model / "manifest.json").exists():
-                    raise FileNotFoundError(f"AD derivado não treinado em {self.ad_derivado_model} (docs/20 §7)")
+                    raise FileNotFoundError(f"AD derivado não treinado em {self.ad_derivado_model} (docs/16 §7)")
                 cmd += ["--ad-derivado", str(self.ad_derivado_model / "ad_derivado.joblib")]
             if self.qp_mode == "ue":
                 if not (self.qp_ue_model / "manifest.json").exists():
-                    raise FileNotFoundError(f"QP por UE não treinado em {self.qp_ue_model} (qp_ue.py, docs/20 §6)")
+                    raise FileNotFoundError(f"QP por UE não treinado em {self.qp_ue_model} (qp_ue.py, docs/16 §6)")
                 if self.qp_margem == "conformal" and not json.loads(
                         (self.qp_ue_model / "manifest.json").read_text(encoding="utf-8")).get("conformal"):
                     raise ValueError(f"qp_margem conformal: modelo em {self.qp_ue_model} sem calibração (qp_ue.py calibrar)")
@@ -279,14 +279,14 @@ class TsOriginalDriver(XAppDriver):
                                "qp_models": {c: v.get("model") for c, v in man.get("qp", {}).get("cells", {}).items()}}
             if self.qp_mode == "ue":
                 ue_man = json.loads((self.qp_ue_model / "manifest.json").read_text(encoding="utf-8"))
-                self.provenance["qp_ue"] = {"melhoria": "sugerida pelo autor (docs/20 §6 e §7)",
+                self.provenance["qp_ue"] = {"melhoria": "sugerida pelo autor (docs/16 §6 e §7)",
                                             "schema": ue_man.get("schema"),
                                             "model_sha256": ue_man.get("model_sha256"),
                                             "valid_mae_mbps": ue_man.get("valid_mae_mbps"),
                                             "qp_margem": self.qp_margem, "conformal": ue_man.get("conformal")}
             if self.anomaly_mode == "ad_derivado":
                 d_man = json.loads((self.ad_derivado_model / "manifest.json").read_text(encoding="utf-8"))
-                self.provenance["ad_derivado"] = {"melhoria": "sugerida pelo autor (docs/20 §7)",
+                self.provenance["ad_derivado"] = {"melhoria": "sugerida pelo autor (docs/16 §7)",
                                                   "model_sha256": d_man.get("model_sha256"),
                                                   "valid_f1": d_man.get("valid_f1"), "threshold": d_man.get("threshold")}
 
@@ -402,7 +402,7 @@ class TsOriginalDriver(XAppDriver):
             ad = [{"du-id": 1010, "ue-id": uid, "measTimeStampRf": int(t * 1000), "Degradation": "RSRP RSSINR"}
                   for uid in anomalous]
         self.rmr.send(TS_ANOMALY_UPDATE, json.dumps(ad).encode())
-        # degradação que o AD apontou para cada UE (docs/20 §5): vai na proposta de handover como contexto, para a
+        # degradação que o AD apontou para cada UE (docs/16 §5): vai na proposta de handover como contexto, para a
         # observação das famílias da RDL-N2 com HANDOVER; não muda a decisão do TS
         ad_by_ue = {str(a.get("ue-id")): str(a.get("Degradation") or "") for a in ad}
         deadline = time.time() + 2.0

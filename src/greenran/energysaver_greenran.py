@@ -23,7 +23,7 @@ período, dentro da janela de economia da política A1 21001 (``GreenRAN_EnergyS
    Uma célula por período.
 3. **Potência com histerese:** com carga moderada (entre o limiar e o dobro), propõe uma vez reduzir
    ``TX_POWER`` para ``es_reduced_tx_power_dbm``; com a potência em vigor no KPM, o alvo fica ao menos
-   ``es_tx_power_min_step_db`` abaixo dela, e não há proposta se isso não for uma redução (docs/16 §10.16: nos
+   ``es_tx_power_min_step_db`` abaixo dela, e não há proposta se isso não for uma redução (docs/12 §10.16: nos
    cenários do ns-3 a gNB transmite com 4 dBm, e os 30 dBm fixos eram um aumento). Se a carga passar do dobro
    do limiar mais ``es_tx_power_hysteresis_pct``, propõe restaurar ``es_nominal_tx_power_dbm`` ou, sem ele, a
    potência medida antes da redução. Uma recusa de ``TX_POWER`` desfaz a marcação da célula.
@@ -60,7 +60,7 @@ class EnergySaver(GreenRanXApp):
         "es_sleep_end_hour": 6,
         "es_tx_power_reduction": True,
         "es_reduced_tx_power_dbm": 30.0,
-        # melhorias de 2026-11-13 (docs/16, comparação com o ES Orange; docs/12 §3)
+        # melhorias de 2026-11-13 (docs/12, comparação com o ES Orange; docs/11 §3)
         "es_min_target_rsrp_dbm": -110.0,
         "es_evacuation_timeout_s": 5.0,
         "es_min_dwell_s": 30.0,

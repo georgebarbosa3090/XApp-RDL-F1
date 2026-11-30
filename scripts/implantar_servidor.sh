@@ -3,7 +3,7 @@
 # Implanta a bancada completa numa estação Linux (servidor), na ordem do docs/04 §7.0 (achado 75):
 # Near-RT RIC J com o RtMgr corrigido, Non-RT RIC (A1-PMS), RDL F1+F2 na kpm-probe, xApps proponentes,
 # TS original com AD/QP, rApps, observabilidade (InfluxDB e Grafana), grafo (Neo4j) e o NORI (ns-3 + 5G-LENA).
-# Guia completo: docs/22_implantacao_em_servidor.md.
+# Guia completo: docs/18_implantacao_em_servidor.md.
 #
 #   bash scripts/implantar_servidor.sh pre          # só confere a estação (não altera nada)
 #   bash scripts/implantar_servidor.sh tudo         # todas as fases, na ordem
@@ -24,14 +24,15 @@
 #   nori            chart nori-ns3 (a primeira compilação leva horas; a fase não espera)
 #   ordem           bancada_ordem.sh reparar e verificar
 #
-# Variáveis: KUBECONFIG (padrão /etc/rancher/k3s/k3s.yaml), F2_REPO (padrão ../XApp-RDL-F2), ORAN_DIR (padrão
+# Variáveis: KUBECONFIG (padrão: o do cluster ativo, k3s ou k8s), F2_REPO (padrão ../XApp-RDL-F2), ORAN_DIR (padrão
 # ~/oran), XAPPS_ORIGINAIS (padrão ~/xapps-originais), VENV (padrão ~/.venvs/xapp-rdl), NORI_JOBS (padrão 2),
-# NORI_MEM (padrão 3584Mi), KG_FONTE (rdl|teste, padrão rdl), HEAD_ONLY (repassado aos scripts de xApps).
+# NORI_MEM (padrão 3584Mi), NORI_IMAGE, NORI_GCC11 (ppa|distro) e APT_MIRROR (chart nori-ns3; docs/20 §5),
+# KG_FONTE (rdl|teste, padrão rdl), HEAD_ONLY (repassado aos scripts de xApps).
 # =============================================================================
 set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 export F2_REPO="${F2_REPO:-$REPO/../XApp-RDL-F2}"
 export ORAN_DIR="${ORAN_DIR:-$HOME/oran}"
 export XAPPS_ORIGINAIS="${XAPPS_ORIGINAIS:-$HOME/xapps-originais}"
@@ -73,10 +74,13 @@ fase_pre() {
   say "recursos"
   mem_gb="$(awk '/MemTotal/ {printf "%d", $2/1048576}' /proc/meminfo)"
   cpus="$(nproc)"
-  disco_gb="$(df -BG --output=avail /var/lib/rancher 2>/dev/null | tail -1 | tr -dc 0-9 || echo 0)"
-  [ "$mem_gb" -ge 16 ] && ok "memória ${mem_gb} GB" || aviso "memória ${mem_gb} GB (recomendado 16 GB ou mais; ver docs/22 §2)"
+  # dados do cluster: /var/lib/rancher no k3s; containerd do sistema no k8s (kubeadm, docs/16)
+  ddir=/var/lib/rancher; systemctl is-active --quiet kubelet 2>/dev/null && ddir=/var/lib/containerd
+  [ -d "$ddir" ] || ddir=/
+  disco_gb="$(df -BG --output=avail "$ddir" 2>/dev/null | tail -1 | tr -dc 0-9 || echo 0)"
+  [ "$mem_gb" -ge 16 ] && ok "memória ${mem_gb} GB" || aviso "memória ${mem_gb} GB (recomendado 16 GB ou mais; ver docs/18 §2)"
   [ "$cpus" -ge 8 ] && ok "${cpus} CPUs" || aviso "${cpus} CPUs (recomendado 8 ou mais)"
-  [ "${disco_gb:-0}" -ge 60 ] && ok "disco livre ${disco_gb} GB em /var/lib/rancher" || aviso "disco livre ${disco_gb:-?} GB em /var/lib/rancher (recomendado 60 GB ou mais)"
+  [ "${disco_gb:-0}" -ge 60 ] && ok "disco livre ${disco_gb} GB em $ddir" || aviso "disco livre ${disco_gb:-?} GB em $ddir (recomendado 60 GB ou mais)"
   say "repositórios"
   if git -C "$REPO" rev-parse HEAD >/dev/null 2>&1; then ok "XApp-RDL-F1 em $(git -C "$REPO" rev-parse --short HEAD)"; else falha "XApp-RDL-F1 não é um repositório git"; fi
   if git -C "$F2_REPO" rev-parse HEAD >/dev/null 2>&1; then ok "XApp-RDL-F2 em $(git -C "$F2_REPO" rev-parse --short HEAD)"; else falha "XApp-RDL-F2 ausente em $F2_REPO (F2_REPO)"; fi
@@ -86,9 +90,9 @@ fase_pre() {
     if git -C "$REPO" ls-files --error-unmatch "$f" >/dev/null 2>&1; then ok "$f no git"; else falha "$f fora do git (faça o commit e o push na estação de origem)"; fi
   done
   say "pacotes fora do git"
-  [ -x "$PYTHON" ] && ok "Python do venv $PYTHON" || falha "venv ausente em $VENV (docs/22 §3.4)"
+  [ -x "$PYTHON" ] && ok "Python do venv $PYTHON" || falha "venv ausente em $VENV (docs/18 §3.4)"
   [ -x "$RTMGR_BIN" ] && ok "RtMgr corrigido $(sha256sum "$RTMGR_BIN" | cut -c1-12)" || aviso "RtMgr corrigido ausente: a fase rtmgr compila"
-  [ -f "$TS_BUNDLE_DIR/MANIFEST.sha256" ] && ok "pacote do TS em $TS_BUNDLE_DIR" || aviso "pacote do TS ausente em $TS_BUNDLE_DIR (docs/22 §3.5); a fase ts vai falhar"
+  [ -f "$TS_BUNDLE_DIR/MANIFEST.sha256" ] && ok "pacote do TS em $TS_BUNDLE_DIR" || aviso "pacote do TS ausente em $TS_BUNDLE_DIR (docs/18 §3.5); a fase ts vai falhar"
   say "pre: $FALHAS falha(s), $AVISOS aviso(s)"
   [ "$FALHAS" -eq 0 ]
 }
@@ -118,14 +122,14 @@ fase_grafo() {
   case "$KG_FONTE" in
     teste)
       # Grafo do RDL-N1 decidindo o catálogo, sem ns-3, para conferir o Neo4j sem a RDL no ar. Não é evidência
-      # experimental (docs/11).
+      # experimental (docs/10).
       local kg; kg="$(mktemp --suffix=.json)"
       "$PYTHON" scripts/kg/dump_catalog_kg.py --out "$kg"
       helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace \
         --set testSource.enabled=true --set-file testSource.kgJson="$kg"
       rm -f "$kg" ;;
     rdl)
-      # O CronJob lê GET /kg?full=true da RDL na kpm-probe (source.url do chart; docs/22 §6)
+      # O CronJob lê GET /kg?full=true da RDL na kpm-probe (source.url do chart; docs/18 §6)
       helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace ;;
     *) echo "KG_FONTE inválido: $KG_FONTE (rdl|teste)" >&2; return 64 ;;
   esac
@@ -133,8 +137,14 @@ fase_grafo() {
 }
 
 fase_nori() {
+  # NORI_IMAGE/NORI_GCC11/APT_MIRROR: base ubuntu:22.04 com gcc-11 da distribuição, para redes sem acesso
+  # ao PPA do Launchpad (docs/20 §5, achado 80). Vazias, valem os padrões do chart (20.04 + PPA).
+  local extra=()
+  [ -n "${NORI_IMAGE:-}" ] && extra+=(--set image="$NORI_IMAGE")
+  [ -n "${NORI_GCC11:-}" ] && extra+=(--set toolchain.gcc11Source="$NORI_GCC11")
+  [ -n "${APT_MIRROR:-}" ] && extra+=(--set aptMirror="$APT_MIRROR")
   helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim --create-namespace \
-    --set build.jobs="$NORI_JOBS" --set resources.limits.memory="$NORI_MEM"
+    --set build.jobs="$NORI_JOBS" --set resources.limits.memory="$NORI_MEM" "${extra[@]}"
   say "NORI compilando no pod (a primeira vez leva horas). Acompanhe com:"
   echo "  kubectl -n ricsim logs -f deploy/nori-ns3"
   echo "  kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto"

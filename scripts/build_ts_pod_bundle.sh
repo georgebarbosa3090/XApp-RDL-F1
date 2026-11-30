@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pacote do Traffic Steering original (o-ran-sc/ric-app-ts, commit beb44e0) para rodar como pod no RIC sem Docker
-# (docs/21 §5): o binário ts_xapp já compilado no WSL (xapps-originais/ts/build.sh, docs/16 §4.3), todas as
+# (docs/17 §5): o binário ts_xapp já compilado no WSL (xapps-originais/ts/build.sh, docs/12 §4.3), todas as
 # bibliotecas compartilhadas que ele carrega (ldd) e o carregador dinâmico do Ubuntu, num diretório que o pod monta
 # por hostPath. O pod executa o binário pelo carregador do pacote, com --library-path: não depende das bibliotecas
 # da imagem (só do kernel). Nada é baixado.

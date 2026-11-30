@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Treino do AD e do QP originais do O-RAN SC com as execuções de aquecimento do ns-3 (docs/16 §10.18).
+Treino do AD e do QP originais do O-RAN SC com as execuções de aquecimento do ns-3 (docs/12 §10.18).
 
 O treino é o do próprio código de cada repositório, sem alteração: ``ad_train.ModelTraining`` (Isolation Forest com
 busca aleatória escolhida pelo F1) e ``qptrain.train`` (VAR por célula). O que este script faz é só o papel do
@@ -105,7 +105,7 @@ def train_ad(ue_rows, valid_seed, out: Path) -> dict:
     cols = [c for c in dados.UE_COLUMNS]
     tr = [r for r in ue_rows if not r["run"].endswith(f"seed{valid_seed}")]
     va = [r for r in ue_rows if r["run"].endswith(f"seed{valid_seed}")]
-    # rótulo de validação (docs/16 §10.24): o real (degradação controlada do ns-3 ou célula desligada pelo
+    # rótulo de validação (docs/12 §10.24): o real (degradação controlada do ns-3 ou célula desligada pelo
     # fault_injector) quando houver linhas suficientes; senão, a regra D3
     va_real = [r for r in va if r.get("label_src") == "real"]
     valid_label = "real" if len(va_real) >= 300 else "D3"

@@ -56,11 +56,11 @@ RC_REQUESTOR_ID = int(ENV.get("RC_REQUESTOR_ID", "1003"))
 RC_AFTER_INDICATIONS = int(ENV.get("RC_AFTER_INDICATIONS", "4"))
 RC_QUOTAS = ENV.get("RC_SLICE_QUOTAS", "1:70:10:5,2:30:10:5")   # sst:max:min:dedicated (%)
 RC_DECISION = ENV.get("RC_DECISION", "hrdl").lower()             # hrdl | catalog | fixed | xapps
-# Modo xapps (docs/16 §10.2): propostas das xApps reais pelo RMR 30000, uma decisão por Indication KPM completa
+# Modo xapps (docs/12 §10.2): propostas das xApps reais pelo RMR 30000, uma decisão por Indication KPM completa
 # (com propostas na janela), no máximo RC_XAPPS_MAX_CONTROLS controles por execução e por nó
 RC_XAPPS_MAX_CONTROLS = int(ENV.get("RC_XAPPS_MAX_CONTROLS", "100"))
 RDL_ACTION_PROPOSAL, RDL_ACTION_RESULT = 30000, 30001
-# Perfil do backend do testbed (NORI, srsRAN do GERCOM, OAI do LACIS; doc 12 §4). Sem perfil: leiaute do NORI.
+# Perfil do backend do testbed (NORI, srsRAN do GERCOM, OAI do LACIS; doc 11 §4). Sem perfil: leiaute do NORI.
 BACKEND_PROFILE = ENV.get("RDL_BACKEND_PROFILE", "")
 RC_PARAM_IDS = None
 DECISION_SOURCE = "FIXED_PROBE" if RC_DECISION == "fixed" or (RC_DECISION == "multicell" and RC_FIXED_ACTIONS) \
@@ -74,7 +74,7 @@ RC_SCENARIO_FILE = ENV.get("RC_SCENARIO_FILE", "/data/rdl_scenario")
 RC_BASELINE_FILE = ENV.get("RC_BASELINE_FILE", "/data/rdl_baseline")
 # A decisão só dispara com o par de KPM do período completo (nó + UEs chegados dentro desta janela; achado 48)
 RC_PAIR_WINDOW_S = float(ENV.get("RC_PAIR_WINDOW_S", "0.5"))
-# Modo multicell (docs/21 §4): um nó E2 por gNB; a decisão sai quando RC_EXPECTED_NODES nós têm o par de KPM
+# Modo multicell (docs/17 §4): um nó E2 por gNB; a decisão sai quando RC_EXPECTED_NODES nós têm o par de KPM
 # completo, e cada ação vira RIC Control no nó do gNB de destino (src/closed_loop/multicell_loop.py). Com
 # RC_FIXED_ACTIONS (JSON), as ações são fixas (validação da cadeia, FIXED_PROBE); sem ele, o RDL-N1 arbitra as
 # propostas do cenário do catálogo.
@@ -87,7 +87,7 @@ sys.path.insert(0, APP_DIR)
 from src.e2.v3 import codec  # noqa: E402  (src/e2/v3/codec.py do commit SRC_COMMIT)
 from src.closed_loop.kpm_pairing import pair_complete, pair_gap_s  # noqa: E402
 
-# Políticas A1 entregues pelo A1 Mediator (RMR 20010) e aplicadas na decisão RDL-N1 (docs/10).
+# Políticas A1 entregues pelo A1 Mediator (RMR 20010) e aplicadas na decisão RDL-N1 (docs/09).
 # Importação tolerante: commits anteriores a a0cb21eb não têm src/interfaces/a1_rmr.py.
 try:
     from src.interfaces.a1_policy_receiver import A1PolicyManager  # noqa: E402
@@ -102,7 +102,7 @@ RMR_TYPES = {12010: "RIC_SUB_REQ", 12011: "RIC_SUB_RESP", 12012: "RIC_SUB_FAILUR
              12040: "RIC_CONTROL_REQ", 12041: "RIC_CONTROL_ACK", 12042: "RIC_CONTROL_FAILURE",
              20010: "A1_POLICY_REQ", 20011: "A1_POLICY_RESP", 20012: "A1_POLICY_QUERY",
              30000: "RDL_ACTION_PROPOSAL", 30001: "RDL_ACTION_RESULT"}
-# RIC_CONTROL_ACK e RIC_CONTROL_FAILURE ficam fora de propósito (docs/21 §6.1): os ACKs desta xApp chegam pela
+# RIC_CONTROL_ACK e RIC_CONTROL_FAILURE ficam fora de propósito (docs/17 §6.1): os ACKs desta xApp chegam pela
 # rota da própria subscrição (o Control usa o ricInstanceID dela), que o RtMgr cria para o dono da subscrição.
 # Declarar as duas faria o RtMgr com o patch 0001 dar a esta xApp a rota sem subscrição (subid -1), que é de
 # quem manda Control sem subscrição (a ric-app-rc).
@@ -112,7 +112,7 @@ RX = ["RIC_SUB_RESP", "RIC_SUB_FAILURE", "RIC_SUB_DEL_RESP", "RIC_INDICATION"] \
 TX = ["RIC_SUB_REQ", "RIC_SUB_DEL_REQ", "RIC_CONTROL_REQ"] + (["A1_POLICY_RESP", "A1_POLICY_QUERY"] if A1 is not None else []) \
     + (["TS_QOE_PRED_REQ"] if RC_DECISION == "xapps" else [])
 # O RtMgr do Release I conhece 30000 e 30001 pelos nomes do Traffic Steering (TS_UE_LIST, TS_QOE_PRED_REQ): é a
-# colisão do docs/16 §4.3. Sem TS no RIC, os nomes servem só para o RtMgr criar as rotas das propostas (30000)
+# colisão do docs/12 §4.3. Sem TS no RIC, os nomes servem só para o RtMgr criar as rotas das propostas (30000)
 # e dos resultados (30001); a RDL valida o esquema de cada proposta.
 POLICIES = [int(t) for t in ("20000", "20001", "20002")] if A1 is not None else []  # tipos da RDL
 
@@ -173,7 +173,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path.startswith("/ric/v1/config"):
             self._reply(200, json.dumps([xapp_config()]).encode())
         elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg"):
-            # Visões da RDL (doc 11; lidas pelos rApps no nonrtric e, o /kg, pelo CronJob do kg-neo4j): as mesmas da
+            # Visões da RDL (doc 10; lidas pelos rApps no nonrtric e, o /kg, pelo CronJob do kg-neo4j): as mesmas da
             # RDLxApp, do decisor persistente
             import rdl_pod
             from urllib.parse import parse_qs, urlparse
@@ -315,7 +315,7 @@ PLMN = {}            # meid -> PLMN Identity (bytes) lido do E2Mgr
 CONTROL = {}         # meid -> estado do último Control enviado neste ciclo de conexão
 PENDING = {}         # meid -> Controls enviados e ainda sem ACK/Failure, na ordem de envio (o B0 envia mais de um)
 LAST_KPM = {}        # meid -> {"node": ..., "node_sha256": ..., "ues": ..., "ues_sha256": ...}
-# RICrequestID do Control (docs/21 §6): o SubMgr do O-RAN SC usa o ricInstanceID como identificador da
+# RICrequestID do Control (docs/17 §6): o SubMgr do O-RAN SC usa o ricInstanceID como identificador da
 # subscrição, e o E2Term devolve o ACK/Failure com o subid RMR igual ao ricInstanceID do pedido. Um
 # ricInstanceID que coincida com a subscrição de outra xApp leva o ACK para ela. Por isso o Control usa o
 # ricInstanceID da subscrição da própria kpm-probe (subid das Indications que ela recebe). O
@@ -406,7 +406,7 @@ def decide(meid: str):
         from src.closed_loop.xapps_loop import decide_xapps
         policies = dict(A1.active_policies) if A1 is not None else {}
         baseline = current_baseline()
-        # B3: a RDL do pod (decisor persistente, N1 ou N1+N2 conforme RDL_LEVEL; rdl_pod.py, docs/21 §5)
+        # B3: a RDL do pod (decisor persistente, N1 ou N1+N2 conforme RDL_LEVEL; rdl_pod.py, docs/17 §5)
         decider = rdl_decider() if baseline == "B3" else None
         record = decide_xapps(baseline, meid, kpm.get("node") or {}, kpm.get("ues") or [], WINDOW.drain(),
                               decider=decider, a1_policies=policies or None)
@@ -479,7 +479,7 @@ def send_control(rmr, ctx, meid: str, trigger_sha: str, trigger_seq: int) -> Non
         _send_one_control(rmr, ctx, meid, quotas, decision, source, trigger_sha, trigger_seq, order, len(quota_sets))
 
 
-# Resposta direta à proponente (docs/21 §6.3): o RtMgr 0.9.6 gera várias linhas para o mesmo tipo e
+# Resposta direta à proponente (docs/17 §6.3): o RtMgr 0.9.6 gera várias linhas para o mesmo tipo e
 # remetente (mse|30001,<kpm-probe>|-1|<uma xApp>, uma por proponente, e a linha com todas); a RMR guarda só
 # a última, e a ordem muda a cada regeneração. Então o 30001 vai pelo endereço RMR de origem que veio na
 # proposta, por wormhole (rmr_wh_open), sem depender da tabela. Sem origem conhecida ou com falha no
@@ -563,7 +563,7 @@ def _send_one_control(rmr, ctx, meid, quotas, decision, source, trigger_sha, tri
 
 
 # ---------------------------------------------------------------------------
-# Modo multicell (docs/21 §4): um nó E2 por gNB
+# Modo multicell (docs/17 §4): um nó E2 por gNB
 # ---------------------------------------------------------------------------
 
 MULTICELL = {"done": False}
@@ -658,7 +658,7 @@ def _relayed_outcome(payload: bytes):
 
 
 def handle_control_outcome(meid: str, mtype: int, payload: bytes, relayed_by=None, rmr_sub_id=None) -> None:
-    """Fecha o Control pendente mais antigo do nó com o mesmo RICrequestID e RAN Function (docs/21 §6.1).
+    """Fecha o Control pendente mais antigo do nó com o mesmo RICrequestID e RAN Function (docs/17 §6.1).
 
     Um ACK/Failure sem pendente correspondente é de Control de outra xApp (por exemplo a ric-app-rc, que
     numera o ricInstanceID com um contador e pode coincidir com a subscrição desta xApp): vira o evento

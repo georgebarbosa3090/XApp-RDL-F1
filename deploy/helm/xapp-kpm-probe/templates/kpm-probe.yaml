@@ -158,7 +158,7 @@ spec:
         {{- end }}
 {{- if .Values.proponentes.enabled }}
 {{- /*
-xApps proponentes da malha fechada no NORI (docs/16 §10.2): RANSlicer-GreenRAN, derivada do xSlice e
+xApps proponentes da malha fechada no NORI (docs/12 §10.2): RANSlicer-GreenRAN, derivada do xSlice e
 embb_throughput num pod, com o mesmo src/ do commit e o mesmo volume (o venv já instalado pela kpm-probe).
 */}}
 {{- range $svc := list "http" "rmr" }}

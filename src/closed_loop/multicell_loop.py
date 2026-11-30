@@ -1,9 +1,9 @@
 """
-Decisão multicelular para a bancada NORI com um nó E2 por gNB (docs/21 §4).
+Decisão multicelular para a bancada NORI com um nó E2 por gNB (docs/17 §4).
 
 Substitui o socket do orquestrador (``scripts/closed_loop/orchestrator.py``) no lado da decisão: as ações
 vencedoras viram RIC Control pela E2 real, cada uma enviada ao nó E2 do gNB de destino, com o
-``ricInstanceID`` da subscrição da própria xApp naquele nó (docs/21 §6).
+``ricInstanceID`` da subscrição da própria xApp naquele nó (docs/17 §6).
 
 Mapeamento NORI:
 

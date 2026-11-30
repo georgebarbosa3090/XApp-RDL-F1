@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-xApps proponentes na bancada NORI (docs/16 §10.2, opção C do híbrido): RANSlicer-GreenRAN, qSlice e
+xApps proponentes na bancada NORI (docs/12 §10.2, opção C do híbrido): RANSlicer-GreenRAN, qSlice e
 ``embb_throughput``, sem alteração na regra de decisão, lendo o KPM real do gNB do NORI pelo Near-RT RIC.
 
 Fluxo:
@@ -14,7 +14,7 @@ Fluxo:
      Indication de UEs, cada xApp decide e as propostas vão à RDL da kpm-probe pelo RMR 30000;
   4. ``RDL_ACTION_RESULT`` (30001) com a recusa volta à xApp de origem (``on_result``).
 
-No RtMgr do Release I, 30000 e 30001 têm os nomes TS_UE_LIST e TS_QOE_PRED_REQ (colisão do docs/16 §4.3).
+No RtMgr do Release I, 30000 e 30001 têm os nomes TS_UE_LIST e TS_QOE_PRED_REQ (colisão do docs/12 §4.3).
 Cada evento vai para stdout e para EVENTS_FILE (JSON Lines).
 """
 

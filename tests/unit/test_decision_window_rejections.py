@@ -1,4 +1,4 @@
-"""Janela de decisão (doc 09 §2.4): registro de recusas, aviso à xApp, adiamento, validade,
+"""Janela de decisão (doc 08 §2.4): registro de recusas, aviso à xApp, adiamento, validade,
 intervalo e cota do caminho crítico, alvos críticos por A1."""
 import json
 import time

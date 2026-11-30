@@ -1,5 +1,5 @@
 """
-Melhorias da EnergySaver-GreenRAN (2026-11-13; docs/12 §3 e docs/16, comparação com o ES Orange):
+Melhorias da EnergySaver-GreenRAN (2026-11-13; docs/11 §3 e docs/12, comparação com o ES Orange):
 destino da evacuação pela cobertura dos UEs, confirmação da evacuação, permanência mínima, histerese de
 potência, hora em UTC com deslocamento da política e amostras a partir do KPM da malha fechada.
 """

@@ -14,11 +14,11 @@ Cada xApp expõe `/health`, `/ready` e `/metrics` (FastAPI + Prometheus) e gera 
 - `http`: POST para `RDL_HTTP_URL`, que a RDL não recebe; serve só a um coletor de testes;
 - `none`: só registra localmente.
 
-Os charts aplicam o rótulo `rdl.governance/proposer: "true"`, exigido pela NetworkPolicy da RDL ([doc 11](../docs/11_governanca_hierarquica_xapps.md)). No modo estrito, a xApp também precisa estar no registro da RDL (`RDL_XAPP_REGISTRY`; exemplo em [`configs/xapp_registry.example.json`](../configs/xapp_registry.example.json)). **Não verificado com RMR real.**
+Os charts aplicam o rótulo `rdl.governance/proposer: "true"`, exigido pela NetworkPolicy da RDL ([doc 10](../docs/10_governanca_hierarquica_xapps.md)). No modo estrito, a xApp também precisa estar no registro da RDL (`RDL_XAPP_REGISTRY`; exemplo em [`configs/xapp_registry.example.json`](../configs/xapp_registry.example.json)). **Não verificado com RMR real.**
 
 Campos opcionais da proposta: `defer_ok` (reavaliar a proposta quando o bloqueio de histerese do alvo expirar) e `ttl_ms` (validade pedida, até 3000 ms). Ver [docs/02 §3.2](../docs/02_modelo_de_decisao_h_rdl.md).
 
-**Autoria e procedência.** As quatro xApps são software próprio (autor: George Barbosa; [`AUTHORS.md`](../AUTHORS.md)). Energy Saving e Traffic Steering são reimplementações em Python inspiradas em trabalhos de terceiros, sem código copiado. A qSlice é xApp própria: faz o papel do xSlice no catálogo, mas não o reimplementa (até 2026-11-21 era `qos-xslice`, uma reimplementação inspirada no xSlice, com carga simulada e métricas de valor fixo; ver o [README dela](qslice/README.md)). O código original de cada fonte, sem modificação, com a licença e o registro de procedência, está em [`third_party/xapps/`](../third_party/xapps/). As xApps do GreenRAN (RANSlicer-GreenRAN e EnergySaver-GreenRAN) ficam em [`src/greenran/`](../src/greenran/) (doc 12).
+**Autoria e procedência.** As quatro xApps são software próprio (autor: George Barbosa; [`AUTHORS.md`](../AUTHORS.md)). Energy Saving e Traffic Steering são reimplementações em Python inspiradas em trabalhos de terceiros, sem código copiado. A qSlice é xApp própria: faz o papel do xSlice no catálogo, mas não o reimplementa (até 2026-11-21 era `qos-xslice`, uma reimplementação inspirada no xSlice, com carga simulada e métricas de valor fixo; ver o [README dela](qslice/README.md)). O código original de cada fonte, sem modificação, com a licença e o registro de procedência, está em [`third_party/xapps/`](../third_party/xapps/). As xApps do GreenRAN (RANSlicer-GreenRAN e EnergySaver-GreenRAN) ficam em [`src/greenran/`](../src/greenran/) (doc 11).
 
 ## 1. Catálogo
 
@@ -35,7 +35,7 @@ A xApp RDL só controla os parâmetros de `src/e2/rc/control_parameter.py` (`PRB
 
 ## 2. Relação com os cenários ns-3
 
-Nas campanhas em malha aberta (01 a 10), os cenários **não executavam estas xApps**: as propostas vinham de [`simulations/ns3/conflicts/catalog.json`](../simulations/ns3/conflicts/catalog.json), cujos `xapp_id` reproduzem o papel delas. Na malha fechada ([docs/16](../docs/16_xapps_originais_malha_fechada.md); `scripts/closed_loop/orchestrator.py --xapps completo`), o Traffic Steering original roda pelo adaptador, e a derivada dele serve de controle pareado (`xapp_impl: derivado`). O papel do xSlice é da qSlice, xApp própria (`xapp_impl: propria`), enquanto o xSlice original não estiver integrado. O papel de energia fica com a EnergySaver-GreenRAN, e a Rogue continua como teste de segurança. Ver [`docs/03_cenarios_e_conflitos.md`](../docs/03_cenarios_e_conflitos.md).
+Nas campanhas em malha aberta (01 a 10), os cenários **não executavam estas xApps**: as propostas vinham de [`simulations/ns3/conflicts/catalog.json`](../simulations/ns3/conflicts/catalog.json), cujos `xapp_id` reproduzem o papel delas. Na malha fechada ([docs/12](../docs/12_xapps_originais_malha_fechada.md); `scripts/closed_loop/orchestrator.py --xapps completo`), o Traffic Steering original roda pelo adaptador, e a derivada dele serve de controle pareado (`xapp_impl: derivado`). O papel do xSlice é da qSlice, xApp própria (`xapp_impl: propria`), enquanto o xSlice original não estiver integrado. O papel de energia fica com a EnergySaver-GreenRAN, e a Rogue continua como teste de segurança. Ver [`docs/03_cenarios_e_conflitos.md`](../docs/03_cenarios_e_conflitos.md).
 
 ## 3. Execução
 

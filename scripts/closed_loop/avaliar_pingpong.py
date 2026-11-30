@@ -1,4 +1,4 @@
-"""Critério de conflito legítimo de ping-pong numa execução em malha fechada (docs/16 §10.14).
+"""Critério de conflito legítimo de ping-pong numa execução em malha fechada (docs/12 §10.14).
 
 Para cada handover aplicado (``raw/rdl_actuation_log.csv``), confere no KPM da janela da decisão
 (``raw/closed_loop_log.jsonl``) se a ação era justificada quando foi pedida:

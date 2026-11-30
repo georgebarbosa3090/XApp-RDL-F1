@@ -13,7 +13,7 @@ subconjuntos fisicamente incompatíveis na arbitragem (EEVS):
   origem, ou por ``handover_hold_s`` segundos quando configurado.
 - HANDOVER_PING_PONG: handovers em sentidos opostos entre o mesmo par de células,
   vindos de xApps diferentes, dentro de uma janela de tempo. Quando os dois handovers
-  identificam o UE (``ue_id`` >= 0), só formam ping-pong se o UE for o mesmo (docs/16
+  identificam o UE (``ue_id`` >= 0), só formam ping-pong se o UE for o mesmo (docs/12
   §10.14); sem UE em algum dos lados (catálogo), vale o par de células.
 - NEIGHBOR_SLEEP: duas células vizinhas desligadas por xApps diferentes na mesma
   decisão (risco de buraco de cobertura), quando a topologia é conhecida.
@@ -44,7 +44,7 @@ def _ue_of(action: XAppAction) -> Optional[int]:
 
 
 def _same_ue_or_unknown(a: XAppAction, b: XAppAction) -> bool:
-    """Dois handovers por UE só se desfazem se o UE for o mesmo: no S5 (docs/16 §10.14), o Load Balancer
+    """Dois handovers por UE só se desfazem se o UE for o mesmo: no S5 (docs/12 §10.14), o Load Balancer
     movendo os UEs 2 e 14 para a célula 2 não desfaz o TS ter movido os UEs 4 e 18 para a célula 1."""
     ua, ub = _ue_of(a), _ue_of(b)
     return ua is None or ub is None or ua == ub
@@ -92,7 +92,7 @@ class InterCellRules:
     handover_hold_s: Optional[float] = None
     allow_neighbor_sleep: bool = False
     # Ping-pong com um handover já confirmado: a volta só passa se a prioridade dela superar a do
-    # confirmado em pelo menos esta margem (docs/16 §10.10); a ação confirmada não pode ser desfeita
+    # confirmado em pelo menos esta margem (docs/12 §10.10); a ação confirmada não pode ser desfeita
     pingpong_override_margin: float = 20.0
     handover_target: Callable[[XAppAction], Optional[str]] = default_handover_target
 

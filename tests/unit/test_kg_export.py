@@ -1,4 +1,4 @@
-"""Exportação do grafo de conhecimento (NetworkX e Neo4j/Cypher; doc 11 §5)."""
+"""Exportação do grafo de conhecimento (NetworkX e Neo4j/Cypher; doc 10 §5)."""
 import json
 
 import pytest

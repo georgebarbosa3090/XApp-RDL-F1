@@ -10,7 +10,7 @@ medida falha aqui.
 - B3 e B3A: o B3 das execuções registradas usou o EEVS por média (B3M hoje); o B3A, o aditivo.
 - Exceção documentada: S4 e S5 da campanha C1 (2026-11-08) são anteriores às regras entre células
   (achado 52 de docs/07: "as campanhas anteriores não refletem isso").
-- Exceção documentada (docs/16 §10.10 e §10.16): os B3 do S15 são anteriores à regra de que um handover já
+- Exceção documentada (docs/12 §10.10 e §10.16): os B3 do S15 são anteriores à regra de que um handover já
   confirmado não forma conflito indireto com propostas posteriores do mesmo nó (commit 69e241b). Antes, o EEVS
   descartava as cotas de PRB do Energy Saving que vinham depois do handover do TS; hoje elas passam. Para essas
   execuções, o teste confere que o cronograma atual contém o registrado e que as ações a mais são só cotas de PRB
@@ -37,7 +37,7 @@ import run_conflict_experiment as rce  # noqa: E402
 # Execuções anteriores às regras entre células (achado 52)
 PRE_INTER_CELL = {f"nr_{s}_B3_seed{seed}" for s in ("S4", "S5") for seed in range(1001, 1006)}
 DECIDER = {"B0": "B0", "B1": "B1", "B2": "B2", "B3": "B3M", "B3A": "B3A"}
-# Execuções anteriores à regra do handover confirmado (docs/16 §10.10; commit 69e241b)
+# Execuções anteriores à regra do handover confirmado (docs/12 §10.10; commit 69e241b)
 PRE_CONFIRMED_HO = {f"nr_S15_B3_seed{seed}" for seed in (9101, *range(11001, 11006), *range(12001, 12006))}
 
 

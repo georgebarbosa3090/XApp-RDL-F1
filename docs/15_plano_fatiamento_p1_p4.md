@@ -1,6 +1,6 @@
-# 19. Plano de fatiamento para o testbed sem slicing: P1 (fatia no núcleo) e P4 (fatiamento na pilha aberta)
+# 15 — Plano de fatiamento para o testbed sem slicing: P1 (fatia no núcleo) e P4 (fatiamento na pilha aberta)
 
-**Estado:** proposta, 2026-11-24. Detalha as propostas P1 e P4 da [varredura dos testbeds, §7](compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md), escritas depois de a equipe do GreenRAN informar, em 2026-11-12, que o testbed não terá fatiamento ([doc 12](12_greenran_xapps_rapp_e_testbed.md)). Nada aqui foi implementado ainda.
+**Estado:** proposta, 2026-11-24. Detalha as propostas P1 e P4 da [varredura dos testbeds, §7](compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md), escritas depois de a equipe do GreenRAN informar, em 2026-11-12, que o testbed não terá fatiamento ([doc 11](11_greenran_xapps_rapp_e_testbed.md)). Nada aqui foi implementado ainda.
 
 ## 1. Onde P1 e P4 entram
 
@@ -98,7 +98,7 @@ Descrição: um trabalho externo já controlou a cota de PRB por fatia (razões 
 | A1 | Duas fatias por célula na configuração do gNB e no núcleo | UEs nas duas fatias; tráfego separado |
 | A2 | Cota de PRB por fatia pela xApp de exemplo da SRS | razão máxima por fatia muda a vazão medida |
 | A3 | Capturar o E2 Setup e o RIC Control (tshark), para fixar Style, Action, IDs dos RAN Parameters e o leiaute | IDs no perfil do testbed; leiaute documentado |
-| A4 | Estender o codec da RDL para o leiaute da pilha (hoje só o leiaute plano do NORI; doc 12) | ida e volta do codec com as mensagens capturadas em A3 |
+| A4 | Estender o codec da RDL para o leiaute da pilha (hoje só o leiaute plano do NORI; doc 11) | ida e volta do codec com as mensagens capturadas em A3 |
 | A5 | KPM por fatia (nomes 3GPP) na kpm-probe | vazão, PRB e atraso por fatia no KPM |
 | A6 | RANSlicer, EnergySaver e RDL no testbed | TB7 com cota por fatia via E2 |
 
@@ -216,7 +216,7 @@ O que o srsRAN Project declara no tutorial do Near-RT RIC ([limitações][srs-tu
 | :-- | :-- | :-- |
 | B0 | Confirmar com o LACIS o ramo do OAI e do FlexRIC com fatiamento | versão e commit no perfil |
 | B1 | Fatias e `xapp_slice_moni_ctrl` funcionando | cota por fatia muda a vazão |
-| B2 | Ponte E42 ↔ RMR (a mesma que o xSlice e o Energy Saving originais precisam; doc 16) ou a RDL como xApp do FlexRIC | proposta da RDL vira controle de fatia do FlexRIC |
+| B2 | Ponte E42 ↔ RMR (a mesma que o xSlice e o Energy Saving originais precisam; doc 12) ou a RDL como xApp do FlexRIC | proposta da RDL vira controle de fatia do FlexRIC |
 | B3 | Codec do modelo de serviço de fatia do FlexRIC | ida e volta com mensagens capturadas |
 | B4 | TB7 na ilha do OAI | arbitragem com cota por fatia |
 

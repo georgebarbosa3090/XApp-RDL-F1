@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Varredura exploratória da faixa dos UEs no S5 em malha fechada (docs/16 §10.14, proposta P1: duas células
+# Varredura exploratória da faixa dos UEs no S5 em malha fechada (docs/12 §10.14, proposta P1: duas células
 # carregadas). Para cada limite superior de x, roda o S5 com as xApps completas e um baseline, sobrepondo
 # --ueBoxXmax ao closed_loop.json pelo --sim-arg do orquestrador (o último valor vale no CommandLine do ns-3),
 # e gera um painel por faixa (prefixo cl_p1x<xmax>).

@@ -1,4 +1,4 @@
-# Uma xApp proponente por pod (docs/21 §5, etapa 5). Sem Docker: imagem Python oficial; o RMR, o venv e o ASN.1 do
+# Uma xApp proponente por pod (docs/17 §5, etapa 5). Sem Docker: imagem Python oficial; o RMR, o venv e o ASN.1 do
 # NORI vêm do volume da kpm-probe (a RDL), que os instala e confere por sha256. O src/ é o "git archive" de um
 # commit (scripts/deploy_xapps.sh), igual ao da kpm-probe.
 
@@ -42,7 +42,7 @@ kpm:
 srcCommit: ""
 srcSha256: ""
 
-# Recursos padrão de cada pod (limite a partir do memory.current medido; docs/21 §7)
+# Recursos padrão de cada pod (limite a partir do memory.current medido; docs/17 §7)
 resources:
   requests:
     cpu: 20m

@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-rApp de governança (nível 4 da governança hierárquica; doc 11).
+rApp de governança (nível 4 da governança hierárquica; doc 10).
 
 Lê o relatório da RDL (``GET /governance``: recusas por motivo e por xApp, conflitos implícitos,
 rebaixamentos de ações críticas, registro de xApps) e decide, por regras fixas:

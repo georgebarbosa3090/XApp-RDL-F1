@@ -1,5 +1,5 @@
 """
-AD e QP originais do O-RAN SC na malha fechada (docs/16 §10.18): mapeamento do KPM do ns-3 para as colunas da Viavi
+AD e QP originais do O-RAN SC na malha fechada (docs/12 §10.18): mapeamento do KPM do ns-3 para as colunas da Viavi
 e adaptador do QP para o TS. O treino e o servidor rodam no venv do Python 3.11 e não entram aqui.
 """
 import sys
@@ -49,7 +49,7 @@ def test_disconnected_or_unmeasured_ues_are_skipped():
 
 
 def test_qp_prediction_is_reordered_for_the_ts():
-    """docs/16 §10.18: o QP responde [UL, DL]; o TS lê o primeiro valor como descida."""
+    """docs/12 §10.18: o QP responde [UL, DL]; o TS lê o primeiro valor como descida."""
     from scripts.closed_loop.ts_driver import TsOriginalDriver
     d = TsOriginalDriver.__new__(TsOriginalDriver)
     d._ad_qp_call = lambda msg: {"pred": {"5": {"c2": [0, 120000.7], "c1": [3, 98000]}}}
@@ -65,7 +65,7 @@ def test_ts_driver_accepts_original_modes(tmp_path):
 
 
 def test_qp_ue_predicts_per_cell_in_ts_order_and_caps_at_offered():
-    """docs/20 §6: QP por UE (melhoria sugerida pelo autor) — servidora primeiro, [DL, UL] em kb/s, limite na oferta."""
+    """docs/16 §6: QP por UE (melhoria sugerida pelo autor) — servidora primeiro, [DL, UL] em kb/s, limite na oferta."""
     from scripts.closed_loop.qp_ue import FEATURES, QpUe, features
 
     class Linear:
@@ -92,7 +92,7 @@ def test_ts_driver_accepts_qp_ue_mode(tmp_path):
 
 
 def test_real_label_from_controlled_degradation_and_fault_injector_and_uplink_bytes():
-    """docs/16 §10.24: rótulo real (gt_degraded do ns-3 ou célula desligada pelo fault_injector) e bytes de subida."""
+    """docs/12 §10.24: rótulo real (gt_degraded do ns-3 ou célula desligada pelo fault_injector) e bytes de subida."""
     rows = dados.Rows(HELLO)
     kpm = _kpm(1.0, thp0=4.0)
     kpm["ues"][0]["gt_degraded"] = True          # vazão normal, mas degradação controlada em curso
@@ -123,7 +123,7 @@ def test_warmup_args_uplink_everywhere_and_degradations_except_ntn():
 
 
 def test_cells_are_qualified_by_scenario_and_ts_gets_plain_ids():
-    """docs/16 §10.24: c1 do S13 e c1 do S4 não compartilham o modelo do QP; o TS recebe o id numérico."""
+    """docs/12 §10.24: c1 do S13 e c1 do S4 não compartilham o modelo do QP; o TS recebe o id numérico."""
     rows = dados.Rows(dict(HELLO, scenario="S13"))
     u, c = rows.window(_kpm(1.0, thp0=4.0))
     assert u[0]["nrCellIdentity"] == "c1/S13" and u[0]["nbCellIdentity_0"] == "c2/S13"
@@ -135,7 +135,7 @@ def test_cells_are_qualified_by_scenario_and_ts_gets_plain_ids():
 
 
 def test_qp_ue_v2_sinr_estimate_and_features():
-    """docs/20 §7: SINR estimado por célula a partir dos RSRP, com o ruído calibrado pelo SINR medido na servidora."""
+    """docs/16 §7: SINR estimado por célula a partir dos RSRP, com o ruído calibrado pelo SINR medido na servidora."""
     from scripts.closed_loop.qp_ue import FEATURES, features, sinr_estimates
     ue = {"ue": 0, "cell_id": 1, "connected": True, "sinr_db": 10.0, "rsrp_dbm": {"1": -80.0, "2": -90.0},
           "rsrq_db": {"1": -10.0, "2": -12.0}}
@@ -167,7 +167,7 @@ def test_qp_ue_v2_bundle_predicts_with_loss_and_cap():
 
 
 def test_ad_derivado_temporal_features_and_message_format():
-    """docs/20 §7: variação contra a média do próprio UE e mensagem no formato 30003 do AD original."""
+    """docs/16 §7: variação contra a média do próprio UE e mensagem no formato 30003 do AD original."""
     from scripts.closed_loop.ad_derivado import FEATURES, AdDerivado, Temporal, degradation
     tmp = Temporal()
     base = {"ue-id": "3", "targetTput": 4.0 / 1024, "DRB.UEThpDl": 4.0 / 1024, "RF.serving.RSRP": -80.0,

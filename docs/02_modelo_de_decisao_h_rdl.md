@@ -41,7 +41,7 @@ flowchart TB
 | Modo (`RDL_MODE`) | Comportamento |
 | :-- | :-- |
 | `OFFLINE_SIMULATION` (padrão; apelido `SIMULATION`) | RMR simulado que nunca reporta envio com sucesso; memória local em vez de SDL; capacidades estáticas registradas para o nó de `RDL_E2_NODE` (padrão `gnb_01`); subscrição só se `SUBMGR_URL` estiver definido. Usado em testes e nos experimentos de simulação. |
-| `GOVERNANCE` (padrão do chart Helm) | RMR real: exige `ricxappframe`, e a partida falha sem ele. Fora do modo estrito: aceita xApps não registradas cuja origem não contradiga o registro (doc 11 §1); SDL conforme `USE_FAKE_SDL`; capacidades estáticas do nó de `RDL_E2_NODE`. Até 2026-11-13, este valor não era reconhecido e caía no RMR simulado, de modo que a RDL implantada pelo chart não recebia nem enviava mensagens (auditoria de 2026-11-13, R1). |
+| `GOVERNANCE` (padrão do chart Helm) | RMR real: exige `ricxappframe`, e a partida falha sem ele. Fora do modo estrito: aceita xApps não registradas cuja origem não contradiga o registro (doc 10 §1); SDL conforme `USE_FAKE_SDL`; capacidades estáticas do nó de `RDL_E2_NODE`. Até 2026-11-13, este valor não era reconhecido e caía no RMR simulado, de modo que a RDL implantada pelo chart não recebia nem enviava mensagens (auditoria de 2026-11-13, R1). |
 | `O_RAN_INTEROP` | Exige `ricxappframe`/RMR, SDL e `RAN_BACKEND` explícito; rejeita propostas externas (o transporte não autentica a xApp emissora); **bloqueia despacho e fica fora de `READY`** enquanto `protocol_interoperability_verified` for falso no backend, isto é, enquanto o codec E2 não for validado contra o ASN.1 oficial e uma implementação independente. |
 
 Estados de saúde (`src/observability/health_server.py`): `STARTING`, `SUBSCRIBING`, `READY`, `DEGRADED`, `ERROR`, `STOPPED`. O endpoint `/ready` só responde 200 em `READY`.
@@ -62,7 +62,7 @@ O campo `xapp_id` é declarado pelo cliente e **não é credencial**; por isso o
 
 ### 3.1 Classes de urgência e janela adaptativa
 
-Desde 2026-11-10 (`src/core/decision_window.py`; motivação e alternativas fora da RDL no [doc 09 §2](09_frameworks_e_acoes_criticas.md)):
+Desde 2026-11-10 (`src/core/decision_window.py`; motivação e alternativas fora da RDL no [doc 08 §2](08_frameworks_e_acoes_criticas.md)):
 
 | Classe | Critério | Tratamento |
 | :-- | :-- | :-- |
@@ -74,7 +74,7 @@ A janela adaptativa está **ligada por padrão desde 2026-11-11** (`RDL_ADAPTIVE
 
 ### 3.2 Propostas não atendidas: registro, aviso, adiamento e validade
 
-Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 09 §2.4). Toda proposta que não vira RIC Control é registrada com o motivo:
+Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 08 §2.4). Toda proposta que não vira RIC Control é registrada com o motivo:
 
 | Motivo | Quando |
 | :-- | :-- |
@@ -84,7 +84,7 @@ Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 09 §2.4). Toda proposta 
 | `STALE` | esperou mais que a validade antes de ser decidida (`RDL_PROPOSAL_MAX_AGE_MS`, 1000 ms) |
 | `OVERFLOW` | fila cheia na chegada |
 | `DISPATCH_FAILED` | admitida, mas o RIC Control não foi enviado |
-| `UNAUTHORIZED` | xApp fora do registro no modo estrito, origem RMR que não confere ou xApp em quarentena ([doc 11](11_governanca_hierarquica_xapps.md)) |
+| `UNAUTHORIZED` | xApp fora do registro no modo estrito, origem RMR que não confere ou xApp em quarentena ([doc 10](10_governanca_hierarquica_xapps.md)) |
 
 - **Consulta:** `GET /rejections?xapp_id=&node_id=&reason=&since=&limit=` (porta 8080) devolve as entradas mais recentes e o resumo por motivo e por xApp; `GET /decisions?node=&since=` é o atalho por nó. O registro guarda `RDL_REJECTION_LOG_SIZE` (5000) entradas; cada uma também vai para a memória da RDL (`save_rejection`: SDL na implantação, `MemoryModule` em teste).
 - **Aviso à xApp:** RMR `RDL_ACTION_RESULT` (mtype 30001), JSON com `status = REJECTED`, motivo, `retry_after_ms`, `deferred` e a xApp vencedora. Cada xApp filtra pelo próprio `xapp_id`; a rota do 30001 tem de chegar a todas as xApps que propõem. Desligável com `RDL_NOTIFY_XAPPS=false`.
@@ -255,16 +255,16 @@ Um E2 Node conforme rejeitaria os controles. O NORI oficial usa E2AP/E2SM **v3.0
 
 | Interface | Porta | Conteúdo |
 | :-- | :-: | :-- |
-| HTTP (`/health`, `/ready`, `/status`, `/ric/v1/subscriptions/response`, `/kg`, `/rejections`, `/decisions`, `/governance`) | 8080 | saúde, callback do SubMgr, grafo de conhecimento, propostas não atendidas e relatório de governança para o SMO ([doc 11](11_governanca_hierarquica_xapps.md)) |
+| HTTP (`/health`, `/ready`, `/status`, `/ric/v1/subscriptions/response`, `/kg`, `/rejections`, `/decisions`, `/governance`) | 8080 | saúde, callback do SubMgr, grafo de conhecimento, propostas não atendidas e relatório de governança para o SMO ([doc 10](10_governanca_hierarquica_xapps.md)) |
 | Prometheus | 8081 | contadores de KPM, conflitos, resoluções, controles, ACKs, falhas, timeouts, recusas por motivo, adiamentos e caminho crítico |
 
 O `CausalTracker` (`src/observability/causal_tracker.py`) registra propostas, conflitos, decisões e respostas de controle por correlação.
 
 ### 7.1 Políticas A1
 
-O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e, desde 2026-11-10, está ligado à decisão: a cada criação, atualização ou remoção, a `RDLxApp` aplica a **política efetiva** sobre a configuração de base. A política efetiva é a união das políticas ativas: em cada campo vence o dono de maior precedência do mapa `RDL_A1_FIELD_OWNERS`, e, entre iguais ou em campo sem dono, a escrita mais recente. Escritas concorrentes com valores diferentes são reportadas como conflito entre rApps ([doc 11 §5.1](11_governanca_hierarquica_xapps.md)). Remover todas as políticas restaura a base. O servidor HTTP só sobe com `A1_RECEIVER_PORT` e só aceita *loopback* (não tem autenticação); serve para testes locais.
+O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e, desde 2026-11-10, está ligado à decisão: a cada criação, atualização ou remoção, a `RDLxApp` aplica a **política efetiva** sobre a configuração de base. A política efetiva é a união das políticas ativas: em cada campo vence o dono de maior precedência do mapa `RDL_A1_FIELD_OWNERS`, e, entre iguais ou em campo sem dono, a escrita mais recente. Escritas concorrentes com valores diferentes são reportadas como conflito entre rApps ([doc 10 §5.1](10_governanca_hierarquica_xapps.md)). Remover todas as políticas restaura a base. O servidor HTTP só sobe com `A1_RECEIVER_PORT` e só aceita *loopback* (não tem autenticação); serve para testes locais.
 
-**Caminho O-RAN** (`src/interfaces/a1_rmr.py`, doc 10): o A1-PMS do Non-RT RIC cria a instância no A1 Mediator, que a entrega à xApp por RMR `A1_POLICY_REQUEST` (20010); a xApp aplica e responde `A1_POLICY_RESPONSE` (20011). Na partida, pede as instâncias existentes com `A1_POLICY_QUERY` (20012). Os tipos são registrados no mediador por `scripts/a1/register_policy_types.py`.
+**Caminho O-RAN** (`src/interfaces/a1_rmr.py`, doc 09): o A1-PMS do Non-RT RIC cria a instância no A1 Mediator, que a entrega à xApp por RMR `A1_POLICY_REQUEST` (20010); a xApp aplica e responde `A1_POLICY_RESPONSE` (20011). Na partida, pede as instâncias existentes com `A1_POLICY_QUERY` (20012). Os tipos são registrados no mediador por `scripts/a1/register_policy_types.py`.
 
 | Tipo | Campo | Efeito |
 | :-- | :-- | :-- |
@@ -274,7 +274,7 @@ O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e,
 | | `cooling_lockout_ms` (100–5000) | intervalo mínimo de controle por alvo |
 | | `critical_targets` (lista `xapp:PARAM` ou `*:PARAM`, até 32) | marca alvos como `CRITICAL` (substitui `RDL_CRITICAL_TARGETS` enquanto a política vale) |
 | | `critical_control_interval_ms` (20–1000) | intervalo mínimo da classe `CRITICAL` |
-| | `xapp_modes` (lista `xapp:MANAGED\|ON_DEMAND\|QUARANTINED`) | modo de supervisão por xApp ([doc 11 §3](11_governanca_hierarquica_xapps.md)) |
+| | `xapp_modes` (lista `xapp:MANAGED\|ON_DEMAND\|QUARANTINED`) | modo de supervisão por xApp ([doc 10 §3](10_governanca_hierarquica_xapps.md)) |
 | | `xapp_priority_caps` (lista `xapp:N`) | teto de prioridade por xApp |
 | 20001 `GreenRAN_Intent_Policy` | `energy_weight` (0–0,6) | peso de energia no TVS e no EEVS |
 | | `sla_weight` (0,1–0,8) | peso de SLA no TVS e de QoS no EEVS |

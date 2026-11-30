@@ -108,7 +108,7 @@ def test_reference_runtime_loop_uses_kpm_core():
 
 
 def test_load_balancer_moves_part_of_the_ues_with_best_neighbor_signal():
-    """docs/16 §10.11 e §10.13: com RSRP por UE, o Load Balancer transfere só parte dos UEs (os de menor diferença
+    """docs/12 §10.11 e §10.13: com RSRP por UE, o Load Balancer transfere só parte dos UEs (os de menor diferença
     de RSRP, com a vizinha no máximo 3 dB pior), um pedido por UE, e não a célula inteira."""
     lb = LoadBalancer(transport=_T(), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]})
     s0 = CellSample("gnb_0", 0, load_pct=100)
@@ -126,7 +126,7 @@ def test_load_balancer_moves_part_of_the_ues_with_best_neighbor_signal():
 
 
 def test_load_balancer_does_not_move_ue_to_a_much_weaker_neighbor():
-    """docs/16 §10.12 e §10.13: no S5 (semente 16907), o UE 2 ouvia a vizinha 6,5 dB pior e o UE 14, 3,3 dB pior;
+    """docs/12 §10.12 e §10.13: no S5 (semente 16907), o UE 2 ouvia a vizinha 6,5 dB pior e o UE 14, 3,3 dB pior;
     transferidos, perdiam a conexão lá. Com a vizinha mais de 3 dB pior, o Load Balancer não transfere."""
     lb = LoadBalancer(transport=_T(), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]})
     s0 = CellSample("gnb_0", 0, load_pct=100)
@@ -234,7 +234,7 @@ def test_load_balancer_prb_branch_is_off_by_default():
 
 
 def test_beamformer_uses_the_power_measured_in_the_kpm():
-    """docs/16 §10.16: nos cenários do ns-3 a gNB transmite com 4 dBm (padrão do 5G-LENA). Com SINR baixo, o
+    """docs/12 §10.16: nos cenários do ns-3 a gNB transmite com 4 dBm (padrão do 5G-LENA). Com SINR baixo, o
     Beamformer sobe a partir da potência medida, até a nominal mais 6 dB; com nominal e máximo iguais (antes), nunca
     propunha."""
     bf = Beamformer(transport=_T())
@@ -253,7 +253,7 @@ def test_beamformer_uses_the_power_measured_in_the_kpm():
 
 
 def test_energysaver_never_raises_power_when_it_reduces():
-    """docs/16 §10.16: com a gNB a 4 dBm, a "redução" fixa para 30 dBm era um aumento de 26 dB. Com a potência no
+    """docs/12 §10.16: com a gNB a 4 dBm, a "redução" fixa para 30 dBm era um aumento de 26 dB. Com a potência no
     KPM, o alvo fica ao menos 3 dB abaixo dela; uma recusa desfaz a marcação e a xApp volta a propor."""
     from src.greenran.energysaver_greenran import EnergySaver
     es = EnergySaver(transport=_T(), neighbors={}, hour_of=lambda t: 12)
@@ -268,7 +268,7 @@ def test_energysaver_never_raises_power_when_it_reduces():
 
 
 def test_ranslicer_treats_zero_throughput_with_prb_in_use_as_missing_measure():
-    """NORI S8 (docs/16 §10.6): o KPM traz vazão por UE sempre 0, e a RANSlicer se via sempre em risco e pedia o
+    """NORI S8 (docs/12 §10.6): o KPM traz vazão por UE sempre 0, e a RANSlicer se via sempre em risco e pedia o
     máximo. Vazão 0 com PRB em uso é medida ausente: a célula não é decidida."""
     from src.greenran.ranslicer_greenran import RanSlicer
     rs = RanSlicer(transport=_T())
@@ -286,7 +286,7 @@ def _cell(cell, t, tx, sinrs, load=50.0, sst=None, thps=None):
 
 
 def test_cco_raises_power_on_coverage_hole_and_returns_toward_nominal():
-    """docs/16 §10.17: CCO (TS 28.313) contra a EnergySaver em TX_POWER, como no par CCO × ES de Wadud et al."""
+    """docs/12 §10.17: CCO (TS 28.313) contra a EnergySaver em TX_POWER, como no par CCO × ES de Wadud et al."""
     x = CoverageCapacityOptimizer(transport=_T())
     x.observe(_cell("gnb_0", 0, 4.0, [-3.0, -2.0, 5.0, 8.0]))          # 50 % dos UEs na borda
     assert [p["value"] for p in x.decide(1.0)] == [7.0]
@@ -327,7 +327,7 @@ def _mro_window(x, t, serving, offsets=(3.0, 3.0)):
 
 
 def test_mro_raises_offset_after_ping_pongs_and_lowers_after_late_handovers():
-    """docs/16 §10.17: ping-pong e handover prematuro pedem margem maior na célula de origem; tardio, menor."""
+    """docs/12 §10.17: ping-pong e handover prematuro pedem margem maior na célula de origem; tardio, menor."""
     x = MobilityRobustnessOptimizer(transport=_T())
     seq = [(0.2, {"1": "gnb_0", "2": "gnb_0"}), (1.0, {"1": "gnb_1", "2": "gnb_1"}),
            (2.0, {"1": "gnb_0", "2": "gnb_0"})]                  # dois ping-pongs que saem da gNB0

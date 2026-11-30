@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Autor: George Barbosa
 # Compila o Traffic Steering original (o-ran-sc/ric-app-ts, sem alteração) e as dependências do O-RAN SC
-# (RMR e xapp-frame-cpp) num prefixo local, sem sudo (docs/16, etapa E3). Confere o sha256 do ts_xapp.cpp
+# (RMR e xapp-frame-cpp) num prefixo local, sem sudo (docs/12, etapa E3). Confere o sha256 do ts_xapp.cpp
 # contra third_party/xapps/ric-app-ts/SOURCE.md. Uso (Ubuntu do WSL): bash xapps-originais/ts/build.sh
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"

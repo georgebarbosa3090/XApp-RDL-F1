@@ -5,6 +5,6 @@ amostras KPM por célula (``observe``), lê a própria política A1 e propõe à
 
 - ``derivadas``: as reimplementações em Python inspiradas em xApps publicadas (Energy Saving, Traffic
   Steering) e a Rogue (teste de segurança).
-- ``proprias``: as xApps próprias (decisão D2 do docs/16): load balancer, beamformer, ISAC, eMBB e a URLLC
+- ``proprias``: as xApps próprias (decisão D2 do docs/12): load balancer, beamformer, ISAC, eMBB e a URLLC
   Slice Guard, que faz o papel do xSlice (até 2026-11-21, a derivada ``XSliceDerivada``).
 """

@@ -1,4 +1,4 @@
-"""Alarme de ACK desviado da certificação (docs/21 §6.1, scripts/certification/e2_pcap_dissect.py)."""
+"""Alarme de ACK desviado da certificação (docs/17 §6.1, scripts/certification/e2_pcap_dissect.py)."""
 
 import importlib.util
 import sys

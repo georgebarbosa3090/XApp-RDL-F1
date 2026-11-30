@@ -1,4 +1,4 @@
-"""Malha fechada na bancada NORI com xApps reais (docs/16 §10.2): janela de propostas e decisão por baseline."""
+"""Malha fechada na bancada NORI com xApps reais (docs/12 §10.2): janela de propostas e decisão por baseline."""
 import json
 
 import pytest

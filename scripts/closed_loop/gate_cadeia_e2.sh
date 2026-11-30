@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Autor: George Barbosa
-# Gate do ciclo NORI S8 na malha fechada (docs/16 §10.1): roda cenário:baseline com a cadeia E2 ligada e
+# Gate do ciclo NORI S8 na malha fechada (docs/12 §10.1): roda cenário:baseline com a cadeia E2 ligada e
 # verifica cada execução. Uso (Ubuntu do WSL): bash scripts/closed_loop/gate_cadeia_e2.sh 16903 G2:B3 S15:B0
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"

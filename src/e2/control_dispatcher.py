@@ -34,13 +34,13 @@ class ControlDispatcher:
         self.rmr = rmr_client
         self.sdl = sdl_repo
         self.backend = backend
-        # A xApp no RIC passa o próprio alocador, ligado às suas subscrições (docs/21 §6.1)
+        # A xApp no RIC passa o próprio alocador, ligado às suas subscrições (docs/17 §6.1)
         self.allocator = allocator if allocator is not None else get_ric_request_id_allocator()
         self.encoder = E2SMRCEncoder()
         self.default_timeout_s = default_timeout_s
         self.pending_requests: Dict[str, Dict[str, Any]] = {}
         # RICrequestID -> Controls pendentes, na ordem de envio. Com o ricInstanceID da subscrição própria
-        # (docs/21 §6.1) o RICrequestID se repete; o nó responde na ordem e cada ACK/Failure fecha o mais antigo.
+        # (docs/17 §6.1) o RICrequestID se repete; o nó responde na ordem e cada ACK/Failure fecha o mais antigo.
         self.req_key_to_id: Dict[Tuple[str, int, int, int], List[str]] = {}
         self.rollback_history: List[Dict[str, Any]] = []
         self._lock = threading.RLock()
@@ -157,7 +157,7 @@ class ControlDispatcher:
         )
         if req_id_obj is None:
             logger.error(
-                "Control bloqueado: o nó não tem subscrição própria desta xApp (docs/21 §6.1)",
+                "Control bloqueado: o nó não tem subscrição própria desta xApp (docs/17 §6.1)",
                 node_id=target_node,
             )
             return None
@@ -465,7 +465,7 @@ class ControlDispatcher:
         )
 
         # O rollback é uma nova transação E2AP, sem pedido de ACK, e usa o mesmo caminho de codificação do
-        # controle. No RIC, o RICrequestID é o da subscrição própria do nó (docs/21 §6.1).
+        # controle. No RIC, o RICrequestID é o da subscrição própria do nó (docs/17 §6.1).
         ran_fn_id = info["ran_function_id"]
         rollback_id = self.allocator.allocate(node_id=target_node, ran_function_id=ran_fn_id)
         if rollback_id is None:
