@@ -1,0 +1,44 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_rtmgrpatch_seed9305",
+  "generated_at_utc": "2026-11-27T16:59:15Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v6-ratio-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.2
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "a1c54f5ddc99bb70314f96d880eee7bf18d87b55a7cf50f1ae56c01c0c8a129d",
+  "source_dissection_sha256": "369b89e21d833c3e6634e964ae30b4da501f7e89e78b047f702862811c07a305",
+  "control_frame": 309,
+  "control_wall_epoch": 1795797893.323487,
+  "control_sim_time_s": 6.1479471866019795,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 90,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 10,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "control_apply_time_s": 56.635234117507935,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 281.289,
+  "controls_in_pcap": 27,
+  "controls_applied_within_simulation": 0,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "NOT_TESTABLE",
+  "reason": "Control aplicado depois do fim da simulação (t = 56.6 s, fim em 39.5 s): a simulação em tempo real atrasou 281 s"
+}
