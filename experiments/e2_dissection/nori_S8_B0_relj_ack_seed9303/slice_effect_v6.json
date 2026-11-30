@@ -1,0 +1,82 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B0_relj_ack_seed9303",
+  "generated_at_utc": "2026-11-27T16:59:49Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v6-ratio-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.1
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "ab03df4bb745b9268998c2d7b5ef805e4acb0c25079607324305bec31ec9b903",
+  "source_dissection_sha256": "5c06749e68d389b8634883db3fe3cf6a7d1cc4a3f2dc230cf0f31cd1b28d60da",
+  "control_frame": 31,
+  "control_wall_epoch": 1795783818.044969,
+  "control_sim_time_s": 2.860351312532629,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 80,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 20,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "control_apply_time_s": 34.96407699584961,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 185.872,
+  "controls_in_pcap": 1,
+  "controls_applied_within_simulation": 1,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "CONSISTENT",
+  "window_before": [
+    30.96407699584961,
+    34.96407699584961
+  ],
+  "window_after": [
+    36.96407699584961,
+    40.96407699584961
+  ],
+  "slices": {
+    "1": {
+      "cap_max_prb_pct": 80.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "no_decrease",
+        "threshold_free_pct": 70.0
+      },
+      "expectation": "no_decrease",
+      "met": true
+    },
+    "2": {
+      "cap_max_prb_pct": 20.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 76.444,
+      "relative_change": -0.4954,
+      "curve_prediction": {
+        "kind": "ratio",
+        "ratio": 0.5046,
+        "from_levels": [
+          20.0
+        ]
+      },
+      "expectation": "decrease_to_prediction",
+      "predicted_after_mbps": 76.446,
+      "prediction_error": 0.0,
+      "met": true
+    }
+  }
+}
