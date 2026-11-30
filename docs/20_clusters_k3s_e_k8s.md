@@ -237,33 +237,42 @@ Roteiro: `kubectl get pods -A` → `kubectl -n <ns> describe pod <pod>` (seção
 | `crictl` reclama de `/run/k3s/containerd/containerd.sock` | link do k3s no PATH | `which crictl` deve ser `/usr/bin/crictl` no modo k8s (`cluster_mode.sh k8s` renomeia o link) |
 | A1-PMS em `CrashLoopBackOff` com `NullPointerException ... CgroupV2Subsystem.getInstance` | bug do JDK 17 da imagem 2.8.0 com cgroup v2 + driver systemd (kubeadm) | já tratado no chart (`-XX:-UseContainerSupport` em `javaOptions`, achado 79 de [07](07_certificacao_e_achados.md)); se alterar `javaOptions`, mantenha a opção |
 | CronJob `kg-neo4j-export` com conexão recusada, ou rota RMR da governança sem destino | Service da RDL com nome diferente do esperado | `kubectl -n ricxapp get svc \| grep rdl` deve listar `service-ricxapp-iqos-xapp-rdl-http` e `-rmr` (achado 78); reinstale o chart `iqos-xapp-rdl` atual |
-| pod `nori-ns3` parado em `add-apt-repository` | PPA do gcc-11 inacessível | `--set image=ubuntu:22.04 --set toolchain.gcc11Source=distro --set aptMirror=http://br.archive.ubuntu.com/ubuntu/` (achado 80) |
+| pod `nori-ns3` parado em `add-apt-repository` | PPA do gcc-11 inacessível | `--set image=ubuntu:22.04 --set toolchain.gcc11Source=distro --set aptMirror=http://br.archive.ubuntu.com/ubuntu/` (achado 80); no orquestrador, `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro APT_MIRROR=...` |
+| fase `governanca` falha com `NetworkPolicy "e2term-rmr-data-rdl-only" ... exists and cannot be imported into the current release` | sobra de uma implantação anterior com a release `ric-governance` em outro namespace (o fluxo atual instala no `ricplt`, com `values-rdl-pods.yaml`) | `helm list -A \| grep ric-governance`; `helm -n <namespace antigo> uninstall ric-governance` e repetir `bash scripts/implantar_servidor.sh governanca` |
+| releases antigas ocupando memória depois de migrar para a bancada de pods | xApps de referência e RDL autônoma (`ricxapp-qos-xslice`, `ricxapp-energy-saving`, `ricxapp-traffic-steering`, `ricxapp-iqos-xapp-rdl`) não fazem parte do `implantar_servidor.sh tudo` | `helm -n ricxapp uninstall <release>`; a RDL roda na kpm-probe (fase `rdl`) e as proponentes em `xapps-proponentes` |
 | logs do NORI: acompanhar a compilação | — | `kubectl -n ricsim logs -f deploy/nori-ns3`; pronto quando `/workspace/READY` existe: `kubectl -n ricsim exec deploy/nori-ns3 -- ls /workspace/READY` |
 
 ## 8. Estado desta instalação (2026-11-30)
 
-Windows 11 + WSL2 Ubuntu 24.04 (kernel 6.18, 10 GB e 4 CPUs no WSL), modalidade **k8s** ativa; o k3s v1.36.4 continua instalado e desabilitado (`cluster_mode.sh k3s` o religa).
+Windows 11 + WSL2 Ubuntu 24.04 (kernel 6.18, 10 GB e 4 CPUs no WSL), modalidade **k8s** ativa, branch `malha-fechada` da Fase 1 com a modalidade k8s por cima. O k3s v1.36.4 continua instalado e desabilitado (`cluster_mode.sh k3s` o religa). Implantação pelo `implantar_servidor.sh` (fases `rtmgr` a `ordem`), com `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro APT_MIRROR=http://br.archive.ubuntu.com/ubuntu/`.
 
 | Componente | Namespace | Estado | Verificação |
 | :-- | :-- | :-- | :-- |
 | Kubernetes v1.36.7 (kubeadm), Flannel, kube-router, local-path, metrics-server | `kube-system`, `kube-flannel`, `local-path-storage` | pronto | nó `Ready` em 10.250.0.10; StorageClass `local-path` padrão |
-| Near-RT RIC **Release J** (DBaaS 0.6.4, AppMgr 0.5.8, RtMgr 0.9.6, E2Mgr 6.0.6, E2Term 6.0.6, SubMgr 0.10.2, A1 Mediator 3.2.2) | `ricplt` | 7/7 pods prontos | RtMgr distribui rotas sem falhas; E2Term registrado no E2Mgr (`/v1/e2t/list`); SCTP em NodePort 32222 |
-| xApps de referência (xSlice, Energy Saving, Traffic Steering) e xApp RDL (imagem `iqos-xapp-rdl:1.1.0` reconstruída do commit atual) | `ricxapp` | prontas | RDL `/health` UP, `/governance` respondendo |
-| Governança (`ric-governance`) | `ricplt`, `ricxapp` | 2 NetworkPolicies, aplicadas pelo kube-router | — |
-| xApp `kpm-probe` (`rc.decision=catalog`) | `ricxapp` | pronta | registro no AppMgr (HTTP 201) e tabela de rotas RMR recebida |
-| Non-RT RIC: A1-PMS 2.8.0 + adaptador OSC | `nonrtric` | pronto | `ric1` `AVAILABLE` com os tipos 20000, 20001, 20002, 21000 e 21001 |
-| rApp GreenRAN ResourceOptimizer | — (port-forward) | executado uma vez | políticas `greenran-rdl` (20001), `greenran-ranslicer` (21000) e `greenran-energysaver` (21001) criadas no A1-PMS |
-| Grafo de conhecimento: Neo4j 5.26 + CronJob | `nonrtric` | pronto | exportação da RDL: 14 nós, 20 arestas, `status: OK` |
-| Bancada NORI (ns-3.42 + 5G-LENA + NORI, base `ubuntu:22.04`, gcc-11 da distribuição) | `ricsim` | ver §8.1 | — |
-| Fase 1: testes | — | **429 passando** | `uv run pytest -q` |
-| Fase 2 (CA-RDL/MAPPO, torch 2.15 CPU) | — | ambiente instalado; **53 passando, 2 falhando** | ver §8.2 |
+| RtMgr corrigido (patch `0001-rotas-ack-so-para-quem-declara`) | — | compilado | sha256 `4e1527ff602f…`, idêntico ao da estação anterior (build reprodutível) |
+| Near-RT RIC **Release J** (DBaaS 0.6.4, AppMgr 0.5.8, RtMgr 0.9.6 + patch, E2Mgr 6.0.6, E2Term 6.0.6, SubMgr 0.10.2, A1 Mediator 3.2.2) | `ricplt` | 7/7 prontos | `bancada_ordem.sh verificar`: E2Term depois do RtMgr, rota do E2 Setup (12001 → E2Mgr) presente, 13 xApps registradas = 13 com pod |
+| Non-RT RIC: A1-PMS 2.8.1 (`A1MediatorAdapterI`) e rApps (GreenRAN ResourceOptimizer, governança) | `nonrtric` | prontos | — |
+| RDL-N1 + RDL-N2 na kpm-probe (`RDL_LEVEL=N12`, `rc.decision: xapps`) e 11 xApps proponentes | `ricxapp` | prontas | — |
+| TS original (`ric-app-ts` beb44e0) e pod AD/QP | `ricxapp` | prontos | pacote compilado aqui (RMR 4.9.4 `f447e29`, xapp-frame-cpp `j-release` `86cba26`; 84 bibliotecas, `MANIFEST.sha256` conferido) |
+| Governança (`ric-governance`, `values-rdl-pods.yaml`) | `ricplt` | aplicada pelo kube-router | RDL → E2Term permitida; proponente → E2Term **bloqueada**; proponente → RDL e rApp → RDL permitidas |
+| Grafo de conhecimento: Neo4j 5.26 + CronJob | `nonrtric` | pronto | exportação da RDL da kpm-probe: 15 nós, 22 arestas, `status: OK` |
+| Bancada NORI (ns-3.42 + 5G-LENA + NORI, patches 0001–0004, `ubuntu:22.04`, g++ 11.4) | `ricsim` | pronta | compilação inicial em 35 min (`build.jobs: 2`), recompilação incremental com os patches 0002–0004 |
+| Fase 1: testes | — | **604 passando**, 4 pulados | `pytest -q` |
+| Fase 2 (RDL-N2/MAPPO, torch 2.15 CPU) | — | **55 passando** | com a Fase 1 da `malha-fechada` em modo editável (§4) |
 
-Correções feitas durante a instalação: achados 77–80 de [07](07_certificacao_e_achados.md) (nomes dos Services da RDL, JVM do A1-PMS, gcc-11 do NORI).
+Correções feitas durante a instalação: achados 77–81 de [07](07_certificacao_e_achados.md).
 
-### 8.1 NORI
+### 8.1 Cadeia E2 com a Release J
 
-Preenchido ao fim da compilação.
+`RC_MODE=xapps bash scripts/run_nori_scenario.sh S8 9401`, execução `nori_S8_B3_seed9401` (evidência local, não versionada):
 
-### 8.2 Fase 2: duas falhas de teste
+| Elo | Resultado |
+| :-- | :-- |
+| E2 Setup, Subscription, KPM_t0, RIC Control, ACK, KPM_t1 | presentes no PCAP (quadros #002, #040, #118, #121, #122, #143) |
+| Decisão | Control decidido pela RDL-N1 a partir do KPM_t0 (`decision_source: H_RDL`); cotas SST 1 = 80 %, SST 2 = 20 % |
+| ACK com várias xApps no RIC | recebido pela kpm-probe e correlacionado (1,7 ms), com 13 xApps registradas e o RtMgr corrigido |
+| Indications | 76 recebidas pela xApp, todas casadas por sha256 com o PCAP |
+| Certificador (tshark 4.2.2) | G0, **G1** e **G3** certificados; G4 não certificado (efeito `INCONSISTENT` em v5 e v6); G5/G6 bloqueados (exigem a campanha pareada) |
+| Efeito na RAN | as duas fatias subiram ~25 % depois do Control (o teto de 20 % do SST 2 previa queda); a simulação terminou 71 s atrás do tempo real nesta estação de 4 CPUs, e o R7 acusa o SO 22.04 contra o 20.04 do lock |
 
-`tests/test_hierarchy.py::test_attach_installs_router_with_phase1_policies_and_a1_20002` chama `RDLxApp(serve_http=False)`, e `tests/test_env_familias.py::test_policy_trained_without_qp_keeps_old_observation` cria `XAppAction(..., ue_id=...)`. Nenhuma das duas assinaturas existe na Fase 1 publicada, nem no commit fixado no `pyproject.toml` da Fase 2 (`9fefbff6`) nem no `main` (`51adada9`). Os testes da Fase 2 de 2026-11-26 dependem de mudanças da Fase 1 que não estão no GitHub. As outras 53 passam com as duas versões da Fase 1.
+A causa do `INCONSISTENT` não foi investigada: entram a base 22.04 do NORI, a calibração feita em outra estação e o atraso do tempo real com 4 CPUs (achados 73 e 75).

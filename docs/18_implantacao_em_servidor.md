@@ -232,9 +232,8 @@ Ainda não foi executada em cluster: a estação de 8 GB parou de responder ante
 
 ```bash
 bash scripts/bancada_ordem.sh verificar                 # nove passos da ordem de subida, código 0
-bash scripts/run_nori_scenario.sh S8 9401               # um cenário pela cadeia E2 real
-bash scripts/collect_nori_run.sh <run_id>
-python scripts/certification/certify_chain.py
+RC_MODE=xapps bash scripts/run_nori_scenario.sh S8 9401 # um cenário pela cadeia E2 real (bancada de pods: RC_MODE=xapps)
+python scripts/certification/certify_chain.py --run nori_S8_B3_seed9401
 bash scripts/observe/grafana.sh                         # Grafana em http://localhost:3000
 bash scripts/observe/influx_live.sh                     # alimenta o InfluxDB com a execução corrente
 kubectl -n nonrtric port-forward svc/kg-neo4j 7474:7474 # Neo4j Browser em http://localhost:7474
