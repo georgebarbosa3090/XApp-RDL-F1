@@ -1,0 +1,51 @@
+{
+  "run_id": "val_S5_N12_mro_seed16999",
+  "source": [
+    "NS3_FLOWMONITOR",
+    "HRDL_RUNTIME"
+  ],
+  "backend": "NS3_5GLENA",
+  "scenario": "scenario_rdl_temporal_pingpong",
+  "baseline": "N12",
+  "seed": 16999,
+  "command": "cd ~/ns3-oran-workspace/ns-3-oran && ./ns3 run 'scratch/scenario_rdl_temporal_pingpong --seed=16999  --simTime=30 --disableSrs=true --channel=UMa --udpIntervalMs=1 --ueBoxXmin=10 --ueBoxXmax=60 --ueSpeed=5 --handoverAlgo=mro --simTime=15'",
+  "rng_args": "--seed=16999",
+  "action_schedule_sha256": null,
+  "control_mode": "closed_loop",
+  "decision_window_s": 0.2,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-11-22T01:31:39Z",
+  "finished_at_utc": "2026-11-22T01:49:48Z",
+  "ns3_version": "3.48",
+  "ns3_commit": "d2add90b452d600cfb4859baed8e9ea633519447",
+  "fiveg_lena_version": "v5.1",
+  "nr_commit": "cedceadda17392c90587fb9400eb9b1f8c236713",
+  "nori_commit": null,
+  "repo_git_sha": "d300569",
+  "repo_git_sha_full": "d300569c084a87af8a994e21b1c31b30eea4e067",
+  "repo_dirty": true,
+  "repo_dirty_paths": [
+    "scripts/closed_loop/e2_chain.py",
+    "simulations/ns3/conflicts/closed_loop.json",
+    "simulations/ns3/rdl-nr-common.h",
+    "simulations/ns3/scenario_rdl_temporal_pingpong.cc",
+    "src/core/perception.py",
+    "src/core/refinement.py",
+    "src/e2/rc/control_parameter.py",
+    "src/e2/rc_encoder.py",
+    "src/greenran/common.py",
+    "src/xapps/proprias.py"
+  ],
+  "scenario_sha256": "07432b058aa00ac5ef5f339dcfc0d0ff74b575e8a2af4b746f51fcf23930b06d",
+  "support_files_sha256": {
+    "rdl-nr-common.h": "57119a769e4eb1d8ef1dbfda43843ba09a77517ecf8b5619d3668ff479c5f25c"
+  },
+  "environment": {
+    "os": "Ubuntu 24.04.1 LTS",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake": "cmake version 3.28.3"
+  },
+  "publication_eligible": true
+}

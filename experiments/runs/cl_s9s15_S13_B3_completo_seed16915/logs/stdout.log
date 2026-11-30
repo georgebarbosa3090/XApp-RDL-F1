@@ -1,0 +1,74 @@
+[RDL-SCN] 3 gNB(s), 50 UE(s), canal RMa, 43 dBm
+[RDL-CTL] malha fechada: socket /tmp/rdl_ctl_1422846.sock, janela 0.2 s
+[RDL-KPI] t=1.0s vazao=0.00 Mbps atraso=0.00 ms
+[RDL-KPI] t=2.0s vazao=30.72 Mbps atraso=6.54 ms
+[RDL-KPI] t=3.0s vazao=30.72 Mbps atraso=6.51 ms
+[RDL-KPI] t=4.0s vazao=30.31 Mbps atraso=6.89 ms
+[RDL-KPI] t=5.0s vazao=30.80 Mbps atraso=8.31 ms
+[RDL-ACT] t=5.200s gnb=0 cell=1 TX_POWER=30.000 xapp=energysaver_greenran id=energysaver_greenran-g0-TX_POWER-5.200-1 -> APPLIED (TxPower=30 dBm)
+[RDL-ACT] t=5.400s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-5.400-1 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=6.0s vazao=30.72 Mbps atraso=6.32 ms
+[RDL-KPI] t=7.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=8.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=9.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=10.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=11.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=12.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=13.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=14.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-KPI] t=15.0s vazao=30.72 Mbps atraso=6.40 ms
+[RDL-ACT] t=15.200s gnb=0 cell=1 CELL_STATE=0.000 xapp=fault_injector id=fault_injector-g0-CELL_STATE-15.000 -> APPLIED (sleep emulado: TxPower=-30 dBm)
+[RDL-ACT] t=15.400s gnb=0 cell=1 TX_POWER=43.000 xapp=energysaver_greenran id=energysaver_greenran-g0-TX_POWER-15.400-2 -> APPLIED (TxPower=43 dBm)
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-7 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-8 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-9 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-23 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-24 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-25 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-26 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-27 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-28 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-29 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-30 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-31 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-32 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-33 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-34 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-35 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-36 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-37 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-38 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-39 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-40 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-41 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-42 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-43 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-44 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-15.400-45 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-61 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-76 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-63 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-64 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-73 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-66 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-67 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-68 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-69 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-74 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-75 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=15.600s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-15.600-72 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=16.0s vazao=30.72 Mbps atraso=6.20 ms
+[RDL-ACT] t=16.400s gnb=0 cell=1 TX_POWER=30.000 xapp=energysaver_greenran id=energysaver_greenran-g0-TX_POWER-16.400-7 -> APPLIED (TxPower=30 dBm)
+[RDL-KPI] t=17.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=18.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=19.0s vazao=30.72 Mbps atraso=6.21 ms
+[RDL-KPI] t=20.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=21.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=22.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=23.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=24.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=25.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=26.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=27.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=28.0s vazao=30.72 Mbps atraso=6.39 ms
+[RDL-KPI] t=29.0s vazao=30.72 Mbps atraso=6.39 ms

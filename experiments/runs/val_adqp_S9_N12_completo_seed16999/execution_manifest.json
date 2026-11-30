@@ -1,0 +1,56 @@
+{
+  "run_id": "val_adqp_S9_N12_completo_seed16999",
+  "source": [
+    "NS3_FLOWMONITOR",
+    "HRDL_RUNTIME"
+  ],
+  "backend": "NS3_5GLENA",
+  "scenario": "scenario_rdl_multicell",
+  "baseline": "N12",
+  "seed": 16999,
+  "command": "cd ~/ns3-oran-workspace/ns-3-oran && ./ns3 run 'scratch/scenario_rdl_multicell --seed=16999  --simTime=30 --channel=NTN-Rural --centralFreq=2e9 --bandwidth=20e6 --txPowerDbm=77 --packetSize=200 --gnbs=-1.45,-48.49,600000;-1.10,-48.49,600000 --ueGroups=20,-1.45,-48.49,0,15000,100,0,0,1.5;20,-1.10,-48.49,0,15000,100,0,0,1.5 --ueGroupSst=1,1'",
+  "rng_args": "--seed=16999",
+  "action_schedule_sha256": null,
+  "control_mode": "closed_loop",
+  "decision_window_s": 0.2,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-11-22T21:02:07Z",
+  "finished_at_utc": "2026-11-22T21:05:43Z",
+  "ns3_version": "3.48",
+  "ns3_commit": "d2add90b452d600cfb4859baed8e9ea633519447",
+  "fiveg_lena_version": "v5.1",
+  "nr_commit": "cedceadda17392c90587fb9400eb9b1f8c236713",
+  "nori_commit": null,
+  "repo_git_sha": "23c728e",
+  "repo_git_sha_full": "23c728e35e44fbe96e94b405b15d21a7c28e6d92",
+  "repo_dirty": true,
+  "repo_dirty_paths": [
+    "configs/xapp_registry.example.json",
+    "reference-xapps/README.md",
+    "reference-xapps/urllc-slice-guard/README.md -> reference-xapps/qslice/README.md",
+    "reference-xapps/urllc-slice-guard/urllc_slice_guard_xapp.py -> reference-xapps/qslice/qslice_xapp.py",
+    "scripts/closed_loop/orchestrator.py",
+    "scripts/closed_loop/ts_driver.py",
+    "scripts/deploy_helm.sh",
+    "scripts/deploy_reference_xapps.sh",
+    "simulations/ns3/conflicts/closed_loop.json",
+    "src/main.py",
+    "src/xapps/derivadas.py",
+    "src/xapps/proprias.py",
+    "scripts/closed_loop/ad_qp_server.py",
+    "scripts/closed_loop/adqp_dados.py",
+    "scripts/closed_loop/treinar_ad_qp.py"
+  ],
+  "scenario_sha256": "275c0e9f73a6ea49e5c85aec80bfa85c149b33e17382784c8c353a1c35ee4c43",
+  "support_files_sha256": {
+    "rdl-nr-common.h": "092bf361e450818726b71aa303009b18d9faae5b84c3f6a2d3639ebcfd4ba123"
+  },
+  "environment": {
+    "os": "Ubuntu 24.04.1 LTS",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake": "cmake version 3.28.3"
+  },
+  "publication_eligible": true
+}
