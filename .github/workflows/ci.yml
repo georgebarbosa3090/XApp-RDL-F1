@@ -31,20 +31,34 @@ jobs:
     - name: helm lint e helm template de todos os charts
       run: |
         set -euo pipefail
+        # Quatro charts só renderizam com o pacote de um commit (as travas "required" dos templates protegem a
+        # proveniência). O CI gera esses valores do próprio commit testado, do mesmo jeito que os scripts/deploy_*.sh:
+        # nada inventado. gzip -n deixa o pacote determinístico, então o sha256 é o que o script daria nesse commit.
+        commit="$(git rev-parse HEAD)"
+        tmp="$(mktemp -d)"
+        pacote() { git archive "$commit" "$@" | gzip -9 -n | base64 -w0; }
+        sha_pacote() { pacote "$@" | sha256sum | cut -d' ' -f1; }
         for chart in deploy/helm/*/; do
           [ -f "${chart}Chart.yaml" ] || continue
-          # Estes charts só renderizam com o pacote de um commit, que os scripts/deploy_*.sh geram e passam
-          # (as travas "required" dos templates protegem a proveniência). Aqui, valores fictícios mínimos, só
-          # para o lint e o template: o commit e o sha256 abaixo não são de pacote nenhum.
-          ci_commit=0000000000000000000000000000000000000000
-          ci_sha=0000000000000000000000000000000000000000000000000000000000000000
           case "$(basename "$chart")" in
-            rapps)             extra=(--set rappsBundle=ci --set rappsCommit="$ci_commit") ;;      # deploy_rapps.sh
-            xapp-kpm-probe)    extra=(--set srcCommit="$ci_commit" --set srcSha256="$ci_sha") ;;   # deploy_kpm_probe.sh
-            xapp-ts-original)  extra=(--set srcCommit="$ci_commit" --set srcSha256="$ci_sha"        # deploy_ts_original.sh
-                                      --set tsBundleHostPath=/ci --set tsDescriptor=ci) ;;
-            xapps-proponentes) extra=(--set srcCommit="$ci_commit" --set srcSha256="$ci_sha") ;;   # deploy_xapps.sh
-            *)                 extra=() ;;
+            rapps)               # scripts/deploy_rapps.sh
+              pacote rapps/greenran_resource_optimizer.py rapps/governance_rapp.py > "$tmp/rapps.b64"
+              extra=(--set-file rappsBundle="$tmp/rapps.b64" --set rappsCommit="$commit") ;;
+            xapp-kpm-probe)      # scripts/deploy_kpm_probe.sh
+              extra=(--set srcCommit="$commit"
+                     --set srcSha256="$(sha_pacote src simulations/ns3/conflicts/catalog.json reference-xapps/common)") ;;
+            xapp-ts-original)    # scripts/deploy_ts_original.sh: descritor original do TS, com o controle REST no pod AD/QP
+              git show "$commit:third_party/xapps/ric-app-ts/xapp-descriptor/config-file.json" | python3 -c '
+        import json, sys
+        d = json.load(sys.stdin)
+        d["controls"] = {"ts_control_api": "rest", "ts_control_ep": "http://service-ricxapp-xapp-ts-adqp-http.ricxapp:5000/handoff"}
+        print(json.dumps(d, indent=2))' > "$tmp/config-file.json"
+              extra=(--set srcCommit="$commit" --set srcSha256="$(sha_pacote src)"
+                     --set-file tsDescriptor="$tmp/config-file.json"
+                     --set tsBundleHostPath="$HOME/xapps-originais/ts-pod-bundle") ;;   # padrão do script
+            xapps-proponentes)   # scripts/deploy_xapps.sh
+              extra=(--set srcCommit="$commit" --set srcSha256="$(sha_pacote src reference-xapps/common)") ;;
+            *) extra=() ;;
           esac
           echo "== ${chart}"
           helm lint "$chart" "${extra[@]}"
