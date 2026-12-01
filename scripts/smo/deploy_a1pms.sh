@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Implanta o Non-RT RIC leve da bancada (A1-PMS do O-RAN SC) e registra os tipos de política
-# da RDL no A1 Mediator do Near-RT RIC (doc 10 §3). Uso, no Ubuntu do WSL:
+# da RDL no A1 Mediator do Near-RT RIC (doc 09 §3). Uso, no Ubuntu do WSL:
 #   bash scripts/smo/deploy_a1pms.sh            # instala/atualiza e verifica
 #   bash scripts/smo/deploy_a1pms.sh --uninstall
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 NS=nonrtric
 RELEASE=a1pms
 say() { echo "[$(date +%H:%M:%S)] $*"; }

@@ -1,14 +1,14 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-RDL completa no pod da kpm-probe (docs/21 §5, etapa 5): um decisor persistente com o pipeline real da xApp RDL
+RDL completa no pod da kpm-probe (docs/17 §5, etapa 5): um decisor persistente com o pipeline real da xApp RDL
 (``src/rdl_xapp.py``, ``RDLxApp.process_actions``) e, com ``RDL_LEVEL=N12``, o raciocínio hierárquico da Fase 2
 (``cardl.hierarchy.attach_hierarchical``: baixa complexidade na RDL-N1, alta na RDL-N2 com MAPPO).
 
 Antes (modo ``xapps``), cada decisão criava e fechava um ``RDLxApp``: o registro de xApps, o registro de propostas
 recusadas, o grafo de conhecimento e as políticas A1 não passavam de uma decisão para a outra, e ``/governance`` não
 tinha o que mostrar. O decisor daqui vive o tempo do pod; ``governance()`` e ``rejections()`` são as mesmas visões
-que a ``RDLxApp`` serve em ``GET /governance`` e ``GET /rejections`` (doc 11), lidas pelos rApps.
+que a ``RDLxApp`` serve em ``GET /governance`` e ``GET /rejections`` (doc 10), lidas pelos rApps.
 
 O código da Fase 2 (``cardl/``, ``experiments/training/selection.json`` e os checkpoints) chega ao pod num pacote
 ``git archive`` de um commit do repositório XApp-RDL-F2 (``scripts/deploy_kpm_probe.sh`` com ``RDL_LEVEL=N12``),
@@ -122,7 +122,7 @@ def governance() -> Optional[Dict[str, Any]]:
 
 def knowledge_graph(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
     """O mesmo ``GET /kg`` da ``RDLxApp`` (``src/observability/health_server.py``): contagens, ou o grafo inteiro com
-    ``full=true``, que o CronJob do chart kg-neo4j grava no Neo4j (docs/11, docs/22 §6)."""
+    ``full=true``, que o CronJob do chart kg-neo4j grava no Neo4j (docs/10, docs/18 §6)."""
     d = _decider
     if d is None:
         return None

@@ -1,5 +1,5 @@
 """
-Cadeia do Traffic Steering original (o-ran-sc/ric-app-ts, sem alteração) na malha fechada (docs/16, gate E3),
+Cadeia do Traffic Steering original (o-ran-sc/ric-app-ts, sem alteração) na malha fechada (docs/12, gate E3),
 sem ns-3: o teste faz o papel do orquestrador e entrega janelas de KPM sintéticas ao adaptador, que emula o
 AD (30003) e o QP (30002) por RMR e recebe o HandOff do TS por REST.
 

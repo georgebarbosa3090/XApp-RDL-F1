@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Drivers de xApp da malha fechada (docs/16 §3 e §4).
+Drivers de xApp da malha fechada (docs/12 §3 e §4).
 
 Cada driver recebe o KPM de uma janela (dicionário vindo do ns-3, rdl-nr-common.h) e devolve as
 propostas que a xApp emitiu ao ver esse KPM, no formato do executor:

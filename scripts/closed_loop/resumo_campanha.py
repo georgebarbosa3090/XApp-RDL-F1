@@ -39,7 +39,7 @@ A1_TARGET = {"20001": "RDL (pesos e limites)", "21000": "RANSlicer-GreenRAN (int
              "21001": "EnergySaver-GreenRAN (limiares de energia)", "20008": "Traffic Steering (limiar)"}
 NR = "não registrado"
 # xApp de teste de segurança e evento agendado do cenário: fora das contagens de conflito entre xApps legítimas
-# (comparativo das xApps, seção 4.7; docs/16 §10.16)
+# (comparativo das xApps, seção 4.7; docs/12 §10.16)
 TEST_XAPPS = {"rogue_xapp", "fault_injector"}
 
 
@@ -170,7 +170,7 @@ def analyze(run: Path, horizon_s: float = 5.0) -> Dict[str, Any]:
              ajustes_por_gnb={g: dict(c) for g, c in sorted(per_gnb.items())},
              oscilacoes=sum(_reversals(v) for v in applied.values()))
 
-    # ---------------- cadeia E2 (docs/16 §10.1)
+    # ---------------- cadeia E2 (docs/12 §10.1)
     chain = run / "raw" / "e2_chain.jsonl"
     if chain.exists():
         roles = Counter(json.loads(line)["role"] for line in chain.read_text(encoding="utf-8").splitlines() if line.strip())
@@ -248,7 +248,7 @@ def render(rows: List[Dict[str, Any]], title: str) -> str:
               "| " + " | ".join(tot) + " |", "|" + "---|" * len(tot), "| " + " | ".join(str(v) for v in tot.values()) + " |", "",
               f"- Veredito da cadeia: {dict(Counter(x['cadeia_veredito'] for x in rows))}", ""]
     else:
-        L += ["## Cadeia E2", "", f"- {NR} (execuções anteriores ao ciclo do docs/16 §10.1)", ""]
+        L += ["## Cadeia E2", "", f"- {NR} (execuções anteriores ao ciclo do docs/12 §10.1)", ""]
     L += ["## Conflitos e oscilações", "",
           f"- Janelas com conflito (mesmo gNB e recurso): {_sum(rows, 'conflitos_mesma_janela')}; em sequência (≤ 5 s): {_sum(rows, 'conflitos_em_sequencia')}",
           f"- Oscilações (inversões de sentido em TX_POWER e PRB_QUOTA aplicados): {_sum(rows, 'oscilacoes')}",

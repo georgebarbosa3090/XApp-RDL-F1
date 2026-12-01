@@ -2,7 +2,7 @@
 # Aba RIC: logs filtrados do E2Term, E2Mgr, SubMgr e RtMgr (mensageria RMR, rotas, subscrições),
 # cada linha com o componente de origem.
 # Uso: bash scripts/observe/ric_live.sh [componente...]    (padrão: e2term e2mgr submgr rtmgr)
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 declare -A DEPLOY=([e2term]=deployment-ricplt-e2term-alpha [e2mgr]=deployment-ricplt-e2mgr
                    [submgr]=deployment-ricplt-submgr [rtmgr]=deployment-ricplt-rtmgr [appmgr]=deployment-ricplt-appmgr)
 declare -A FILTER=(

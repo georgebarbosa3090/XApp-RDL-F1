@@ -7,7 +7,7 @@
 #
 # Uso (Ubuntu do WSL, a partir da raiz do repositório ou de qualquer lugar):
 #   bash scripts/run_nori_scenario.sh S1 1001
-# RC_MODE=xapps: malha fechada com as xApps proponentes reais (docs/16 §10.2; kpm-probe implantada com
+# RC_MODE=xapps: malha fechada com as xApps proponentes reais (docs/12 §10.2; kpm-probe implantada com
 #   --set rc.decision=xapps --set proponentes.enabled=true). Padrão: catalog.
 # Pré-requisitos: RIC Release I, bancada NORI e xApp kpm-probe em modo catalog
 #   (bash scripts/deploy_kpm_probe.sh --set rc.decision=catalog).
@@ -22,7 +22,7 @@ SCENARIO="$1"; SEED="$2"
 [[ "$SCENARIO" =~ ^S[0-8]$ ]] || { echo "cenário inválido: $SCENARIO (S0..S8)" >&2; exit 64; }
 [[ "$SEED" =~ ^[0-9]+$ ]] || { echo "semente inválida: $SEED" >&2; exit 64; }
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 RUN_TAG="${RUN_TAG:-}"
 BASELINE="${BASELINE:-B3}"
 [[ "$BASELINE" =~ ^B[0-3]$ ]] || { echo "BASELINE inválido: $BASELINE (B0..B3)" >&2; exit 64; }

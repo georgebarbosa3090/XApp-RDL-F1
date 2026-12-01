@@ -11,7 +11,7 @@ O código vem do repositório: [`scripts/deploy_kpm_probe.sh`](../../../scripts/
 
 O *Event Trigger* (Format 1, `reportingPeriod` 1000 ms) e a *Action Definition* (estilo 1, Format 1, `granulPeriod` 1000 ms, métricas do estilo 1 anunciadas pelo NORI) são codificados em APER com `asn1tools`. A fonte é o ASN.1 do próprio NORI (`e2sm-v03.01.asn`, `e2sm-kpm-v03.00.asn`), baixado no commit fixado e conferido por sha256.
 
-## RDL completa no pod (docs/21 §5.4)
+## RDL completa no pod (docs/17 §5.4)
 
 Com `-f values-rdl-pods.yaml` (modo `xapps`, sem o pod `nori-proponentes`), a `kpm-probe` é a RDL do RIC: recebe as propostas das xApps em pods (chart `xapps-proponentes`, TS original) pelo RMR 30000 e é a única que envia o 12040.
 - `rdl.persistent: true` (padrão): um decisor `RDLxApp` que vive o tempo do pod (`files/rdl_pod.py`), com `GET /governance`, `/rejections` e `/rdl` na porta 8080.

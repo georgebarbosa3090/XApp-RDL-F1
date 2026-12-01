@@ -7,7 +7,7 @@
 # Uso (Ubuntu do WSL): bash scripts/deploy_kpm_probe.sh [args extras do helm, ex.: -f valores.yaml]
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 cd "$REPO"
 # core.autocrlf=true: no checkout do Windows a cópia de trabalho tem CRLF e o índice LF; sem isso,
 # o git do WSL veria todos os arquivos como modificados. O pacote sai do commit (LF).
@@ -24,7 +24,7 @@ fi
 COMMIT="$(git rev-parse HEAD)"
 BUNDLE="$(mktemp)"
 trap 'rm -f "$BUNDLE"' EXIT
-# reference-xapps/common: transporte RMR 30000/30001 das xApps proponentes (docs/16 §10.2)
+# reference-xapps/common: transporte RMR 30000/30001 das xApps proponentes (docs/12 §10.2)
 git archive "$COMMIT" src simulations/ns3/conflicts/catalog.json reference-xapps/common | gzip -9 -n | base64 -w0 > "$BUNDLE"
 SRC_SHA="$(sha256sum "$BUNDLE" | cut -d' ' -f1)"
 echo "[$(date +%H:%M:%S)] kpm-probe com src/ do commit ${COMMIT} ($(wc -c < "$BUNDLE") B em base64, sha256 ${SRC_SHA:0:12})"
@@ -32,7 +32,7 @@ echo "[$(date +%H:%M:%S)] kpm-probe com src/ do commit ${COMMIT} ($(wc -c < "$BU
 # Os pacotes vão em ConfigMaps fora da release do Helm (docs/04 §7.4; scripts/lib_pacote.sh)
 source "$REPO/scripts/lib_pacote.sh"
 aplica_pacote ricxapp kpm-probe-bundle-src src.tar.gz.b64 "$BUNDLE" "$COMMIT" "$SRC_SHA" kpm-probe
-# RDL_LEVEL=N12 (docs/21 §5): a RDL do pod leva a RDL-N2 da Fase 2. O pacote é o git archive de um commit do
+# RDL_LEVEL=N12 (docs/17 §5): a RDL do pod leva a RDL-N2 da Fase 2. O pacote é o git archive de um commit do
 # XApp-RDL-F2 (F2_REPO, padrão ../XApp-RDL-F2) com cardl/, a seleção do modelo e os checkpoints; recusa alterações.
 F2_ARGS=()
 if [ "${RDL_LEVEL:-N1}" = "N12" ]; then

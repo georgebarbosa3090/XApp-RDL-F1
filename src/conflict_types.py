@@ -50,7 +50,7 @@ class XAppAction:
     # Governança: prioridade pedida antes do teto do registro/A1 e origem interceptada (nível 2)
     requested_priority: Optional[int] = None
     intercepted: bool = False
-    # UE do handover (docs/16 §10.9): handovers de UEs diferentes são alvos diferentes; None = sem UE
+    # UE do handover (docs/12 §10.9): handovers de UEs diferentes são alvos diferentes; None = sem UE
     ue_id: Optional[int] = None
 
     def __post_init__(self):
@@ -84,7 +84,7 @@ UE_TARGET_SEP = "#ue"
 def target_parameter(action: "XAppAction") -> str:
     """Parâmetro do alvo (nó, parâmetro) da arbitragem. O handover de um UE identificado é um alvo próprio
     (``HANDOVER#ue<i>``): dois UEs da mesma célula não disputam o mesmo controle, como já tratam o B1 e o B2
-    (docs/16 §10.9). Sem UE (catálogo, ``ue_id`` None ou negativo), o alvo é o parâmetro, como antes."""
+    (docs/12 §10.9). Sem UE (catálogo, ``ue_id`` None ou negativo), o alvo é o parâmetro, como antes."""
     ue = getattr(action, "ue_id", None)
     if action.parameter == "HANDOVER" and ue is not None and int(ue) >= 0:
         return f"HANDOVER{UE_TARGET_SEP}{int(ue)}"

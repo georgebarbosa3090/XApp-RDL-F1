@@ -10,5 +10,5 @@ xApps do GreenRAN (OpenRAN@Brasil, testbed UFPA), conforme a proposta GreenRAN (
 
 As duas propõem à xApp RDL (RMR 30000) e recebem o resultado (30001); a RDL coordena as duas na escala
 Near-RT, e o rApp-ResourceOptimizer (``rapps/greenran_resource_optimizer.py``) as coordena na escala
-Non-RT por A1 (tipos 21000 e 21001). Doc 12.
+Non-RT por A1 (tipos 21000 e 21001). Doc 11.
 """

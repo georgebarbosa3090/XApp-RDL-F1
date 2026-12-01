@@ -1,4 +1,4 @@
-# 22 — Implantação da bancada completa em servidor
+# 18 — Implantação da bancada completa em servidor
 
 Como levar a bancada inteira para uma estação Linux com mais recursos e implantá-la na ordem certa. A bancada inclui:
 - Near-RT RIC J, com o RtMgr corrigido;
@@ -8,7 +8,7 @@ Como levar a bancada inteira para uma estação Linux com mais recursos e implan
 - observabilidade e grafo;
 - NORI (ns-3 e 5G-LENA).
 
-O passo a passo detalhado de cada componente continua no [docs/04](04_instalacao_e_operacao.md) §7; aqui ficam a preparação da estação, a sequência completa e o que levar da estação atual. Os comandos, prontos para copiar na ordem, estão em [22_comandos_no_servidor.md](22_comandos_no_servidor.md).
+O passo a passo detalhado de cada componente continua no [docs/04](04_instalacao_e_operacao.md) §7; aqui ficam a preparação da estação, a sequência completa e o que levar da estação atual. Os comandos, prontos para copiar na ordem, estão em [19_comandos_no_servidor.md](19_comandos_no_servidor.md).
 
 ## 1. Por que mudar de estação
 
@@ -29,6 +29,7 @@ Para caber, a bancada rodava com 7 das 10 xApps e os dois rApps escalados para z
 | Kernel | módulo `sctp` | igual | o E2 Setup do NORI ao E2Term é SCTP |
 | Rede | saída para GitHub, GitLab, gerrit.o-ran-sc.org, nexus3.o-ran-sc.org, Docker Hub, go.dev, PyPI | igual | as fontes e imagens são baixadas nos commits e tags fixados |
 | Nós do cluster | 1 | 1 | o RtMgr corrigido e o pacote do TS são montados por `hostPath` |
+| Bancada NORI pronta | Ubuntu 22.04.5, g++ 11.4 da distribuição, patch do ACK (`0001-rc-control-ack.patch`) aplicado, E2AP v3.01 | igual | sem acesso ao PPA do Launchpad, a base 20.04 do Dockerfile oficial não tem gcc-11: use `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro` ([docs/20](20_clusters_k3s_e_k8s.md) §2 e §5, achado 80). Referência: pronto em 35 min com `build.jobs: 2` numa estação de 4 vCPUs. Conferir no `BUILD_INFO.json` do pod (`os`, `compiler`, `gcc11_source`, `nori_patches`, `e2ap`) |
 
 Descrição: cada linha é um requisito da estação nova. "Mínimo" sobe tudo com folga pequena; "Recomendado" deixa espaço para compilar o NORI mais rápido e rodar campanhas.
 
@@ -82,7 +83,7 @@ O venv roda os scripts auxiliares: registro dos tipos A1, grafo do catálogo, ce
 
 ### 3.5 Pacote do TS original
 
-O TS original (`ric-app-ts` `beb44e0`) roda num pod com um pacote montado por `hostPath`. O pacote leva o binário, as bibliotecas e o carregador dinâmico ([docs/21](21_ric_real_em_todas_simulacoes.md) §5). Há dois caminhos:
+O TS original (`ric-app-ts` `beb44e0`) roda num pod com um pacote montado por `hostPath`. O pacote leva o binário, as bibliotecas e o carregador dinâmico ([docs/17](17_ric_real_em_todas_simulacoes.md) §5). Há dois caminhos:
 
 - **Copiar da estação atual.** O pacote leva o próprio carregador, então serve em qualquer Linux x86_64.
 
@@ -95,13 +96,13 @@ O TS original (`ric-app-ts` `beb44e0`) roda num pod com um pacote montado por `h
   ```
 
 - **Compilar no servidor:**
-  1. clonar em `~/xapps-originais` o `ric-app-ts` no commit `beb44e0` e as dependências listadas no [docs/16](16_xapps_originais_malha_fechada.md) §4.3 (RMR, xapp-frame-cpp, rapidjson, gRPC/protobuf e curl);
+  1. clonar em `~/xapps-originais` o `ric-app-ts` no commit `beb44e0` e as dependências listadas no [docs/12](12_xapps_originais_malha_fechada.md) §4.3 (RMR, xapp-frame-cpp, rapidjson, gRPC/protobuf e curl);
   2. rodar `bash xapps-originais/ts/build.sh`;
   3. rodar `bash scripts/build_ts_pod_bundle.sh`.
 
 ### 3.6 RtMgr corrigido
 
-A fase `rtmgr` compila o binário se ele não existir ([docs/04](04_instalacao_e_operacao.md) §7.2). Ela baixa o Go 1.18.10 e o go-swagger v0.19.0 e compila num pod com a imagem oficial. Outra opção é copiar `~/oran/rtmgr-rdl/rtmgr` da estação atual para o mesmo caminho no servidor e conferir o sha256, que deve começar por `4e1527ff602f`. Os comandos da cópia estão no [§5 dos comandos](22_comandos_no_servidor.md#5-pacote-do-ts-original-e-binário-do-rtmgr).
+A fase `rtmgr` compila o binário se ele não existir ([docs/04](04_instalacao_e_operacao.md) §7.2). Ela baixa o Go 1.18.10 e o go-swagger v0.19.0 e compila num pod com a imagem oficial. Outra opção é copiar `~/oran/rtmgr-rdl/rtmgr` da estação atual para o mesmo caminho no servidor e conferir o sha256, que deve começar por `4e1527ff602f`. Os comandos da cópia estão no [§5 dos comandos](19_comandos_no_servidor.md#5-pacote-do-ts-original-e-binário-do-rtmgr).
 
 ## 4. Implantação
 
@@ -191,15 +192,15 @@ A RDL da `kpm-probe` serve `GET /kg` na porta 8080, a mesma visão da `RDLxApp` 
 - Sem parâmetro, devolve as contagens por tipo de nó; com `full=true`, o grafo inteiro (`xapp-rdl/knowledge-graph/v1`).
 - O grafo é o do decisor persistente (`rdl_pod.knowledge_graph`), que acumula conflitos e decisões durante a vida do pod.
 - O CronJob do `kg-neo4j` lê `service-ricxapp-kpm-probe-http.ricxapp:8080` por padrão (`source.url`) e grava no Neo4j a cada minuto. A fase `grafo` usa essa fonte (`KG_FONTE=rdl`).
-- `KG_FONTE=teste` continua disponível para conferir o Neo4j sem a RDL no ar: grava o grafo do RDL-N1 decidindo o catálogo, sem ns-3, que não é evidência experimental ([docs/11](11_governanca_hierarquica_xapps.md)).
+- `KG_FONTE=teste` continua disponível para conferir o Neo4j sem a RDL no ar: grava o grafo do RDL-N1 decidindo o catálogo, sem ns-3, que não é evidência experimental ([docs/10](10_governanca_hierarquica_xapps.md)).
 - Com a xApp RDL autônoma (chart `iqos-xapp-rdl`), use `--set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080`.
 - Teste: `tests/unit/test_kpm_probe_kg.py`.
 
 ### 6.2 Governança na bancada de pods
 
-O chart `ric-governance` restringe quem manda RIC Control ao E2Term e quem fala com a RDL ([docs/11](11_governanca_hierarquica_xapps.md)). Os valores padrão são da xApp RDL autônoma. [`values-rdl-pods.yaml`](../deploy/helm/ric-governance/values-rdl-pods.yaml) adapta o chart à bancada de pods:
+O chart `ric-governance` restringe quem manda RIC Control ao E2Term e quem fala com a RDL ([docs/10](10_governanca_hierarquica_xapps.md)). Os valores padrão são da xApp RDL autônoma. [`values-rdl-pods.yaml`](../deploy/helm/ric-governance/values-rdl-pods.yaml) adapta o chart à bancada de pods:
 - a RDL e o único controlador do E2Term passam a ser a `kpm-probe` (`app.kubernetes.io/name: kpm-probe`);
-- as proponentes e o pod AD/QP já levam o rótulo `rdl.governance/proposer: "true"`, então alcançam a porta RMR da RDL. O TS original não tem o rótulo e não a alcança, como na regra do RMR 30000 ([docs/16](16_xapps_originais_malha_fechada.md) §4.3);
+- as proponentes e o pod AD/QP já levam o rótulo `rdl.governance/proposer: "true"`, então alcançam a porta RMR da RDL. O TS original não tem o rótulo e não a alcança, como na regra do RMR 30000 ([docs/12](12_xapps_originais_malha_fechada.md) §4.3);
 - a tabela estática de rotas (`routes`) fica desligada: na bancada de pods as rotas vêm do RtMgr, e o TS tem a própria tabela. A interceptação da RC xApp por essa tabela só vale com a RC xApp implantada, o que a bancada de pods ainda não faz.
 
 A fase `governanca` aplica o chart e testa a conectividade a partir dos próprios pods. Ela termina com código 1 se alguma das cinco ligações não se comportar como esperado, e diz como desfazer (`helm -n ricplt uninstall ric-governance`):
@@ -232,9 +233,8 @@ Ainda não foi executada em cluster: a estação de 8 GB parou de responder ante
 
 ```bash
 bash scripts/bancada_ordem.sh verificar                 # nove passos da ordem de subida, código 0
-bash scripts/run_nori_scenario.sh S8 9401               # um cenário pela cadeia E2 real
-bash scripts/collect_nori_run.sh <run_id>
-python scripts/certification/certify_chain.py
+RC_MODE=xapps bash scripts/run_nori_scenario.sh S8 9401 # um cenário pela cadeia E2 real (bancada de pods: RC_MODE=xapps)
+python scripts/certification/certify_chain.py --run nori_S8_B3_seed9401
 bash scripts/observe/grafana.sh                         # Grafana em http://localhost:3000
 bash scripts/observe/influx_live.sh                     # alimenta o InfluxDB com a execução corrente
 kubectl -n nonrtric port-forward svc/kg-neo4j 7474:7474 # Neo4j Browser em http://localhost:7474
@@ -242,7 +242,7 @@ kubectl -n nonrtric port-forward svc/kg-neo4j 7474:7474 # Neo4j Browser em http:
 
 Num servidor sem interface gráfica, o `port-forward` escuta em 127.0.0.1. Para abrir de outra máquina, use um túnel SSH, por exemplo `ssh -L 3000:127.0.0.1:3000 <servidor>`.
 
-A semente 9401 é só um exemplo. Os cenários, sementes e regras de campanha seguem os pré-registros em [`docs/preregistros`](preregistros) e as regras do [docs/21](21_ric_real_em_todas_simulacoes.md).
+A semente 9401 é só um exemplo. Os cenários, sementes e regras de campanha seguem os pré-registros em [`docs/preregistros`](preregistros) e as regras do [docs/17](17_ric_real_em_todas_simulacoes.md).
 
 ## 8. O que levar da estação atual
 

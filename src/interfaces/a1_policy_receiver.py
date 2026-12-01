@@ -74,7 +74,7 @@ class A1PolicyManager:
                     }
                 }
             },
-            # GreenRAN: intenção do rApp-ResourceOptimizer para o RANSlicer-GreenRAN (src/greenran; doc 12)
+            # GreenRAN: intenção do rApp-ResourceOptimizer para o RANSlicer-GreenRAN (src/greenran; doc 11)
             "21000": {
                 "name": "GreenRAN_RANSlicer_Intent",
                 "description": "Alvos de SLA da fatia eMBB (cameras) e piso da fatia mMTC (sensores) para o RANSlicer-GreenRAN",
@@ -120,7 +120,7 @@ class A1PolicyManager:
             }
         }
         self._listeners: List[Callable[[Dict[str, Any]], None]] = []
-        # Dono e precedência por campo (doc 11 §5.1): (tipo, campo) -> padrões de policy_instance_id em
+        # Dono e precedência por campo (doc 10 §5.1): (tipo, campo) -> padrões de policy_instance_id em
         # ordem de precedência (o primeiro vence). Campo fora do mapa: livre, vale a escrita mais recente.
         self.field_owners: Dict[Tuple[str, str], List[str]] = {}
         self._written_seq: Dict[str, int] = {}

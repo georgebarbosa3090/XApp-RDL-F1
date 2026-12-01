@@ -12,7 +12,7 @@
 # Execuções já existentes no repositório são puladas (retomável). Cada execução leva ~3 min.
 set -uo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 SCENARIOS="S0 S1 S2 S3 S4 S5 S6 S7 S8"; SEEDS="1001 1002 1003 1004 1005"; DEPLOY=1; TAG=""; ARGS=""; BASELINES="B3"
 while [ $# -gt 0 ]; do
   case "$1" in

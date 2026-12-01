@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-AD e QP originais do O-RAN SC na malha fechada (docs/16 §10.18): processo auxiliar do driver do Traffic Steering.
+AD e QP originais do O-RAN SC na malha fechada (docs/12 §10.18): processo auxiliar do driver do Traffic Steering.
 
 A decisão é a do código original: ``ad_model.modelling`` (modelo treinado no aquecimento) e ``ad_model.CAUSE`` para o
 AD; ``prediction.forecast`` (VAR por célula, ou o último valor quando não há modelo) para o QP. Este processo faz
@@ -92,9 +92,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", type=Path, required=True)
     ap.add_argument("--ad-derivado", type=Path, default=None,
-                    help="modelo do AD derivado (melhoria sugerida pelo autor; ad_derivado.py, docs/20 §7)")
+                    help="modelo do AD derivado (melhoria sugerida pelo autor; ad_derivado.py, docs/16 §7)")
     ap.add_argument("--qp-ue", type=Path, default=None,
-                    help="modelo do QP por UE (melhoria sugerida pelo autor; qp_ue.py, docs/20 §6)")
+                    help="modelo do QP por UE (melhoria sugerida pelo autor; qp_ue.py, docs/16 §6)")
     a = ap.parse_args()
     models = a.models.resolve()
     import configparser

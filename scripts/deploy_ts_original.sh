@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Implanta o Traffic Steering original (ric-app-ts beb44e0) como pod no RIC J, com o pod AD/QP (chart
-# xapp-ts-original, docs/21 §5), e publica a política A1 20008 (limiar) pelo A1-PMS. Caminho da política:
+# xapp-ts-original, docs/17 §5), e publica a política A1 20008 (limiar) pelo A1-PMS. Caminho da política:
 # A1-PMS -> A1 Mediator -> RMR 20010 -> TS.
 # Pré-requisitos: kpm-probe implantada (volume com venv e RMR) e o pacote do TS (scripts/build_ts_pod_bundle.sh).
 # Uso (Ubuntu do WSL): bash scripts/deploy_ts_original.sh [args extras do helm]
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 cd "$REPO"
 NS=ricxapp
 A1PMS="${A1PMS_URL:-http://a1pms.nonrtric:8081}"

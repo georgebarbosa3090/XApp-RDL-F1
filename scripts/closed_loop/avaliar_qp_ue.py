@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Avaliação do QP por UE nos handovers reais do Traffic Steering (relatório "TS, AD e QP"; docs/20 §7).
+Avaliação do QP por UE nos handovers reais do Traffic Steering (relatório "TS, AD e QP"; docs/16 §7).
 
 Para cada handover do TS aplicado nas execuções dadas, calcula a previsão de cada modelo para a servidora e para o
 destino no instante da decisão, e compara com o desfecho medido (vazão no segundo seguinte, perda de conexão em até

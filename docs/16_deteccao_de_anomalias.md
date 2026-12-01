@@ -1,6 +1,6 @@
-# 20. Detecção de anomalias no projeto
+# 16 — Detecção de anomalias no projeto
 
-**Estado:** 2026-11-24. Reúne o que o projeto faz para detectar anomalias, com machine learning ou por regra, e como cada detecção se liga às xApps e à RDL. Os números vêm do treino de 2026-11-22 (docs/16 §10.18) e da execução de validação `val_adqp` do S9.
+**Estado:** 2026-11-24. Reúne o que o projeto faz para detectar anomalias, com machine learning ou por regra, e como cada detecção se liga às xApps e à RDL. Os números vêm do treino de 2026-11-22 (docs/12 §10.18) e da execução de validação `val_adqp` do S9.
 
 A única xApp de detecção de anomalias com machine learning é o **AD original do O-RAN SC** (`ric-app-ad`). Ela não age sozinha na rede: alimenta o Traffic Steering. Além dela, há duas detecções por regra, sem ML:
 
@@ -51,11 +51,11 @@ O AD só conversa com o **Traffic Steering original** (`ric-app-ts`, em C++) e c
 2. **AD → TS:** o AD manda as anomalias ao TS pela mensagem RMR 30003, e o TS confirma com a 30004.
 3. **TS → QP:** o TS pede previsões ao QP para esses UEs (30000), e o QP responde com a vazão prevista em cada célula (30002).
    - **QP sem modelo:** o QP usa VAR por célula, mas não tem modelo aqui. O uplink é constante nos cenários, e o próprio teste de estacionariedade do QP rejeita a série. Sem modelo, ele repete o último valor.
-   - **Ordem dos valores:** o QP responde `[UL, DL]` e o TS lê o primeiro valor como descida; o adaptador entrega `[DL, UL]` (código de ligação declarado, docs/16 §10.18).
+   - **Ordem dos valores:** o QP responde `[UL, DL]` e o TS lê o primeiro valor como descida; o adaptador entrega `[DL, UL]` (código de ligação declarado, docs/12 §10.18).
 4. **Decisão do TS:** o TS decide o handover pelo limiar da política A1 20008. Na malha fechada, o pedido do TS vira uma proposta de `HANDOVER` para a RDL, com prioridade 80.
 5. **Arbitragem:** a RDL arbitra a proposta com as das outras xApps, como no S5 (TS × Load Balancer × MRO). O que passar segue pela cadeia E2 até o ns-3.
 
-Na validação curta do S9 (`val_adqp_S9_N12_completo_seed16999`), o AD marcou 18 anomalias, o QP respondeu 136 previsões e saíram 15 handovers. Na campanha `cl_s9s15` (105 execuções), o TS recebeu 4.896 anomalias do AD e fez 3.765 pedidos de handover (painel consolidado, docs/16 §10.21).
+Na validação curta do S9 (`val_adqp_S9_N12_completo_seed16999`), o AD marcou 18 anomalias, o QP respondeu 136 previsões e saíram 15 handovers. Na campanha `cl_s9s15` (105 execuções), o TS recebeu 4.896 anomalias do AD e fez 3.765 pedidos de handover (painel consolidado, docs/12 §10.21).
 
 **Proveniência.** O cabeçalho do log de cada execução registra o modo do AD e do QP, o sha256 do `manifest.json` do treino e o do modelo do AD (`driver_provenance`).
 
@@ -71,7 +71,7 @@ O modo `ad_original` liga o AD treinado; desde 2026-11-22 é o padrão.
 
 ## 3. Detecção por regra dentro da RDL: conflito implícito
 
-A detecção de conflito implícito (`src/core/implicit_conflict.py`, nível 3 da governança, [doc 11 §4](11_governanca_hierarquica_xapps.md)) procura uma anomalia de outro tipo: o KPM contradiz a ação que a RDL confirmou. Cobre dois casos:
+A detecção de conflito implícito (`src/core/implicit_conflict.py`, nível 3 da governança, [doc 10 §4](10_governanca_hierarquica_xapps.md)) procura uma anomalia de outro tipo: o KPM contradiz a ação que a RDL confirmou. Cobre dois casos:
 
 - uma célula "desligada" (`CELL_STATE = 0`) que ainda tem tráfego;
 - uma fatia que usa mais PRB do que a cota (`PRB_QUOTA`) permite, quando o KPM traz a fatia.
@@ -81,7 +81,7 @@ Isso indica alguém agindo por fora da RDL, como a xApp maliciosa (Rogue) dos ce
 ## 4. Limites
 
 - O AD é avaliado com um rótulo derivado (regra D3), não com rótulo de anomalia real; o F1 de 0,569 mede a concordância com essa regra.
-- O QP original não tem modelo nestes cenários (só descida), e a previsão por célula vira o tráfego da célula, não a vazão que o UE teria lá: com o QP original, o TS tende a mover o UE para a célula mais carregada (docs/16 §10.18).
+- O QP original não tem modelo nestes cenários (só descida), e a previsão por célula vira o tráfego da célula, não a vazão que o UE teria lá: com o QP original, o TS tende a mover o UE para a célula mais carregada (docs/12 §10.18).
 - Nenhuma detecção usa ML dentro da RDL; o MAPPO da RDL-N2 decide conflitos, não detecta anomalias.
 
 ## 5. O que pode melhorar, e o papel do MAPPO (2026-11-24)
@@ -95,9 +95,9 @@ Isso indica alguém agindo por fora da RDL, como a xApp maliciosa (Rogue) dos ce
 
 **Descrição:** cada linha soma as 35 execuções do braço (N12 e B3 deram os mesmos handovers). Satisfação = vazão do UE no segundo antes e no segundo depois do handover sobre a taxa oferecida. Dos 1.531 handovers do TS com RSRP medido nas duas células, 1.089 (71 %) foram para uma célula com RSRP pior que a de origem, e 208 desses perderam a conexão.
 
-**Leitura.** Para a maioria dos UEs marcados, o handover ajuda (a mediana da satisfação vai de 0,80 a 0,99), mas uma parte relevante perde a conexão. O gargalo maior não é o AD: é o QP sem modelo, que prevê o tráfego da célula e não a vazão do UE nela, e leva o TS a escolher células com sinal pior (docs/16 §10.18).
+**Leitura.** Para a maioria dos UEs marcados, o handover ajuda (a mediana da satisfação vai de 0,80 a 0,99), mas uma parte relevante perde a conexão. O gargalo maior não é o AD: é o QP sem modelo, que prevê o tráfego da célula e não a vazão do UE nela, e leva o TS a escolher células com sinal pior (docs/12 §10.18).
 
-**Melhorias que mantêm os originais sem alteração** (só dados e treino; aplicadas em 2026-11-25, docs/16 §10.24):
+**Melhorias que mantêm os originais sem alteração** (só dados e treino; aplicadas em 2026-11-25, docs/12 §10.24):
 1. **Tráfego de subida no aquecimento:** com uplink não constante, o teste de estacionariedade do QP aceita a série e o VAR por célula passa a ter modelo.
 2. **Rótulo real de anomalia:** usar os eventos agendados do `fault_injector` (S13) e degradações controladas no ns-3 como verdade de campo, no lugar da regra D3; o F1 passa a medir detecção, e não concordância com uma regra.
 3. **Aquecimento nos cenários onde o TS age:** incluir S9, S11, S13 e S15, além de S2, S4 e S5.
@@ -135,7 +135,7 @@ Isso indica alguém agindo por fora da RDL, como a xApp maliciosa (Rogue) dos ce
 
 **Descrição:** versões lidas nos próprios repositórios (`git describe`, `container-tag.yaml`, `releases/*.yaml`, `docs/release-notes.rst`). O projeto usa o código dos commits indicados, não as imagens publicadas; as diferenças entre notas e imagens não mudam a lógica de decisão usada aqui, mas precisam constar no relato.
 
-**Conclusão:** como os pontos 1 e 2 não aparecem na documentação nem nas notas de versão oficiais, a correção do ponto 2 (adaptador `[UL, DL]` → `[DL, UL]`, docs/16 §10.18) e o QP por UE abaixo são **melhorias sugeridas pelo autor**, não comportamento do original.
+**Conclusão:** como os pontos 1 e 2 não aparecem na documentação nem nas notas de versão oficiais, a correção do ponto 2 (adaptador `[UL, DL]` → `[DL, UL]`, docs/12 §10.18) e o QP por UE abaixo são **melhorias sugeridas pelo autor**, não comportamento do original.
 
 [qp-doc]: https://docs.o-ran-sc.org/projects/o-ran-sc-ric-app-qp/en/latest/overview.html
 [qp-aimlfw]: https://docs.o-ran-sc.org/projects/o-ran-sc-ric-app-qp-aimlfw/en/latest/overview.html

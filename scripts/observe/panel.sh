@@ -16,7 +16,7 @@ O="$REPO/scripts/observe"
 S="${SESSION:-rdl}"
 command -v tmux >/dev/null || { echo "tmux não instalado (sudo apt-get install -y tmux)" >&2; exit 3; }
 tmux has-session -t "$S" 2>/dev/null && exec tmux attach -t "$S"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 tmux new-session -d -s "$S" -n campanha -c "$REPO"
 tmux send-keys -t "$S:campanha" "# Campanha NORI (S0–S8 × 5 sementes, E2 real):  bash scripts/run_nori_campaign.sh" C-m
 tmux send-keys -t "$S:campanha" "# Um cenário NORI:                               bash scripts/run_nori_scenario.sh S1 1001" C-m

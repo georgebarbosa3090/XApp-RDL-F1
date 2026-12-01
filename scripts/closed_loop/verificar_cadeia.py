@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Verificador da cadeia E2 da malha fechada (docs/16 §10.1): o encerramento do ciclo NORI S8 aplicado às
+Verificador da cadeia E2 da malha fechada (docs/12 §10.1): o encerramento do ciclo NORI S8 aplicado às
 execuções ``cl_*`` que gravam ``raw/e2_chain.jsonl``.
 
 Critérios (fail-closed: ausência de evidência reprova):

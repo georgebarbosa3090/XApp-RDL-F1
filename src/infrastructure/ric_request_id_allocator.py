@@ -15,7 +15,7 @@ class RicRequestIdAllocator:
     Gerenciador thread-safe de identificadores RICrequestID para mensagens E2AP Control Request.
     Chave de correlação: (node_id, ran_function_id, requestor_id, instance_id).
 
-    No Near-RT RIC do O-RAN SC (docs/21 §6.1), o SubMgr usa o ricInstanceID como identificador da
+    No Near-RT RIC do O-RAN SC (docs/17 §6.1), o SubMgr usa o ricInstanceID como identificador da
     subscrição, e o E2Term devolve o ACK/Failure do Control com o subid RMR igual ao ricInstanceID do
     pedido. Um ricInstanceID que coincida com a subscrição de outra xApp leva o ACK para ela. Por isso,
     com uma subscrição própria registrada para o nó (``bind_subscription_instance``), todo Control para

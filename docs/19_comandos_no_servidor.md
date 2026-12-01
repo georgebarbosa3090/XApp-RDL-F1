@@ -1,6 +1,6 @@
-# 22 — Comandos para rodar no servidor
+# 19 — Comandos para rodar no servidor
 
-Sequência pronta para copiar e colar, na ordem, numa estação Ubuntu 22.04 ou 24.04 (x86_64) com `sudo`. Requisitos, explicações e limitações estão no [docs/22](22_implantacao_em_servidor.md).
+Sequência pronta para copiar e colar, na ordem, numa estação Ubuntu 22.04 ou 24.04 (x86_64) com `sudo`. Requisitos, explicações e limitações estão no [docs/18](18_implantacao_em_servidor.md).
 
 ## 1. Pacotes do sistema e SCTP
 
@@ -57,7 +57,7 @@ tar -C ~/xapps-originais -czf ~/ts-pod-bundle.tgz ts-pod-bundle
 (cd ~/oran/rtmgr-rdl && sha256sum rtmgr > rtmgr.sha256 && cat rtmgr.sha256)
 ```
 
-O sha256 do RtMgr deve começar com `4e1527ff602f`, o valor registrado no [docs/21](21_ric_real_em_todas_simulacoes.md) §6.2.
+O sha256 do RtMgr deve começar com `4e1527ff602f`, o valor registrado no [docs/17](17_ric_real_em_todas_simulacoes.md) §6.2.
 
 Envie os quatro arquivos num único `scp` (troque `<servidor>` pelo endereço SSH):
 
@@ -84,7 +84,7 @@ chmod +x ~/oran/rtmgr-rdl/rtmgr
 
 **Descrição:** cada linha diz onde o script espera o artefato e qual variável de ambiente aponta para outro lugar.
 
-Para compilar no próprio servidor em vez de copiar, veja o [docs/22](22_implantacao_em_servidor.md) §3.5 (TS) e §3.6 (RtMgr). Sem o binário, a fase `rtmgr` do `tudo` compila sozinha.
+Para compilar no próprio servidor em vez de copiar, veja o [docs/18](18_implantacao_em_servidor.md) §3.5 (TS) e §3.6 (RtMgr). Sem o binário, a fase `rtmgr` do `tudo` compila sozinha.
 
 ## 6. Conferir a estação e implantar tudo
 
@@ -115,10 +115,11 @@ bash scripts/implantar_servidor.sh ordem
 
 ```bash
 bash scripts/bancada_ordem.sh verificar
-bash scripts/run_nori_scenario.sh S8 9401
-bash scripts/collect_nori_run.sh <run_id>
-~/.venvs/xapp-rdl/bin/python scripts/certification/certify_chain.py
+RC_MODE=xapps bash scripts/run_nori_scenario.sh S8 9401     # já coleta, disseca e mede o efeito
+~/.venvs/xapp-rdl/bin/python scripts/certification/certify_chain.py --run nori_S8_B3_seed9401
 ```
+
+`RC_MODE=xapps` é obrigatório na bancada do `implantar_servidor.sh`: a fase `rdl` implanta a kpm-probe com `rc.decision: xapps` (`values-rdl-pods.yaml`), e sem a variável o script procura o modo `catalog` e para com código 3 ("xApp kpm-probe não está pronta em modo catalog"). Se a dissecação rodou sem o `tshark` (R14 em `WARN`, G1/G3 não certificados), instale-o e refaça só a coleta: `bash scripts/collect_nori_run.sh <run_id>` (mova antes `experiments/e2_dissection/<run_id>`).
 
 A semente 9401 é só um exemplo; as campanhas seguem os pré-registros em [`docs/preregistros`](preregistros).
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Teste de determinismo da malha fechada (pré-registro 11, item 5; docs/16 §9): compara cada execução com a sua
+Teste de determinismo da malha fechada (pré-registro 11, item 5; docs/12 §9): compara cada execução com a sua
 repetição na mesma semente (``<run_id>`` × ``<run_id com _rep2>``), camada por camada:
 
 1. KPM que o ns-3 entregou em cada janela;

@@ -42,8 +42,24 @@ else
 fi
 echo -e "${BLUE}======================================================================${NC}"
 
-# 0. Verificar se o cluster k3d existe; se não existir, criar automaticamente
-if ! k3d cluster list ${CLUSTER_NAME} 2>/dev/null | grep -q "${CLUSTER_NAME}"; then
+# Cluster de destino, pelo serviço ativo (alternar com scripts/cluster_mode.sh):
+#   k8s — kubeadm (scripts/install_k8s_kubeadm.sh), kubelet ativo
+#   k3s — k3s nativo do WSL (scripts/install_k3s_service.sh), serviço k3s ativo
+#   k3d — legado (k3s em Docker), criado aqui se não existir
+# Forçar com CLUSTER_RUNTIME=k8s|k3s|k3d.
+if [ -z "${CLUSTER_RUNTIME:-}" ]; then
+    if systemctl is-active --quiet kubelet 2>/dev/null; then CLUSTER_RUNTIME=k8s
+    elif systemctl is-active --quiet k3s 2>/dev/null; then CLUSTER_RUNTIME=k3s
+    else CLUSTER_RUNTIME=k3d; fi
+fi
+echo -e "${CYAN}   Cluster: ${CLUSTER_RUNTIME}${NC}"
+
+# 0. k8s/k3s: usa o cluster já instalado. k3d: verifica se o cluster existe; se não existir, cria
+if [ "$CLUSTER_RUNTIME" = "k8s" ] || [ "$CLUSTER_RUNTIME" = "k3s" ]; then
+    if [ "$CLUSTER_RUNTIME" = "k3s" ]; then export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+    else export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"; fi
+    kubectl get nodes >/dev/null || { echo -e "${RED}Cluster ${CLUSTER_RUNTIME} inacessível (KUBECONFIG=$KUBECONFIG); veja 'bash scripts/cluster_mode.sh status'${NC}" >&2; exit 2; }
+elif ! k3d cluster list ${CLUSTER_NAME} 2>/dev/null | grep -q "${CLUSTER_NAME}"; then
     echo -e "\n${YELLOW}[0/6] Cluster '${CLUSTER_NAME}' não encontrado. Criando cluster k3d automaticamente...${NC}"
     docker network disconnect -f k3d-${CLUSTER_NAME} rancher-server 2>/dev/null || true
     k3d cluster create ${CLUSTER_NAME} \
@@ -67,16 +83,32 @@ else
     k3d kubeconfig merge ${CLUSTER_NAME} --kubeconfig-switch-context -d 2>/dev/null || true
     k3d kubeconfig get ${CLUSTER_NAME} > ~/.kube/config 2>/dev/null || true
 fi
-export KUBECONFIG=~/.kube/config
+export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"
 
 # 1. Build da Imagem Docker Unificada
 echo -e "\n${YELLOW}[1/6] Construindo imagem Docker unificada (${IMAGE_NAME}:${IMAGE_TAG})...${NC}"
 docker build --file docker/Dockerfile --tag ${IMAGE_NAME}:${IMAGE_TAG} .
 
-# 2. Importação Automática para os nós do k3d
-echo -e "\n${YELLOW}[2/6] Importando imagem para os nós do k3d...${NC}"
-K3D_NODES=$(docker ps --format '{{.Names}}' | grep -E "k3d-.*-(server-[0-9]|agent-[0-9])" || true)
-if [ -n "$K3D_NODES" ]; then
+# 2. Importação Automática para o containerd do cluster
+if [ "$CLUSTER_RUNTIME" = "k8s" ]; then
+    # kubeadm: o kubelet usa o containerd do próprio host (namespace k8s.io); o Docker guarda as imagens à parte
+    echo -e "\n${YELLOW}[2/6] Importando imagem no containerd do nó (namespace k8s.io)...${NC}"
+    SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+    docker save ${IMAGE_NAME}:${IMAGE_TAG} | $SUDO ctr -n k8s.io images import -
+    K3D_NODES=""
+elif [ "$CLUSTER_RUNTIME" = "k3s" ]; then
+    # k3s nativo: containerd embutido do k3s
+    echo -e "\n${YELLOW}[2/6] Importando imagem no containerd do k3s...${NC}"
+    SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+    docker save ${IMAGE_NAME}:${IMAGE_TAG} | $SUDO k3s ctr images import -
+    K3D_NODES=""
+else
+    echo -e "\n${YELLOW}[2/6] Importando imagem para os nós do k3d...${NC}"
+    K3D_NODES=$(docker ps --format '{{.Names}}' | grep -E "k3d-.*-(server-[0-9]|agent-[0-9])" || true)
+fi
+if [ "$CLUSTER_RUNTIME" = "k8s" ] || [ "$CLUSTER_RUNTIME" = "k3s" ]; then
+    :
+elif [ -n "$K3D_NODES" ]; then
     for node in $K3D_NODES; do
         echo " -> Carregando no nó containerd: $node"
         docker save ${IMAGE_NAME}:${IMAGE_TAG} | docker exec -i $node ctr images import - || true

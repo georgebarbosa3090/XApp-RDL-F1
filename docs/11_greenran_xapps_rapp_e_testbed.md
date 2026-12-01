@@ -1,4 +1,4 @@
-# 12 — xApps do GreenRAN, rApp-ResourceOptimizer e backends do testbed UFPA
+# 11 — xApps do GreenRAN, rApp-ResourceOptimizer e backends do testbed UFPA
 
 Implementado em 2026-11-11, conforme a proposta GreenRAN (atividades A1.5, A1.6 e A1.7) e o relatório de adequação ([`reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md`](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md)). Autor: George Barbosa ([`AUTHORS.md`](../AUTHORS.md)).
 
@@ -66,13 +66,13 @@ Campos da política A1 21001 (valores padrão):
 | `es_nominal_tx_power_dbm` | não definido | potência restaurada; sem valor, não restaura |
 | `es_utc_offset_h` | −3 | deslocamento do horário (Belém) |
 
-**Melhorias de 2026-11-13** (motivadas pela comparação com o ES Orange original, docs/16): destino da evacuação pela cobertura dos UEs, confirmação de célula vazia, aborto com espera, permanência mínima, potência com histerese, hora reprodutível e registro de motivos. Testes em `tests/unit/test_energysaver_greenran_melhorias.py`.
+**Melhorias de 2026-11-13** (motivadas pela comparação com o ES Orange original, docs/12): destino da evacuação pela cobertura dos UEs, confirmação de célula vazia, aborto com espera, permanência mínima, potência com histerese, hora reprodutível e registro de motivos. Testes em `tests/unit/test_energysaver_greenran_melhorias.py`.
 
-**Pendente:** o handover dividido por UE (cada UE para a sua melhor vizinha). A RDL aplica o `HANDOVER` à célula inteira, porque `XAppAction` não tem o campo do UE. Exige o campo `ue` no esquema da proposta (RMR 30000) e na atuação, a ser coordenado com os campos novos do doc 18. No testbed, a RSRP das vizinhas por UE depende de o agente E2 reportá-la (por exemplo, por relatórios de medição RRC via E2SM-RC REPORT). Sem isso, a EnergySaver-GreenRAN usa o destino pela carga.
+**Pendente:** o handover dividido por UE (cada UE para a sua melhor vizinha). A RDL aplica o `HANDOVER` à célula inteira, porque `XAppAction` não tem o campo do UE. Exige o campo `ue` no esquema da proposta (RMR 30000) e na atuação, a ser coordenado com os campos novos do doc 14. No testbed, a RSRP das vizinhas por UE depende de o agente E2 reportá-la (por exemplo, por relatórios de medição RRC via E2SM-RC REPORT). Sem isso, a EnergySaver-GreenRAN usa o destino pela carga.
 
 ## 4. rApp-ResourceOptimizer (A1.7)
 
-[`rapps/greenran_resource_optimizer.py`](../rapps/greenran_resource_optimizer.py) publica três políticas no A1-PMS, com as instâncias `greenran-rdl`, `greenran-ranslicer` e `greenran-energysaver`. Os donos dos campos estão no mapa `RDL_A1_FIELD_OWNERS` (doc 11 §5.1).
+[`rapps/greenran_resource_optimizer.py`](../rapps/greenran_resource_optimizer.py) publica três políticas no A1-PMS, com as instâncias `greenran-rdl`, `greenran-ranslicer` e `greenran-energysaver`. Os donos dos campos estão no mapa `RDL_A1_FIELD_OWNERS` (doc 10 §5.1).
 
 | Regra | Efeito |
 | :-- | :-- |
@@ -113,7 +113,7 @@ A kpm-probe lê o perfil por `RDL_BACKEND_PROFILE`. Sem IDs de RC confirmados, e
 - P5: fatiamento medido no ns-3 e cadeia sem fatia no testbed;
 - P6: outro laboratório.
 
-A recomendação é P3, P1 e P5. Até a decisão, o passo 4 abaixo pode conferir o TB7 entre o EnergySaver e o Traffic Steering. O plano de P1 e P4 (etapas, portões, riscos e perguntas ao GT IQoS) está no [doc 19](19_plano_fatiamento_p1_p4.md).
+A recomendação é P3, P1 e P5. Até a decisão, o passo 4 abaixo pode conferir o TB7 entre o EnergySaver e o Traffic Steering. O plano de P1 e P4 (etapas, portões, riscos e perguntas ao GT IQoS) está no [doc 15](15_plano_fatiamento_p1_p4.md).
 
 **Passo a passo em cada laboratório:**
 

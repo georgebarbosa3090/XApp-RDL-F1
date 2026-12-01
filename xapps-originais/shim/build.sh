@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Autor: George Barbosa
-# Compila o libe42_shim e as xApps originais ligadas a ele (docs/16, E2; docs/21 §5), depois de conferir que as
+# Compila o libe42_shim e as xApps originais ligadas a ele (docs/12, E2; docs/17 §5), depois de conferir que as
 # fontes das xApps são as do SOURCE.md (sha256). Uso (Ubuntu do WSL):
 #   bash xapps-originais/shim/build.sh                       # backend ns-3 (padrão), executáveis *_rdl
 #   SHIM_BACKEND=osc bash xapps-originais/shim/build.sh      # backend OSC, executáveis *_osc

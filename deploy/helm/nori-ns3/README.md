@@ -41,6 +41,11 @@ Se algum commit não existir, a preparação falha (sem fallback). O NORI implem
   ```
 - WSL com 5 GB de memória (`%UserProfile%\.wslconfig`: `memory=5GB`). O limite do pod é 3,5 GiB com `build.jobs: 2`; não aumente os processos de compilação.
 - ~25 GB livres no volume (`storage.size`).
+- **Requisito de bancada pronta** (verificado em 2026-11-30, [docs/20](../../../docs/20_clusters_k3s_e_k8s.md) §2): `BUILD_INFO.json` com Ubuntu 22.04.5, g++ 11.4 da distribuição (`gcc11_source: distro`), o patch do ACK (`0001-rc-control-ack.patch`) em `nori_patches` e E2AP v3.01; pronto em 35 min com `build.jobs: 2`. Em redes sem acesso ao PPA `ubuntu-toolchain-r/test`, instale com `--set image=ubuntu:22.04 --set toolchain.gcc11Source=distro` (e `--set aptMirror=<espelho>` se o `archive.ubuntu.com` não responder). O padrão do chart continua igual ao Dockerfile oficial (20.04 + PPA).
+  ```bash
+  kubectl -n ricsim exec deploy/nori-ns3 -- cat /workspace/BUILD_INFO.json   # os, compiler, gcc11_source, nori_patches, e2ap
+  kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto
+  ```
 - Para E2 real: Near-RT RIC Release J implantado com `bash scripts/deploy_ric.sh` ([guia operacional, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-j)), com o E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (valor padrão de `ric.e2termAddress`).
 
 ## Uso

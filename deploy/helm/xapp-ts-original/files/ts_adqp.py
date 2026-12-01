@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-AD e QP do Traffic Steering original como pod no RIC (docs/21 §5; papéis da decisão D3 do docs/16 §4.3).
+AD e QP do Traffic Steering original como pod no RIC (docs/17 §5; papéis da decisão D3 do docs/12 §4.3).
 
 O ric-app-ts original (pod ``xapp-ts-original``, sem alteração) precisa de três xApps vizinhas no O-RAN SC: a AD
 (anomalia, 30003), a QP (predição, 30002) e o destino do controle (RC xApp por gRPC, ou REST). Este pod faz os três
@@ -327,7 +327,7 @@ def rmr_loop():
                     STATS["results"] += 1
                 event("result", **{k: result.get(k) for k in ("action_id", "parameter", "reason")})
         elif mtype in (12041, 12042):
-            # rota 12041/12042 com subid -1 do RtMgr 0.9.6 (docs/21 §6): é da RDL; repassa os bytes pelo 30000
+            # rota 12041/12042 com subid -1 do RtMgr 0.9.6 (docs/17 §6): é da RDL; repassa os bytes pelo 30000
             sha = hashlib.sha256(payload).hexdigest()
             OUTBOX.put((TS_UE_LIST, {"relay_control_outcome": {"mtype": mtype, "meid": meid, "payload_hex": payload.hex(),
                                                                 "sha256": sha, "relayed_by": NAME}}))

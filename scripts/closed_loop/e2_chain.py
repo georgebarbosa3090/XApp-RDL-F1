@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 """
-Ciclo da cadeia E2 na malha fechada, igual ao da bancada NORI S8 (docs/16 §10.1, opção A do híbrido).
+Ciclo da cadeia E2 na malha fechada, igual ao da bancada NORI S8 (docs/12 §10.1, opção A do híbrido).
 
 O transporte continua sendo o socket Unix em passo travado com o ns-3.48; este módulo executa e registra as
 mesmas etapas do NORI, na mesma ordem, em ``raw/e2_chain.jsonl``:

@@ -1,5 +1,5 @@
 """
-Backend OSC do libe42_shim (docs/16 §7.1, docs/21 §5) com as xApps originais do FlexRIC, sem alteração.
+Backend OSC do libe42_shim (docs/12 §7.1, docs/17 §5) com as xApps originais do FlexRIC, sem alteração.
 
 Equivalente de ``test_shim_es_orange.py`` (backend ns-3) para o backend OSC. O teste faz o papel do Near-RT RIC do
 O-RAN SC:

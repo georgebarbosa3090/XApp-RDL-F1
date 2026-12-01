@@ -1,5 +1,5 @@
 # Autor: George Barbosa
-# libe42_shim e as xApps originais do FlexRIC ligadas a ele (docs/16 §7.1, E2; docs/21 §5).
+# libe42_shim e as xApps originais do FlexRIC ligadas a ele (docs/12 §7.1, E2; docs/17 §5).
 # As fontes das xApps são as originais, sem alteração (sha256 conferido por build.sh e pelo pod contra
 # third_party/xapps/*/SOURCE.md). Elas incluem cabeçalhos por caminho relativo
 # ("../../../../src/..."), por isso são copiadas para <FLEXRIC_DIR>/examples/xApp/c/rdl/.

@@ -1,4 +1,4 @@
-# 10 — SMO, Non-RT RIC e rApp: ligação da RDL ao GreenRAN
+# 09 — SMO, Non-RT RIC e rApp: ligação da RDL ao GreenRAN
 
 Escolha de 2026-11-10: na bancada, o Non-RT RIC é o **A1 Policy Management Service (A1-PMS) do O-RAN SC** no k3s, ligado ao A1 Mediator do Near-RT RIC Release I já instalado. O SMO completo (ONAP + O-RAN SC) fica documentado na seção 4 como alternativa para o testbed UFPA: não cabe nesta máquina (7,7 GB de RAM no host, 5 GB no WSL).
 

@@ -1,7 +1,7 @@
 """
 Exportação do grafo de conhecimento da RDL (``KnowledgeGraph.to_dict`` ou ``GET /kg?full=true``).
 
-Onde cada ferramenta atua (doc 11 §5):
+Onde cada ferramenta atua (doc 10 §5):
 
 - **No Near-RT RIC, dentro da RDL:** o grafo próprio, em memória e sem dependência externa
   (``src/core/knowledge_graph.py``), consultado a cada decisão. Nada aqui entra no caminho de decisão.

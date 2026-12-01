@@ -1,8 +1,8 @@
 """
-Cadeia do ES Orange original via libe42_shim (docs/16, gate E2), sem ns-3: o teste faz o papel do
+Cadeia do ES Orange original via libe42_shim (docs/12, gate E2), sem ns-3: o teste faz o papel do
 orquestrador e entrega janelas de KPM sintéticas ao código original, sem alteração.
 
-Documenta um defeito do original (docs/16, decisão de 2026-11-13): em ``add_UE`` (linha 177 de
+Documenta um defeito do original (docs/12, decisão de 2026-11-13): em ``add_UE`` (linha 177 de
 xapp_es_with_cell_util.c), ``numOfConnectedUEs`` soma 1 a cada indicação, e não a cada UE novo. Com
 relatórios periódicos, a célula com um único UE passa a contar 2 na segunda indicação, e o critério
 "no máximo 1 UE" nunca é atendido na verificação, feita a cada 5 s. Por isso a xApp recebe e registra

@@ -67,7 +67,7 @@ RAN_PARAMETERS: Dict[str, RANParameterDefinition] = {
         unit="state",
         description="Estado da célula: 0 = desligada (sleep), 1 = ativa"
     ),
-    # Robustez de mobilidade (MRO, docs/16 §10.17): margem do evento A3 da célula, em dB. Sem capacidade padrão
+    # Robustez de mobilidade (MRO, docs/12 §10.17): margem do evento A3 da célula, em dB. Sem capacidade padrão
     # registrada (fail-closed num nó real, como o CELL_STATE); no ns-3, o RdlMroHandoverAlgorithm a aplica.
     "A3_OFFSET": RANParameterDefinition(
         param_id=6,
