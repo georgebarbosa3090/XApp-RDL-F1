@@ -48,6 +48,7 @@ Os scripts que tinham `KUBECONFIG=/etc/rancher/k3s/k3s.yaml` fixo agora escolhem
 | Disco | ≥ 40 GB livres no disco do Windows que guarda o VHD do WSL (NORI usa ~25 GB) |
 | Ferramentas | `helm` 4.x (o pós-renderizador do RIC exige Helm 4), `git`, `curl`, Docker (só para construir a imagem da xApp RDL) |
 | Root | os passos de instalação do cluster precisam de root: `sudo`, ou `wsl -d Ubuntu -u root` a partir do Windows |
+| **Bancada NORI pronta** | requisito para qualquer execução E2: `BUILD_INFO.json` do pod `nori-ns3` com **Ubuntu 22.04.5**, **g++ 11.4 da distribuição** (`gcc11_source: distro`), o **patch do ACK** (`0001-rc-control-ack.patch`) em `nori_patches` e **E2AP v3.01**. Referência desta estação: pronto em **35 min** com `build.jobs: 2` (achado 80). Conferir: `kubectl -n ricsim exec deploy/nori-ns3 -- cat /workspace/BUILD_INFO.json` e `kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto` |
 
 **Mantenha uma sessão do Ubuntu aberta** enquanto o cluster estiver em uso: sem sessão o WSL desliga a distribuição e o cluster cai (mesma observação do k3s em [04 §7.1](04_instalacao_e_operacao.md#71-cluster-k3s-nativo-ou-kubernetes-kubeadm)). No PowerShell:
 
