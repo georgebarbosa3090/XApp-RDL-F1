@@ -1,3 +1,0 @@
-time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
-5.2,0,1,TX_POWER,1,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-5.200-1,APPLIED,TxPower=1 dBm
-5.2,1,2,TX_POWER,1,-1,energysaver_greenran,energysaver_greenran-g1-TX_POWER-5.200-2,APPLIED,TxPower=1 dBm

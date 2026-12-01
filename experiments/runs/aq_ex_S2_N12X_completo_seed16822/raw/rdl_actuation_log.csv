@@ -1,9 +1,0 @@
-time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
-1.2,1,2,PRB_QUOTA,25,-1,qslice,qslice-g1-PRB_QUOTA-1.200-1,APPLIED,RBG 133/533
-3.4,0,1,PRB_QUOTA,25,-1,qslice,qslice-g0-PRB_QUOTA-3.400-2,APPLIED,RBG 133/533
-4,1,2,PRB_QUOTA,80,-1,qslice,qslice-g1-PRB_QUOTA-4.000-3,APPLIED,RBG 426/533
-4.6,0,1,PRB_QUOTA,80,-1,qslice,qslice-g0-PRB_QUOTA-4.600-4,APPLIED,RBG 426/533
-5.8,0,1,PRB_QUOTA,25,-1,qslice,qslice-g0-PRB_QUOTA-5.800-9,APPLIED,RBG 133/533
-8,0,1,PRB_QUOTA,80,-1,qslice,qslice-g0-PRB_QUOTA-8.000-10,APPLIED,RBG 426/533
-9,0,1,PRB_QUOTA,25,-1,qslice,qslice-g0-PRB_QUOTA-9.000-15,APPLIED,RBG 133/533
-19.2,1,2,HANDOVER,0,1,traffic_steering,traffic_steering-g1-HANDOVER-19.200-1,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)

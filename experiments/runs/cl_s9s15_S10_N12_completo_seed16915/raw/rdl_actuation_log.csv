@@ -1,2 +1,0 @@
-time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
-21.4,1,2,HANDOVER,0,32,traffic_steering,traffic_steering-g1-HANDOVER-21.400-1,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
