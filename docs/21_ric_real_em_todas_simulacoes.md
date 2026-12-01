@@ -14,6 +14,20 @@ O orquestrador em processo (`scripts/closed_loop/orchestrator.py`) não deve mai
 
 Os números das execuções feitas pelo orquestrador (`cl_*`, `aq_ex_*` e os painéis S9–S15) não são evidência da cadeia real. A `aq_ex` foi cancelada na 34ª de 35 execuções.
 
+**Dados do orquestrador fora do repositório (2026-12-01).** Saíram da `malha-fechada` os dados que não provam a cadeia real nem servem à banca sem o NORI: 2.290 arquivos, cerca de 518 MiB.
+
+- **O que saiu:**
+  - as execuções `cl_*`, `aq_*`, `val_*` e `cal*` em `experiments/runs/`;
+  - a `cl_e3` em `experiments/runs_failed/`;
+  - os painéis `painel_cl*`, `painel_aq*`, `painel_val*` e `painel_cal*` em `reports/avaliacao/`;
+  - os modelos `experiments/training/ad_qp/` e `experiments/training/qp_ue/`, treinados com esses aquecimentos.
+- **O que ficou:**
+  - as execuções `nori_*`, com os `xapp_logs` e a `e2_dissection` delas (cadeia real);
+  - as `nr_*` (pilha nativa, sem NORI);
+  - os certificados e os relatórios de conflito.
+- **Onde estão os dados que saíram:** no histórico do git, porque o histórico não foi reescrito, para não mudar os `repo_git_sha` dos manifestos. Para recuperá-los, use `git checkout 3b7b19a9 -- <caminho>`. Na estação do autor, eles também ficam no branch local `dados/treinamento`, que não é publicado.
+- **Citações nos docs:** os caminhos citados nos docs 16 e 20 continuam valendo a partir desse commit.
+
 ## 2. Plataforma no Release J
 
 | Componente | Release I (antes) | Release J (agora) | Fonte |
