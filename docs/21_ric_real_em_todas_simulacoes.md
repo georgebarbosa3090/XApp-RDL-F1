@@ -102,7 +102,7 @@ Etapas 4 e 5 (§8), implantadas em 27/11 no RIC J. Todos os charts seguem o padr
 | rApp-ResourceOptimizer do GreenRAN | `rapp-greenran-optimizer` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` | no ar, publica 20001, 21000 e 21001 (§5.2) |
 | rApp de governança | `rapp-governance` (`nonrtric`) | idem | no ar; leu o `/governance` e publicou a 20000, aplicada pela RDL (§5.2) |
 
-Descrição: cada linha é uma xApp ou um rApp, o pod que o roda, o chart e o script de implantação, e o que foi verificado. As derivadas `energy_saving`, `traffic_steering` e `rogue_xapp` estão no chart, desligadas: os papéis delas são do ES Orange, do TS original e do teste de segurança do S7 e do S15.
+Descrição: cada linha é uma xApp ou um rApp, o pod que o roda, o chart e o script de implantação, e o que foi verificado. As derivadas ES-GR (`energy_saving`, pod `xapp-es-gr`), TS-GR (`traffic_steering_derivada`, pod `xapp-ts-gr`) e `rogue_xapp` (pod `xapp-rogue`) estão no chart, desligadas: os papéis delas são do ES Orange, do TS original e do teste de segurança do S7 e do S15. Até 2026-12-01, a ES-GR e a TS-GR se chamavam `energy-saving-derivada` e `ts-derivada` no chart.
 
 **Ordem de implantação** (Ubuntu do WSL, raiz do repositório):
 
