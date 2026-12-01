@@ -38,7 +38,7 @@
 | 17 | [RIC real em todas as simulações](17_ric_real_em_todas_simulacoes.md) | Regra de 27/11: E2Term, RMR, xApps em pods e A1 real em toda simulação; plataforma no Release J; adaptador A1 oficial; cenários multicelulares no NORI com um nó E2 por gNB no lugar do orquestrador |
 | 18 | [Implantação em servidor](18_implantacao_em_servidor.md) | Bancada completa (RIC J, Non-RT RIC, RDL F1+F2, xApps, TS, rApps, observabilidade, grafo e NORI) numa estação Linux maior: requisitos, preparação, `implantar_servidor.sh` e o que levar da estação atual; comandos prontos em [19](19_comandos_no_servidor.md) |
 | 19 | [Comandos no servidor](19_comandos_no_servidor.md) | Sequência pronta para copiar e colar: pacotes e SCTP, k3s, Helm 4, repositórios e venv, pacote do TS e RtMgr corrigido, implantação, NORI, cenário e certificação |
-| 20 | [Clusters k3s e k8s](20_clusters_k3s_e_k8s.md) | As duas modalidades de cluster (k3s e Kubernetes/kubeadm) e como alternar; instalação do k8s no WSL2; implantação da bancada em cada uma; manutenção do Kubernetes e diagnóstico de erros por sintoma |
+| 20 | [Clusters k3s e k8s](20_clusters_k3s_e_k8s.md) | As duas modalidades de cluster (k3s e Kubernetes/kubeadm) e como alternar; instalação do k8s no WSL2; implantação da bancada em cada uma; manutenção do Kubernetes e diagnóstico de erros por sintoma; ordem de subida com comando, tempo de espera e erros por item (§9) |
 | — | [Pré-registros](preregistros/README.md) | Desenhos v2–v7 da fase 4, campanha do G5 e conflitos entre células (08), cada um com o resultado registrado depois |
 
 ### Numeração anterior (até 2026-11-30)
