@@ -64,6 +64,8 @@ xapps:
   - {name: isac-radar, kind: isac_radar, measPerm: 10, enabled: true}
   # Papéis com outra fonte: Energy Saving = ES Orange pelo libe42_shim; Traffic Steering = ric-app-ts original
   # (chart xapp-ts-original); rogue = teste de segurança do S7 e do S15.
-  - {name: energy-saving-derivada, kind: energy_saving, measPerm: 11, enabled: false}
-  - {name: ts-derivada, kind: traffic_steering_derivada, measPerm: 12, enabled: false}
+  # ES-GR e TS-GR: derivadas de Energy Saving e de Traffic Steering. O nome vai em minúsculas porque vira nome de
+  # Deployment, Service e registro no AppMgr (xapp-es-gr, xapp-ts-gr), e o Kubernetes não aceita maiúsculas.
+  - {name: es-gr, kind: energy_saving, measPerm: 11, enabled: false}
+  - {name: ts-gr, kind: traffic_steering_derivada, measPerm: 12, enabled: false}
   - {name: rogue, kind: rogue_xapp, measPerm: 13, enabled: false}
