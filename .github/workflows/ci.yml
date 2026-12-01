@@ -33,9 +33,19 @@ jobs:
         set -euo pipefail
         for chart in deploy/helm/*/; do
           [ -f "${chart}Chart.yaml" ] || continue
-          extra=()
-          # A kpm-probe recebe o src/ de um commit por scripts/deploy_kpm_probe.sh: aqui, valores fictícios
-          if [ "$(basename "$chart")" = "xapp-kpm-probe" ]; then extra=(--set srcBundle=ci --set srcCommit=0000000); fi
+          # Estes charts só renderizam com o pacote de um commit, que os scripts/deploy_*.sh geram e passam
+          # (as travas "required" dos templates protegem a proveniência). Aqui, valores fictícios mínimos, só
+          # para o lint e o template: o commit e o sha256 abaixo não são de pacote nenhum.
+          ci_commit=0000000000000000000000000000000000000000
+          ci_sha=0000000000000000000000000000000000000000000000000000000000000000
+          case "$(basename "$chart")" in
+            rapps)             extra=(--set rappsBundle=ci --set rappsCommit="$ci_commit") ;;      # deploy_rapps.sh
+            xapp-kpm-probe)    extra=(--set srcCommit="$ci_commit" --set srcSha256="$ci_sha") ;;   # deploy_kpm_probe.sh
+            xapp-ts-original)  extra=(--set srcCommit="$ci_commit" --set srcSha256="$ci_sha"        # deploy_ts_original.sh
+                                      --set tsBundleHostPath=/ci --set tsDescriptor=ci) ;;
+            xapps-proponentes) extra=(--set srcCommit="$ci_commit" --set srcSha256="$ci_sha") ;;   # deploy_xapps.sh
+            *)                 extra=() ;;
+          esac
           echo "== ${chart}"
           helm lint "$chart" "${extra[@]}"
           helm template ci "$chart" "${extra[@]}" > /dev/null
