@@ -29,6 +29,7 @@ Para caber, a bancada rodava com 7 das 10 xApps e os dois rApps escalados para z
 | Kernel | módulo `sctp` | igual | o E2 Setup do NORI ao E2Term é SCTP |
 | Rede | saída para GitHub, GitLab, gerrit.o-ran-sc.org, nexus3.o-ran-sc.org, Docker Hub, go.dev, PyPI | igual | as fontes e imagens são baixadas nos commits e tags fixados |
 | Nós do cluster | 1 | 1 | o RtMgr corrigido e o pacote do TS são montados por `hostPath` |
+| Bancada NORI pronta | Ubuntu 22.04.5, g++ 11.4 da distribuição, patch do ACK (`0001-rc-control-ack.patch`) aplicado, E2AP v3.01 | igual | sem acesso ao PPA do Launchpad, a base 20.04 do Dockerfile oficial não tem gcc-11: use `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro` ([docs/20](20_clusters_k3s_e_k8s.md) §2 e §5, achado 80). Referência: pronto em 35 min com `build.jobs: 2` numa estação de 4 vCPUs. Conferir no `BUILD_INFO.json` do pod (`os`, `compiler`, `gcc11_source`, `nori_patches`, `e2ap`) |
 
 Descrição: cada linha é um requisito da estação nova. "Mínimo" sobe tudo com folga pequena; "Recomendado" deixa espaço para compilar o NORI mais rápido e rodar campanhas.
 
