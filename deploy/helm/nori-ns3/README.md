@@ -46,6 +46,17 @@ Se algum commit não existir, a preparação falha (sem fallback). O NORI implem
   kubectl -n ricsim exec deploy/nori-ns3 -- cat /workspace/BUILD_INFO.json   # os, compiler, gcc11_source, nori_patches, e2ap
   kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto
   ```
+- **Cache do apt no volume (desde 2026-12-02).** O contêiner perde o sistema de arquivos a cada reinício do pod, e o `entrypoint.sh` reinstala os pacotes de sistema em todo início. Para não baixar tudo de novo, o apt usa o volume:
+  - **Onde fica:** os `.deb` em `/workspace/apt-cache/archives` e as listas em `/workspace/apt-cache/lists/<origem>`, uma pasta por combinação de SO, espelho e fonte do gcc-11.
+  - **Quando o `apt-get update` roda:** só se as listas da origem tiverem mais de `APT_LISTS_MAX_AGE_H` horas (padrão 168). Se uma instalação falhar com listas velhas, o script atualiza as listas e tenta de novo.
+  - **Custo:** o primeiro início ainda baixa tudo, cerca de 50 MB de listas e 200 MiB de pacotes. Os seguintes instalam do volume.
+  - **O que não muda:** os pacotes e as versões, que o apt escolhe pela lista, nem o `BUILD_INFO.json`.
+
+  Para conferir depois de um reinício, o log deve mostrar `apt: listas do volume (...); sem update`, e o tempo até `/workspace/READY` cai para alguns minutos:
+  ```bash
+  kubectl -n ricsim logs deploy/nori-ns3 | grep -E '^\[.*\] apt:'
+  kubectl -n ricsim exec deploy/nori-ns3 -- du -sh /workspace/apt-cache
+  ```
 - Para E2 real: Near-RT RIC Release J implantado com `bash scripts/deploy_ric.sh` ([guia operacional, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-j)), com o E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (valor padrão de `ric.e2termAddress`).
 
 ## Uso
