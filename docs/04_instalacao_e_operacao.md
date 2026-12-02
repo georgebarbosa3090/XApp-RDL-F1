@@ -254,6 +254,22 @@ O chart aplica os patches do projeto sobre o NORI listados no `versions.lock`, n
 
 Descrição: cada linha é um patch do projeto sobre o NORI `8a30867`, na ordem em que o chart os aplica.
 
+Os patches se sobrepõem: o 0002 e o 0004 alteram linhas do 0001. Por isso o entrypoint não testa "já aplicado" um a um. Ele conta quantos, na ordem, já estão na árvore, desfazendo do último para o primeiro numa cópia, e aplica só o restante (achado 82 de [07](07_certificacao_e_achados.md)). Para conferir, só lendo, que a árvore compilada no volume é o NORI fixado mais os quatro patches e que os sha256 são os do lock:
+
+```bash
+bash scripts/conferir_patches_nori.sh   # no host do cluster; saída 0 = idêntica e no lock
+```
+
+Resultado em 2026-12-02, na bancada kubeadm:
+
+```text
+lock ok  0001-rc-control-ack.patch 94a1d0911eb276ec
+lock ok  0002-rdl-controles-e2.patch a91f7aa9a44813e2
+lock ok  0003-rdl-cenarios-multicelula.patch cece4d9304ac5bbe
+lock ok  0004-rdl-control-no-tempo-simulado.patch 08fd7889ea0fa362
+IDÊNTICA: contrib/nori = NORI 8a30867 + 4 patches, na ordem
+```
+
 O exemplo `nori-rc-slicing-demo` instala um FlowMonitor mas nunca o grava. O chart gera, em `scratch/`, a variante `nori-rc-slicing-flowmon`, idêntica ao exemplo exceto por gravar `flowmonitor.xml` ao fim de `Simulator::Run()` (os fontes do NORI ficam intactos; o manifesto registra o sha256 do fonte compilado em `scenario_source`). Execução ao vivo, com o período de relatório E2 alinhado ao da subscrição:
 
 ```bash
