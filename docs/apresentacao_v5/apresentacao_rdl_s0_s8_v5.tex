@@ -197,7 +197,7 @@
     \bottomrule
   \end{tabularx}
   \begin{alertblock}{Atenção ao que o TVS não sabe}
-    A nota de vazão lê só o valor pedido. Um teto baixo na fatia eMBB, que \emph{protege} a URLLC, conta como "pouca vazão". O TVS não sabe qual fatia o teto protege.
+    A nota de vazão lê só o valor pedido. Um teto baixo na fatia eMBB, que \emph{protege} a URLLC, conta como “pouca vazão”. O TVS não sabe qual fatia o teto protege.
   \end{alertblock}
 \end{frame}
 
@@ -208,7 +208,7 @@
   \[
     U_{\mathrm{EEVS}}(S) \;=\; 0{,}45\,Q(S) \;+\; 0{,}20\,E(S) \;+\; 0{,}15\,J(S) \;-\; 0{,}35\,V(S)
   \]
-  \small
+  \footnotesize
   \begin{tabularx}{\textwidth}{@{}lLL@{}}
     \toprule
     \textbf{Termo} & \textbf{Como é calculado} & \textbf{Em palavras} \\ \midrule
@@ -274,7 +274,7 @@
 
 \begin{frame}{Como cada cenário roda no NORI}
   \small
-  No NORI o "cenário" não muda a rede simulada: o programa é sempre o mesmo, \textbf{1 gNB, 2 UEs} (eMBB e URLLC) e a \textbf{cota de PRB} como único controle atuável. O que muda é de onde vêm as propostas.
+  No NORI o “cenário” não muda a rede simulada: o programa é sempre o mesmo, \textbf{1 gNB, 2 UEs} (eMBB e URLLC) e a \textbf{cota de PRB} como único controle atuável. O que muda é de onde vêm as propostas.
   \medskip
   \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}LL@{}}
     \toprule
@@ -294,24 +294,24 @@
 \section{Leitura}
 
 \begin{frame}{Insights}
-  \small
+  \footnotesize
   \begin{columns}[T]
     \column{0.49\textwidth}
     \textbf{\color{bom}O que a campanha confirma}
     \begin{itemize}
-      \item \textbf{Cadeia E2 real e auditável} pelo RIC Release J, em malha fechada (xApps reais) e por cenário (catálogo), com o tshark de acordo em todas as mensagens.
-      \item \textbf{SDL em uso de verdade}: propostas, conflitos, decisões e recusas da RDL no DBaaS do RIC, com o motivo de cada recusa.
-      \item \textbf{A cota de PRB funciona e é previsível}: a vazão da fatia segue a curva teto $\rightarrow$ vazão; onde a janela de medida é válida, a previsão acerta (ex.: 37,5 Mb/s com teto de 10~\%).
-      \item \textbf{Barreira de segurança}: as propostas fora dos limites físicos (S7) são recusadas antes de competir, e a legítima passa.
-      \item \textbf{Decisão rápida}: alguns milissegundos por decisão, ACK do RIC em $\sim$2 ms (mediana).
+      \item \textbf{Cadeia E2 real e auditável} pelo RIC Release J, em malha fechada e por cenário; tshark de acordo em todas as mensagens.
+      \item \textbf{SDL em uso}: propostas, conflitos, decisões e recusas (com motivo) no DBaaS do RIC.
+      \item \textbf{A cota de PRB funciona e é previsível}: 30 de 30 cadeias do catálogo com efeito coerente (G4); na malha fechada, 37,5 Mb/s com teto de 10~\%, como previsto.
+      \item \textbf{Barreira de segurança}: S7 recusado antes de competir (SAFETY no SDL); a proposta legítima passa.
+      \item \textbf{Rápida e determinística}: decisão em 0,99 ms (mediana; P95 4,2 ms), ACK em 1,73 ms; mesmo resultado nas 5 sementes.
     \end{itemize}
     \column{0.49\textwidth}
     \textbf{\color{critico}O que a campanha expõe}
     \begin{itemize}
-      \item \textbf{A política diurna não protege a URLLC} no S8: a eMBB vence o TVS, e a URLLC fica com 20~\%. O reforço de prioridade não tem efeito (teto 1,0).
+      \item \textbf{A política diurna não protege a URLLC} no S8: a eMBB vence o TVS e a URLLC fica com 20~\%; o reforço de prioridade não muda nada (teto 1,0).
       \item \textbf{Malha fechada sem tempo mínimo por alvo}: a ISAC Radar repropõe a cada $\sim$2 Indications e desfaz o Control anterior em $\sim$1 s.
-      \item \textbf{rApps frágeis}: caem quando a RDL não expõe a governança (503 no modo catálogo); sem eles, o modo "SLA em risco" nunca é ativado.
-      \item \textbf{NORI limita a cobertura}: 1 gNB e só a cota de PRB atuável; S3–S5 são decididos, mas não chegam à RAN.
+      \item \textbf{rApps frágeis}: caem com o 503 do modo catálogo; sem eles, o modo “SLA em risco” nunca é ativado.
+      \item \textbf{NORI limita a cobertura}: 1 gNB, só a cota de PRB atuável; S3–S5 são decididos, mas não chegam à RAN.
     \end{itemize}
   \end{columns}
 \end{frame}

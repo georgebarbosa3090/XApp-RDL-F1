@@ -1,3 +1,19 @@
-% provisório: gerado no fim da campanha
+% Sumário executivo: números de dados/execucoes.json, dados/recusas_dbaas.json e do certificado 20261202T194028Z.
 \section*{Sumário executivo}
-Provisório.
+
+Em 2 de dezembro de 2026 rodamos \textbf{57 execuções} dos cenários S0–S8 pelo Near-RT RIC real (O-RAN SC Release J), com a RDL (N1+N2) gravando no SDL do RIC. Foram 12 em malha fechada no S8, com as xApps reais propondo a partir do KPM, e 45 com as propostas do catálogo de cada cenário (5 sementes por cenário). Todas terminaram com \texttt{SUCCESS}.
+
+\begin{itemize}
+  \item \textbf{Cadeia E2 validada, com prioridade à malha fechada:} 12 de 12 cadeias completas em malha fechada (228 RIC Controls e 228 ACKs) e 30 de 30 nos cenários com controle atuável do catálogo (S0, S1, S2, S6, S7, S8). Nenhum Failure. O tshark concordou com a dissecação em todas as mensagens.
+  \item \textbf{Certificação} (55 execuções, \texttt{certificate\_20261202T194028Z}): G0, G1 e G3 certificados; \textbf{G4 certificado com 30 cadeias} com efeito na RAN coerente com as cotas; cadeia closed-loop validada. G5 segue não certificado, porque exige 4 baselines pareados.
+  \item \textbf{Efeito nos UEs:} a cota de PRB funciona e é previsível. No catálogo, a URLLC cai para 76,45 Mb/s (teto de 20~\%), 95,24 (25~\%), 56,25 (15~\%) e 113,99 (30~\%), igual nas 5 sementes. Na malha fechada, o teto de 10~\% leva a URLLC a 37,5 Mb/s enquanto vigora, como a curva previa.
+  \item \textbf{Decisão:} mediana de 0,99 ms (P95 4,2 ms) em 273 decisões, todas com a política A1 aplicada; ACK do RIC em 1,73 ms (mediana).
+  \item \textbf{SDL e grafo:} as chaves de propostas da RDL no DBaaS foram de 48 para 379 e as decisões de 3 para 65; o grafo no Neo4j foi de 111 para 489 nós. A barreira de segurança gravou as recusas da xApp rogue com motivo \texttt{SAFETY}.
+  \item \textbf{O que precisa de ação:}
+  \begin{enumerate}
+    \item a política A1 diurna não protege a URLLC no S8: a eMBB vence o TVS e a URLLC fica com 20~\%;
+    \item na malha fechada, a ISAC Radar desfaz o Control anterior em $\sim$1 s, porque falta um tempo mínimo por alvo;
+    \item os rApps caem com HTTP 503 quando a RDL roda no modo catálogo;
+    \item o NORI só atua a cota de PRB, então S3–S5 são decididos, mas não chegam à RAN.
+  \end{enumerate}
+\end{itemize}

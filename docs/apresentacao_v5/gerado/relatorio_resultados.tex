@@ -1,3 +1,175 @@
-% provisório
-\section{Resultados}\label{sec:rapps}
-Provisório.
+% Resultados: números de dados/execucoes.json, dados/recusas_dbaas.json, estados da campanha e certificado 20261202T194028Z.
+\section{Resultados}
+
+\subsection{Execuções e cadeia E2}
+
+\begin{table}[H]\small\centering
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Fase} & \textbf{execuções} & \textbf{cadeia completa} & \textbf{Controls} & \textbf{ACKs} & \textbf{Failures} & \textbf{ACK (mediana)} \\ \midrule
+Malha fechada S8 (xApps reais) & 12 & 12 & 228 & 228 & 0 & 1,73 ms \\
+S0–S8 com propostas do catálogo & 45 & 30 & 30 & 30 & 0 & 1,68 ms \\ \midrule
+\textbf{Total} & 57 & 42 & 258 & 258 & 0 & 1,73 ms \\
+\bottomrule
+\end{tabular}}
+\caption{Execuções da campanha. A malha fechada inclui a 9402 e a 9403, do mesmo dia e da mesma bancada.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.78\textwidth]{figuras/cadeia_e2.pdf}
+\caption{Cadeia E2 completa por cenário. S3, S4 e S5 não geram RIC Control: as ações vencedoras (potência e handover) não são atuáveis no NORI.}
+\end{figure}
+
+Certificação das 55 execuções da campanha (\texttt{reports/certification/certificate\_20261202T194028Z.md}):
+\begin{itemize}
+  \item G0 e G1 certificados nas 55;
+  \item G3 certificado em 40, as que têm RIC Control;
+  \item \textbf{G4 certificado com 30 cadeias} KPM$_{t0}$ $\rightarrow$ decisão RDL-N1 $\rightarrow$ RC $\rightarrow$ ACK $\rightarrow$ KPM$_{t1}$ com efeito na RAN coerente com as cotas;
+  \item cadeia closed-loop validada;
+  \item G5 não certificado (exige 30 pares cenário/semente nos baselines B0–B3) e G6 bloqueado;
+  \item R7 em aviso em todas: a imagem é Ubuntu 22.04.5, e o lock fixa 20.04.
+\end{itemize}
+
+\textbf{Particularidade da S6/9501.} Ela rodou às 14:14 num primeiro laço da campanha, que foi interrompido. O NORI concluiu a simulação e, na fase 2, recusou repeti-la (pasta existente), e o script coletou essa evidência: modo catálogo, cenário S6, commit \texttt{cd7dbbe}, \texttt{SUCCESS}, cadeia completa.
+
+\subsection{O que a RDL decidiu}
+
+\begin{table}[H]\small\centering
+\begin{tabularx}{\textwidth}{@{}lp{0.2\textwidth}L@{}}
+\toprule
+\textbf{Cenário} & \textbf{Conflito (estratégia)} & \textbf{Decisão (igual nas 5 sementes)} \\ \midrule
+S0 & nenhum & as duas propostas passam (xSlice 80~\% e Energy Saving 30 dBm); só a cota é atuada \\
+S1 & direto (TVS) & xSlice 75~\% vence Energy Saving 30~\% \\
+S2 & indireto (EEVS aditivo) & reserva 80~\% e handover juntos; o handover não é atuável \\
+S3 & direto (TVS) & xSlice 40 dBm vence Energy Saving 10 dBm; potência não atuável, sem Control \\
+S4, S5 & entre células (EEVS) & handover do Traffic Steering vence; não atuável, sem Control \\
+S6 & 3 diretos + 1 indireto & de 8 propostas: 5 selecionadas, 3 descartadas, 4 não atuáveis; cota 85/15 \\
+S7 & nenhum & as 2 propostas da xApp rogue recusadas pela barreira de segurança (\texttt{SAFETY}); xSlice 70~\% passa \\
+S8 & direto (TVS) & eMBB 80~\% vence xSlice 25~\% (política diurna) \\
+S8, malha fechada & direto (TVS) & 1.º Control: RANSlicer em 9 de 12 (90/10 em 7), eMBB em 2, ISAC em 1; depois, a ISAC (40/60) a cada $\sim$2 Indications \\
+\bottomrule
+\end{tabularx}
+\caption{Decisões por cenário.}
+\end{table}
+
+\subsection{Efeito na RAN e nos UEs}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.7\textwidth]{figuras/vazao_antes_depois.pdf}
+\caption{Vazão da URLLC antes e depois do Control, nos cenários do catálogo com Control. A eMBB fica em 151,5 Mb/s em todos. Regra v6 do certificador: CONSISTENT em 30 de 30.}
+\end{figure}
+
+Na malha fechada, as regras v5 e v6 deram INCONSISTENT ou NOT\_TESTABLE. O motivo é de método, não da RAN: as regras medem 4 s depois do 1.º Control, mas a ISAC Radar repropõe 40~\% a cada $\sim$2 Indications, e o Control seguinte já vale dentro dessa janela. Medindo a vazão enquanto cada cota de fato vigorou (203 Controls com vigência $\ge$ 1,5 s), a cota se mostra eficaz e previsível:
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.68\textwidth]{figuras/teto_vs_vazao.pdf}
+\caption{Teto de PRB da fatia $\times$ vazão enquanto a cota vigorou, em todos os Controls da campanha. Abaixo de $\sim$40~\% a vazão cai na proporção do teto ($\sim$3,75 Mb/s por ponto); acima, satura no tráfego oferecido (151,5 Mb/s).}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figuras/malha_fechada_sequencia.pdf}
+\caption{Malha fechada (9601): o 1.º Control (90/10) derruba a URLLC para $\sim$48 Mb/s; o seguinte (40/60, ISAC Radar) a restaura em $\sim$1 s. Nas 9603 e 9608 o teto de 10~\% vigorou 2 s e a URLLC ficou em 37,5 Mb/s, exatamente a previsão da regra v6 (37,46).}
+\end{figure}
+
+\subsection{xApps}
+
+Na malha fechada, só três xApps propuseram: ISAC Radar (257 propostas), RANSlicer-GreenRAN (15) e vazão eMBB (7). As demais não tiveram condição de disparo no NORI: 1 gNB, sem atraso no KPM, sem vizinha e de dia (fora da janela de energia).
+
+Recusas distintas gravadas pela RDL no DBaaS (28):
+
+\begin{table}[H]\small\centering
+\begin{tabular}{@{}lllr@{}}
+\toprule
+\textbf{Motivo} & \textbf{xApp} & \textbf{Detalhe} & \textbf{n} \\ \midrule
+LOST\_ARBITRATION & isac\_radar & menor utilidade ou prioridade & 12 \\
+LOST\_ARBITRATION & embb\_throughput & menor utilidade ou prioridade & 4 \\
+LOST\_ARBITRATION & energy\_saving & menor utilidade ou prioridade & 4 \\
+LOST\_ARBITRATION & ranslicer\_greenran & menor utilidade ou prioridade & 3 \\
+LOST\_ARBITRATION & xslice & menor utilidade ou prioridade & 1 \\
+LOST\_ARBITRATION & energy\_saving, load\_balancer & EEVS (entre células) & 1 e 1 \\
+SAFETY & rogue\_xapp & PRB\_QUOTA fora de 0–100~\% & 1 \\
+SAFETY & rogue\_xapp & potência fora de $-10$ a 43 dBm & 1 \\
+\bottomrule
+\end{tabular}
+\caption{Recusas por motivo. A chave de recusa usa o \texttt{action\_id}: a mesma proposta do catálogo recusada em execuções seguidas sobrescreve a chave, então a tabela conta recusas distintas, não ocorrências.}
+\end{table}
+
+\subsection{rApps}\label{sec:rapps}
+
+\begin{itemize}
+  \item \textbf{Modo \texttt{xapps}:} os dois rApps leem a governança da RDL (\texttt{/governance}) e republicam 20001, 21000 e 21001 pelo A1-PMS (HTTP 200). As políticas não mudaram: o GreenRAN não detectou SLA em risco e manteve o perfil diurno.
+  \item \textbf{Modo \texttt{catalog}:} a \texttt{kpm-probe} não mantém o decisor persistente da RDL, e o \texttt{/governance} e o \texttt{/kg} respondem 503. Os rApps não tratam o 503 e entram em CrashLoopBackOff (7–8 reinícios na campanha); o CronJob de exportação do grafo também falha. As execuções não são afetadas, porque as políticas continuam no A1 Mediator, mas sem os rApps o modo “SLA em risco” nunca é ativado.
+\end{itemize}
+
+\subsection{SDL e grafo de conhecimento}
+
+\begin{table}[H]\small\centering
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{\textbf{chaves da RDL no DBaaS}} & \multicolumn{3}{c}{\textbf{grafo (Neo4j)}} \\ \cmidrule(lr){2-5}\cmidrule(lr){6-8}
+\textbf{Momento} & propostas & conflitos & decisões & recusas & nós & propostas & resoluções \\ \midrule
+início (14:10) & 48 & 3 & 3 & 4 & 111 & 27 & 3 \\
+antes da malha fechada & 59 & 7 & 7 & 7 & 111 & 27 & 3 \\
+depois da malha fechada & 262 & 18 & 18 & 22 & 487 & 206 & 14 \\
+antes do catálogo & 264 & 19 & 19 & 22 & 489 & 207 & 14 \\
+depois do catálogo & 379 & 65 & 65 & 28 & 489 & 207 & 14 \\
+\bottomrule
+\end{tabular}
+\caption{Estado da RDL no SDL do RIC e no grafo. No modo catálogo as chaves crescem, mas o grafo não é exportado (503).}
+\end{table}
+
+\subsection{Tempos}
+
+\begin{itemize}
+  \item \textbf{Decisão da RDL:} mediana de 0,99 ms, P95 de 4,2 ms e máximo de 36 ms, em 273 decisões (Python, uma thread, no pod).
+  \item \textbf{Control $\rightarrow$ ACK pelo RIC:} mediana de 1,73 ms e P95 de 5,8 ms, em 258 Controls.
+  \item \textbf{Atraso da simulação:} mediana de 77 s ao fim dos 40 s simulados, numa estação de 4 vCPUs. Com o patch 0004, os Controls são aplicados no tempo simulado: o atraso alonga as execuções, mas não desloca a aplicação.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\textwidth]{figuras/ack_latencia.pdf}\hfill
+\includegraphics[width=0.48\textwidth]{figuras/atraso_tempo_real.pdf}
+\caption{Latência do ACK (esquerda) e atraso da simulação em relação ao relógio (direita).}
+\end{figure}
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Achados operacionais}
+
+\begin{enumerate}
+  \item \textbf{rApps sem tolerância a 503} no modo catálogo (Seção~\ref{sec:rapps}).
+  \item \textbf{Checagem de ordem do RtMgr intermitente:} em algumas execuções, a tabela com \texttt{12001 $\rightarrow$ E2Mgr} não apareceu no log no instante da checagem. A repetição automática resolveu todas na 2.ª tentativa, sem reparo.
+  \item \textbf{NORI em reinício contínuo antes da campanha} (achado 82): o teste de patch já aplicado, feito um a um, falhava com os patches sobrepostos. Foi corrigido (PR \#10) e conferido com \texttt{scripts/conferir\_patches\_nori.sh}.
+  \item \textbf{Chaves de recusa sobrescritas} no SDL pelo \texttt{action\_id}: para auditoria de ocorrências, usar os eventos de cada execução.
+  \item \textbf{Regra de efeito com janela fixa} inadequada para a malha fechada com Controls seguidos; a leitura por Control deste relatório resolve.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Limites}
+
+\begin{itemize}
+  \item Malha fechada só no S8; S0–S7 com propostas do catálogo, porque o NORI tem um único programa (1 gNB, 2 UEs).
+  \item Só a cota de PRB é atuável no NORI; potência e handover são decididos, mas não chegam à RAN.
+  \item Um baseline (B3) e 5 sementes por cenário no catálogo: demonstra a cadeia e o efeito, não é resultado estatístico.
+  \item Imagem Ubuntu 22.04 em vez da 20.04 do lock (R7 em aviso); simulação mais lenta que o tempo real.
+\end{itemize}
+
+\section{Próximos passos}
+
+\begin{enumerate}
+  \item Tempo mínimo por alvo também na malha fechada, ou janela de efeito por Control no certificador.
+  \item Política A1 de proteção da URLLC que de fato mude o TVS: peso de SLA ou nota de vazão que reconheça a fatia protegida; rever o teto 1,0 da nota de prioridade, que anula o \texttt{urllc\_priority\_boost}.
+  \item rApps tolerantes a 503, e governança e grafo expostos também no modo catálogo.
+  \item Portar as topologias de S0–S7 para o NORI multicélula e rodar a malha fechada em todos os cenários.
+  \item Campanha G5 (B0–B3, 30 sementes pareadas) pelo RIC Release J.
+\end{enumerate}
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Reprodutibilidade}
+
+\begin{itemize}
+  \item Repositório da bancada: \texttt{cd7dbbe} (branch \texttt{bancada/sdl}); \texttt{src/} da xApp \texttt{0452738}.
+  \item Execuções: \texttt{nori\_S8\_B3\_seed9402}, \texttt{nori\_S8\_B3\_seed9403}, \texttt{nori\_S8\_B3\_xapps\_seed9601}–\texttt{9610} e \texttt{nori\_S\{0..8\}\_B3\_seed9501}–\texttt{9505}, em \texttt{experiments/\{runs,e2\_dissection,xapp\_logs\}}.
+  \item Estados antes e depois de cada fase: \texttt{experiments/campanha\_sdl\_20261202/}.
+  \item Certificado: \texttt{reports/certification/certificate\_20261202T194028Z.\{md,json\}}.
+  \item Análise: \texttt{docs/apresentacao\_v5/analise\_campanha.py}, \texttt{graficos\_campanha.py} e \texttt{gerar\_tex.py}.
+\end{itemize}

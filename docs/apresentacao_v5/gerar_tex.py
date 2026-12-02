@@ -32,9 +32,11 @@ def chaves(estados: Path, nome: str) -> Counter:
         return Counter()
     tipos = Counter()
     for linha in f.read_text().splitlines():
-        m = re.match(r"^\{iqos-xapp-rdl\},([a-z_]+?)(?:_[0-9a-f]{0,2})?[:_]", linha + ":")
-        t = (m.group(1) if m else "outro").rstrip("_")
-        tipos["conflict" if t.startswith("conflict") else t] += 1
+        if "," not in linha:
+            continue
+        # chaves: action_proposals:<id>, decisions:<id>, rejection:<id>, conflict_<uuid> (sem ':')
+        base = linha.split(",", 1)[1].split(":", 1)[0]
+        tipos["conflict" if base.startswith("conflict") else base] += 1
     return tipos
 
 
@@ -94,7 +96,7 @@ def main() -> int:
     s.append(r"\begin{frame}{O que a RDL decidiu, por cenário}\footnotesize")
     s.append(r"\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrlrrl@{}}\toprule")
     s.append(r"& \textbf{propostas} & \textbf{conflitos} & \textbf{tipo} & \textbf{não atuáveis} & \textbf{Controls} & \textbf{vencedora do 1.º Control (valor)} \\ \midrule")
-    for modo, cen, rot in [("catalog", c, c) for c in CEN] + [("xapps", "S8", "S8 MF")]:
+    for modo, cen, rot in [("catalog", c, c) for c in CEN] + [("xapps", "S8", "S8 malha fechada")]:
         rs = grupo(rows, modo, cen)
         if not rs:
             continue
@@ -136,6 +138,18 @@ def main() -> int:
     s.append(r"\bottomrule\end{tabular}")
     s.append(r"\end{columns}")
     s.append(r"\fonte{Leitura por Control: vazão da fatia do Control + 0,5 s até o Control seguinte, contra os 4 s antes, na série do NORI; é uma leitura adicional, não substitui as regras v5 e v6.}")
+    s.append(r"\end{frame}")
+
+    # 5b. Efeito para os UEs por cenário (catálogo) ---------------------------------------------------------
+    s.append(r"\begin{frame}{O que cada decisão fez com os UEs (catálogo)}")
+    s.append(r"\begin{columns}[T]\column{0.58\textwidth}\includegraphics[width=\linewidth]{figuras/vazao_antes_depois.pdf}")
+    s.append(r"\column{0.40\textwidth}\small\begin{itemize}")
+    s.append(r"\item A eMBB fica em 151,5 Mb/s em todos: o teto dela ($\ge$ 70~\%) não restringe essa carga.")
+    s.append(r"\item A URLLC recebe o que sobra do teto da eMBB: quanto maior o teto vencedor da eMBB, menor a vazão da URLLC.")
+    s.append(r"\item S8: a eMBB (80~\%) vence o TVS com a política diurna, e a URLLC cai para a metade.")
+    s.append(r"\item Resultado idêntico nas 5 sementes de cada cenário: a decisão e o efeito são determinísticos nesta bancada.")
+    s.append(r"\end{itemize}\end{columns}")
+    s.append(r"\fonte{Regra v6 do certificador (janela de 4 s antes e depois do Control); CONSISTENT em todas as execuções com Control do catálogo.}")
     s.append(r"\end{frame}")
 
     # 6. xApps e rApps ----------------------------------------------------------------------------------
