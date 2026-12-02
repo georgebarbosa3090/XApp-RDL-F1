@@ -1,0 +1,564 @@
+[09:32:06] commit da bancada: 04527382 bancada: feat/k8s-kubeadm + SDL obrigatório (PR #8)
+[09:32:06] 1. reparo pós-reinício: tipos A1, AD/QP, rApps
+OK   20000 ORAN_RDL_Governance_Policy: HTTP 201 
+OK   20001 GreenRAN_Intent_Policy: HTTP 201 
+OK   20002 CARDL_Model_Policy: HTTP 201 
+OK   21000 GreenRAN_RANSlicer_Intent: HTTP 201 
+OK   21001 GreenRAN_EnergySaver_Policy: HTTP 201 
+Waiting for deployment "xapp-ts-adqp" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "xapp-ts-adqp" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "xapp-ts-adqp" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "xapp-ts-adqp" rollout to finish: 0 of 1 updated replicas are available...
+deployment "xapp-ts-adqp" successfully rolled out
+Waiting for deployment "rapp-governance" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "rapp-governance" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "rapp-governance" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "rapp-governance" rollout to finish: 0 of 1 updated replicas are available...
+deployment "rapp-governance" successfully rolled out
+deployment "rapp-greenran-optimizer" successfully rolled out
+[09:32:20] 2. esperando o NORI (/workspace/READY), até 6 h
+[12:18:52] NORI pronto após 166 min
+{
+  "backend": "NORI_NS3",
+  "ns3_commit": "ab4cce021d8f6b2458784704a10af810d3969f0f",
+  "ns3_version": "3.42",
+  "nr_commit": "78b7179e3841c608c2021ffa88bea1906a1c7594",
+  "fiveg_lena_version": "v3.3-100-g78b7179e",
+  "nori_commit": "8a30867c8105d328aa50a7daaab3bcb2b4603763",
+  "e2sim_commit": "da6f82f286cdbb38af1178f82f85877b12c2f85b",
+  "asn1c_commit": "8b8028a80aa8f5545dfcaa9d357150ac0c475f70",
+  "e2ap": "v03.01",
+  "e2sm_kpm": "v03.00",
+  "e2sm_rc": "v03.01",
+  "nori_patches": [
+    {
+     
+[12:18:52] 3. ordem da bancada
+[12:18:52] 1. Plataforma do RIC pronta
+  OK    dbaas-server
+  OK    appmgr
+  OK    rtmgr
+  OK    e2mgr
+  OK    e2term-alpha
+  OK    submgr
+  OK    a1mediator
+[12:18:54] 2. E2Term subiu depois do RtMgr (registro do E2T no RtMgr)
+  FALHA E2Term (09:20:34) é anterior ao RtMgr (09:20:44): reinicie o E2Term
+[12:18:54] 3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term
+  OK    tabela de 12:17:59 com 12001 -> E2Mgr
+[12:18:55] 4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod
+  OK    registradas = com pod: kpm-probe xapp-beamformer xapp-cco xapp-embb-throughput xapp-energysaver xapp-isac-radar xapp-load-balancer xapp-mro xapp-qslice xapp-ranslicer xapp-ts-adqp xapp-ts-original xapp-ue-scheduler
+  FALHA xapp-beamformer subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-cco subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-embb-throughput subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-energysaver subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-isac-radar subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-load-balancer subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-qslice subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-ranslicer subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-ts-original subiu antes do RtMgr: reinicie a xApp
+  FALHA xapp-ue-scheduler subiu antes do RtMgr: reinicie a xApp
+[12:18:59] 5. NORI pronto e sem simulação em andamento
+  OK    NORI pronto
+  OK    nenhuma simulação rodando
+[12:19:00] 11 verificação(ões) falharam
+[12:19:00] E2Term anterior ao RtMgr: reiniciando o E2Term
+deployment.apps/deployment-ricplt-e2term-alpha restarted
+Waiting for deployment "deployment-ricplt-e2term-alpha" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "deployment-ricplt-e2term-alpha" rollout to finish: 1 old replicas are pending termination...
+deployment "deployment-ricplt-e2term-alpha" successfully rolled out
+[12:21:21] tabela com 12001 -> E2Mgr distribuída às 12:21:14
+[12:21:24] xApps anteriores ao RtMgr: reiniciando deploy/xapp-beamformer deploy/xapp-cco deploy/xapp-embb-throughput deploy/xapp-energysaver deploy/xapp-isac-radar deploy/xapp-load-balancer deploy/xapp-qslice deploy/xapp-ranslicer deploy/xapp-ts-original deploy/xapp-ue-scheduler
+deployment.apps/xapp-beamformer restarted
+deployment.apps/xapp-cco restarted
+deployment.apps/xapp-embb-throughput restarted
+deployment.apps/xapp-energysaver restarted
+deployment.apps/xapp-isac-radar restarted
+deployment.apps/xapp-load-balancer restarted
+deployment.apps/xapp-qslice restarted
+deployment.apps/xapp-ranslicer restarted
+deployment.apps/xapp-ts-original restarted
+deployment.apps/xapp-ue-scheduler restarted
+Waiting for deployment "xapp-beamformer" rollout to finish: 0 of 1 updated replicas are available...
+deployment "xapp-beamformer" successfully rolled out
+Waiting for deployment "xapp-cco" rollout to finish: 0 of 1 updated replicas are available...
+deployment "xapp-cco" successfully rolled out
+deployment "xapp-embb-throughput" successfully rolled out
+Waiting for deployment "xapp-energysaver" rollout to finish: 0 of 1 updated replicas are available...
+deployment "xapp-energysaver" successfully rolled out
+deployment "xapp-isac-radar" successfully rolled out
+deployment "xapp-load-balancer" successfully rolled out
+deployment "xapp-qslice" successfully rolled out
+deployment "xapp-ranslicer" successfully rolled out
+Waiting for deployment "xapp-ts-original" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "xapp-ts-original" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "xapp-ts-original" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "xapp-ts-original" rollout to finish: 0 of 1 updated replicas are available...
+deployment "xapp-ts-original" successfully rolled out
+deployment "xapp-ue-scheduler" successfully rolled out
+[12:21:58] 1. Plataforma do RIC pronta
+  OK    dbaas-server
+  OK    appmgr
+  OK    rtmgr
+  OK    e2mgr
+  OK    e2term-alpha
+  OK    submgr
+  OK    a1mediator
+[12:22:00] 2. E2Term subiu depois do RtMgr (registro do E2T no RtMgr)
+  OK    E2Term 12:19:01 >= RtMgr 09:20:44
+[12:22:00] 3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term
+  OK    tabela de 12:21:44 com 12001 -> E2Mgr
+[12:22:00] 4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod
+  OK    registradas = com pod: kpm-probe xapp-beamformer xapp-cco xapp-embb-throughput xapp-energysaver xapp-isac-radar xapp-load-balancer xapp-mro xapp-qslice xapp-ranslicer xapp-ts-adqp xapp-ts-original xapp-ue-scheduler
+[12:22:04] 5. NORI pronto e sem simulação em andamento
+  OK    NORI pronto
+  OK    nenhuma simulação rodando
+[12:22:05] bancada em ordem
+[12:22:05] 1. Plataforma do RIC pronta
+  OK    dbaas-server
+  OK    appmgr
+  OK    rtmgr
+  OK    e2mgr
+  OK    e2term-alpha
+  OK    submgr
+  OK    a1mediator
+[12:22:07] 2. E2Term subiu depois do RtMgr (registro do E2T no RtMgr)
+  OK    E2Term 12:19:01 >= RtMgr 09:20:44
+[12:22:07] 3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term
+  OK    tabela de 12:21:44 com 12001 -> E2Mgr
+[12:22:07] 4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod
+  OK    registradas = com pod: kpm-probe xapp-beamformer xapp-cco xapp-embb-throughput xapp-energysaver xapp-isac-radar xapp-load-balancer xapp-mro xapp-qslice xapp-ranslicer xapp-ts-adqp xapp-ts-original xapp-ue-scheduler
+[12:22:11] 5. NORI pronto e sem simulação em andamento
+  OK    NORI pronto
+  OK    nenhuma simulação rodando
+[12:22:11] bancada em ordem
+DBAAS_SERVICE_HOST=service-ricplt-dbaas-tcp.ricplt
+[12:22:12] chaves da RDL no DBaaS do RIC antes: 1
+[12:22:12] 4. INÍCIO nori_S8_B3_seed9402 (RC_MODE=xapps, RDL-N1+N2 no SDL real)
+[12:22:12] 1. Plataforma do RIC pronta
+  OK    dbaas-server
+  OK    appmgr
+  OK    rtmgr
+  OK    e2mgr
+  OK    e2term-alpha
+  OK    submgr
+  OK    a1mediator
+[12:22:14] 2. E2Term subiu depois do RtMgr (registro do E2T no RtMgr)
+  OK    E2Term 12:19:01 >= RtMgr 09:20:44
+[12:22:14] 3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term
+  OK    tabela de 12:21:44 com 12001 -> E2Mgr
+[12:22:14] 4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod
+  OK    registradas = com pod: kpm-probe xapp-beamformer xapp-cco xapp-embb-throughput xapp-energysaver xapp-isac-radar xapp-load-balancer xapp-mro xapp-qslice xapp-ranslicer xapp-ts-adqp xapp-ts-original xapp-ue-scheduler
+[12:22:35] 5. NORI pronto e sem simulação em andamento
+  OK    NORI pronto
+  OK    nenhuma simulação rodando
+[12:22:35] bancada em ordem
+[12:22:36] cenário S8 gravado na xApp; xApp com src/ de 0452738 (repositório em 35d3cd1)
+[12:22:36] === nori_S8_B3_seed9402: S8 na bancada NORI, baseline B3, semente 9402 (saída ao vivo) ===
+Unable to use a TTY - input is not a terminal or the right kind of file
+E2Term: service-ricplt-e2term-sctp-alpha.ricplt -> 10.108.55.125:36422
+=== [2026-12-02T15:22:36Z] nori-rc-slicing-flowmon seed=9402 run_id=nori_S8_B3_seed9402 (saída ao vivo) ===
+E2TermHelper: PLMN ID 268413, Cell ID 1, Cell id int 1, Local Port 38471
+[RDL-UE] trace /NodeList/*/DeviceList/*/NrGnbRrc/NewUeContext: conectado
+[RDL-UE] trace /NodeList/*/DeviceList/*/NrGnbRrc/ConnectionEstablished: conectado
+[RDL-UE] trace /NodeList/*/DeviceList/*/NrUeRrc/InitialCellSelectionEndOk: conectado
+[RDL-UE] trace /NodeList/*/DeviceList/*/NrUeRrc/ConnectionEstablished: conectado
+[e2sim-mod.h:223] [INFO] [E2SimMod-gNB1] Start E2 Agent (E2 Simulator)
+[e2sim-mod.h:228] [INFO] [E2SimMod-gNB1] After reading input options: RIC IP=10.108.55.125, Port=36422, LocalPort=38471
+[e2sim-mod.h:255] [INFO] [E2SimMod-gNB1] Bound SCTP socket to local port 38471
+[e2sim-mod.h:276] [INFO] [E2SimMod-gNB1] Connecting to RIC at 10.108.55.125:36422 ...
+[e2sim-mod.h:286] [INFO] [E2SimMod-gNB1] SCTP Connection established (fd=3)
+[e2sim-mod.h:291] [INFO] [E2SimMod-gNB1] Constructing list of RAN functions
+[e2sim-mod.h:303] [INFO] [E2SimMod-gNB1] Encoding E2-SETUP-REQUEST
+[e2sim-mod.h:318] [INFO] [E2SimMod-gNB1] Sent E2-SETUP-REQUEST as E2AP message
+[e2sim-mod.h:333] [INFO] [E2SimMod-gNB1] Waiting for SCTP data from RIC
+[RDL-UE] t=0.017s gNB: novo contexto de UE (célula 1, RNTI 1)
+[RDL-UE] t=0.017s gNB: novo contexto de UE (célula 1, RNTI 2)
+[RDL-UE] t=0.0180357s UE IMSI 1: conexão RRC estabelecida (célula 1, RNTI 1)
+[RDL-UE] t=0.0180357s UE IMSI 2: conexão RRC estabelecida (célula 1, RNTI 2)
+[RDL-UE] t=0.0180357s gNB: conexão RRC estabelecida IMSI 1 (célula 1, RNTI 1)
+[RDL-UE] t=0.0180357s gNB: conexão RRC estabelecida IMSI 2 (célula 1, RNTI 2)
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 78
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 2, procedureCode = 1
+[e2sim-mod.h:129] [INFO] [E2SimMod-gNB1] Received SETUP-RESPONSE-SUCCESS from Near-RT RIC
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[RDL-UE] t=0.3s UE 0 IMSI 1 IP 7.0.0.2 fatia eMBB (SST 1)
+[RDL-UE] t=0.3s UE 1 IMSI 2 IP 7.0.0.3 fatia URLLC (SST 2)
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:189] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:194] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:451] [INFO] [E2SimMod-gNB1] Subscription response created
+            <RICsubscriptionResponse>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                    </RICsubscriptionResponse-IEs>
+            </RICsubscriptionResponse>
+========================================================
+[t = 2.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 75.31 Mbps (Avg: 75.31 Mbps), Delay = 2.94 ms, Loss = 51.13 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 75.07 Mbps (Avg: 75.07 Mbps), Delay = 2.95 ms, Loss = 51.28 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 4.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.48 Mbps (Avg: 113.40 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 95.84 Mbps (Avg: 85.46 Mbps), Delay = 3.13 ms, Loss = 68.90 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 6.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 126.09 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 107.47 Mbps), Delay = 3.04 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 8.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 132.44 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 118.47 Mbps), Delay = 3.01 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 10.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 136.25 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 125.08 Mbps), Delay = 3.00 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 12.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 138.79 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 129.48 Mbps), Delay = 2.99 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 14.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 140.60 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 132.62 Mbps), Delay = 2.98 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 16.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 141.96 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 134.98 Mbps), Delay = 2.97 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 18.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 143.02 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 136.81 Mbps), Delay = 2.97 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 20.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 143.87 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 138.28 Mbps), Delay = 2.97 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 22.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 144.56 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 139.48 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 24.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 145.14 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 140.48 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 26.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 145.63 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 141.33 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 28.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 146.05 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 142.06 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 30.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 146.41 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 142.68 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 32.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 146.73 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 143.23 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 34.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 147.01 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 143.72 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 36.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 147.26 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 144.15 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+========================================================
+[t = 38.0s] Per-Slice Performance Monitoring:
+========================================================
+  Slice 0 (eMBB, SST=1) -> UE[0]: Throughput = 151.49 Mbps (Avg: 147.48 Mbps), Delay = 2.95 ms, Loss = 50.85 %
+  Slice 1 (URLLC, SST=2) -> UE[1]: Throughput = 151.49 Mbps (Avg: 144.54 Mbps), Delay = 2.96 ms, Loss = 50.85 %
+========================================================
+[e2sim-mod.h:343] [INFO] [E2SimMod-gNB1] Received new data of size 116
+[e2sim-mod.h:122] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:151] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:156] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+=== [2026-12-02T15:25:12Z] fim: exit=0 evidência em /workspace/runs/nori_S8_B3_seed9402 ===
+[12:25:13] hashes.sha256 conferido (7 arquivos)
+Cadeia: e2_setup=#002, subscription=#013, kpm_t0=#082, control_request=#095, control_ack=#096, kpm_t1=#107
+tshark (TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).): 1028 mensagens; concordância SIM
+xApp: 78 Indications recebidas por RMR; 78/960 do PCAP casadas por sha256; 0 recebidas sem par no PCAP
+Control: enviado pela xApp=True; fonte da decisão=H_RDL; disparado pelo KPM_t0=True; ACK recebido pela xApp=True (ACK, correlacionado=True, 3.096 ms); cotas=[{'sst': 1, 'max_prb_ratio': 90, 'min_prb_ratio': 0, 'dedicated_prb_ratio': 0}, {'sst': 2, 'max_prb_ratio': 10, 'min_prb_ratio': 0, 'dedicated_prb_ratio': 0}]
+Efeito do Control (nori_S8_B3_seed9402, regra v5-curve-apply): NOT_TESTABLE — série não cobre as janelas ou Control sem cotas
+Efeito do Control (nori_S8_B3_seed9402, regra v6-ratio-apply): NOT_TESTABLE — série não cobre as janelas ou Control sem cotas
+[12:25:38] FIM nori_S8_B3_seed9402 (código 0); chaves da RDL no DBaaS: 1 -> 26
+     23 action_proposals
+      1 conflict_
+      1 decisions
+      1 rejection
+[12:25:38] 5. certificação
+G0: CERTIFIED      1 execução(ões) com manifesto completo e versões do lock
+G1: CERTIFIED      1 execução(ões) elegíveis com KPM e subscrição
+G2: LOCAL_ONLY     decisão reprodutível coberta por testes unitários; não certifica interoperabilidade
+G3: CERTIFIED      1 execução(ões) com RC request/ACK correlacionados
+G4: NOT_CERTIFIED  cadeia completa e decidida pelo RDL-N1 em 1 execução(ões), mas o efeito na RAN não foi confirmado (veredito: NOT_TESTABLE (v6-ratio-apply))
+G5: BLOCKED        0 (cenário, semente) pareados nos quatro baselines com E2 real (mínimo 30); execuções com cadeia E2 e decisão do próprio baseline: {'B0': 0, 'B1': 0, 'B2': 0, 'B3': 1}
+G6: BLOCKED        requer G4 e G5 certificados e reprodução independente
+Cadeia closed-loop validada: NÃO
+Relatórios: reports/certification/certificate_20261202T152539Z.json
+            reports/certification/certificate_20261202T152539Z.md
+[12:25:39] pronto

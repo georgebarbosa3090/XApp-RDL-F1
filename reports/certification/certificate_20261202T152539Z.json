@@ -1,0 +1,236 @@
+{
+  "generated_at_utc": "2026-12-02T15:25:39Z",
+  "runs_evaluated": 1,
+  "closed_loop_chain_validated": false,
+  "gates": {
+    "G0": {
+      "verdict": "CERTIFIED",
+      "reason": "1 execução(ões) com manifesto completo e versões do lock"
+    },
+    "G1": {
+      "verdict": "CERTIFIED",
+      "reason": "1 execução(ões) elegíveis com KPM e subscrição"
+    },
+    "G2": {
+      "verdict": "LOCAL_ONLY",
+      "reason": "decisão reprodutível coberta por testes unitários; não certifica interoperabilidade"
+    },
+    "G3": {
+      "verdict": "CERTIFIED",
+      "reason": "1 execução(ões) com RC request/ACK correlacionados"
+    },
+    "G4": {
+      "verdict": "NOT_CERTIFIED",
+      "reason": "cadeia completa e decidida pelo RDL-N1 em 1 execução(ões), mas o efeito na RAN não foi confirmado (veredito: NOT_TESTABLE (v6-ratio-apply))"
+    },
+    "G5": {
+      "verdict": "BLOCKED",
+      "reason": "0 (cenário, semente) pareados nos quatro baselines com E2 real (mínimo 30); execuções com cadeia E2 e decisão do próprio baseline: {'B0': 0, 'B1': 0, 'B2': 0, 'B3': 1}"
+    },
+    "G6": {
+      "verdict": "BLOCKED",
+      "reason": "requer G4 e G5 certificados e reprodução independente"
+    }
+  },
+  "scenario_console_trace_alerts": [],
+  "synthetic_generators": [
+    "scripts/run_b0_b6_campaign_30seeds.py (removido)"
+  ],
+  "runs": [
+    {
+      "run_id": "nori_S8_B3_seed9402",
+      "path": "experiments/runs/nori_S8_B3_seed9402",
+      "kind": "run",
+      "classification": "ELIGIBLE",
+      "publication_eligible": true,
+      "facts": {
+        "backend": "NORI_NS3",
+        "scenario": "nori-rc-slicing-flowmon",
+        "conflict_scenario": "S8",
+        "condition": "",
+        "baseline": "B3",
+        "seed": 9402,
+        "started_at_utc": "2026-12-02T15:22:36Z",
+        "lock_profile": "profile.nori",
+        "repo_commit": "35d3cd17409bab4cbd13d3f823dfacc269df9dac",
+        "flows_with_rx": 6,
+        "e2_roles": {
+          "e2_setup": "experiments/e2_dissection/nori_S8_B3_seed9402/messages/00002_e2_setup_response.aper",
+          "subscription": "experiments/e2_dissection/nori_S8_B3_seed9402/messages/00013_subscription_response.aper",
+          "kpm_t0": "experiments/e2_dissection/nori_S8_B3_seed9402/messages/00082_indication.aper",
+          "control_request": "experiments/e2_dissection/nori_S8_B3_seed9402/messages/00095_control_request.aper",
+          "control_ack": "experiments/e2_dissection/nori_S8_B3_seed9402/messages/00096_control_ack.aper",
+          "kpm_t1": "experiments/e2_dissection/nori_S8_B3_seed9402/messages/00107_indication.aper"
+        },
+        "slice_effect": {
+          "rule": "v6-ratio-apply",
+          "verdict": "NOT_TESTABLE",
+          "reason": "série não cobre as janelas ou Control sem cotas",
+          "control_sim_time_s": 2.276144795484507,
+          "quotas_from_pcap": [
+            {
+              "sst": 1,
+              "max_prb_ratio": 90,
+              "min_prb_ratio": 0,
+              "dedicated_prb_ratio": 0
+            },
+            {
+              "sst": 2,
+              "max_prb_ratio": 10,
+              "min_prb_ratio": 0,
+              "dedicated_prb_ratio": 0
+            }
+          ],
+          "slices": null
+        },
+        "e2_dissection": {
+          "dir": "experiments/e2_dissection/nori_S8_B3_seed9402",
+          "messages": 1028,
+          "role_counts": {
+            "control_ack": 21,
+            "control_request": 21,
+            "e2_setup_request": 1,
+            "e2_setup_response": 1,
+            "indication": 960,
+            "subscription_request": 12,
+            "subscription_response": 12
+          },
+          "independent_confirmation": true,
+          "ran_functions": {
+            "4": "KPM",
+            "200": "KPM",
+            "300": "RC"
+          },
+          "xapp_crosscheck": {
+            "events_file": "kpm_probe_events.jsonl",
+            "events_sha256": "b4997c9827270098bc29a1f48bc3ba591fd2aa7f79bd355d8ea4f43a2943f6f1",
+            "xapp_indications": 78,
+            "pcap_indications": 960,
+            "pcap_indications_received_by_xapp": 78,
+            "xapp_indications_not_in_pcap": 0,
+            "chain_roles_received_by_xapp": {
+              "kpm_t0": true,
+              "kpm_t1": true
+            },
+            "decision": {
+              "xapp_control_requests": 21,
+              "pcap_control_sent_by_xapp": true,
+              "source": "H_RDL",
+              "trigger_kpm_sha256": "9c5707380c813d3c3de4bc41e5394c25b7daf560a7fefb11e348cb0ee2d891e2",
+              "decision_kpm_inputs_sha256": [
+                "5b9e1df4c24863a2138686ecfa89b67ce1d9ec13c10654bf8493f8a86e041dd8",
+                "9c5707380c813d3c3de4bc41e5394c25b7daf560a7fefb11e348cb0ee2d891e2"
+              ],
+              "trigger_is_kpm_t0": true,
+              "quotas": [
+                {
+                  "sst": 1,
+                  "max_prb_ratio": 90,
+                  "min_prb_ratio": 0,
+                  "dedicated_prb_ratio": 0
+                },
+                {
+                  "sst": 2,
+                  "max_prb_ratio": 10,
+                  "min_prb_ratio": 0,
+                  "dedicated_prb_ratio": 0
+                }
+              ],
+              "ack_received_by_xapp": true,
+              "xapp_outcome": "ACK",
+              "xapp_correlated_with_request": true,
+              "xapp_ack_latency_ms": 3.096
+            },
+            "ack_routing": {
+              "outcomes": 21,
+              "with_own_subid": 21,
+              "with_other_subid": 0,
+              "relayed": 0,
+              "unchecked": 0,
+              "foreign_received": 0,
+              "foreign_ric_instance_ids": [],
+              "alarm": false
+            }
+          }
+        }
+      },
+      "checks": [
+        {
+          "rule": "R1.manifest",
+          "status": "PASS",
+          "detail": ""
+        },
+        {
+          "rule": "R2.source",
+          "status": "PASS",
+          "detail": "['NS3_FLOWMONITOR', 'NORI_E2', 'E2_PCAP']"
+        },
+        {
+          "rule": "R3.synthetic_generator",
+          "status": "PASS",
+          "detail": "nenhum gerador estatístico produz este run_id"
+        },
+        {
+          "rule": "R4.manifest_fields",
+          "status": "PASS",
+          "detail": "10 campos"
+        },
+        {
+          "rule": "R5.run_status",
+          "status": "PASS",
+          "detail": "run_status='SUCCESS', exit_code=0"
+        },
+        {
+          "rule": "R6.versions_lock",
+          "status": "PASS",
+          "detail": "[profile.nori] versões e commits conferem; NORI com patches do lock: 0001-rc-control-ack.patch 94a1d0911eb2, 0002-rdl-controles-e2.patch a91f7aa9a448, 0003-rdl-cenarios-multicelula.patch cece4d9304ac, 0004-rdl-control-no-tempo-simulado.patch 08fd7889ea0f"
+        },
+        {
+          "rule": "R7.environment",
+          "status": "WARN",
+          "detail": "SO do manifesto 'Ubuntu 22.04.5 LTS' difere do lock 'Ubuntu 20.04'"
+        },
+        {
+          "rule": "R15.repo_commit",
+          "status": "PASS",
+          "detail": "35d3cd17409b (manifesto)"
+        },
+        {
+          "rule": "R8.hashes",
+          "status": "PASS",
+          "detail": "7 arquivos conferidos (integridade, não prova de execução)"
+        },
+        {
+          "rule": "R9.raw_groups",
+          "status": "PASS",
+          "detail": "grupos atendidos: [['.xml'], ['.pcap', '.pcapng', '.raw']]"
+        },
+        {
+          "rule": "R10.flowmonitor",
+          "status": "PASS",
+          "detail": "6 fluxo(s) com rxPackets > 0"
+        },
+        {
+          "rule": "R13.timeline",
+          "status": "PASS",
+          "detail": "2026-12-02T15:22:36Z -> 2026-12-02T15:25:12Z"
+        },
+        {
+          "rule": "R14.pcap",
+          "status": "PASS",
+          "detail": "1028 mensagem(ns) E2AP (control_ack=21, control_request=21, e2_setup_request=1, e2_setup_response=1, indication=960, subscription_request=12, subscription_response=12); xApp recebeu 78 Indications por RMR, 78/960 casadas com o PCAP por sha256; tshark (TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).) concorda mensagem a mensagem"
+        },
+        {
+          "rule": "R11.e2_artifacts",
+          "status": "PASS",
+          "detail": "6 papéis da cadeia presentes no PCAP"
+        },
+        {
+          "rule": "R12.rc_correlation",
+          "status": "PASS",
+          "detail": "Control Request #095 e ACK #096 com o mesmo RICrequestID/RANfunctionID (dissecação independente do codec da xApp)"
+        }
+      ]
+    }
+  ]
+}
