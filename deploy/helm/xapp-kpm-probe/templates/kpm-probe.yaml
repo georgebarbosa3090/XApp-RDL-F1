@@ -118,6 +118,7 @@ spec:
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
             - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
+            - { name: PIP_SDL_DEPS, value: {{ join " " .Values.pins.python.sdl | quote }} }
             - { name: RDL_LEVEL, value: {{ .Values.rdl.level | quote }} }
             - { name: RDL_PERSISTENT, value: {{ .Values.rdl.persistent | quote }} }
             {{- if eq .Values.rdl.level "N12" }}
@@ -224,6 +225,7 @@ spec:
             - { name: PIP_RICXAPPFRAME, value: {{ .Values.pins.python.ricxappframe | quote }} }
             - { name: PIP_ASN1TOOLS, value: {{ .Values.pins.python.asn1tools | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
+            - { name: PIP_SDL_DEPS, value: {{ join " " .Values.pins.python.sdl | quote }} }
             - { name: NORI_ASN_BASE_URL, value: {{ .Values.pins.noriAsn.baseUrl | quote }} }
             - name: NORI_ASN_FILES
               value: {{ range $f, $h := .Values.pins.noriAsn.files }}{{ $f }}={{ $h }} {{ end }}
