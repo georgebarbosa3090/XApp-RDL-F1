@@ -1,0 +1,165 @@
+% Relatório técnico da campanha S0–S8 pelo RIC real com a RDL no SDL (2026-12-02).
+% Compilar: tectonic -X compile relatorio_campanha_sdl_s0_s8.tex (números de gerado/relatorio_*.tex e figuras/*.pdf).
+\documentclass[11pt,a4paper]{article}
+\usepackage[brazil]{babel}
+\usepackage{fontspec}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,array,tabularx,longtable,amsmath,amssymb,graphicx,xcolor,float,caption}
+\usepackage[hidelinks]{hyperref}
+\definecolor{azul}{HTML}{2A78D6}
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlength{\parskip}{0.45em}\setlength{\parindent}{0pt}
+\captionsetup{font=small,labelfont=bf}
+
+\title{\textbf{Campanha S0–S8 pelo Near-RT RIC real com a RDL no SDL}\\[0.3em]\large Relatório técnico — Fase 1 (RDL-N1), 2 de dezembro de 2026}
+\author{George Barbosa \\ PPGC/UFPA · Projeto GreenRAN / OpenRAN@Brasil}
+\date{}
+
+\begin{document}
+\maketitle
+
+\input{gerado/relatorio_sumario.tex}
+
+\tableofcontents
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Objetivo e escopo}
+
+Esta campanha roda os cenários de conflito S0–S8 pelo Near-RT RIC real (O-RAN SC Release J), com a RDL gravando seu estado no SDL do RIC (DBaaS), o que passou a ser obrigatório no PR \#8. Os objetivos foram:
+
+\begin{enumerate}
+  \item validar a cadeia E2 completa (KPM $\rightarrow$ decisão $\rightarrow$ RIC Control $\rightarrow$ ACK $\rightarrow$ KPM), com prioridade à malha fechada, em que as xApps reais leem o KPM e propõem;
+  \item medir o que a RDL decide em cada cenário, o efeito na RAN e nos UEs, o comportamento das xApps e dos rApps, as políticas A1 e o grafo de conhecimento;
+  \item atualizar a apresentação (v5) só com S0–S8.
+\end{enumerate}
+
+Ficam fora deste relatório os cenários G1, G2 e S9–S15 e as campanhas de malha aberta do orquestrador ns-3, que não passam pelo RIC real.
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Bancada}
+
+\begin{table}[H]\small\centering
+\begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}L@{}}
+\toprule
+\textbf{Item} & \textbf{Versão nesta campanha} \\ \midrule
+Repositório & \texttt{cd7dbbe} no branch \texttt{bancada/sdl} (publicado): \texttt{feat/k8s-kubeadm} + SDL obrigatório (PR \#8) + detecção cumulativa dos patches do NORI (PR \#10) + cache do apt do NORI (PR \#9) \\
+\texttt{src/} da xApp & \texttt{0452738} (\texttt{xapp\_src\_commit} dos manifestos) \\
+Cluster & Kubernetes v1.36.7 via kubeadm no WSL2 (Ubuntu 24.04), nó único, 4 vCPUs \\
+Near-RT RIC & O-RAN SC Release J; DBaaS 0.6.4; RtMgr 0.9.6 com o patch de rotas de ACK/Failure; adaptador A1 oficial \\
+Non-RT RIC & A1-PMS; rApp de governança; rApp GreenRAN (otimizador de recursos); Neo4j com CronJob de exportação do grafo da RDL \\
+RAN & NORI \texttt{8a30867} + patches 0001–0004 (sha256 do \texttt{versions.lock}); ns-3 3.42; 5G-LENA \texttt{78b7179}; E2AP v03.01, E2SM-KPM v03.00, E2SM-RC v03.01; imagem \texttt{ubuntu:22.04}, g++ 11.4; 1 gNB, 2 UEs (eMBB SST 1 e URLLC SST 2), 300 Mb/s por UE, 40 s simulados \\
+RDL & N1 + N2 (checkpoint \texttt{mappo\_seed101}) na \texttt{kpm-probe}; baseline B3; EEVS aditivo; Control a partir da 12.ª Indication; SDL via \texttt{ricsdl} 3.1.3, namespace \texttt{iqos-xapp-rdl} \\
+xApps & 12 em pods, com subscrição KPM própria: beamformer, CCO, embb-throughput, energysaver, isac-radar, load-balancer, MRO, qSlice, RANSlicer, TS original com AD/QP, ue-scheduler \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Patches e melhorias aplicados desde a versão anterior (18/11)}
+
+\begin{table}[H]\small\centering
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}L@{}}
+\toprule
+\textbf{Área} & \textbf{O que mudou} \\ \midrule
+NORI, patch 0001 & o NORI confirma o RIC Control com ACK (anterior à v4) \\
+NORI, patch 0002 & controles de handover, offset A3, peso do escalonador, estado e potência da célula, com ACK ou Failure \\
+NORI, patch 0003 & exemplo multicélula, com um nó E2 por gNB (hoje só com as topologias de G1–G3 e S9–S15) \\
+NORI, patch 0004 & o RIC Control é aplicado no tempo simulado corrente, não no de parede (achado 73) \\
+RtMgr 0.9.6 & rotas de ACK/Failure só para as xApps que as declaram (relatório ao O-RAN SC em \texttt{docs/osc}) \\
+A1-PMS & correção do JDK 17 com cgroup v2 (achado 79) \\
+Plataforma & Release I $\rightarrow$ Release J; adaptador A1 oficial; Kubernetes via kubeadm ao lado do k3s \\
+Bancada em pods & xApps com subscrição própria; TS original com AD/QP; rApps no Non-RT RIC; grafo da RDL no Neo4j \\
+SDL (PR \#8) & a RDL grava sempre no DBaaS do RIC, sem armazenamento local de reserva \\
+Infra do NORI & Ubuntu 22.04 com gcc-11 da distribuição (achado 80); detecção cumulativa dos patches já aplicados (PR \#10, achado 82); cache do apt no volume (PR \#9: reinício pronto em 110 s, sem download) \\
+Operação & ordem de subida verificada e reparada por script (PR \#5); xApps renomeadas para ES-GR e TS-GR (PR \#6); CI do Helm com valores reais (PR \#4); limpeza dos dados do orquestrador (PR \#7) \\
+RDL e xApps (19–26/11) & proteção do handover recém-confirmado contra o ping-pong; Load Balancer parcial com filtro de RSRP de 3 dB; xApps MRO, CCO e escalonador por UE; qSlice; RANSlicer sem proposta quando falta medida; EnergySaver sem aumento de potência; Beamformer ativo; AD e QP originais do O-RAN SC; QP por UE com margem conformal \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Metodologia}
+
+\subsection{Como cada cenário roda no NORI}
+
+No NORI, o "cenário" não muda a rede simulada. O programa é sempre o mesmo (\texttt{nori-rc-slicing-flowmon}: 1 gNB, 2 UEs e a cota de PRB como único controle atuável). O que muda é de onde vêm as propostas:
+
+\begin{table}[H]\small\centering
+\begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}LL@{}}
+\toprule
+\textbf{Modo} & \textbf{De onde vêm as propostas} & \textbf{O que valida} \\ \midrule
+\texttt{xapps} (malha fechada) & as 12 xApps reais leem o KPM e propõem à RDL pelo RMR 30000 & a malha fechada completa. Em S0–S7 seriam cópias do mesmo experimento, porque o cenário é só um rótulo; por isso só o S8 roda assim \\
+\texttt{catalog} & as propostas conflitantes do catálogo de cada cenário, decididas pela RDL sobre o KPM real & a cadeia E2 real de cada conflito S0–S8. As propostas não vêm de xApps vivas, e S3–S5 não têm controle atuável (potência e handover) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Malha fechada em S0–S7 exige portar as topologias desses cenários para o NORI multicélula (patch 0003).
+
+\subsection{Fases da campanha}
+
+\begin{itemize}
+  \item \textbf{Fase 1 (prioridade):} S8 em modo \texttt{xapps}, sementes 9601–9610. Somam-se a 9402 e a 9403, do mesmo dia e da mesma bancada.
+  \item \textbf{Fase 2:} S0–S8 em modo \texttt{catalog}, sementes 9501–9505.
+\end{itemize}
+
+Cada execução passou pela verificação da ordem de subida da bancada, com até 3 tentativas; na segunda falha, a bancada é reparada. O estado do DBaaS, das políticas A1, do grafo e dos rApps foi coletado antes e depois de cada fase.
+
+\subsection{Evidência e certificação}
+
+Cada execução produz o manifesto (\texttt{experiments/runs}), o PCAP SCTP do E2Term, a série por fatia do NORI, a dissecação independente do PCAP (\texttt{experiments/e2\_dissection}, conferida mensagem a mensagem pelo tshark 4.2.2) e os eventos da \texttt{kpm-probe} e das xApps (\texttt{experiments/xapp\_logs}). O certificador (\texttt{scripts/certification/certify\_chain.py}) avalia os gates G0–G6.
+
+O efeito na RAN é avaliado de duas formas:
+\begin{itemize}
+  \item \textbf{regras v5 e v6 do certificador:} janelas fixas de 4 s antes e depois do 1.º Control, comparadas com a curva teto $\rightarrow$ vazão calibrada;
+  \item \textbf{leitura por Control} (adicional, deste relatório): a vazão de cada fatia enquanto a cota de cada Control vigorou (do Control + 0,5 s até o Control seguinte), contra os 4 s anteriores. Ela existe porque, na malha fechada, um Control é seguido por outros em $\sim$1–2 s.
+\end{itemize}
+
+Os scripts de análise estão versionados com a apresentação (\texttt{docs/apresentacao\_v5}): \texttt{analise\_campanha.py}, \texttt{graficos\_campanha.py} e \texttt{gerar\_tex.py}.
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Como a RDL decide}
+
+\subsection{TVS (conflito direto)}
+
+\emph{Ideia:} cada proposta recebe cinco notas de 0 a 1 e a RDL aplica só a de maior soma ponderada.
+\[
+  U_{\mathrm{TVS}}(a) = w_{\mathrm{SLA}}\,s_{\mathrm{SLA}} + 0{,}25\,s_{\mathrm{vaz}} + w_{\mathrm{en}}\,s_{\mathrm{en}} + 0{,}10\,s_{\mathrm{est}} + 0{,}10\,s_{\mathrm{pri}}
+\]
+com $w_{\mathrm{SLA}} = 0{,}40$ e $w_{\mathrm{en}} = 0{,}15$ por padrão, ou os valores da política A1 20001 quando ativa (0,60 e 0,10 no perfil diurno). As regras de cada nota:
+\begin{itemize}
+  \item \textbf{SLA:} prioridade $\ge 90$ vale 0,98 com cota $\ge 70$~\%, ou 0,85; 75–89 vale 0,82; 60–74 vale 0,75. Vale 0 para economia de energia se o atraso estoura o SLA.
+  \item \textbf{Vazão:} a própria cota de PRB (cota/100).
+  \item \textbf{Energia:} $1 - \text{cota}/150$.
+  \item \textbf{Estabilidade:} 0,75 para handover, 0,90 para o resto.
+  \item \textbf{Prioridade:} prioridade/100, com teto 1,0.
+\end{itemize}
+
+\input{gerado/relatorio_tvs.tex}
+
+\subsection{EEVS (conflito indireto e entre células)}
+
+\emph{Ideia:} a RDL testa os conjuntos compatíveis de propostas e aplica o de maior nota:
+\[
+  U_{\mathrm{EEVS}}(S) = w_Q\,Q(S) + w_E\,E(S) + 0{,}15\,J(S) - 0{,}35\,V(S)
+\]
+com $w_Q = 0{,}45$ e $w_E = 0{,}20$ por padrão (a política 20001 os troca pelos mesmos valores de SLA e energia). Os termos:
+\begin{itemize}
+  \item \textbf{$Q$:} QoS ponderada pela prioridade, dividida pela prioridade de cada alvo do conflito (agregação aditiva, padrão da bancada);
+  \item \textbf{$E$:} economia de energia pelos alvos;
+  \item \textbf{$J$:} índice de Jain entre as notas de SLA;
+  \item \textbf{$V$:} penalidade por deixar de fora a maior prioridade do conflito, $+\,0{,}20$ se juntar economia de energia com URLLC.
+\end{itemize}
+
+No S2 (reserva de 80~\% de PRB, prioridade 90, contra handover, prioridade 80), o par reserva + handover vence com qualquer perfil de política: 0,6626 com os pesos padrão, 0,7450 no perfil diurno e 0,7055 no noturno. Com a agregação por média, o perfil diurno ficaria só com a reserva.
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Políticas A1}
+
+\input{gerado/relatorio_politicas.tex}
+
+% -----------------------------------------------------------------------------------------------------------
+\input{gerado/relatorio_resultados.tex}
+
+\end{document}
