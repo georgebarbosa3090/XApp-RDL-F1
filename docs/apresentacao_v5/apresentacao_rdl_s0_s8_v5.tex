@@ -290,4 +290,53 @@
 
 \input{gerado/campanha.tex}
 
+% ---------------------------------------------------------------------------------------------------
+\section{Leitura}
+
+\begin{frame}{Insights}
+  \small
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{\color{bom}O que a campanha confirma}
+    \begin{itemize}
+      \item \textbf{Cadeia E2 real e auditável} pelo RIC Release J, em malha fechada (xApps reais) e por cenário (catálogo), com o tshark de acordo em todas as mensagens.
+      \item \textbf{SDL em uso de verdade}: propostas, conflitos, decisões e recusas da RDL no DBaaS do RIC, com o motivo de cada recusa.
+      \item \textbf{A cota de PRB funciona e é previsível}: a vazão da fatia segue a curva teto $\rightarrow$ vazão; onde a janela de medida é válida, a previsão acerta (ex.: 37,5 Mb/s com teto de 10~\%).
+      \item \textbf{Barreira de segurança}: as propostas fora dos limites físicos (S7) são recusadas antes de competir, e a legítima passa.
+      \item \textbf{Decisão rápida}: alguns milissegundos por decisão, ACK do RIC em $\sim$2 ms (mediana).
+    \end{itemize}
+    \column{0.49\textwidth}
+    \textbf{\color{critico}O que a campanha expõe}
+    \begin{itemize}
+      \item \textbf{A política diurna não protege a URLLC} no S8: a eMBB vence o TVS, e a URLLC fica com 20~\%. O reforço de prioridade não tem efeito (teto 1,0).
+      \item \textbf{Malha fechada sem tempo mínimo por alvo}: a ISAC Radar repropõe a cada $\sim$2 Indications e desfaz o Control anterior em $\sim$1 s.
+      \item \textbf{rApps frágeis}: caem quando a RDL não expõe a governança (503 no modo catálogo); sem eles, o modo "SLA em risco" nunca é ativado.
+      \item \textbf{NORI limita a cobertura}: 1 gNB e só a cota de PRB atuável; S3–S5 são decididos, mas não chegam à RAN.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Limites e próximos passos}
+  \small
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Limites}
+    \begin{itemize}
+      \item Malha fechada só no S8; S0–S7 com propostas do catálogo.
+      \item Um baseline (B3) e 5 sementes por cenário no catálogo: demonstra a cadeia e o efeito, não é resultado estatístico (G5 exige 30 sementes pareadas em B0–B3).
+      \item Regras de efeito do certificador medem uma janela fixa depois do 1.º Control; na malha fechada isso mistura Controls seguidos.
+      \item Imagem \texttt{ubuntu:22.04} em vez da 20.04 do lock (R7 em aviso); simulação mais lenta que o tempo real nesta estação de 4 vCPUs.
+    \end{itemize}
+    \column{0.49\textwidth}
+    \textbf{Próximos passos}
+    \begin{itemize}
+      \item Intervalo mínimo por alvo também na malha fechada, ou janela de efeito por Control no certificador.
+      \item Política A1 de proteção da URLLC que de fato mude o TVS (peso de SLA, ou nota de vazão por fatia protegida).
+      \item rApps tolerantes a 503 e governança exposta também no modo catálogo.
+      \item Portar as topologias de S0–S7 para o NORI multicélula e rodar a malha fechada em todos os cenários.
+      \item Campanha G5 com B0–B3 pelo RIC Release J.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
 \end{document}
