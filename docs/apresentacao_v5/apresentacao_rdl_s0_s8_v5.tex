@@ -107,7 +107,7 @@
     \node[camada, fit=(xapps)(a1m)(rdl)(sdl)(plat), label={[tinta2]left:\scriptsize Near-RT RIC}] (rt) {};
     % RAN
     \node[caixa, below=9mm of plat] (nori) {NORI: ns-3.42 + 5G-LENA, 1 gNB, 2 UEs (eMBB e URLLC)};
-    \draw[seta] (green) -- (pms); \draw[seta] (gov) to[bend left=12] (pms);
+    \draw[seta] (green) -- (pms); \draw[seta] (gov.north) to[bend left=28] (pms.north);
     \draw[seta] (pms) -- node[right,font=\scriptsize]{A1} (a1m);
     \draw[seta] (a1m) -- (rdl);
     \draw[seta] (xapps.north) to[bend left=10] node[above,font=\scriptsize]{RMR 30000} (rdl.north west);

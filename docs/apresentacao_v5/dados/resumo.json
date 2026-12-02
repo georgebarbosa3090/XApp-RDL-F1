@@ -34,41 +34,78 @@
    116.883
   ]
  },
- "xapps:S8": {
-  "runs": 10,
-  "success": 10,
-  "chain_complete": 10,
-  "controls": 192,
-  "acks": 192,
+ "catalog:S1": {
+  "runs": 1,
+  "success": 1,
+  "chain_complete": 1,
+  "controls": 1,
+  "acks": 1,
   "failures": 0,
-  "correlated": 192,
+  "correlated": 1,
   "ack_latency_ms": {
-   "n": 192,
+   "n": 1,
+   "median": 0.914,
+   "p95": 0.914,
+   "max": 0.914
+  },
+  "conflicts": {
+   "DIRECT": 1
+  },
+  "decisions": 1,
+  "not_actuated": 0,
+  "rejected": 0,
+  "proposals_by_xapp": {
+   "xslice": 1,
+   "energy_saving": 1
+  },
+  "verdict_v5": {
+   "CONSISTENT": 1
+  },
+  "verdict_v6": {
+   "CONSISTENT": 1
+  },
+  "first_control_quotas": {
+   "[(1, 75), (2, 25)]": 1
+  },
+  "realtime_lag_s": [
+   82.728
+  ]
+ },
+ "xapps:S8": {
+  "runs": 12,
+  "success": 12,
+  "chain_complete": 12,
+  "controls": 228,
+  "acks": 228,
+  "failures": 0,
+  "correlated": 228,
+  "ack_latency_ms": {
+   "n": 228,
    "median": 1.726,
    "p95": 5.601,
    "max": 36.085
   },
   "conflicts": {
-   "DIRECT": 11
+   "DIRECT": 13
   },
-  "decisions": 344,
+  "decisions": 412,
   "not_actuated": 0,
   "rejected": 0,
   "proposals_by_xapp": {
    "embb_throughput": 7,
-   "ranslicer_greenran": 13,
-   "isac_radar": 214
+   "ranslicer_greenran": 15,
+   "isac_radar": 257
   },
   "verdict_v5": {
-   "NOT_TESTABLE": 5,
+   "NOT_TESTABLE": 7,
    "INCONSISTENT": 5
   },
   "verdict_v6": {
    "NOT_TESTABLE": 4,
-   "INCONSISTENT": 6
+   "INCONSISTENT": 8
   },
   "first_control_quotas": {
-   "[(1, 90), (2, 10)]": 5,
+   "[(1, 90), (2, 10)]": 7,
    "[(1, 55), (2, 45)]": 1,
    "[(1, 80), (2, 20)]": 2,
    "[(1, 64), (2, 36)]": 1,
@@ -84,7 +121,9 @@
    76.834,
    77.287,
    113.168,
-   96.952
+   96.952,
+   108.299,
+   77.734
   ]
  }
 }
