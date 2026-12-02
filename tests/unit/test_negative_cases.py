@@ -14,7 +14,7 @@ from src.e2.e2ap.control import parse_ric_control_ack, parse_ric_control_failure
 from src.e2.e2ap.constants import PROC_RIC_CONTROL
 from src.observability.causal_tracker import CausalTracker
 from src.core.refinement import Refinement
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.conflict_types import XAppAction, KPMReport
 
 def test_negative_malformed_kpm_aper_payload():
@@ -71,7 +71,7 @@ def test_negative_strict_mode_unadvertised_parameter():
 
 def test_negative_safety_guard_rejection():
     """Valida que o Refinement/Safety Guard bloqueia ações perigosas que violam SLAs ou limites físicos."""
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
 
     # Ação perigosa: redução drástica de potência além da margem de segurança

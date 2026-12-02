@@ -17,9 +17,30 @@ Depois de alterar o `.wslconfig`, aplique com `wsl --shutdown` (encerra tudo o q
 ```bash
 git clone https://github.com/georgebarbosa3090/XApp-RDL-F1.git
 cd XApp-RDL-F1
-uv sync --extra test
+uv sync --extra test --extra oran
 uv run pytest -q
 ```
+
+**Os testes e os executores de experimento usam o SDL real:** um DBaaS do O-RAN SC acessível por `DBAAS_SERVICE_HOST` e `DBAAS_SERVICE_PORT` (doc 02 §2). Sem ele, o pytest para na partida. Cada teste grava num namespace próprio do SDL e o apaga no fim.
+
+Há três jeitos de ter o DBaaS:
+
+- **Docker, como o CI:** a mesma imagem do Release J com o `redis.conf` do ConfigMap da plataforma (`deploy/ric/dbaas/redis.conf`, que carrega o módulo `exstrings`).
+
+  ```bash
+  docker run -d --name dbaas -p 127.0.0.1:6379:6379 -v "$PWD/deploy/ric/dbaas/redis.conf:/data/redis.conf:ro" \
+    nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-dbaas:0.6.4 redis-server /data/redis.conf
+  export DBAAS_SERVICE_HOST=127.0.0.1 DBAAS_SERVICE_PORT=6379
+  ```
+
+- **Cluster, sem Docker:** uma cópia do pod do DBaaS da plataforma num namespace à parte (`rdl-testes`), acessada por `port-forward`. Assim os testes não escrevem no DBaaS do RIC da bancada.
+
+  ```bash
+  kubectl -n rdl-testes port-forward pod/dbaas-teste 16379:6379 &
+  export DBAAS_SERVICE_HOST=127.0.0.1 DBAAS_SERVICE_PORT=16379
+  ```
+
+- **Python 3.12:** o `ricsdl` 3.1.3 fixa o `hiredis==2.0.0`, que não tem wheel para essa versão. Instale o `ricsdl` sem dependências e o `redis` à parte: `uv pip install --no-deps ricsdl==3.1.3` e `uv pip install redis==4.3.6`. O `hiredis` é só um acelerador opcional do `redis`.
 
 ## 2. Pilha nativa: ns-3.48 + 5G-LENA v5.1
 

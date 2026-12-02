@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from src.core.reasoning import Reasoning
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,11 +22,11 @@ def _driver():
 
 def test_invalid_aggregation_is_rejected(monkeypatch):
     monkeypatch.delenv("RDL_EEVS_AGGREGATION", raising=False)
-    assert Reasoning(MemoryModule()).eevs_aggregation == "additive"                  # padrão desde o pré-registro 09
+    assert Reasoning(novo_sdl()).eevs_aggregation == "additive"                  # padrão desde o pré-registro 09
     with pytest.raises(ValueError):
-        Reasoning(MemoryModule(), config={"eevs_aggregation": "median"})
+        Reasoning(novo_sdl(), config={"eevs_aggregation": "median"})
     monkeypatch.setenv("RDL_EEVS_AGGREGATION", "additive")
-    assert Reasoning(MemoryModule()).eevs_aggregation == "additive"
+    assert Reasoning(novo_sdl()).eevs_aggregation == "additive"
 
 
 def test_b3a_admits_the_evacuation_handover_in_s13(monkeypatch):

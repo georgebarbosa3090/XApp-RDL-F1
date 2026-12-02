@@ -55,7 +55,7 @@ Descrição: param_ids 7 e 8 seguem os já usados (1 a 6, `src/e2/rc/control_par
 | C0 | Perguntas ao GT IQoS respondidas (§2.6) e acesso ao código e à configuração deles | mecanismo de troca de fatia conhecido e reproduzível |
 | C1 | Open5GS com duas fatias (SST 1 eMBB e SST 2 URLLC), um SMF e um UPF por fatia, na bancada do projeto (k3s, Helm) | um UE conecta em cada fatia; o tráfego passa pelo UPF certo |
 | C2 | Limite por fatia aplicado e medido | vazão de cada fatia respeita o limite configurado |
-| C3 | Atuador do núcleo com testes de unidade e um backend falso (como o `USE_FAKE_SDL`) | troca de fatia e limite aplicados com ACK e motivo de recusa |
+| C3 | Atuador do núcleo com testes contra o núcleo real (sem backend falso; regra do projeto desde 2026-12-02) | troca de fatia e limite aplicados com ACK e motivo de recusa |
 | C4 | `SLICE_ASSIGN` e `SLICE_AMBR` na RDL (parâmetros, Safety Guard, percepção, registro) | testes de unidade; conflitos detectados nos casos sintéticos |
 | C5 | Malha com o RANSlicer na bancada (NORI ou srsRAN emulado) e o atuador do núcleo | o RANSlicer propõe, a RDL arbitra com a EnergySaver, o núcleo aplica, o KPM mostra o efeito |
 | C6 | Testbed da UFPA | TB7 com fatia real no núcleo; tempo de troca medido |

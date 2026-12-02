@@ -28,7 +28,7 @@ from src.core.inter_cell import default_handover_target  # noqa: E402
 from src.core.perception import Perception  # noqa: E402
 from src.core.reasoning import Reasoning  # noqa: E402
 from src.core.refinement import Refinement  # noqa: E402
-from src.infrastructure.memory_module import MemoryModule  # noqa: E402
+from tests.sdl_real import novo_sdl  # noqa: E402
 
 
 def _qs_proposal(node_id="gnb_01", delay_ms=25.0):
@@ -78,7 +78,7 @@ def test_reference_xapps_contract_with_rdl_safety_guard():
         "ts": TrafficSteeringXApp(http_port=19186, metrics_port=19187).generate_action_proposal(
             source_node="gnb_01", target_node="gnb_02", target_ue="UE-01"),
     }
-    guard = Refinement(MemoryModule())
+    guard = Refinement(novo_sdl())
     assert {name: guard.check_bounds(_action(p))[0] for name, p in proposals.items()} == {"qs": True, "es": True, "ts": True}
 
     # HANDOVER: value é o índice da célula de destino, coerente com target_node
@@ -93,7 +93,7 @@ def test_reference_xapps_contract_with_rdl_safety_guard():
 
 def test_qslice_and_energy_saving_conflict_is_resolved():
     """Conflito direto qSlice × Energy Saving no mesmo alvo, resolvido por TVS e validado pelo Safety Guard."""
-    memory = MemoryModule()
+    memory = novo_sdl()
     qs = _action(_qs_proposal())
     energy = XAppAction(xapp_id="energy_saving", node_id="gnb_01", parameter="PRB_QUOTA", value=30.0, priority=65)
     conflicts = Perception().detect_action_group([qs, energy])

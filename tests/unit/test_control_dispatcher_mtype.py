@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 from src.e2.control_dispatcher import ControlDispatcher
 from src.e2.e2ap.constants import RIC_CONTROL_REQ, RIC_SUBSCRIPTION_REQ
 from src.conflict_types import RDLDecision, XAppAction
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.observability.causal_tracker import causal_tracker
 
 class MockRMRClient:
@@ -15,7 +15,7 @@ class MockRMRClient:
 
 def test_dispatch_uses_ric_control_req_mtype():
     rmr = MockRMRClient()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl)
 
     action = XAppAction(
@@ -45,7 +45,7 @@ def test_dispatch_uses_ric_control_req_mtype():
 
 def test_rollback_uses_ric_control_req_mtype():
     rmr = MockRMRClient()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl)
 
     action = XAppAction(
@@ -80,7 +80,7 @@ def test_rollback_uses_ric_control_req_mtype():
 
 def test_dispatch_stores_pending_request():
     rmr = MockRMRClient()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl)
 
     action = XAppAction(
@@ -116,7 +116,7 @@ def test_causal_record_exists_before_transport_can_deliver_fast_ack():
             return super().rmr_send_with_meid(payload, mtype, target)
 
     rmr = InspectingRMR()
-    dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=MemoryModule())
+    dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=novo_sdl())
     action = XAppAction(
         xapp_id="test_xapp",
         node_id="gnb_01",

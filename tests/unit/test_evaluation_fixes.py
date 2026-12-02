@@ -17,7 +17,7 @@ from src.e2.e2ap.constants import RIC_CONTROL_REQ
 from src.e2.e2ap.control import RICcontrolRequest
 from src.e2.e2ap.pdu import unwrap_e2ap_pdu
 from src.e2.e2ap.subscription import TIME_TO_WAIT_VALUES, build_ric_subscription_request_payload
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.infrastructure.rmr_transport import send_rmr_message
 from src.infrastructure.subscription_manager import SubscriptionManager
 from src.observability.health_server import HAS_FASTAPI, SUBSCRIPTION_NOTIFICATION_PATH, AppState, HealthServer
@@ -99,7 +99,7 @@ def test_rmr_transport_refuses_clients_without_meid_support():
 def test_dispatcher_sends_control_with_target_meid(monkeypatch):
     rmr = FakeRmrModule([0])
     monkeypatch.setattr("src.infrastructure.rmr_transport._rmr", rmr)
-    dispatcher = ControlDispatcher(rmr_client=RealLikeXapp(), sdl_repo=MemoryModule())
+    dispatcher = ControlDispatcher(rmr_client=RealLikeXapp(), sdl_repo=novo_sdl())
     action = XAppAction("xslice", "gnb_meid", "PRB_QUOTA", 60.0, 50)
     decision = RDLDecision(selected_actions=[action], safety_result={"is_safe": True})
     assert dispatcher.dispatch_control(decision) is not None
@@ -251,7 +251,7 @@ def test_slew_rate_uses_committed_state_from_perception():
     perception = Perception()
     perception.commit_actions([XAppAction("es", "gnb_slew", "PRB_QUOTA", 40.0, 60)])
     refinement = Refinement(
-        MemoryModule(),
+        novo_sdl(),
         config={"enforce_slew_rate": True, "minimum_control_interval_ms": 0},
         committed_action_lookup=perception.get_committed_action,
     )
@@ -263,7 +263,7 @@ def test_slew_rate_uses_committed_state_from_perception():
 
 
 def test_slew_rate_fails_closed_without_committed_state_source():
-    refinement = Refinement(MemoryModule(), config={"enforce_slew_rate": True, "minimum_control_interval_ms": 0})
+    refinement = Refinement(novo_sdl(), config={"enforce_slew_rate": True, "minimum_control_interval_ms": 0})
     ok, _, reason = refinement.validate_single_action(
         XAppAction("xslice", "gnb_01", "PRB_QUOTA", 60.0, 90), record_timestamp=False
     )
@@ -320,7 +320,7 @@ def test_indirect_conflict_against_committed_state():
 
 
 def test_eevs_exact_search_only_enumerates_compatible_subsets():
-    reasoning = Reasoning(MemoryModule(), config={"max_exact_subsets": 3})
+    reasoning = Reasoning(novo_sdl(), config={"max_exact_subsets": 3})
     perception = Perception()
     a = XAppAction("xslice", "gnb_01", "PRB_QUOTA", 80, 90)
     b = XAppAction("ts", "gnb_01", "HANDOVER", 1, 80)
@@ -464,7 +464,7 @@ def _dispatch(dispatcher, node="gnb_01", value=60.0, previous=50.0):
 
 
 def test_prune_finalized_removes_only_old_terminal_requests():
-    dispatcher = ControlDispatcher(rmr_client=RecordingRmr(), sdl_repo=MemoryModule(), default_timeout_s=1.0)
+    dispatcher = ControlDispatcher(rmr_client=RecordingRmr(), sdl_repo=novo_sdl(), default_timeout_s=1.0)
     old_id = _dispatch(dispatcher)
     live_id = _dispatch(dispatcher, value=70.0)
     dispatcher.pending_requests[old_id]["status"] = "ACKNOWLEDGED"
@@ -476,7 +476,7 @@ def test_prune_finalized_removes_only_old_terminal_requests():
 
 def test_rollback_uses_fresh_request_id_and_no_ack():
     rmr = RecordingRmr()
-    dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=MemoryModule(), default_timeout_s=1.0)
+    dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=novo_sdl(), default_timeout_s=1.0)
     ctrl_id = _dispatch(dispatcher, node="gnb_rollback_fresh", value=75.0, previous=50.0)
     original = dispatcher.pending_requests[ctrl_id]
 
@@ -496,14 +496,14 @@ def test_rollback_uses_fresh_request_id_and_no_ack():
 
 
 def test_rollback_rejects_out_of_bounds_previous_value():
-    dispatcher = ControlDispatcher(rmr_client=RecordingRmr(), sdl_repo=MemoryModule())
+    dispatcher = ControlDispatcher(rmr_client=RecordingRmr(), sdl_repo=novo_sdl())
     ctrl_id = _dispatch(dispatcher, node="gnb_rollback_oob", previous=500.0)
     assert dispatcher.trigger_rollback(ctrl_id) is False
     assert dispatcher.pending_requests[ctrl_id]["rollback_status"] == "UNAVAILABLE"
 
 
 def test_rollback_history_is_bounded():
-    dispatcher = ControlDispatcher(rmr_client=RecordingRmr(), sdl_repo=MemoryModule())
+    dispatcher = ControlDispatcher(rmr_client=RecordingRmr(), sdl_repo=novo_sdl())
     dispatcher.MAX_ROLLBACK_HISTORY = 3
     for i in range(5):
         ctrl_id = _dispatch(dispatcher, node=f"gnb_hist_{i}")
