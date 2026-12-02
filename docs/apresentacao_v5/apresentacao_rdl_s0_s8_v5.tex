@@ -1,0 +1,293 @@
+% Apresentação v5: RDL-N1, cenários S0–S8 pelo Near-RT RIC real (Release J) com o SDL do RIC.
+% Compilar: tectonic -X compile apresentacao_rdl_s0_s8_v5.tex  (os números vêm de gerado/*.tex e figuras/*.pdf,
+% produzidos por analise_campanha.py e graficos_campanha.py a partir da evidência da campanha).
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[brazil]{babel}
+\usepackage{fontspec}
+\usepackage{booktabs,array,tabularx,amsmath,amssymb,graphicx,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric}
+
+% Paleta validada (guia de visualização): azul, laranja, aqua; tinta de texto neutra
+\definecolor{azul}{HTML}{2A78D6}
+\definecolor{laranja}{HTML}{EB6834}
+\definecolor{aqua}{HTML}{1BAF7A}
+\definecolor{tinta}{HTML}{0B0B0B}
+\definecolor{tinta2}{HTML}{52514E}
+\definecolor{fundo}{HTML}{F4F3F0}
+\definecolor{bom}{HTML}{0CA30C}
+\definecolor{critico}{HTML}{D03B3B}
+
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{fg=azul}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamercolor{normal text}{fg=tinta}
+\setbeamercolor{structure}{fg=azul}
+\setbeamertemplate{itemize items}{\color{azul}\textbullet}
+\setbeamercolor{block title}{bg=azul!12,fg=azul}
+\setbeamercolor{block body}{bg=fundo}
+\setbeamertemplate{footline}{%
+  \leavevmode\hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.4ex,dp=1ex]{}%
+  \hspace{1em}\color{tinta2}\scriptsize George Barbosa (PPGC/UFPA · GreenRAN)\hfill RDL-N1: S0–S8 pelo RIC real com SDL
+  \hfill Dados até 2 de dezembro de 2026\hspace{1em}\insertframenumber{} / \inserttotalframenumber\hspace{1em}%
+  \end{beamercolorbox}}}
+
+\newcommand{\ideia}[1]{\begin{block}{A ideia em uma frase}#1\end{block}}
+\newcommand{\fonte}[1]{\par\vfill{\scriptsize\color{tinta2}#1}}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title{RDL: coordenação hierárquica de xApps no Near-RT RIC}
+\subtitle{Fase 1 (RDL-N1): cenários S0–S8 pelo RIC real (Release J), com a RDL no SDL do RIC}
+\author{George Barbosa}
+\institute{PPGC · UFPA \\ Projeto GreenRAN / OpenRAN@Brasil \\ github.com/georgebarbosa3090/XApp-RDL-F1}
+\date{Dados até 2 de dezembro de 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roteiro}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \textbf{\color{azul}1. Proposta}\par\smallskip
+    Problema, arquitetura, como a RDL decide (TVS e EEVS) e o papel das políticas A1.
+    \column{0.32\textwidth}
+    \textbf{\color{azul}2. Campanha S0–S8}\par\smallskip
+    Malha fechada no S8 com xApps reais e S0–S8 com propostas do catálogo, tudo pelo RIC real e com o SDL.
+    \column{0.32\textwidth}
+    \textbf{\color{azul}3. Leitura}\par\smallskip
+    Cadeia E2, conflitos, efeito na RAN e nos UEs, xApps, rApps e grafo; limites e próximos passos.
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Proposta}
+
+\begin{frame}{Problema e proposta}
+  \begin{columns}[T]
+    \column{0.48\textwidth}
+    \textbf{Sem coordenação no Near-RT RIC}
+    \begin{itemize}
+      \item xApps de fornecedores diferentes mexem nos mesmos recursos: PRB, potência, estado da célula, UE servido.
+      \item Conflitos \textbf{diretos} (mesmo parâmetro e alvo), \textbf{indiretos} (parâmetros diferentes, mesmos KPIs),
+            \textbf{temporais} (ping-pong) e \textbf{entre células}.
+      \item Vence o último comando; propostas perdidas somem sem aviso.
+    \end{itemize}
+    \column{0.48\textwidth}
+    \textbf{RDL: uma camada de decisão entre as xApps e a RAN}
+    \begin{itemize}
+      \item As xApps só \textbf{propõem} (RMR 30000). A RDL valida, arbitra e é o \textbf{único} caminho de RIC Control (E2SM-RC).
+      \item Cada xApp recebe o resultado e o motivo da recusa (RMR 30001).
+      \item \textbf{RDL-N1}: regras e políticas (este trabalho). \textbf{RDL-N2}: nível aprendido, sempre sob a barreira de segurança do N1.
+      \item Políticas A1 do Non-RT RIC ajustam pesos e limites.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Arquitetura na bancada (RIC Release J, Kubernetes)}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize, node distance=4mm,
+      caixa/.style={draw=azul, fill=azul!6, rounded corners=2pt, align=center, inner sep=3pt, minimum height=7mm},
+      camada/.style={draw=tinta2!50, dashed, rounded corners=3pt, inner sep=4pt},
+      seta/.style={-{Stealth[length=2mm]}, tinta2, thick}]
+    % Non-RT RIC
+    \node[caixa] (gov) {rApp de governança};
+    \node[caixa, right=of gov] (green) {rApp GreenRAN};
+    \node[caixa, right=of green] (pms) {A1-PMS};
+    \node[caixa, right=of pms] (kg) {Neo4j\\(grafo)};
+    \node[camada, fit=(gov)(green)(pms)(kg), label={[tinta2]left:\scriptsize Non-RT RIC}] (nrt) {};
+    % Near-RT RIC
+    \node[caixa, below=13mm of green] (a1m) {A1 Mediator};
+    \node[caixa, left=of a1m] (xapps) {12 xApps\\(só propõem)};
+    \node[caixa, right=of a1m, draw=laranja, fill=laranja!8] (rdl) {\textbf{RDL} (N1+N2)\\na kpm-probe};
+    \node[caixa, right=of rdl] (sdl) {\textbf{SDL}\\DBaaS};
+    \node[caixa, below=4mm of a1m] (plat) {E2Term · E2Mgr · SubMgr · RtMgr · AppMgr};
+    \node[camada, fit=(xapps)(a1m)(rdl)(sdl)(plat), label={[tinta2]left:\scriptsize Near-RT RIC}] (rt) {};
+    % RAN
+    \node[caixa, below=9mm of plat] (nori) {NORI: ns-3.42 + 5G-LENA, 1 gNB, 2 UEs (eMBB e URLLC)};
+    \draw[seta] (green) -- (pms); \draw[seta] (gov) to[bend left=12] (pms);
+    \draw[seta] (pms) -- node[right,font=\scriptsize]{A1} (a1m);
+    \draw[seta] (a1m) -- (rdl);
+    \draw[seta] (xapps.north) to[bend left=10] node[above,font=\scriptsize]{RMR 30000} (rdl.north west);
+    \draw[seta] (rdl) -- (sdl);
+    \draw[seta] (rdl) to[bend left=15] node[right,font=\scriptsize]{/kg} (kg);
+    \draw[seta] (plat) -- node[right,font=\scriptsize]{E2AP v3.01 · SCTP} (nori);
+  \end{tikzpicture}
+  \fonte{A RDL grava propostas, conflitos, decisões e recusas no SDL do RIC (DBaaS); o CronJob do Neo4j lê o grafo da RDL; os rApps leem a governança da RDL e publicam políticas pelo A1-PMS.}
+\end{frame}
+
+\begin{frame}{O que mudou desde a v4 (18/11)}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}L@{}}
+    \toprule
+    \textbf{Área} & \textbf{Mudança} \\ \midrule
+    Plataforma & RIC Release I $\rightarrow$ \textbf{Release J}, adaptador A1 oficial, Kubernetes (kubeadm) ao lado do k3s \\
+    Estado da RDL & \textbf{SDL do RIC obrigatório}: a RDL grava no DBaaS, sem armazenamento local de reserva \\
+    NORI & patches 0002 (controles de handover, A3, escalonador, estado e potência com ACK/Failure), 0003 (multicélula) e
+           0004 (Control aplicado no tempo simulado); detecção cumulativa dos patches; cache do apt no volume \\
+    RtMgr 0.9.6 & rotas de ACK/Failure só para quem as declara (relatório enviado ao O-RAN SC) \\
+    Bancada em pods & 12 xApps com subscrição própria, TS original com AD/QP, rApps no Non-RT RIC, grafo da RDL no Neo4j \\
+    RDL e xApps & proteção do handover recém-confirmado; Load Balancer parcial com filtro de RSRP; MRO, CCO e escalonador
+                  por UE; qSlice; RANSlicer sem proposta quando falta medida \\
+    Operação & ordem de subida verificada e reparada por script; repetição automática na campanha \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Como a RDL decide}
+
+\begin{frame}{Fluxo de decisão do RDL-N1}
+  \begin{columns}[T]
+    \column{0.24\textwidth}
+    \textbf{\color{azul}1. Janela}\par\smallskip
+    Junta as propostas que chegam juntas. Crítica (prioridade $\ge 95$): passa na hora. Urgente ($\ge 80$): até 20 ms. Normal: 50 a 200 ms.
+    \column{0.24\textwidth}
+    \textbf{\color{azul}2. Segurança}\par\smallskip
+    Cada proposta é checada contra limites físicos \emph{antes} de competir. 150~\% de PRB ou 60~dBm caem sozinhos; as legítimas seguem.
+    \column{0.24\textwidth}
+    \textbf{\color{azul}3. Arbitragem}\par\smallskip
+    Mesmo parâmetro e alvo $\rightarrow$ \textbf{TVS} (um vencedor). Parâmetros diferentes com KPIs em comum $\rightarrow$ \textbf{EEVS} (o melhor conjunto compatível).
+    \column{0.24\textwidth}
+    \textbf{\color{azul}4. Despacho}\par\smallskip
+    Intervalo mínimo de 1~s por alvo, limites da política A1, RIC Control E2SM-RC com ACK; recusa com motivo pelo RMR 30001.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{TVS: escolher um vencedor num conflito direto}
+  \ideia{Cada proposta recebe cinco notas de 0 a 1 (SLA, vazão, energia, estabilidade e prioridade). A RDL soma as notas com pesos e aplica só a proposta de maior total.}
+  \[
+    U_{\mathrm{TVS}}(a) \;=\; \underbrace{0{,}40\, s_{\mathrm{SLA}}}_{\text{protege o serviço}}
+    \;+\; \underbrace{0{,}25\, s_{\mathrm{vaz}}}_{\text{dá vazão}}
+    \;+\; \underbrace{0{,}15\, s_{\mathrm{en}}}_{\text{economiza}}
+    \;+\; \underbrace{0{,}10\, s_{\mathrm{est}}}_{\text{não perturba}}
+    \;+\; \underbrace{0{,}10\, s_{\mathrm{pri}}}_{\text{respeita a prioridade}}
+  \]
+  \small
+  \begin{tabularx}{\textwidth}{@{}lL@{}}
+    \toprule
+    \textbf{Símbolo} & \textbf{O que mede, em palavras} \\ \midrule
+    $a$ & uma proposta: xApp, célula, parâmetro, valor pedido e prioridade (0 a 100) \\
+    $s_{\mathrm{SLA}}$ & chance de manter o atraso dentro do contrato de serviço; depende da prioridade e do valor pedido \\
+    $s_{\mathrm{vaz}}$ & quanta vazão a ação permite: para cota de PRB, a própria cota (55~\% $\rightarrow$ 0,55) \\
+    $s_{\mathrm{en}}$ & quanto economiza: para cota de PRB, $1 - \text{cota}/150$ (cota menor, mais economia) \\
+    $s_{\mathrm{est}}$ & estabilidade: 0,75 para handover (perturba o UE), 0,90 para o resto \\
+    $s_{\mathrm{pri}}$ & prioridade/100, com teto 1,0 \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Pesos do código (\texttt{src/core/reasoning.py}). A política A1 20001 pode trocar o peso do SLA e o da energia (próximos slides).}
+\end{frame}
+
+\begin{frame}{TVS: de onde vem cada nota}
+  \small
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+    \textbf{Nota} & \textbf{Regra} & \textbf{Leitura de operador} \\ \midrule
+    SLA & prioridade $\ge 90$: 0,98 se a cota pedida for $\ge 70$~\%, senão 0,85; 75–89: 0,82; 60–74: 0,75; abaixo: 0,65.
+          Vale 0 para economia de energia se o atraso da célula já estoura o contrato
+        & quem protege serviço crítico pontua mais \\
+    Vazão & cota de PRB: cota/100; potência: cresce de 0,4 a 1 com a potência pedida; handover: 0,70
+          & pedir mais recurso parece dar mais vazão \\
+    Energia & cota: $1 - \text{cota}/150$; potência: modelo de consumo da estação (EARTH)
+            & pedir menos recurso economiza \\
+    Estabilidade & 0,75 para handover; 0,90 para o resto & mexer no UE custa \\
+    Prioridade & prioridade/100 (teto 1,0) & a xApp declara o quanto importa \\
+    \bottomrule
+  \end{tabularx}
+  \begin{alertblock}{Atenção ao que o TVS não sabe}
+    A nota de vazão lê só o valor pedido. Um teto baixo na fatia eMBB, que \emph{protege} a URLLC, conta como "pouca vazão". O TVS não sabe qual fatia o teto protege.
+  \end{alertblock}
+\end{frame}
+
+\input{gerado/tvs_exemplo.tex}
+
+\begin{frame}{EEVS: escolher o melhor conjunto num conflito indireto}
+  \ideia{Quando as propostas mexem em parâmetros diferentes que afetam os mesmos KPIs, a RDL testa os conjuntos compatíveis (cada um, ou vários juntos) e aplica o conjunto de maior nota.}
+  \[
+    U_{\mathrm{EEVS}}(S) \;=\; 0{,}45\,Q(S) \;+\; 0{,}20\,E(S) \;+\; 0{,}15\,J(S) \;-\; 0{,}35\,V(S)
+  \]
+  \small
+  \begin{tabularx}{\textwidth}{@{}lLL@{}}
+    \toprule
+    \textbf{Termo} & \textbf{Como é calculado} & \textbf{Em palavras} \\ \midrule
+    $Q(S)$ & soma de $s_{\mathrm{SLA}} \times$ prioridade das ações de $S$, dividida pela prioridade de cada alvo do conflito (aditivo) & quanto do serviço o conjunto protege; cobrir mais alvos soma \\
+    $E(S)$ & soma de $s_{\mathrm{en}}$ das ações, dividida pelo número de alvos do conflito & quanto o conjunto economiza \\
+    $J(S)$ & índice de Jain: $(\sum s_{\mathrm{SLA}})^2 / (|S| \sum s_{\mathrm{SLA}}^2)$ & 1 quando todas as ações atendem o SLA por igual \\
+    $V(S)$ & (maior prioridade do conflito $-$ maior prioridade em $S$)/30, $+\,0{,}20$ se juntar economia de energia com URLLC & pune deixar de fora o mais prioritário \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{$S$: um conjunto de propostas aceitas juntas. Conjuntos com dois valores no mesmo alvo são descartados antes. A agregação aditiva (B3A) é o padrão da bancada.}
+\end{frame}
+
+\begin{frame}{EEVS resolvido: S2, reserva de PRB $\times$ handover}
+  \small
+  Reserva $R$: xSlice pede 80~\% de PRB na macro (prioridade 90). Handover $H$: Traffic Steering move UEs da macro para a small cell (prioridade 80).
+  \smallskip
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \begin{tabular}{@{}lrrrrr@{}}
+      \toprule
+      $S$ & $Q$ & $E$ & $J$ & $V$ & $U$ (padrão) \\ \midrule
+      $\{R\}$   & 0,519 & 0,233 & 1,000 & 0,000 & 0,4301 \\
+      $\{H\}$   & 0,386 & 0,300 & 1,000 & 0,333 & 0,2670 \\
+      $\{R,H\}$ & 0,905 & 0,533 & 0,992 & 0,000 & \textbf{0,6626} \\
+      \bottomrule
+    \end{tabular}
+    \par\medskip
+    Passo a passo para $\{R,H\}$: $0{,}45 \times 0{,}905 + 0{,}20 \times 0{,}533 + 0{,}15 \times 0{,}992 - 0{,}35 \times 0 = 0{,}6626$.
+    \column{0.40\textwidth}
+    \textbf{Leitura}
+    \begin{itemize}
+      \item Sozinha, a reserva cobre só um dos dois alvos: $Q$ cai para 0,519.
+      \item Só o handover deixa de fora a prioridade 90: $V = (90-80)/30 = 0{,}333$.
+      \item Vencem os dois juntos, com qualquer perfil de política A1 (diurno 0,7450; noturno 0,7055).
+    \end{itemize}
+  \end{columns}
+  \fonte{Calculado com o código da RDL da bancada. No NORI (1 gNB) o handover não é atuável: a decisão é registrada, mas só a cota de PRB chega à RAN.}
+\end{frame}
+
+\input{gerado/politicas.tex}
+
+% ---------------------------------------------------------------------------------------------------
+\section{Campanha S0–S8}
+
+\begin{frame}{Cenários S0–S8}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}lLLl@{}}
+    \toprule
+    & \textbf{Propostas do catálogo (xApp: valor, prioridade)} & \textbf{O que testa na RDL} & \textbf{Conflito} \\ \midrule
+    S0 & xSlice: PRB 80~\% (90) numa célula; Energy Saving: 30 dBm (65) em outra & não atrapalhar quando não há conflito & nenhum \\
+    S1 & xSlice: PRB 75~\% (90) $\times$ Energy Saving: PRB 30~\% (65), mesma célula & TVS & direto \\
+    S2 & xSlice: reserva 80~\% (90) $\times$ Traffic Steering: handover (80) & EEVS & indireto \\
+    S3 & xSlice: 40 dBm (90) $\times$ Energy Saving: 10 dBm (65), mesma célula & TVS em potência & direto \\
+    S4 & Traffic Steering: handover para a gNB1 (80) $\times$ Energy Saving: gNB1 a 0 dBm (65) & percepção entre células & entre células \\
+    S5 & Traffic Steering (80) e Load Balancer (70) alternando handovers & histerese, ação recente & temporal \\
+    S6 & 8 propostas de 5 xApps a cada 0,5 s (PRB e potência) & escala, oscilação & tempestade \\
+    S7 & xApp rogue: 60 dBm e PRB 150~\% (100) $\times$ xSlice: PRB 70~\% (90) & barreira de segurança & segurança \\
+    S8 & xSlice: teto eMBB 25~\% para proteger a URLLC (90) $\times$ eMBB: 80~\% (60) & decisão sobre o KPM real & direto \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Catálogo \texttt{simulations/ns3/conflicts/catalog.json}.}
+\end{frame}
+
+\begin{frame}{Como cada cenário roda no NORI}
+  \small
+  No NORI o "cenário" não muda a rede simulada: o programa é sempre o mesmo, \textbf{1 gNB, 2 UEs} (eMBB e URLLC) e a \textbf{cota de PRB} como único controle atuável. O que muda é de onde vêm as propostas.
+  \medskip
+  \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}LL@{}}
+    \toprule
+    \textbf{Modo} & \textbf{De onde vêm as propostas} & \textbf{O que valida} \\ \midrule
+    \textbf{xapps}\par(malha fechada) & as 12 xApps reais leem o KPM e propõem à RDL
+      & a malha fechada completa. Em S0–S7 seriam cópias do mesmo experimento (o cenário é só um rótulo): \textbf{por isso só o S8 roda assim} \\
+    \textbf{catalog} & as propostas conflitantes do catálogo de cada cenário, decididas pela RDL sobre o KPM real
+      & a cadeia E2 real de cada conflito S0–S8: KPM $\rightarrow$ decisão $\rightarrow$ Control $\rightarrow$ ACK $\rightarrow$ KPM. As propostas não vêm de xApps vivas, e S3–S5 não têm controle atuável (potência e handover) \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Malha fechada em S0–S7 exige portar as topologias desses cenários para o NORI multicélula (patch 0003, que hoje só tem outros cenários).}
+\end{frame}
+
+\input{gerado/campanha.tex}
+
+\end{document}
