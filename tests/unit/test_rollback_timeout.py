@@ -2,7 +2,7 @@ import time
 import pytest
 from src.e2.control_dispatcher import ControlDispatcher
 from src.conflict_types import RDLDecision, XAppAction
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.observability.causal_tracker import causal_tracker
 from src.e2.e2ap.control import RICcontrolAcknowledge, RICcontrolFailure
 from src.e2.e2ap.pdu import wrap_successful_outcome, wrap_unsuccessful_outcome
@@ -17,7 +17,7 @@ class MockRMR:
 
 def test_dispatch_and_ack_integration():
     rmr = MockRMR()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl)
 
     action = XAppAction(xapp_id="xapp_1", node_id="gnb_01", parameter="PRB_QUOTA", value=80.0, priority=1)
@@ -67,7 +67,7 @@ def test_dispatch_and_ack_integration():
 
 def test_failure_does_not_trigger_rollback():
     rmr = MockRMR()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl)
 
     action = XAppAction(xapp_id="xapp_2", node_id="gnb_01", parameter="TX_POWER", value=40.0, priority=1)
@@ -119,7 +119,7 @@ def test_failure_does_not_trigger_rollback():
 
 def test_check_timeouts_triggers_rollback():
     rmr = MockRMR()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl, default_timeout_s=1.0)
 
     action = XAppAction(xapp_id="xapp_3", node_id="gnb_01", parameter="PRB_QUOTA", value=90.0, priority=1)
@@ -146,7 +146,7 @@ def test_check_timeouts_triggers_rollback():
 
 def test_anti_leak_cleanup():
     rmr = MockRMR()
-    sdl = MemoryModule()
+    sdl = novo_sdl()
     dispatcher = ControlDispatcher(rmr_client=rmr, sdl_repo=sdl, default_timeout_s=0.5)
 
     ctrl_ids = []

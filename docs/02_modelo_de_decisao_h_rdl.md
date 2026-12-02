@@ -40,9 +40,14 @@ flowchart TB
 
 | Modo (`RDL_MODE`) | Comportamento |
 | :-- | :-- |
-| `OFFLINE_SIMULATION` (padrão; apelido `SIMULATION`) | RMR simulado que nunca reporta envio com sucesso; memória local em vez de SDL; capacidades estáticas registradas para o nó de `RDL_E2_NODE` (padrão `gnb_01`); subscrição só se `SUBMGR_URL` estiver definido. Usado em testes e nos experimentos de simulação. |
-| `GOVERNANCE` (padrão do chart Helm) | RMR real: exige `ricxappframe`, e a partida falha sem ele. Fora do modo estrito: aceita xApps não registradas cuja origem não contradiga o registro (doc 10 §1); SDL conforme `USE_FAKE_SDL`; capacidades estáticas do nó de `RDL_E2_NODE`. Até 2026-11-13, este valor não era reconhecido e caía no RMR simulado, de modo que a RDL implantada pelo chart não recebia nem enviava mensagens (auditoria de 2026-11-13, R1). |
+| `OFFLINE_SIMULATION` (padrão; apelido `SIMULATION`) | RMR simulado que nunca reporta envio com sucesso; SDL do RIC (DBaaS), como nos demais modos; capacidades estáticas registradas para o nó de `RDL_E2_NODE` (padrão `gnb_01`); subscrição só se `SUBMGR_URL` estiver definido. Usado em testes e nos experimentos de simulação. |
+| `GOVERNANCE` (padrão do chart Helm) | RMR real: exige `ricxappframe`, e a partida falha sem ele. Fora do modo estrito: aceita xApps não registradas cuja origem não contradiga o registro (doc 10 §1); SDL do RIC (DBaaS); capacidades estáticas do nó de `RDL_E2_NODE`. Até 2026-11-13, este valor não era reconhecido e caía no RMR simulado, de modo que a RDL implantada pelo chart não recebia nem enviava mensagens (auditoria de 2026-11-13, R1). |
 | `O_RAN_INTEROP` | Exige `ricxappframe`/RMR, SDL e `RAN_BACKEND` explícito; rejeita propostas externas (o transporte não autentica a xApp emissora); **bloqueia despacho e fica fora de `READY`** enquanto `protocol_interoperability_verified` for falso no backend, isto é, enquanto o codec E2 não for validado contra o ASN.1 oficial e uma implementação independente. |
+
+**SDL obrigatório em todos os modos (desde 2026-12-02).** A RDL guarda ações, conflitos, resoluções, Controls, rollbacks e recusas no SDL do RIC, isto é, no DBaaS acessado pelo `ricsdl` (`src/infrastructure/sdl_repository.py`).
+- **Endereço:** vem de `DBAAS_SERVICE_HOST` e `DBAAS_SERVICE_PORT`. No cluster, é `service-ricplt-dbaas-tcp.ricplt:6379`.
+- **Namespace:** `RDL_SDL_NAMESPACE`; o padrão é `iqos-xapp-rdl`.
+- **Sem DBaaS acessível, a RDL não sobe** (`SdlIndisponivel`). Não há armazenamento local de reserva: o `MemoryModule` e a variável `USE_FAKE_SDL` foram removidos. Até então, o padrão era a memória local, inclusive na kpm-probe da bancada.
 
 Estados de saúde (`src/observability/health_server.py`): `STARTING`, `SUBSCRIBING`, `READY`, `DEGRADED`, `ERROR`, `STOPPED`. O endpoint `/ready` só responde 200 em `READY`.
 
@@ -86,7 +91,7 @@ Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 08 §2.4). Toda proposta 
 | `DISPATCH_FAILED` | admitida, mas o RIC Control não foi enviado |
 | `UNAUTHORIZED` | xApp fora do registro no modo estrito, origem RMR que não confere ou xApp em quarentena ([doc 10](10_governanca_hierarquica_xapps.md)) |
 
-- **Consulta:** `GET /rejections?xapp_id=&node_id=&reason=&since=&limit=` (porta 8080) devolve as entradas mais recentes e o resumo por motivo e por xApp; `GET /decisions?node=&since=` é o atalho por nó. O registro guarda `RDL_REJECTION_LOG_SIZE` (5000) entradas; cada uma também vai para a memória da RDL (`save_rejection`: SDL na implantação, `MemoryModule` em teste).
+- **Consulta:** `GET /rejections?xapp_id=&node_id=&reason=&since=&limit=` (porta 8080) devolve as entradas mais recentes e o resumo por motivo e por xApp; `GET /decisions?node=&since=` é o atalho por nó. O registro guarda `RDL_REJECTION_LOG_SIZE` (5000) entradas; cada uma também vai para a memória da RDL (`save_rejection`, no SDL do RIC).
 - **Aviso à xApp:** RMR `RDL_ACTION_RESULT` (mtype 30001), JSON com `status = REJECTED`, motivo, `retry_after_ms`, `deferred` e a xApp vencedora. Cada xApp filtra pelo próprio `xapp_id`; a rota do 30001 tem de chegar a todas as xApps que propõem. Desligável com `RDL_NOTIFY_XAPPS=false`.
 - **Adiamento:** só para `HYSTERESIS` e só se a xApp pediu (`defer_ok`). A proposta volta para a janela quando o bloqueio expira, se ainda estiver na validade (padrão 2000 ms, máximo `RDL_DEFER_MAX_TTL_MS` = 3000 ms), e é reavaliada do zero, contra o estado atual. A RDL não executa depois uma ação decidida antes.
 - **Validade:** medida no relógio monotônico da RDL, desde a chegada. A idade não usa o relógio de quem enviou.

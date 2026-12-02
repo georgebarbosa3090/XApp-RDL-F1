@@ -9,7 +9,7 @@ from src.conflict_types import XAppAction, KPMReport, RDLDecision
 from src.core.perception import Perception
 from src.core.reasoning import Reasoning
 from src.core.refinement import Refinement
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.e2.rc.mapper import RCMapper
 from src.e2.e2ap.control import parse_ric_control_ack, RICcontrolAcknowledge
 from src.e2.e2ap.pdu import wrap_successful_outcome
@@ -51,7 +51,7 @@ def test_closed_loop_telemetry_to_control_and_ack_pipeline():
     conflicts = perception.register_action_group([act_xslice, act_energy])
     assert len(conflicts) > 0
     
-    memory = MemoryModule()
+    memory = novo_sdl()
     reasoning = Reasoning(memory)
     resolution = reasoning.resolve(conflicts[0])
     assert len(resolution.winning_actions) > 0

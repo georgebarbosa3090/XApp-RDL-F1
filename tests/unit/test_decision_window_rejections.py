@@ -12,7 +12,7 @@ from src.core.decision_window import AdaptiveDecisionWindow, Urgency, WindowConf
 from src.core.proposal_registry import ProposalRegistry
 from src.core.refinement import Refinement
 from src.e2.e2ap.constants import RDL_ACTION_RESULT
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.interfaces.a1_policy_receiver import A1PolicyManager
 
 
@@ -39,7 +39,7 @@ def app(monkeypatch, tmp_path):
 # ---------------------------------------------------------------- registro
 
 def test_registry_query_summary_and_persistence():
-    memory = MemoryModule()
+    memory = novo_sdl()
     reg = ProposalRegistry(max_entries=2, store=memory, clock=iter([1.0, 2.0, 3.0]).__next__)
     a, b, c = act("es", "gnb_0", "PRB_QUOTA", 30, 65), act("x", "gnb_1", "TX_POWER", 10, 50), act("es", "gnb_0", "TX_POWER", 5, 65)
     reg.record(a, preg.LOST_ARBITRATION, "lower utility", winner=b)
@@ -51,7 +51,8 @@ def test_registry_query_summary_and_persistence():
     summary = reg.summary()
     assert summary["total"] == 3 and summary["retained"] == 2                   # totais não esquecem o que saiu
     assert summary["by_xapp"]["es"] == {preg.LOST_ARBITRATION: 1, preg.SAFETY: 1}
-    assert set(memory._rejections) == {a.action_id, b.action_id, c.action_id}
+    assert {k.split(":", 1)[1] for k in memory.keys("rejection:*")} == {a.action_id, b.action_id, c.action_id}
+    assert memory.get_rejection(a.action_id)["reason"] == preg.LOST_ARBITRATION                # gravado no SDL
     with pytest.raises(ValueError):
         reg.record(a, "WHATEVER")
 
@@ -90,7 +91,7 @@ def test_parse_critical_targets():
 
 
 def test_critical_class_has_its_own_shorter_lockout():
-    guard = Refinement(MemoryModule())
+    guard = Refinement(novo_sdl())
     normal = act("es", "gnb_0", "PRB_QUOTA", 40, 65)
     critical = act("em", "gnb_0", "PRB_QUOTA", 90, 98, urgency="CRITICAL")
     guard.commit_control_timestamps([normal], timestamp_ms=time.time() * 1000 - 200)   # controle há 200 ms

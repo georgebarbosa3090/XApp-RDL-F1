@@ -19,7 +19,7 @@ except (ImportError, OSError, Exception):
 
 class MockRMRXapp:
     """Fallback mock para execucao local/testes sem dependencia binaria C/RMR."""
-    def __init__(self, default_handler=None, rmr_port=4560, rmr_wait_for_ready=False, use_fake_sdl=True, post_init=None):
+    def __init__(self, default_handler=None, rmr_port=4560, rmr_wait_for_ready=False, post_init=None):
         self.default_handler = default_handler
         self.post_init = post_init
         self.callbacks = {}
@@ -54,7 +54,6 @@ RMRXapp = _RealRMRXapp if _RealRMRXapp is not None else MockRMRXapp
 from src.observability.logging import setup_logger, now_ts
 from src.observability.health_server import HealthServer, AppState
 from src.infrastructure.sdl_repository import SdlRepository
-from src.infrastructure.memory_module import MemoryModule
 from src.core.perception import Perception
 from src.core.reasoning import Reasoning
 from src.core.refinement import Refinement
@@ -160,23 +159,10 @@ class RDLxApp:
                 f"ricxappframe / RMR é obrigatório no modo {self.mode}: "
                 "o MockRMRXapp não envia nem recebe mensagens e não pode substituir o transporte real."
             )
-        if self.mode == "O_RAN_INTEROP":
-            use_fake_sdl = False
-            rmr_wait_for_ready = os.getenv("RMR_WAIT_FOR_READY", "false").lower() in ("true", "1", "yes")
-        else:
-            use_fake_sdl = os.getenv("USE_FAKE_SDL", "True").lower() in ("true", "1", "yes")
-            rmr_wait_for_ready = os.getenv("RMR_WAIT_FOR_READY", "false" if use_fake_sdl else "true").lower() in ("true", "1", "yes")
+        rmr_wait_for_ready = os.getenv("RMR_WAIT_FOR_READY", "false").lower() in ("true", "1", "yes")
 
-        if use_fake_sdl:
-            self.memory = MemoryModule()
-        else:
-            try:
-                self.memory = SdlRepository()
-            except Exception as exc:
-                if self.oran_strict:
-                    raise RuntimeError("SDL/DBaaS obrigatório no modo O_RAN_INTEROP; fallback local proibido.") from exc
-                logger.warning("SDL indisponível no ambiente local. Utilizando MemoryModule.")
-                self.memory = MemoryModule()
+        # SDL do RIC (DBaaS) em todos os modos, sem armazenamento local de reserva: sem DBaaS, a RDL não sobe
+        self.memory = SdlRepository()
 
         # Decisões da proteção da ação recente no ping-pong (docs/12 §10.10), no formato das resoluções do
         # Reasoning, para os logs de decisão e o painel (não passam pelo TVS/EEVS)
@@ -296,7 +282,7 @@ class RDLxApp:
                 default_handler=self._default_handler,
                 rmr_port=4560,
                 rmr_wait_for_ready=rmr_wait_for_ready,
-                use_fake_sdl=use_fake_sdl,
+                use_fake_sdl=False,
                 post_init=self._entrypoint
             )
         else:
@@ -304,20 +290,8 @@ class RDLxApp:
                 default_handler=self._default_handler,
                 rmr_port=4560,
                 rmr_wait_for_ready=False,
-                use_fake_sdl=use_fake_sdl,
                 post_init=self._entrypoint
             )
-
-        if isinstance(self.memory, SdlRepository):
-            try:
-                self.memory.bind_xapp(self.xapp, required=self.oran_strict)
-            except RuntimeError as exc:
-                if self.oran_strict:
-                    raise RuntimeError("SDL obrigatório indisponível no modo O_RAN_INTEROP.") from exc
-                logger.warning("SDL indisponível; utilizando armazenamento local não persistente.", error=str(exc))
-                self.memory = MemoryModule()
-                self.reasoning.memory = self.memory
-                self.refinement.memory = self.memory
 
         # Registro de propostas não atendidas (doc 08 §2.4): consulta em GET /rejections
         self.proposals = ProposalRegistry(max_entries=int(os.getenv("RDL_REJECTION_LOG_SIZE", "5000")),
@@ -456,19 +430,6 @@ class RDLxApp:
                 "validados contra schemas e implementação NORI/RIC independentes."
             )
             return
-        if isinstance(self.memory, SdlRepository):
-            try:
-                self.memory.bind_xapp(xapp_instance, required=self.oran_strict)
-            except RuntimeError as exc:
-                if not self.oran_strict:
-                    logger.warning("SDL indisponível; xApp permanece em armazenamento local.", error=str(exc))
-                    self.memory = MemoryModule()
-                    self.reasoning.memory = self.memory
-                    self.refinement.memory = self.memory
-                else:
-                    self.health.set_state(AppState.ERROR)
-                    logger.error("SDL obrigatório indisponível; xApp mantida fora de READY.", error=str(exc))
-                    return
 
         if self.oran_strict or self.mode == "O_RAN_INTEROP":
             logger.info(

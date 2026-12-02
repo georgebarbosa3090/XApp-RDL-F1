@@ -101,6 +101,8 @@ spec:
             - { name: E2MGR_URL, value: {{ .Values.ric.e2mgrUrl | quote }} }
             - { name: SUBMGR_URL, value: {{ .Values.ric.submgrUrl | quote }} }
             - { name: APPMGR_URL, value: {{ .Values.ric.appmgrUrl | quote }} }
+            - { name: DBAAS_SERVICE_HOST, value: {{ required "ric.dbaasHost ausente: a RDL usa o SDL do RIC" .Values.ric.dbaasHost | quote }} }
+            - { name: DBAAS_SERVICE_PORT, value: {{ .Values.ric.dbaasPort | quote }} }
             - { name: KPM_RAN_FUNCTION_ID, value: {{ .Values.kpm.ranFunctionId | quote }} }
             - { name: KPM_REPORT_STYLE, value: {{ .Values.kpm.reportStyle | quote }} }
             - { name: KPM_REPORTING_PERIOD_MS, value: {{ .Values.kpm.reportingPeriodMs | quote }} }
@@ -116,6 +118,7 @@ spec:
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
             - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
+            - { name: PIP_SDL_DEPS, value: {{ join " " .Values.pins.python.sdl | quote }} }
             - { name: RDL_LEVEL, value: {{ .Values.rdl.level | quote }} }
             - { name: RDL_PERSISTENT, value: {{ .Values.rdl.persistent | quote }} }
             {{- if eq .Values.rdl.level "N12" }}
@@ -222,6 +225,7 @@ spec:
             - { name: PIP_RICXAPPFRAME, value: {{ .Values.pins.python.ricxappframe | quote }} }
             - { name: PIP_ASN1TOOLS, value: {{ .Values.pins.python.asn1tools | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
+            - { name: PIP_SDL_DEPS, value: {{ join " " .Values.pins.python.sdl | quote }} }
             - { name: NORI_ASN_BASE_URL, value: {{ .Values.pins.noriAsn.baseUrl | quote }} }
             - name: NORI_ASN_FILES
               value: {{ range $f, $h := .Values.pins.noriAsn.files }}{{ $f }}={{ $h }} {{ end }}

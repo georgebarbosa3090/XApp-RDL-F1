@@ -5,74 +5,54 @@ import types
 import pytest
 
 from src.conflict_types import ConflictEvent, ConflictSeverity, ConflictType, ResolutionAction, ResolutionStrategy, XAppAction
-from src.infrastructure.sdl_repository import SdlRepository
+from src.infrastructure.sdl_repository import SdlIndisponivel, SdlRepository
 from src.observability.health_server import AppState, HealthServer
+from tests.sdl_real import novo_sdl
 
 
-class FakeSdl:
-    def __init__(self, fail=False):
-        self.data = {}
-        self.fail = fail
-
-    def sdl_set(self, ns, key, value):
-        if self.fail:
-            raise OSError("redis down")
-        self.data[(ns, key)] = value
-
-    def sdl_get(self, ns, key):
-        if self.fail:
-            raise OSError("redis down")
-        return self.data.get((ns, key))
-
-
-# ---------------------------------------------------------------- SDL (dbaas)
+# ---------------------------------------------------------------- SDL (DBaaS real)
 
 def test_sdl_roundtrip_and_typed_records():
-    sdl = FakeSdl()
-    repo = SdlRepository()
-    repo.bind_xapp(sdl, required=True)
+    repo = novo_sdl()
     repo.save_control_request("c1", {"node": "gnb_0", "value": 80})
     repo.update_control_result("c1", "ACK")
-    assert json.loads(sdl.data[("iqos-xapp-rdl", "control_results:c1")])["result"] == "ACK"
+    assert repo.get_control_result("c1")["result"] == "ACK"
+    assert json.loads(repo._storage.get(repo.namespace, {"control_results:c1"})["control_results:c1"])["result"] == "ACK"
     repo.save_rejection("a1", {"reason": "HYSTERESIS"})
-    assert repo._get("rejection:a1") == {"reason": "HYSTERESIS"}
+    assert repo.get_rejection("a1") == {"reason": "HYSTERESIS"}
     repo._set("plain", "texto")
     assert repo._get("plain") == "texto"                       # não-JSON volta como texto
     assert repo._get("missing") is None
     repo.record_rollback("c1", details={"why": "timeout"})
-    assert repo._get("control_rollbacks:c1")["details"] == {"why": "timeout"}
+    assert repo.get_rollback("c1")["details"] == {"why": "timeout"}
 
     act = XAppAction("xslice", "gnb_0", "PRB_QUOTA", 80.0, 90)
     conflict = ConflictEvent(ConflictType.DIRECT, ConflictSeverity.HIGH, [act])
     repo.add_action(act)
     repo.add_conflict(conflict)
     repo.add_resolution(ResolutionAction(conflict.conflict_id, ResolutionStrategy.TVS, [act], None, 0.9, 2))
-    assert repo.get_recent_actions(3)[0] is act and repo.get_similar_resolutions(conflict) == []
+    assert repo.get_recent_actions(3) == [act] and repo.get_similar_resolutions(conflict) == []
+    assert f"conflict_{conflict.conflict_id}" in repo.keys("conflict_*")
+    assert repo.keys("decisions:*") == [f"decisions:res_{conflict.conflict_id}"]
+    repo.clear()
+    assert repo.keys() == []
 
 
-def test_sdl_required_fails_closed():
-    repo = SdlRepository()
-    with pytest.raises(RuntimeError):
-        repo.bind_xapp(object(), required=True)              # cliente sem sdl_set/sdl_get
-    repo._required = True
-    with pytest.raises(RuntimeError):
-        repo._set("k", {"v": 1})
-    with pytest.raises(RuntimeError):
-        repo._get("k")
-    repo.bind_xapp(FakeSdl(fail=True), required=True)
-    with pytest.raises(RuntimeError):
-        repo._set("k", {"v": 1})
-    with pytest.raises(RuntimeError):
-        repo._get("k")
+def test_sdl_sem_dbaas_falha(monkeypatch):
+    monkeypatch.delenv("DBAAS_SERVICE_HOST", raising=False)
+    with pytest.raises(SdlIndisponivel, match="DBAAS_SERVICE_HOST"):
+        SdlRepository()
+    monkeypatch.setenv("DBAAS_SERVICE_HOST", "127.0.0.1")
+    monkeypatch.setenv("DBAAS_SERVICE_PORT", "1")              # porta fechada: nada escuta
+    with pytest.raises(SdlIndisponivel, match="inacessível"):
+        SdlRepository()
 
 
-def test_sdl_optional_degrades_silently():
-    repo = SdlRepository()
-    repo._set("k", {"v": 1})                                   # sem cliente e não obrigatório: só registra
-    assert repo._get("k") is None
-    repo.bind_xapp(FakeSdl(fail=True), required=False)
-    repo._set("k", "v")
-    assert repo._get("k") is None
+def test_rdl_nao_sobe_sem_dbaas(monkeypatch):
+    from src.rdl_xapp import RDLxApp
+    monkeypatch.delenv("DBAAS_SERVICE_HOST", raising=False)
+    with pytest.raises(SdlIndisponivel):
+        RDLxApp(serve_http=False)
 
 
 # ---------------------------------------------------------------- subscrição E2

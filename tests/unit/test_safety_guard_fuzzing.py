@@ -20,7 +20,7 @@ from src.conflict_types import (
     ResolutionStrategy
 )
 from src.core.refinement import Refinement
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 
 
 def test_safety_guard_stochastic_fuzzing_10000_iterations():
@@ -28,7 +28,7 @@ def test_safety_guard_stochastic_fuzzing_10000_iterations():
     Testa a robustez e a garantia invariante do Refinement sob 10.000 ações pseudo-aleatórias
     com valores altamente extremos, adversários e corrompidos.
     """
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     # Desativa tempo de histerese para focar na validação dos limites de parâmetros
     refinement.config["minimum_control_interval_ms"] = 0
@@ -92,7 +92,7 @@ def test_safety_guard_resolution_fuzzing():
     """
     Testa validação de resoluções de conflitos multi-ação geradas aleatoriamente.
     """
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     refinement.config["minimum_control_interval_ms"] = 0
 
