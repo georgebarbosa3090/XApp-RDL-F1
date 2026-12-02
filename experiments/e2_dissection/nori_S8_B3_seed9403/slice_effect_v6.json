@@ -1,0 +1,78 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_seed9403",
+  "generated_at_utc": "2026-12-02T15:48:05Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v6-ratio-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.1
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "6f3b17d5c1654d25f849147456b358b0d73d80006df68d250b55fcc8d7377eac",
+  "source_dissection_sha256": "3f8b5dd417b86c00b623a9cfbf57848b8f49b39ca95c40b8c209d946b4a08f00",
+  "control_frame": 309,
+  "control_wall_epoch": 1796226327.229446,
+  "control_sim_time_s": 6.213965486045046,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 55,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 45,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "apply_model": "sim-time (patch 0004)",
+  "control_apply_time_s": 6.214965486045046,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 137.892,
+  "controls_in_pcap": 20,
+  "controls_applied_within_simulation": 20,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "NOT_TESTABLE",
+  "window_before": [
+    2.2149654860450463,
+    6.214965486045046
+  ],
+  "window_after": [
+    8.214965486045045,
+    12.214965486045045
+  ],
+  "slices": {
+    "1": {
+      "cap_max_prb_pct": 55.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.49,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "not_testable",
+        "reason": "teto 55 % fora dos níveis que restringem (10, 15, 20, 30 %)"
+      },
+      "expectation": "not_testable",
+      "met": null
+    },
+    "2": {
+      "cap_max_prb_pct": 45.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "not_testable",
+        "reason": "teto 45 % fora dos níveis que restringem (10, 15, 20, 30 %)"
+      },
+      "expectation": "not_testable",
+      "met": null
+    }
+  }
+}

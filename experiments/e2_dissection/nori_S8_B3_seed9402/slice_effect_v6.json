@@ -1,0 +1,53 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_seed9402",
+  "generated_at_utc": "2026-12-02T15:25:22Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v6-ratio-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.1
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "708667d3efaa40a4f0f51ddc97164610a1d045c2ea65f85a2c3f17627164ec2e",
+  "source_dissection_sha256": "48635141e5d4c34b182869d24f24314547d2a97008ebc0fb5801856c09ba95c3",
+  "control_frame": 151,
+  "control_wall_epoch": 1796224964.963691,
+  "control_sim_time_s": 2.276144795484507,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 90,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 10,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "apply_model": "sim-time (patch 0004)",
+  "control_apply_time_s": 2.277144795484507,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 111.628,
+  "controls_in_pcap": 21,
+  "controls_applied_within_simulation": 21,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "NOT_TESTABLE",
+  "reason": "série não cobre as janelas ou Control sem cotas",
+  "window_before": [
+    -1.722855204515493,
+    2.277144795484507
+  ],
+  "window_after": [
+    4.2771447954845065,
+    8.277144795484507
+  ]
+}

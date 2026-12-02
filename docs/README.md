@@ -39,6 +39,7 @@
 | 18 | [Implantação em servidor](18_implantacao_em_servidor.md) | Bancada completa (RIC J, Non-RT RIC, RDL F1+F2, xApps, TS, rApps, observabilidade, grafo e NORI) numa estação Linux maior: requisitos, preparação, `implantar_servidor.sh` e o que levar da estação atual; comandos prontos em [19](19_comandos_no_servidor.md) |
 | 19 | [Comandos no servidor](19_comandos_no_servidor.md) | Sequência pronta para copiar e colar: pacotes e SCTP, k3s, Helm 4, repositórios e venv, pacote do TS e RtMgr corrigido, implantação, NORI, cenário e certificação |
 | 20 | [Clusters k3s e k8s](20_clusters_k3s_e_k8s.md) | As duas modalidades de cluster (k3s e Kubernetes/kubeadm) e como alternar; instalação do k8s no WSL2; implantação da bancada em cada uma; manutenção do Kubernetes e diagnóstico de erros por sintoma |
+| 21 | [Demonstração: S8 com a RDL no SDL real](21_demo_s8_validacao_sdl.md) | Execução de 2026-12-02 pelo RIC real, com roteiro em um script (`demo_s8_validacao_sdl.sh`), tempos de cada passo, cadeia E2, decisão da RDL, Control/ACK, chaves da RDL no DBaaS (1 → 26), certificação (G0, G1, G3) e limites (G4); segunda execução com o Control na 12.ª Indication (9403: série cobre as janelas, vazão inalterada, v5 `INCONSISTENT`) |
 | — | [Pré-registros](preregistros/README.md) | Desenhos v2–v7 da fase 4, campanha do G5 e conflitos entre células (08), cada um com o resultado registrado depois |
 
 ### Numeração anterior (até 2026-11-30)
