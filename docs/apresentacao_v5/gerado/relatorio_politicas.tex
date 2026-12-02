@@ -25,7 +25,7 @@ As políticas abaixo estavam ativas no A1 Mediator durante toda a campanha (cole
 Padrão, sem A1 & 0,7075 & 0,7200 & eMBB & URLLC cortada \\
 A1 diurna (ativa) & 0,8358 & 0,8467 & eMBB & URLLC cortada \\
 A1 diurna + \texttt{urllc\_priority\_boost} 50 & 0,8458 & 0,8467 & eMBB & URLLC cortada \\
-A1 "SLA em risco" (0,75 / 0,10) & 0,9633 & 0,9592 & xSlice & URLLC protegida \\
+A1 “SLA em risco” (0,75 / 0,10) & 0,9633 & 0,9592 & xSlice & URLLC protegida \\
 A1 noturna (0,35 / 0,45) & 0,9150 & 0,8225 & xSlice & URLLC protegida \\
 \bottomrule
 \end{tabular}
@@ -35,7 +35,7 @@ A1 noturna (0,35 / 0,45) & 0,9150 & 0,8225 & xSlice & URLLC protegida \\
 \begin{itemize}
   \item A política diurna \textbf{não protege a URLLC}: ela aumenta o peso do SLA, mas a eMBB ainda vence por 0,011.
   \item O reforço de prioridade da URLLC é \textbf{inócuo} neste caso. A nota de prioridade tem teto 1,0, então a prioridade 90 ganha no máximo +0,01, menos que a diferença.
-  \item Protegem a URLLC o modo "SLA em risco" do rApp e, por efeito colateral, o perfil noturno: o peso alto de energia favorece o teto menor.
-  \item O modo "SLA em risco" exige o rApp vivo. No modo \texttt{catalog} os rApps caem (Seção~\ref{sec:rapps}), e as políticas ficam congeladas no perfil diurno.
+  \item Protegem a URLLC o modo “SLA em risco” do rApp e, por efeito colateral, o perfil noturno: o peso alto de energia favorece o teto menor.
+  \item O modo “SLA em risco” exige o rApp vivo. No modo \texttt{catalog} os rApps caem (Seção~\ref{sec:rapps}), e as políticas ficam congeladas no perfil diurno.
   \item 21000 só age no modo \texttt{xapps}. 21001 não teve efeito: a campanha rodou de dia. 20008 não teve efeito: o NORI tem um gNB, sem vizinha. 20000 está vazia.
 \end{itemize}

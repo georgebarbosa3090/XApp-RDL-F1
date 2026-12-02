@@ -5,7 +5,9 @@
 \usepackage{fontspec}
 \usepackage[margin=2.2cm]{geometry}
 \usepackage{booktabs,array,tabularx,longtable,amsmath,amssymb,graphicx,xcolor,float,caption}
+\usepackage[htt]{hyphenat}
 \usepackage[hidelinks]{hyperref}
+\sloppy
 \definecolor{azul}{HTML}{2A78D6}
 \hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -83,7 +85,7 @@ RDL e xApps (19–26/11) & proteção do handover recém-confirmado contra o pin
 
 \subsection{Como cada cenário roda no NORI}
 
-No NORI, o "cenário" não muda a rede simulada. O programa é sempre o mesmo (\texttt{nori-rc-slicing-flowmon}: 1 gNB, 2 UEs e a cota de PRB como único controle atuável). O que muda é de onde vêm as propostas:
+No NORI, o “cenário” não muda a rede simulada. O programa é sempre o mesmo (\texttt{nori-rc-slicing-flowmon}: 1 gNB, 2 UEs e a cota de PRB como único controle atuável). O que muda é de onde vêm as propostas:
 
 \begin{table}[H]\small\centering
 \begin{tabularx}{\textwidth}{@{}p{0.16\textwidth}LL@{}}

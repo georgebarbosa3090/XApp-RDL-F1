@@ -200,20 +200,20 @@ def sequencia_malha_fechada(repo: Path, rows, out: Path) -> None:
 
 
 def vazao_antes_depois(rows, out: Path) -> None:
-    grupos = [("catalog", c) for c in CENARIOS] + [("xapps", "S8")]
-    rot, linhas = [], []
-    for m, c in grupos:
-        rs = [r for r in rows if r["mode"] == m and r["scenario"] == c and (r["effect_v6"] or {}).get("slices")]
-        if not rs:
+    """URLLC nos cenários do catálogo com Control (a eMBB fica em 151,5 Mb/s em todos)."""
+    linhas = []
+    for c in CENARIOS:
+        rs = [r for r in rows if r["mode"] == "catalog" and r["scenario"] == c and (r["effect_v6"] or {}).get("slices")]
+        sl = [r["effect_v6"]["slices"].get("2") for r in rs]
+        sl = [s for s in sl if s and s["before"] is not None and s["after"] is not None]
+        if not sl:
             continue
-        for sst, nome in (("1", "eMBB"), ("2", "URLLC")):
-            b = [r["effect_v6"]["slices"][sst]["before"] for r in rs if sst in r["effect_v6"]["slices"] and r["effect_v6"]["slices"][sst]["before"] is not None]
-            a = [r["effect_v6"]["slices"][sst]["after"] for r in rs if sst in r["effect_v6"]["slices"] and r["effect_v6"]["slices"][sst]["after"] is not None]
-            if b and a:
-                linhas.append((f"{c}{' MF' if m == 'xapps' else ''} {nome}", statistics.mean(b), statistics.mean(a), len(b)))
+        caps = sorted({s["cap"] for s in sl})
+        cap = fmt(caps[0], 0) if len(caps) == 1 else "/".join(fmt(x, 0) for x in caps)
+        linhas.append((f"{c}: teto URLLC {cap} %", statistics.mean(s["before"] for s in sl), statistics.mean(s["after"] for s in sl), len(sl)))
     if not linhas:
         return
-    fig, ax = plt.subplots(figsize=(6.0, 0.28 * len(linhas) + 0.9))
+    fig, ax = plt.subplots(figsize=(6.0, 0.36 * len(linhas) + 1.0))
     for i, (nome, b, a, n) in enumerate(reversed(linhas)):
         ax.plot([b, a], [i, i], color=GRADE, lw=2, zorder=1)
         ax.scatter([b], [i], s=40, color=TINTA2, zorder=3, edgecolor=SUPERFICIE, linewidth=1.5)
@@ -221,7 +221,7 @@ def vazao_antes_depois(rows, out: Path) -> None:
         ax.text(max(a, b) + 3, i, f"{fmt(b)} → {fmt(a)} (n={n})", va="center", fontsize=7, color=TINTA)
     ax.set_yticks(range(len(linhas)), [l[0] for l in reversed(linhas)], fontsize=8)
     ax.set_xlim(0, 185)
-    ax.set_xlabel("vazão média da fatia (Mb/s)")
+    ax.set_xlabel("vazão da URLLC (Mb/s), média das sementes")
     ax.grid(axis="y", visible=False)
     ax.scatter([], [], color=TINTA2, label="antes do Control")
     ax.scatter([], [], color=AZUL, label="depois do Control")
