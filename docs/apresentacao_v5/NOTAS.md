@@ -127,3 +127,10 @@ fatias fica em 151,5 Mb/s (tetos não restringem nessa carga).
   RESOLVED_BY 3 → 14; AFFECTS 22 → 22.
 - rApps: em CrashLoopBackOff durante o modo `catalog` (7–8 reinícios); voltaram no modo `xapps` e republicaram
   20001, 21000 e 21001 (HTTP 200, 14:25). Políticas inalteradas (perfil diurno; o rApp não detectou SLA em risco).
+
+## Fase 2: particularidade da S6/9501
+
+`nori_S6_B3_seed9501` rodou às 14:14–14:16 (17:14:01Z–17:16:48Z) no primeiro laço, interrompido por mim; o
+NORI concluiu a simulação. Na fase 2 o `run.sh` do NORI recusou repetir (código 73, pasta já existente) e o
+`run_nori_scenario.sh` coletou a evidência dessa execução: modo catalog, cenário S6, commit `cd7dbbe`, SUCCESS,
+cadeia completa, tshark de acordo. Teto URLLC 15 % → 56,25 Mb/s; v5 CONSISTENT (erro 1,2 %), v6 CONSISTENT (0,0 %).
