@@ -134,3 +134,16 @@ fatias fica em 151,5 Mb/s (tetos não restringem nessa carga).
 NORI concluiu a simulação. Na fase 2 o `run.sh` do NORI recusou repetir (código 73, pasta já existente) e o
 `run_nori_scenario.sh` coletou a evidência dessa execução: modo catalog, cenário S6, commit `cd7dbbe`, SUCCESS,
 cadeia completa, tshark de acordo. Teto URLLC 15 % → 56,25 Mb/s; v5 CONSISTENT (erro 1,2 %), v6 CONSISTENT (0,0 %).
+
+## Recusas no SDL e decisões do catálogo (semente 9501)
+
+- S7: as 2 propostas da `rogue_xapp` recusadas com `reason: SAFETY` ("PRB_QUOTA out of bounds (0.0-100.0)" e
+  "TX Power out of bounds (-10.0-43.0 dBm)") gravadas no DBaaS; a xSlice (70 %) passa. Sem conflito: a barreira
+  age antes da arbitragem.
+- S8 catálogo: vence `embb_throughput` (80 %) → URLLC 20 %, como o TVS com a A1 diurna prevê.
+- S2: reserva + handover selecionados (EEVS aditivo), handover não atuável no NORI.
+- S3, S4, S5: conflito decidido (DIRECT, INTER_CELL, INTER_CELL), "nenhuma ação selecionada é atuável no NORI".
+- S6: 8 propostas, 5 selecionadas, 3 não selecionadas, 4 não atuáveis; 3 conflitos diretos e 1 indireto.
+- A decisão registra `a1_policy` (SLA 0,6; energia 0,1: a política foi aplicada) e `decision_wall_ms`.
+- Chaves de recusa no DBaaS usam o `action_id`: a mesma proposta do catálogo recusada em execuções seguidas
+  sobrescreve a chave (contagem de recusas distintas, não de ocorrências).
