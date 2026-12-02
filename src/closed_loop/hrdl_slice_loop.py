@@ -76,8 +76,7 @@ class HrdlDecider:
     def __init__(self) -> None:
         saved = {k: os.environ.pop(k, None) for k in ("SUBMGR_URL",)}   # sem subscrição própria do RDLxApp
         os.environ.setdefault("RDL_MODE", "OFFLINE_SIMULATION")
-        os.environ.setdefault("USE_FAKE_SDL", "True")
-        os.environ.setdefault("RAN_BACKEND", "NORI_NS3")
+        os.environ.setdefault("RAN_BACKEND", "NORI_NS3")   # o SDL vem do DBaaS (DBAAS_SERVICE_HOST), como no RIC
         try:
             from src.rdl_xapp import RDLxApp
             previous = logging.root.manager.disable

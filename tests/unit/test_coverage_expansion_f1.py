@@ -19,7 +19,7 @@ from src.conflict_types import (
     KPMReport,
     RDLDecision
 )
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.infrastructure.sdl_repository import SdlRepository
 from src.infrastructure.ran_backend_adapter import NoriBackendAdapter, SrsRanBackendAdapter
 from src.infrastructure.ran_backend_factory import get_ran_backend_adapter
@@ -36,16 +36,7 @@ from src.rdl_xapp import RDLxApp
 # ============================================================================
 
 def test_sdl_repository_operations():
-    class MockXapp:
-        def __init__(self):
-            self.store = {}
-        def sdl_set(self, namespace, key, value):
-            self.store[f"{namespace}:{key}"] = value
-        def sdl_get(self, namespace, key):
-            return self.store.get(f"{namespace}:{key}")
-
-    mock_xapp = MockXapp()
-    sdl = SdlRepository(xapp_instance=mock_xapp)
+    sdl = novo_sdl()                                           # DBaaS real, namespace exclusivo do teste
 
     # Subscriptions & Nodes
     sdl.save_subscription("sub_01", {"node_id": "gnb_01", "period_ms": 200})
@@ -84,25 +75,13 @@ def test_sdl_repository_operations():
     assert sdl.get_similar_resolutions(conflict) == []
 
 
-def test_sdl_repository_requires_real_client_when_bound_strictly():
-    sdl = SdlRepository()
-    with pytest.raises(RuntimeError, match="sdl_set and sdl_get"):
-        sdl.bind_xapp(object(), required=True)
-
-    class SdlClient:
-        def __init__(self):
-            self.data = {}
-
-        def sdl_set(self, namespace, key, value):
-            self.data[(namespace, key)] = value
-
-        def sdl_get(self, namespace, key):
-            return self.data.get((namespace, key))
-
-    client = SdlClient()
-    sdl.bind_xapp(client, required=True)
+def test_sdl_repository_grava_no_dbaas():
+    sdl = novo_sdl()
     sdl.save_decision("decision-1", {"strategy": "TVS"})
     assert sdl._get("decisions:decision-1") == {"strategy": "TVS"}
+    outro = SdlRepository(namespace=sdl.namespace)             # outra conexão ao mesmo DBaaS lê o que foi gravado
+    assert outro._get("decisions:decision-1") == {"strategy": "TVS"}
+    outro.close()
 
 
 # ============================================================================
@@ -188,7 +167,7 @@ def test_control_dispatcher_full():
             return True
 
     mock_rmr = MockRmr()
-    mem = MemoryModule()
+    mem = novo_sdl()
     sdl = SdlRepository()
     dispatcher = ControlDispatcher(mock_rmr, sdl)
 
@@ -258,7 +237,7 @@ def test_perception_component_full():
 
 
 def test_refinement_all_parameters():
-    mem = MemoryModule()
+    mem = novo_sdl()
     refinement = Refinement(mem)
     refinement.config["minimum_control_interval_ms"] = 0
 
@@ -285,7 +264,6 @@ def test_refinement_all_parameters():
 
 def test_rdlxapp_advanced_pipeline_and_decision_loop():
     os.environ["RDL_MODE"] = "OFFLINE_SIMULATION"
-    os.environ["USE_FAKE_SDL"] = "True"
     os.environ["RAN_BACKEND"] = "NORI_NS3"
 
     app = RDLxApp()
@@ -342,7 +320,7 @@ def test_rdlxapp_advanced_pipeline_and_decision_loop():
 
 
 def test_refinement_validate_resolution_all_branches():
-    mem = MemoryModule()
+    mem = novo_sdl()
     ref = Refinement(mem)
     ref.config["minimum_control_interval_ms"] = 0
 
@@ -460,7 +438,6 @@ def test_main_import(monkeypatch):
 
 def test_rdlxapp_handlers_and_dispatch():
     os.environ["RDL_MODE"] = "OFFLINE_SIMULATION"
-    os.environ["USE_FAKE_SDL"] = "True"
     os.environ["RAN_BACKEND"] = "NORI_NS3"
     
     app = RDLxApp()
@@ -538,7 +515,6 @@ def test_health_server_lifecycle():
 
 def test_rdlxapp_entrypoint_and_send_control_branches():
     os.environ["RDL_MODE"] = "OFFLINE_SIMULATION"
-    os.environ["USE_FAKE_SDL"] = "True"
     app = RDLxApp()
     app._entrypoint(app.xapp)
     app._send_control("gnb_01", "PRB_QUOTA", 50.0, action=None, decision_id="dec_auto")
