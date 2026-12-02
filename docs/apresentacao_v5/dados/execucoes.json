@@ -383,6 +383,387 @@
   ]
  },
  {
+  "run_id": "nori_S1_B3_seed9501",
+  "scenario": "S1",
+  "mode": "catalog",
+  "seed": 9501,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-12-02T17:53:06Z",
+  "finished_at_utc": "2026-12-02T17:55:11Z",
+  "repo_git_sha": "cd7dbbe",
+  "xapp_src_commit": "045273824f72b24fa762c65dafbc59cc4a5993c9",
+  "nori_patches": [
+   "0001-rc-control-ack.patch",
+   "0002-rdl-controles-e2.patch",
+   "0003-rdl-cenarios-multicelula.patch",
+   "0004-rdl-control-no-tempo-simulado.patch"
+  ],
+  "role_counts": {
+   "control_ack": 1,
+   "control_request": 1,
+   "e2_setup_request": 1,
+   "e2_setup_response": 1,
+   "indication": 960,
+   "subscription_request": 12,
+   "subscription_response": 12
+  },
+  "chain_roles": {
+   "e2_setup": 2,
+   "subscription": 36,
+   "kpm_t0": 188,
+   "control_request": 189,
+   "control_ack": 190,
+   "kpm_t1": 213
+  },
+  "chain_complete": true,
+  "chain_missing": [],
+  "controls": 1,
+  "outcomes": {
+   "ACK": 1
+  },
+  "ack_latency_ms": [
+   0.914
+  ],
+  "correlated": 1,
+  "first_control": {
+   "trigger_kpm_seq": 12,
+   "quotas": [
+    [
+     1,
+     75
+    ],
+    [
+     2,
+     25
+    ]
+   ],
+   "decision": {
+    "proposals": 2,
+    "conflicts": [
+     "DIRECT"
+    ],
+    "strategies": [
+     "TVS"
+    ],
+    "selected": [
+     [
+      "xslice",
+      "PRB_QUOTA",
+      75.0
+     ]
+    ],
+    "not_selected": 1,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "ação de PRB do gNB 0 selecionada pelo RDL-N1 e atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "baseline",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "reason",
+     "resolutions",
+     "scenario",
+     "scenario_summary",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   }
+  },
+  "decisions": [
+   {
+    "proposals": 2,
+    "conflicts": [
+     "DIRECT"
+    ],
+    "strategies": [
+     "TVS"
+    ],
+    "selected": [
+     [
+      "xslice",
+      "PRB_QUOTA",
+      75.0
+     ]
+    ],
+    "not_selected": 1,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "ação de PRB do gNB 0 selecionada pelo RDL-N1 e atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "baseline",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "reason",
+     "resolutions",
+     "scenario",
+     "scenario_summary",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   }
+  ],
+  "proposals_by_xapp": {
+   "xslice": 1,
+   "energy_saving": 1
+  },
+  "kpm_received": 78,
+  "events_kpm_probe": {
+   "e2_node_status": 2,
+   "subscription_request": 1,
+   "submgr_notification": 1,
+   "rmr_message": 79,
+   "own_subscription": 1,
+   "kpm": 78,
+   "control_request": 1,
+   "control_outcome": 1,
+   "e2_node_disconnected": 1,
+   "subscription_delete": 1
+  },
+  "events_xapps": {
+   "xapp-beamformer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-cco": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-embb-throughput": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 1,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-energysaver": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-isac-radar": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 20,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-load-balancer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-mro": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-qslice": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-ranslicer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 1,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-ts-adqp": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 39,
+    "subscription_delete": 1
+   },
+   "xapp-ue-scheduler": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   }
+  },
+  "effect_v5": {
+   "rule": "v5-curve-apply",
+   "verdict": "CONSISTENT",
+   "reason": null,
+   "control_apply_time_s": 6.8106230530104765,
+   "realtime_lag_end_s": 82.728,
+   "controls_in_pcap": 1,
+   "window_before": [
+    2.8106230530104765,
+    6.8106230530104765
+   ],
+   "window_after": [
+    8.810623053010477,
+    12.810623053010477
+   ],
+   "quotas": [
+    [
+     1,
+     75
+    ],
+    [
+     2,
+     25
+    ]
+   ],
+   "slices": {
+    "1": {
+     "cap": 75.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": null,
+     "note": null,
+     "met": true
+    },
+    "2": {
+     "cap": 25.0,
+     "before": 151.488,
+     "after": 95.24,
+     "change": -0.3713,
+     "predicted": 95.215,
+     "note": null,
+     "met": true
+    }
+   }
+  },
+  "effect_v6": {
+   "rule": "v6-ratio-apply",
+   "verdict": "CONSISTENT",
+   "reason": null,
+   "control_apply_time_s": 6.8106230530104765,
+   "realtime_lag_end_s": 82.728,
+   "controls_in_pcap": 1,
+   "window_before": [
+    2.8106230530104765,
+    6.8106230530104765
+   ],
+   "window_after": [
+    8.810623053010477,
+    12.810623053010477
+   ],
+   "quotas": [
+    [
+     1,
+     75
+    ],
+    [
+     2,
+     25
+    ]
+   ],
+   "slices": {
+    "1": {
+     "cap": 75.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": null,
+     "note": null,
+     "met": true
+    },
+    "2": {
+     "cap": 25.0,
+     "before": 151.488,
+     "after": 95.24,
+     "change": -0.3713,
+     "predicted": 95.215,
+     "note": null,
+     "met": true
+    }
+   }
+  },
+  "effect_per_control": [
+   {
+    "sim_time_s": 6.809,
+    "quotas": {
+     "1": 75,
+     "2": 25
+    },
+    "hold_s": 32.691,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 95.239927
+     }
+    }
+   }
+  ]
+ },
+ {
   "run_id": "nori_S8_B3_seed9402",
   "scenario": "S8",
   "mode": "xapps",
@@ -20442,6 +20823,3940 @@
      "2": {
       "before": 151.488,
       "during": 151.488
+     }
+    }
+   }
+  ]
+ },
+ {
+  "run_id": "nori_S8_B3_xapps_seed9609",
+  "scenario": "S8",
+  "mode": "xapps",
+  "seed": 9609,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-12-02T17:46:06Z",
+  "finished_at_utc": "2026-12-02T17:48:36Z",
+  "repo_git_sha": "cd7dbbe",
+  "xapp_src_commit": "045273824f72b24fa762c65dafbc59cc4a5993c9",
+  "nori_patches": [
+   "0001-rc-control-ack.patch",
+   "0002-rdl-controles-e2.patch",
+   "0003-rdl-cenarios-multicelula.patch",
+   "0004-rdl-control-no-tempo-simulado.patch"
+  ],
+  "role_counts": {
+   "control_ack": 19,
+   "control_request": 19,
+   "e2_setup_request": 1,
+   "e2_setup_response": 1,
+   "indication": 960,
+   "subscription_request": 12,
+   "subscription_response": 12
+  },
+  "chain_roles": {
+   "e2_setup": 2,
+   "subscription": 16,
+   "kpm_t0": 178,
+   "control_request": 179,
+   "control_ack": 180,
+   "kpm_t1": 203
+  },
+  "chain_complete": true,
+  "chain_missing": [],
+  "controls": 19,
+  "outcomes": {
+   "ACK": 19
+  },
+  "ack_latency_ms": [
+   6.59,
+   3.249,
+   2.126,
+   2.014,
+   0.473,
+   2.336,
+   1.78,
+   1.47,
+   3.733,
+   0.774,
+   2.14,
+   1.752,
+   0.906,
+   1.188,
+   1.339,
+   2.579,
+   1.252,
+   4.917,
+   1.898
+  ],
+  "correlated": 19,
+  "first_control": {
+   "trigger_kpm_seq": 12,
+   "quotas": [
+    [
+     1,
+     90
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   "decision": {
+    "proposals": 2,
+    "conflicts": [
+     "DIRECT"
+    ],
+    "strategies": [
+     "TVS"
+    ],
+    "selected": [
+     [
+      "ranslicer_greenran",
+      "PRB_QUOTA",
+      90.0
+     ]
+    ],
+    "not_selected": 1,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   }
+  },
+  "decisions": [
+   {
+    "proposals": 2,
+    "conflicts": [
+     "DIRECT"
+    ],
+    "strategies": [
+     "TVS"
+    ],
+    "selected": [
+     [
+      "ranslicer_greenran",
+      "PRB_QUOTA",
+      90.0
+     ]
+    ],
+    "not_selected": 1,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   }
+  ],
+  "proposals_by_xapp": {
+   "isac_radar": 23,
+   "ranslicer_greenran": 1
+  },
+  "kpm_received": 78,
+  "events_kpm_probe": {
+   "e2_node_status": 2,
+   "subscription_request": 1,
+   "submgr_notification": 1,
+   "rmr_message": 121,
+   "own_subscription": 1,
+   "kpm": 78,
+   "proposal": 24,
+   "action_result": 1,
+   "control_request": 19,
+   "control_outcome": 19,
+   "control_decision": 15,
+   "e2_node_disconnected": 1,
+   "subscription_delete": 1
+  },
+  "events_xapps": {
+   "xapp-beamformer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-cco": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-embb-throughput": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-energysaver": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-isac-radar": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 23,
+    "result": 1,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-load-balancer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-mro": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-qslice": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-ranslicer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 1,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-ts-adqp": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 39,
+    "subscription_delete": 1
+   },
+   "xapp-ue-scheduler": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   }
+  },
+  "effect_v5": {
+   "rule": "v5-curve-apply",
+   "verdict": "NOT_TESTABLE",
+   "reason": null,
+   "control_apply_time_s": 6.547375432801014,
+   "realtime_lag_end_s": 108.299,
+   "controls_in_pcap": 19,
+   "window_before": [
+    2.5473754328010143,
+    6.547375432801014
+   ],
+   "window_after": [
+    8.547375432801015,
+    12.547375432801015
+   ],
+   "quotas": [
+    [
+     1,
+     90
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   "slices": {
+    "1": {
+     "cap": 90.0,
+     "before": 151.488,
+     "after": 151.276,
+     "change": -0.0014,
+     "predicted": null,
+     "note": null,
+     "met": true
+    },
+    "2": {
+     "cap": 10.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": null,
+     "note": "teto 10 % fora do intervalo medido (deixa-um-fora)",
+     "met": null
+    }
+   }
+  },
+  "effect_v6": {
+   "rule": "v6-ratio-apply",
+   "verdict": "INCONSISTENT",
+   "reason": null,
+   "control_apply_time_s": 6.547375432801014,
+   "realtime_lag_end_s": 108.299,
+   "controls_in_pcap": 19,
+   "window_before": [
+    2.5473754328010143,
+    6.547375432801014
+   ],
+   "window_after": [
+    8.547375432801015,
+    12.547375432801015
+   ],
+   "quotas": [
+    [
+     1,
+     90
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   "slices": {
+    "1": {
+     "cap": 90.0,
+     "before": 151.488,
+     "after": 151.276,
+     "change": -0.0014,
+     "predicted": null,
+     "note": null,
+     "met": true
+    },
+    "2": {
+     "cap": 10.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": 37.458,
+     "note": null,
+     "met": false
+    }
+   }
+  },
+  "effect_per_control": [
+   {
+    "sim_time_s": 6.546,
+    "quotas": {
+     "1": 90,
+     "2": 10
+    },
+    "hold_s": 0.987,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": null
+     },
+     "2": {
+      "before": 151.488,
+      "during": null
+     }
+    }
+   },
+   {
+    "sim_time_s": 7.534,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.997,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 120.29109028571429,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 9.531,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.007,
+    "slices": {
+     "1": {
+      "before": 151.370176,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 118.90846171428572,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 11.539,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.002,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 13.541,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.995,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 15.536,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.015,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 17.552,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 0.986,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": null
+     },
+     "2": {
+      "before": 151.488,
+      "during": null
+     }
+    }
+   },
+   {
+    "sim_time_s": 18.538,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.996,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 20.534,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.002,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 22.536,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.983,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 24.518,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.016,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": null
+     },
+     "2": {
+      "before": 151.488,
+      "during": null
+     }
+    }
+   },
+   {
+    "sim_time_s": 25.535,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 0.992,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": null
+     },
+     "2": {
+      "before": 151.488,
+      "during": null
+     }
+    }
+   },
+   {
+    "sim_time_s": 26.527,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.013,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 28.54,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.999,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 30.539,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.998,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 32.538,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.001,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 34.539,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.005,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 36.544,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.995,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": 151.2776
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 38.539,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 0.961,
+    "slices": {
+     "1": {
+      "before": 151.2763977142857,
+      "during": null
+     },
+     "2": {
+      "before": 151.488,
+      "during": null
+     }
+    }
+   }
+  ]
+ },
+ {
+  "run_id": "nori_S8_B3_xapps_seed9610",
+  "scenario": "S8",
+  "mode": "xapps",
+  "seed": 9610,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-12-02T17:49:07Z",
+  "finished_at_utc": "2026-12-02T17:51:07Z",
+  "repo_git_sha": "cd7dbbe",
+  "xapp_src_commit": "045273824f72b24fa762c65dafbc59cc4a5993c9",
+  "nori_patches": [
+   "0001-rc-control-ack.patch",
+   "0002-rdl-controles-e2.patch",
+   "0003-rdl-cenarios-multicelula.patch",
+   "0004-rdl-control-no-tempo-simulado.patch"
+  ],
+  "role_counts": {
+   "control_ack": 17,
+   "control_request": 17,
+   "e2_setup_request": 1,
+   "e2_setup_response": 1,
+   "indication": 960,
+   "subscription_request": 12,
+   "subscription_response": 12
+  },
+  "chain_roles": {
+   "e2_setup": 2,
+   "subscription": 12,
+   "kpm_t0": 176,
+   "control_request": 177,
+   "control_ack": 178,
+   "kpm_t1": 201
+  },
+  "chain_complete": true,
+  "chain_missing": [],
+  "controls": 17,
+  "outcomes": {
+   "ACK": 17
+  },
+  "ack_latency_ms": [
+   0.987,
+   0.751,
+   0.821,
+   1.643,
+   0.781,
+   4.199,
+   1.542,
+   2.184,
+   0.906,
+   1.18,
+   0.972,
+   1.094,
+   7.603,
+   1.777,
+   1.557,
+   2.066,
+   3.113
+  ],
+  "correlated": 17,
+  "first_control": {
+   "trigger_kpm_seq": 12,
+   "quotas": [
+    [
+     1,
+     90
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   "decision": {
+    "proposals": 2,
+    "conflicts": [
+     "DIRECT"
+    ],
+    "strategies": [
+     "TVS"
+    ],
+    "selected": [
+     [
+      "ranslicer_greenran",
+      "PRB_QUOTA",
+      90.0
+     ]
+    ],
+    "not_selected": 1,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   }
+  },
+  "decisions": [
+   {
+    "proposals": 2,
+    "conflicts": [
+     "DIRECT"
+    ],
+    "strategies": [
+     "TVS"
+    ],
+    "selected": [
+     [
+      "ranslicer_greenran",
+      "PRB_QUOTA",
+      90.0
+     ]
+    ],
+    "not_selected": 1,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 1,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [
+     [
+      "isac_radar",
+      "PRB_QUOTA",
+      40.0
+     ]
+    ],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "B3: ação de PRB do gNB do NORI atuada por E2SM-RC",
+    "level": null,
+    "keys": [
+     "a1_policy",
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "decision_wall_ms",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   },
+   {
+    "proposals": 0,
+    "conflicts": [],
+    "strategies": [],
+    "selected": [],
+    "not_selected": 0,
+    "not_actuated": 0,
+    "rejected": 0,
+    "reason": "nenhuma proposta das xApps na janela",
+    "level": null,
+    "keys": [
+     "actuated",
+     "actuated_sequence",
+     "baseline",
+     "control_sequence",
+     "decision_source",
+     "engine",
+     "kpm_node_sha256",
+     "kpm_pair_gap_ms",
+     "kpm_pair_window_s",
+     "kpm_ues_sha256",
+     "mode",
+     "not_actuated",
+     "not_selected",
+     "proposals",
+     "quotas",
+     "rdl",
+     "reason",
+     "resolutions",
+     "selected",
+     "src_commit",
+     "state"
+    ]
+   }
+  ],
+  "proposals_by_xapp": {
+   "isac_radar": 20,
+   "ranslicer_greenran": 1
+  },
+  "kpm_received": 78,
+  "events_kpm_probe": {
+   "e2_node_status": 2,
+   "subscription_request": 1,
+   "submgr_notification": 1,
+   "rmr_message": 116,
+   "own_subscription": 1,
+   "kpm": 78,
+   "proposal": 21,
+   "action_result": 1,
+   "control_request": 17,
+   "control_outcome": 17,
+   "control_decision": 17,
+   "e2_node_disconnected": 1,
+   "subscription_delete": 1
+  },
+  "events_xapps": {
+   "xapp-beamformer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-cco": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-embb-throughput": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-energysaver": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-isac-radar": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 20,
+    "result": 1,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-load-balancer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-mro": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-qslice": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-ranslicer": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "proposal": 1,
+    "subscription_delete": 1,
+    "xapp": 1
+   },
+   "xapp-ts-adqp": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 39,
+    "subscription_delete": 1
+   },
+   "xapp-ue-scheduler": {
+    "e2_node_status": 2,
+    "subscription_request": 1,
+    "submgr_notification": 1,
+    "kpm": 78,
+    "decision": 39,
+    "subscription_delete": 1,
+    "xapp": 1
+   }
+  },
+  "effect_v5": {
+   "rule": "v5-curve-apply",
+   "verdict": "NOT_TESTABLE",
+   "reason": null,
+   "control_apply_time_s": 6.524828074101637,
+   "realtime_lag_end_s": 77.734,
+   "controls_in_pcap": 17,
+   "window_before": [
+    2.524828074101637,
+    6.524828074101637
+   ],
+   "window_after": [
+    8.524828074101638,
+    12.524828074101638
+   ],
+   "quotas": [
+    [
+     1,
+     90
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   "slices": {
+    "1": {
+     "cap": 90.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": null,
+     "note": null,
+     "met": true
+    },
+    "2": {
+     "cap": 10.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": null,
+     "note": "teto 10 % fora do intervalo medido (deixa-um-fora)",
+     "met": null
+    }
+   }
+  },
+  "effect_v6": {
+   "rule": "v6-ratio-apply",
+   "verdict": "INCONSISTENT",
+   "reason": null,
+   "control_apply_time_s": 6.524828074101637,
+   "realtime_lag_end_s": 77.734,
+   "controls_in_pcap": 17,
+   "window_before": [
+    2.524828074101637,
+    6.524828074101637
+   ],
+   "window_after": [
+    8.524828074101638,
+    12.524828074101638
+   ],
+   "quotas": [
+    [
+     1,
+     90
+    ],
+    [
+     2,
+     10
+    ]
+   ],
+   "slices": {
+    "1": {
+     "cap": 90.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": null,
+     "note": null,
+     "met": true
+    },
+    "2": {
+     "cap": 10.0,
+     "before": 151.488,
+     "after": 151.488,
+     "change": 0.0,
+     "predicted": 37.458,
+     "note": null,
+     "met": false
+    }
+   }
+  },
+  "effect_per_control": [
+   {
+    "sim_time_s": 6.524,
+    "quotas": {
+     "1": 90,
+     "2": 10
+    },
+    "hold_s": 2.001,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 37.459616
+     }
+    }
+   },
+   {
+    "sim_time_s": 8.525,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.997,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 87.18976,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 10.522,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.0,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 101.79031771428572,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 12.522,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.0,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 14.521,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.0,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 16.521,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.005,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 18.527,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.996,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 20.523,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.0,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 22.523,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.999,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 24.521,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.001,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 26.522,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.0,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 28.522,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.001,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 30.523,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.999,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 32.522,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 1.991,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 34.512,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.011,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 36.523,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 2.003,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": 151.488
+     },
+     "2": {
+      "before": 151.488,
+      "during": 151.488
+     }
+    }
+   },
+   {
+    "sim_time_s": 38.526,
+    "quotas": {
+     "1": 40,
+     "2": 60
+    },
+    "hold_s": 0.974,
+    "slices": {
+     "1": {
+      "before": 151.488,
+      "during": null
+     },
+     "2": {
+      "before": 151.488,
+      "during": null
      }
     }
    }

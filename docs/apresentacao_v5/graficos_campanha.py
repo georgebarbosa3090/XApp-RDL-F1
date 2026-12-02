@@ -73,7 +73,7 @@ def cadeia_por_cenario(rows, out: Path) -> None:
     for m, c in grupos:
         rs = [r for r in rows if r["mode"] == m and r["scenario"] == c]
         tot.append(len(rs)); comp.append(sum(1 for r in rs if r["chain_complete"]))
-    fig, ax = plt.subplots(figsize=(6.4, 2.8))
+    fig, ax = plt.subplots(figsize=(6.4, 3.6))
     x = range(len(grupos))
     ax.bar(x, tot, color=GRADE, width=0.62, label="execuções")
     ax.bar(x, comp, color=AZUL, width=0.62, label="cadeia E2 completa no PCAP")

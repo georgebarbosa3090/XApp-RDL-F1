@@ -3,17 +3,17 @@
   \footnotesize
   \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}p{0.2\textwidth}L@{}}
     \toprule
-    \textbf{Tipo (quem publica)} & \textbf{Valores ativos} & \textbf{O que faz e efeito nesta campanha} \ \midrule
+    \textbf{Tipo (quem publica)} & \textbf{Valores ativos} & \textbf{O que faz e efeito nesta campanha} \\ \midrule
     20001 Pesos da RDL\par(rApp GreenRAN) & SLA 0,60; energia 0,10; sem sono de vizinha
-      & troca os pesos do TVS e do EEVS (padrão 0,40 e 0,15). Perfil \textbf{diurno}; à noite, SLA 0,35 e energia 0,45 \
+      & troca os pesos do TVS e do EEVS (padrão 0,40 e 0,15). Perfil \textbf{diurno}; à noite, SLA 0,35 e energia 0,45 \\
     21000 RANSlicer\par(rApp GreenRAN) & eMBB $\ge$ 30 Mb/s, $\le$ 100 ms; margem 15~\%; piso mMTC 10~\%
-      & teto de PRB que o RANSlicer propõe; o piso limita o teto a 90~\% (o 90~\% visto no S8) \
+      & teto de PRB que o RANSlicer propõe; o piso limita o teto a 90~\% (o 90~\% visto no S8) \\
     21001 EnergySaver\par(rApp GreenRAN) & sono abaixo de 15~\% de carga, 22–6 h; 30 dBm reduzido
-      & quando e quanto a EnergySaver propõe; a campanha roda de dia: sem efeito \
+      & quando e quanto a EnergySaver propõe; a campanha roda de dia: sem efeito \\
     20008 Traffic Steering\par(TS original) & limiar 5~\%
-      & handover só se a vazão prevista na vizinha superar a atual em 5~\%; NORI com 1 gNB: sem efeito \
-    20000 Governança\par(rApp de governança) & vazia & modo restrito e teto de prioridade por xApp; sem efeito \
-    20002 Modelo N2 & sem instância & — \
+      & handover só se a vazão prevista na vizinha superar a atual em 5~\%; NORI com 1 gNB: sem efeito \\
+    20000 Governança\par(rApp de governança) & vazia & modo restrito e teto de prioridade por xApp; sem efeito \\
+    20002 Modelo N2 & sem instância & — \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -28,7 +28,7 @@
       \item \textbf{Diurna (ativa):} sobe o peso do SLA, mas a eMBB ainda vence por 0,011.
       \item \textbf{Reforço de prioridade da URLLC} (\texttt{urllc\_priority\_boost}) não resolve: a nota de prioridade tem teto 1,0, e a prioridade 90 ganha no máximo +0,01.
       \item \textbf{Protegem a URLLC:} o modo "SLA em risco" do rApp (0,75/0,10) e, por efeito colateral, o perfil noturno.
-      \item O modo "SLA em risco" só existe com o rApp vivo; no modo \texttt{catalog} os rApps caem (§ rApps).
+      \item O modo "SLA em risco" só existe com o rApp vivo; no modo \texttt{catalog} os rApps caem (slide dos rApps).
     \end{itemize}
   \end{columns}
 \end{frame}
