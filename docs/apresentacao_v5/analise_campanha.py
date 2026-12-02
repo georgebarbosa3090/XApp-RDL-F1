@@ -74,6 +74,9 @@ def decision_summary(dec: Dict[str, Any]) -> Dict[str, Any]:
         "not_actuated": len(dec.get("not_actuated") or []),
         "rejected": len(dec.get("rejected") or dec.get("safety_rejections") or []),
         "reason": dec.get("reason"),
+        "decision_wall_ms": dec.get("decision_wall_ms"),
+        "a1_sla_weight": (dec.get("a1_policy") or {}).get("sla_weight"),
+        "a1_energy_weight": (dec.get("a1_policy") or {}).get("energy_weight"),
         "level": ((dec.get("rdl") or {}).get("route") or {}).get("level") if isinstance(dec.get("rdl"), dict) else None,
         "keys": sorted(dec.keys()),
     }
