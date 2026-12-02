@@ -110,3 +110,20 @@ Na 9601: Control 1 na 12.ª Indication (~6,6 s) com 90/10 (`ranslicer_greenran` 
 Controls, todos com ACK. A regra v6 mede o Control 1, mas a janela "depois" (8,6–12,6 s) já está sob o Control 2:
 o INCONSISTENT é do método (efeito de uma sequência atribuído ao primeiro Control). Com 40/60 a vazão das duas
 fatias fica em 151,5 Mb/s (tetos não restringem nessa carga).
+
+## Fase 1 (malha fechada S8, 9601–9610): resultados já medidos
+
+- 10/10 cadeias E2 completas; certificação (11 execuções: 10 da malha fechada + S0/9501): G0, G1, G3 CERTIFIED;
+  G4 CERTIFIED (1 cadeia: S0/9501, catálogo, URLLC 151,5 → 76,4 Mb/s com teto de 20 %); "cadeia closed-loop
+  validada: SIM" (`reports/certification/certificate_20261202T175137Z.md`); G5 não certificado.
+- Regra v6 na malha fechada: INCONSISTENT ou NOT_TESTABLE em todas, porque o Control seguinte (a `isac_radar`
+  propõe 40 % a cada ~2 Indications) cai dentro da janela "depois" do primeiro Control.
+- Efeito por Control (vazão enquanto a cota vigorou, ≥ 1,5 s; leitura adicional, não regra do certificador):
+  teto URLLC 10 % → 37,5 Mb/s (9603 e 9608; a v6 previa 37,46); teto 20 % → 76,4 Mb/s (S0/9501); 36 % → 137,1;
+  eMBB 31 % → 118,3; ≥ ~40 % satura em 151,5 Mb/s (tráfego oferecido). Curva ~3,75 Mb/s por ponto de PRB.
+- SDL: chaves da RDL no DBaaS 80 → 320 (action_proposals 59 → 262; decisions 7 → 18; conflict_* 7 → 18;
+  rejection 7 → 22).
+- Grafo (Neo4j): 111 → 487 nós `RdlNode`; GOVERNS/SELECTED 61 → 247; PROPOSED/TARGETS 27 → 206; INVOLVES 8 → 35;
+  RESOLVED_BY 3 → 14; AFFECTS 22 → 22.
+- rApps: em CrashLoopBackOff durante o modo `catalog` (7–8 reinícios); voltaram no modo `xapps` e republicaram
+  20001, 21000 e 21001 (HTTP 200, 14:25). Políticas inalteradas (perfil diurno; o rApp não detectou SLA em risco).

@@ -1,0 +1,90 @@
+{
+ "catalog:S0": {
+  "runs": 1,
+  "success": 1,
+  "chain_complete": 1,
+  "controls": 1,
+  "acks": 1,
+  "failures": 0,
+  "correlated": 1,
+  "ack_latency_ms": {
+   "n": 1,
+   "median": 4.43,
+   "p95": 4.43,
+   "max": 4.43
+  },
+  "conflicts": {},
+  "decisions": 1,
+  "not_actuated": 1,
+  "rejected": 0,
+  "proposals_by_xapp": {
+   "xslice": 1,
+   "energy_saving": 1
+  },
+  "verdict_v5": {
+   "CONSISTENT": 1
+  },
+  "verdict_v6": {
+   "CONSISTENT": 1
+  },
+  "first_control_quotas": {
+   "[(1, 80), (2, 20)]": 1
+  },
+  "realtime_lag_s": [
+   116.883
+  ]
+ },
+ "xapps:S8": {
+  "runs": 10,
+  "success": 10,
+  "chain_complete": 10,
+  "controls": 192,
+  "acks": 192,
+  "failures": 0,
+  "correlated": 192,
+  "ack_latency_ms": {
+   "n": 192,
+   "median": 1.726,
+   "p95": 5.601,
+   "max": 36.085
+  },
+  "conflicts": {
+   "DIRECT": 11
+  },
+  "decisions": 344,
+  "not_actuated": 0,
+  "rejected": 0,
+  "proposals_by_xapp": {
+   "embb_throughput": 7,
+   "ranslicer_greenran": 13,
+   "isac_radar": 214
+  },
+  "verdict_v5": {
+   "NOT_TESTABLE": 5,
+   "INCONSISTENT": 5
+  },
+  "verdict_v6": {
+   "NOT_TESTABLE": 4,
+   "INCONSISTENT": 6
+  },
+  "first_control_quotas": {
+   "[(1, 90), (2, 10)]": 5,
+   "[(1, 55), (2, 45)]": 1,
+   "[(1, 80), (2, 20)]": 2,
+   "[(1, 64), (2, 36)]": 1,
+   "[(1, 40), (2, 60)]": 1
+  },
+  "realtime_lag_s": [
+   111.628,
+   137.892,
+   134.438,
+   100.5,
+   104.216,
+   92.34,
+   76.834,
+   77.287,
+   113.168,
+   96.952
+  ]
+ }
+}
