@@ -40,12 +40,16 @@ flock 9
 if [ ! -f "$STAMP" ]; then
   log "venv ${VENV}: ricxappframe==${PIP_RICXAPPFRAME} (sem dependências) asn1tools==${PIP_ASN1TOOLS}"
   rm -rf "$VENV" && python3 -m venv "$VENV"
-  # Só o módulo ricxappframe.rmr é usado, e ele depende apenas da biblioteca padrão (ctypes).
-  # As dependências declaradas (ricsdl -> hiredis) exigiriam compilador C na imagem.
+  # Do ricxappframe só o módulo rmr é usado (ctypes); o SDL vem do ricsdl, instalado abaixo.
   "$VENV/bin/pip" install -q --no-cache-dir --no-deps "ricxappframe==${PIP_RICXAPPFRAME}"
+  # O ricsdl fixa hiredis==2.0.0, sem wheel para o Python 3.10/3.12 da imagem (exigiria compilador C). O hiredis
+  # é só um acelerador opcional do redis-py: o ricsdl vai sem dependências, e o redis (fixado na mesma lista) com.
+  SDL_PKGS=""; OUTROS=""
+  for p in ${PIP_HRDL_DEPS}; do case "$p" in ricsdl==*) SDL_PKGS="$SDL_PKGS $p" ;; *) OUTROS="$OUTROS $p" ;; esac; done
   # --no-compile: compilar o bytecode dos módulos grandes do pycrate estoura a memória do pod
-  "$VENV/bin/pip" install -q --no-cache-dir --no-compile "asn1tools==${PIP_ASN1TOOLS}" ${PIP_HRDL_DEPS}
-  "$VENV/bin/python" -c "from ricxappframe.rmr import rmr; import asn1tools, pydantic, numpy, pycrate_asn1rt, structlog"
+  "$VENV/bin/pip" install -q --no-cache-dir --no-compile "asn1tools==${PIP_ASN1TOOLS}" ${OUTROS}
+  [ -n "$SDL_PKGS" ] && "$VENV/bin/pip" install -q --no-cache-dir --no-deps ${SDL_PKGS}
+  "$VENV/bin/python" -c "from ricxappframe.rmr import rmr; import asn1tools, pydantic, numpy, pycrate_asn1rt, structlog, redis; from ricsdl.syncstorage import SyncStorage"
   touch "$STAMP"
 fi
 if [ -n "$TORCH_SPEC" ]; then

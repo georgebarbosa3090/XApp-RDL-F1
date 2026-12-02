@@ -132,7 +132,6 @@ if [ "$DEPLOY_RDL" = true ]; then
       --create-namespace \
       --set image.pullPolicy=Never \
       --set env.rdlMode="governance" \
-      --set env.useFakeSdl="false" \
       --set env.rmrWaitForReady="false" \
       --force-conflicts
     kubectl rollout restart deployment/ricxapp-iqos-xapp-rdl -n ${NAMESPACE_XAPP} 2>/dev/null || true
