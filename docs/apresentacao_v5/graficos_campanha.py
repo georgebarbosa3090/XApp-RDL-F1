@@ -229,6 +229,35 @@ def vazao_antes_depois(rows, out: Path) -> None:
     salvar(fig, out, "vazao_antes_depois")
 
 
+def teto_vs_vazao(rows, out: Path) -> None:
+    """Cada Control da campanha: teto de PRB da fatia × vazão da fatia enquanto a cota vigorou (≥ 1,5 s)."""
+    pts = {"1": [], "2": []}
+    for r in rows:
+        for c in r.get("effect_per_control") or []:
+            if c["hold_s"] < 1.5:
+                continue
+            for sst in ("1", "2"):
+                v = (c["slices"].get(sst) or {}).get("during")
+                cap = c["quotas"].get(sst) if isinstance(c["quotas"], dict) else None
+                if v is not None and cap is not None:
+                    pts[sst].append((float(cap), v))
+    if not any(pts.values()):
+        return
+    fig, ax = plt.subplots(figsize=(5.6, 2.9))
+    for sst, cor, nome in (("1", AZUL, "eMBB"), ("2", LARANJA, "URLLC")):
+        if pts[sst]:
+            ax.scatter([p[0] for p in pts[sst]], [p[1] for p in pts[sst]], s=26, color=cor, alpha=0.8,
+                       edgecolor=SUPERFICIE, linewidth=1, label=f"{nome} (n={len(pts[sst])})")
+    ax.plot([0, 100], [151.5, 151.5], color=TINTA2, lw=0.8, ls="--")
+    ax.text(101, 151.5, " tráfego oferecido", fontsize=7, color=TINTA2, va="center")
+    ax.set_xlim(0, 118)
+    ax.set_ylim(0, 175)
+    ax.set_xlabel("teto de PRB da fatia no Control (%)")
+    ax.set_ylabel("vazão enquanto vigorou (Mb/s)")
+    ax.legend(loc="lower right", fontsize=8)
+    salvar(fig, out, "teto_vs_vazao")
+
+
 def atraso_tempo_real(rows, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(5.6, 2.5))
     grupos = [("catalog", c) for c in CENARIOS] + [("xapps", "S8")]
@@ -257,6 +286,7 @@ def main() -> int:
     ack_latencia(rows, a.out)
     sequencia_malha_fechada(a.repo, rows, a.out)
     vazao_antes_depois(rows, a.out)
+    teto_vs_vazao(rows, a.out)
     atraso_tempo_real(rows, a.out)
     print("figuras em", a.out)
     return 0

@@ -127,7 +127,55 @@ def analyse_run(repo: Path, run_id: str) -> Dict[str, Any]:
         "events_xapps": xapps,
         "effect_v5": effect(repo / "experiments" / "e2_dissection" / run_id / "slice_effect.json"),
         "effect_v6": effect(repo / "experiments" / "e2_dissection" / run_id / "slice_effect_v6.json"),
+        "effect_per_control": effect_per_control(repo, run_id, reqs),
     }
+
+
+def effect_per_control(repo: Path, run_id: str, reqs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Leitura adicional (não é regra do certificador): vazão de cada fatia enquanto a cota de cada Control
+    vigorou (do Control + 0,5 s até o Control seguinte) contra os 4 s antes dele, na série do NORI.
+    O instante simulado de cada Control vem do relógio de parede do evento, mapeado pela série."""
+    import csv
+    from datetime import datetime
+    f = repo / "experiments" / "runs" / run_id / "raw" / "slice_series.csv"
+    if not f.exists() or not reqs:
+        return []
+    acc: Dict[int, Dict[float, float]] = defaultdict(lambda: defaultdict(float))
+    wall: Dict[float, float] = {}
+    with f.open() as h:
+        for row in csv.DictReader(h):
+            t = float(row["sim_time_s"])
+            acc[int(row["sst"])][t] += float(row["rx_bytes"])
+            wall[t] = float(row["wall_epoch_s"])
+    pares = sorted(wall.items())
+
+    def sim(w: float) -> Optional[float]:
+        for (t0, w0), (t1, w1) in zip(pares, pares[1:]):
+            if w0 <= w <= w1:
+                return t0 + (t1 - t0) * (w - w0) / max(w1 - w0, 1e-9)
+        return None
+
+    def thp(sst: int, a: float, b: float) -> Optional[float]:
+        pts = acc.get(sst) or {}
+        ts = [t for t in sorted(pts) if a - 1e-9 <= t <= b + 1e-9]
+        if len(ts) < 2 or ts[-1] - ts[0] < 0.5:
+            return None
+        return (pts[ts[-1]] - pts[ts[0]]) * 8 / (ts[-1] - ts[0]) / 1e6
+
+    end = max(wall) if wall else 0.0
+    ctrls = []
+    for e in reqs:
+        t = sim(datetime.fromisoformat(e["t_utc"].replace("Z", "+00:00")).timestamp())
+        if t is not None:
+            ctrls.append((t, {q.get("sst"): q.get("max_prb_ratio") for q in e.get("quotas") or []}))
+    out = []
+    for i, (t, q) in enumerate(ctrls):
+        t_next = ctrls[i + 1][0] if i + 1 < len(ctrls) else end
+        item = {"sim_time_s": round(t, 3), "quotas": q, "hold_s": round(t_next - t, 3), "slices": {}}
+        for sst in sorted(acc):
+            item["slices"][str(sst)] = {"before": thp(sst, t - 4.0, t), "during": thp(sst, t + 0.5, t_next)}
+        out.append(item)
+    return out
 
 
 def aggregate(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
