@@ -124,11 +124,28 @@ fi
 
 # Patches do projeto sobre o NORI (deploy/helm/nori-ns3/files/patches, listados com sha256 no
 # reproducibility/versions.lock). Idempotente: só aplica o que falta e então recompila (-j${JOBS}).
+# Os patches se sobrepõem (0002 e 0004 alteram linhas do 0001), então "já aplicado" não se testa
+# um a um: com todos aplicados, o reverso do 0001 sozinho falha. Conta-se quantos, na ordem, já
+# estão na árvore desfazendo do último para o primeiro numa cópia; aplica-se só o restante.
+mapfile -t PATCHES < <(ls /scripts/*.patch 2>/dev/null | sort)
+patches_aplicados() {
+  local k i t ok
+  for (( k=${#PATCHES[@]}; k>0; k-- )); do
+    t="$(mktemp -d)"; cp -a "$NS3/contrib/nori/." "$t/"; ok=1
+    for (( i=k-1; i>=0; i-- )); do
+      ( cd "$t" && patch -p1 -R -s -f --no-backup-if-mismatch < "${PATCHES[i]}" ) >/dev/null 2>&1 || { ok=0; break; }
+    done
+    rm -rf "$t"
+    if [ "$ok" = 1 ]; then echo "$k"; return; fi
+  done
+  echo 0
+}
 PATCHED=0
-for pf in /scripts/*.patch; do
-  [ -f "$pf" ] || continue
+N_APLICADOS="$(patches_aplicados)"
+for (( i=0; i<${#PATCHES[@]}; i++ )); do
+  pf="${PATCHES[i]}"
   name="$(basename "$pf")"
-  if ( cd "$NS3/contrib/nori" && patch -p1 -R --dry-run -s -f < "$pf" ) >/dev/null 2>&1; then
+  if [ "$i" -lt "$N_APLICADOS" ]; then
     log "patch ${name}: já aplicado"
   elif ( cd "$NS3/contrib/nori" && patch -p1 --dry-run -s -f < "$pf" ) >/dev/null 2>&1; then
     ( cd "$NS3/contrib/nori" && patch -p1 -s -f --no-backup-if-mismatch < "$pf" )
