@@ -277,3 +277,95 @@ Correções feitas durante a instalação: achados 77–81 de [07](07_certificac
 | Efeito na RAN | as duas fatias subiram ~25 % depois do Control (o teto de 20 % do SST 2 previa queda); a simulação terminou 71 s atrás do tempo real nesta estação de 4 CPUs, e o R7 acusa o SO 22.04 contra o 20.04 do lock |
 
 A causa do `INCONSISTENT` não foi investigada: entram a base 22.04 do NORI, a calibração feita em outra estação e o atraso do tempo real com 4 CPUs (achados 73 e 75).
+
+## 9. Ordem de subida: comando, espera e erros por item
+
+Esta seção junta, item a item, a ordem de subida da bancada no k8s, o comando que sobe ou reinicia cada item, quanto esperar e os erros que aparecem. A ordem e as regras de reinício do RIC vêm de [04 §7.0](04_instalacao_e_operacao.md#70-sequência-de-implantação-manual-e-automatizada). Os tempos foram medidos nesta estação em 2026-12-01, depois de um `wsl --shutdown`. A estação tem 4 CPUs e 10 GB no WSL. Os comandos rodam no Ubuntu do WSL, a partir de `~/XApp-RDL-F1`, com `export KUBECONFIG=$HOME/.kube/config`.
+
+### 9.1 Itens na ordem
+
+A coluna "Espera medida" vai do início do contêiner até o pod ficar `Ready`. Numa estação maior, os tempos tendem a ser menores. O tempo do NORI depende da rede.
+
+| Ordem | Item | Comando (subir ou reiniciar) | Espera medida | Pronto quando | Erros possíveis: sintoma → correção |
+| --: | :-- | :-- | :-- | :-- | :-- |
+| 0 | Sessão do Ubuntu no WSL | PowerShell: `wsl -d Ubuntu -- sleep infinity` (deixe aberto) | imediata | `wsl -l -v` mostra `Ubuntu Running` | **O cluster cai alguns segundos depois de cada comando.** Sem sessão aberta, o WSL desliga a distribuição: o systemd e o kubelet não a seguram. Mantenha a sessão aberta. **`Wsl/Service/E_UNEXPECTED` ao abrir o Ubuntu** → `wsl --shutdown` e abrir de novo. Isso derruba todas as distribuições, inclusive a `Ubuntu-20.04`. |
+| 1 | Nó: containerd, kubelet e IP 10.250.0.10 (`k8s0`) | sobem com o systemd; à mão: `sudo systemctl restart k8s-node-ip kubelet` | containerd e kubelet cerca de 10 s depois da distribuição | `systemctl is-active containerd kubelet`; `ip -br addr show k8s0` | **`systemd-sysctl` em `failed` (`systemctl --failed`)** → inofensivo se `net.ipv4.ip_forward`, `net.bridge.bridge-nf-call-iptables` e `-ip6tables` estiverem em 1 (`cat /proc/sys/net/...`). **kubelet com `node "<nó>" not found`** → normal até o API server subir. |
+| 2 | Plano de controle (etcd, kube-apiserver, controller-manager, scheduler; pods estáticos) | sobe com o kubelet | 12 a 17 s; o API respondeu cerca de 15 s depois de abrir a distribuição | `kubectl get --raw=/readyz` devolve `ok` | **`connection to the server 10.250.0.10:6443 was refused`** → esperar. Se passar de 1 min: `sudo crictl ps --name kube-apiserver`. Se a distribuição caiu, ver o item 0. **Script fala com o cluster errado** → os scripts escolhem o k3s quando o serviço `k3s` está ativo; exporte `KUBECONFIG=$HOME/.kube/config`. |
+| 3 | Rede e serviços do cluster (Flannel, kube-proxy, kube-router, CoreDNS, local-path, metrics-server) | sobem sozinhos | 0 a 6 s; metrics-server, 21 s | `kubectl get pods -n kube-system -n kube-flannel` prontos; `kubectl top node` responde | **Flannel em `Error` logo depois do reinício** → some sozinho quando o API sobe. **`kubectl top`: `metrics not available yet`** → esperar 1 min. |
+| 4 | DBaaS (Redis do RIC) | primeira vez: `bash scripts/deploy_ric.sh`; reinício: `kubectl -n ricplt rollout restart statefulset/statefulset-ricplt-dbaas-server` | 16 s | pod `statefulset-ricplt-dbaas-server-0` em 1/1 | **Volta vazio a cada reinício** (Redis sem persistência): somem os tipos de política A1 e o estado do RNIB. Refaça os itens 10 e 14. |
+| 5 | AppMgr | `bash scripts/deploy_ric.sh` | pronto ao iniciar | pod 1/1 | xApp registrada sem pod: o RtMgr espera cerca de 12 s por ela a cada distribuição de rotas ([04 §7.0](04_instalacao_e_operacao.md#70-sequência-de-implantação-manual-e-automatizada)). |
+| 6 | RtMgr (com o patch das rotas de ACK) | `bash scripts/deploy_ric.sh` | 16 s | pod 1/1; `sha256sum` do binário = `4e1527ff602f…` (§8) | **RtMgr reiniciado depois do E2Term:** E2 Setup Failure, com `E2TAddress doesn't exist` no log do RtMgr → reiniciar o E2Term (item 8). |
+| 7 | E2Mgr, SubMgr e A1 Mediator | `bash scripts/deploy_ric.sh` | E2Mgr 11 s; SubMgr 38 s; A1 Mediator 31 s | pods 1/1 | **A1 Mediator com `Policy Type Not Found` e A1-PMS com `503 Service Unavailable from PUT .../a1mediator...`** → o DBaaS voltou vazio; ver o item 10. |
+| 8 | E2Term | `kubectl -n ricplt rollout restart deploy/deployment-ricplt-e2term-alpha` e `kubectl -n ricplt rollout status deploy/deployment-ricplt-e2term-alpha --timeout=300s` | **174 s**, o mais lento do RIC | pod 1/1, iniciado depois do RtMgr | **E2Term iniciado antes do RtMgr** → `bash scripts/bancada_ordem.sh reparar`, que o reinicia. |
+| 9 | Tabela de rotas no E2Term (12001 → E2Mgr) | automática (o RtMgr distribui) | cerca de 5 min depois do início do E2Term (2,4 min depois de ele ficar pronto) | `bancada_ordem.sh verificar`, passo 3 em `OK` | **NORI conectou antes da tabela:** o E2Term descarta o E2 Setup com `RMR_ERR_NOENDPT` para o tipo 12001 → esperar o passo 3 antes de rodar o NORI. |
+| 10 | Tipos de política A1 no A1 Mediator (20000, 20001, 20002, 21000, 21001) | `$VENV/bin/python scripts/a1/register_policy_types.py --a1-url http://$(kubectl -n ricplt get svc service-ricplt-a1mediator-http -o jsonpath='{.spec.clusterIP}'):10000`. Também rodam no `deploy_a1pms.sh` e no `deploy_rapps.sh`. | imediato; o A1-PMS sincroniza a cada minuto | `GET http://a1pms.nonrtric:8081/a1-policy/v2/rics` mostra `ric1` com `"state":"AVAILABLE"` e os 6 tipos (estes 5 mais o 20008 do item 14) | **`.../bin/python: No such file or directory`** → o padrão dos scripts é `~/.venvs/xapp-rdl`, mas nesta estação o venv é `~/XApp-RDL-F1/.venv`. Use `VENV=$HOME/XApp-RDL-F1/.venv` (ou `PYTHON=...`). |
+| 11 | A1-PMS (Non-RT RIC) | `bash scripts/smo/deploy_a1pms.sh`; reinício: `kubectl -n nonrtric rollout restart deploy/a1pms` | 22 s | pod 1/1 e `ric1` `AVAILABLE` (item 10) | **`ric1` em `UNAVAILABLE`, `Synchronization failure for ric: ric1`** → faltam tipos no A1 Mediator (itens 10 e 14). **`NullPointerException ... CgroupV2Subsystem`** → já tratado no chart (§7). |
+| 12 | kpm-probe (RDL-N1 + RDL-N2) | `RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml` | 77 s | pod 1/1 e evento `rmr_ready` no `/data/logs/kpm_probe_events.jsonl` | **Sonda de prontidão com `503` no primeiro minuto** → normal (venv do volume e RMR subindo). **`run_nori_scenario.sh` para com código 3 ("não está pronta em modo catalog")** → rode com `RC_MODE=xapps` (§8.1). |
+| 13 | xApps proponentes (11 pods) | `bash scripts/deploy_xapps.sh` | 60 a 71 s cada | pods 1/1; `bancada_ordem.sh verificar`, passo 4 em `OK` | **`FALHA xapp-<nome> subiu antes do RtMgr`** (depois de um reinício do WSL, o kubelet sobe tudo de uma vez; em 2026-12-01 foi a `xapp-qslice`) → `bash scripts/bancada_ordem.sh reparar`, cerca de 25 s por xApp. |
+| 14 | TS original e pod AD/QP (tipo 20008) | `TS_BUNDLE_DIR=... bash scripts/deploy_ts_original.sh`; reinício do AD/QP: `kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp` | TS pronto ao iniciar; AD/QP 71 s | o tipo `20008` aparece no A1-PMS | **20008 ausente** (o AD/QP registra o tipo ao subir; se subiu antes do DBaaS, o registro se perde) → reiniciar o AD/QP. |
+| 15 | rApps (GreenRAN ResourceOptimizer e governança) | `bash scripts/deploy_rapps.sh`; reinício: `kubectl -n nonrtric rollout restart deploy/rapp-governance deploy/rapp-greenran-optimizer` | cerca de 20 s depois de o A1-PMS ver o `ric1` | pods 1/1; log com `A1-PMS ...: HTTP 200` | **`CrashLoopBackOff` com `HTTP 423 ... Near-RT RIC: is not operational, id: ric1, state: UNAVAILABLE`** → itens 10 e 14, depois `rollout restart`. Sem o restart, o backoff pode levar até 5 min para tentar de novo. |
+| 16 | Neo4j e exportação do grafo (CronJob a cada minuto) | `bash scripts/implantar_servidor.sh grafo` | Neo4j 31 s | job `kg-neo4j-export-*` em `Completed`, com `"status": "OK"` no log | **`URLError: <urlopen error timed out>`** → a kpm-probe ainda não está pronta; passa sozinho no minuto seguinte. |
+| 17 | NORI (ns-3 + 5G-LENA + NORI) | primeira vez: `bash scripts/implantar_servidor.sh nori`; depois sobe sozinho | **a cada reinício do pod**, refaz `apt-get update` e `apt-get install`, porque o sistema de arquivos do contêiner não persiste. As compilações são puladas pelos *stamps* no volume. Em 2026-12-01, o `apt-get update` levou 20 min 15 s (49,8 MB a 41 kB/s, pelo espelho `br.archive.ubuntu.com`), e o `apt-get install` veio depois. Com o cache do apt no volume (PR #9, `/workspace/apt-cache`), só o primeiro início baixa tudo. | `kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto` | **Log parado em `Get:` por muitos minutos** → rede lenta até o espelho; ver §5 (espelho e tempo limite do apt). **Parado em `add-apt-repository`** → PPA inacessível; use `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro` (§7). |
+| 18 | Verificação final | `bash scripts/bancada_ordem.sh verificar` | 5 s | código 0 | **Código 1** → o próprio script diz qual passo falhou; `reparar` corrige o RIC e as xApps. O `run_nori_scenario.sh` para com código 5 se a bancada estiver fora de ordem. |
+
+Descrição: uma linha por item da bancada, na ordem de subida. A coluna de erros traz o sintoma visto no log ou no `kubectl` e a correção.
+
+### 9.2 Depois de reiniciar o WSL
+
+Com o WSL reiniciado, o kubelet sobe tudo de uma vez e não segue ordem nenhuma. Em 2026-12-01, o DBaaS subiu 11 s depois do RtMgr e do A1 Mediator, e uma xApp subiu antes do RtMgr. Sequência para voltar a uma bancada pronta:
+
+1. No PowerShell, abra e deixe aberta a sessão: `wsl -d Ubuntu -- sleep infinity` (item 0).
+2. No Ubuntu, espere o API server (cerca de 15 s) e os pods do RIC e das xApps (cerca de 3,5 min; o E2Term é o último):
+
+   ```bash
+   export KUBECONFIG=$HOME/.kube/config
+   until kubectl get --raw=/readyz >/dev/null 2>&1; do sleep 5; done
+   kubectl get pods -A | grep -vE 'Running|Completed'
+   ```
+
+3. Corrija a ordem do RIC e das xApps (item 13):
+
+   ```bash
+   bash scripts/bancada_ordem.sh reparar
+   ```
+
+4. Recrie os tipos A1, que o DBaaS perdeu (itens 10 e 14), e reinicie os rApps (item 15):
+
+   ```bash
+   export VENV=$HOME/XApp-RDL-F1/.venv
+   A1_IP=$(kubectl -n ricplt get svc service-ricplt-a1mediator-http -o jsonpath='{.spec.clusterIP}')
+   $VENV/bin/python scripts/a1/register_policy_types.py --a1-url http://$A1_IP:10000
+   kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp
+   kubectl -n ricxapp rollout status deploy/xapp-ts-adqp --timeout=600s
+   kubectl -n nonrtric rollout restart deploy/rapp-governance deploy/rapp-greenran-optimizer
+   ```
+
+5. Espere o NORI (item 17). Ele é o último e o mais demorado:
+
+   ```bash
+   kubectl -n ricsim logs -f deploy/nori-ns3          # Ctrl+C quando aparecer o READY
+   kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto
+   ```
+
+6. Confira tudo antes de simular (item 18):
+
+   ```bash
+   bash scripts/bancada_ordem.sh verificar
+   ```
+
+Sem o NORI, os passos 2 a 4 somam cerca de 7 min de espera em 2026-12-01. O NORI levou mais de 20 min só no `apt-get update`.
+
+### 9.3 Folga para mais xApps
+
+Medição de 2026-12-01, com a bancada completa (13 xApps, RIC, A1-PMS, Neo4j, rApps) e o NORI ainda sem simulação:
+
+| Recurso | Alocável | Pedido (*requests*) | Limite (*limits*) | Uso real |
+| :-- | --: | --: | --: | --: |
+| CPU | 4 | 2,865 (71 %) | 1 (25 %) | 0,46 (11 %) |
+| Memória | 9,6 GiB | 3,8 GiB (39 %) | 9,2 GiB (95 %) | 2,9 GiB (29 %) |
+
+Descrição: totais do nó (`kubectl describe node` e `kubectl top node`).
+
+- **Cada xApp proponente** pede 20m de CPU e 64 Mi de memória, com limite de 192 Mi, e usa cerca de 46 Mi parada. Pelos pedidos, cabem dezenas de xApps a mais.
+- **O que limita de fato é a CPU durante a simulação.** Com 4 CPUs, a execução `nori_S8_B3_seed9401` terminou 71 s atrás do tempo real (§8.1). Cada xApp nova tira CPU do ns-3 quando processa KPM.
+- **A soma dos limites de memória já chega a 95 % do nó.** Se várias xApps chegarem perto do limite ao mesmo tempo, o kernel começa a matar processos por falta de memória. Ao acrescentar xApps, acompanhe `kubectl top pods -A` durante uma execução, ou reduza os limites.

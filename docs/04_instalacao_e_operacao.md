@@ -177,6 +177,8 @@ helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim   # passo 9 (só 
 bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 antes de rodar
 ```
 
+**Comando, tempo de espera medido e erros possíveis de cada item**, inclusive o Non-RT RIC, os tipos A1, os rApps, o grafo e o NORI, e a sequência depois de reiniciar o WSL: [20 §9](20_clusters_k3s_e_k8s.md#9-ordem-de-subida-comando-espera-e-erros-por-item).
+
 **Sequência automatizada:** [`bancada_ordem.sh`](../scripts/bancada_ordem.sh).
 - `verificar` só lê. Ele confere os nove passos pelos instantes de início dos contêineres, pela última tabela completa do RtMgr, pelo registro do AppMgr e pelo estado do NORI. Termina com código 0 quando está tudo em ordem.
 - `reparar` reinicia, na ordem, só o que estiver fora dela: primeiro o E2Term, se for anterior ao RtMgr, esperando a tabela com a rota 12001; depois as xApps anteriores ao RtMgr. No fim, verifica de novo.
