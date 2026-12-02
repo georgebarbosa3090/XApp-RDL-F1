@@ -34,19 +34,50 @@ if [ -n "${APT_MIRROR:-}" ]; then
   done
 fi
 printf 'Acquire::http::Timeout "60";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/99nori-network
-apt-get update -q
-apt-get install -y -q build-essential cmake libsctp-dev autoconf automake libtool bison flex \
+
+# Cache do apt no volume: o FS do contêiner some a cada reinício do pod, e sem isto cada reinício baixava de novo
+# as listas e os ~200 MiB de pacotes (1 a 2 h numa rede lenta). Os .deb ficam em $APT_CACHE/archives e as listas
+# em $APT_CACHE/lists/<origem>, uma por combinação de SO, espelho e fonte do gcc-11 (listas de outra origem não
+# servem). O `apt-get update` é pulado enquanto as listas da origem tiverem menos de APT_LISTS_MAX_AGE_H horas
+# (padrão 168, uma semana); os pacotes e versões instalados não mudam com o cache: o apt escolhe pela lista.
+APT_CACHE="$W/apt-cache"
+APT_ORIGEM="$(printf '%s|%s|%s' "$(. /etc/os-release && echo "$ID-$VERSION_ID")" "${APT_MIRROR:-imagem}" \
+  "${GCC11_SOURCE:-ppa}" | sha256sum | cut -c1-12)"
+APT_LISTS="$APT_CACHE/lists/$APT_ORIGEM"
+mkdir -p "$APT_CACHE/archives/partial" "$APT_LISTS/partial"
+rm -f /etc/apt/apt.conf.d/docker-clean        # a imagem apaga os .deb depois de instalar
+printf 'Dir::Cache::Archives "%s/archives";\nDir::State::Lists "%s";\n' "$APT_CACHE" "$APT_LISTS" \
+  > /etc/apt/apt.conf.d/98nori-cache
+apt_update() {  # apt_update <etapa>: atualiza as listas só se as do volume, desta etapa, estiverem velhas
+  local marca="$APT_LISTS/.atualizado-$1"
+  if [ -f "$marca" ] && [ -n "$(find "$marca" -mmin -$(( ${APT_LISTS_MAX_AGE_H:-168} * 60 )))" ]; then
+    log "apt: listas do volume ($1, origem ${APT_ORIGEM}, de $(date -u -r "$marca" +%Y-%m-%dT%H:%MZ)); sem update"
+    return 0
+  fi
+  apt-get update -q && touch "$marca"
+}
+apt_install() {  # apt_install <pacotes...>: se falhar com listas velhas (pacote fora do espelho), atualiza e tenta de novo
+  apt-get install -y -q "$@" >/dev/null && return 0
+  log "apt: instalação falhou com as listas do volume; atualizando e tentando de novo"
+  rm -f "$APT_LISTS"/.atualizado-*
+  apt-get update -q && touch "$APT_LISTS/.atualizado-base"
+  apt-get install -y -q "$@" >/dev/null
+}
+log "apt: cache em ${APT_CACHE} ($(du -sh "$APT_CACHE/archives" 2>/dev/null | cut -f1) em .deb)"
+apt_update base
+apt_install build-essential cmake libsctp-dev autoconf automake libtool bison flex \
   libboost-all-dev sudo git python3 libc6-dev sqlite3 libsqlite3-dev libeigen3-dev \
-  nlohmann-json3-dev software-properties-common wget tcpdump lksctp-tools >/dev/null
+  nlohmann-json3-dev software-properties-common wget tcpdump lksctp-tools
 # gcc-11: no ubuntu:20.04 (Dockerfile oficial) vem do PPA ubuntu-toolchain-r/test; no ubuntu:22.04+
 # vem do repositório da distribuição (GCC11_SOURCE=distro), para redes sem acesso ao Launchpad.
 if [ "${GCC11_SOURCE:-ppa}" = "ppa" ]; then
-  add-apt-repository -y ppa:ubuntu-toolchain-r/test >/dev/null
-  apt-get update -q
+  add-apt-repository -y -n ppa:ubuntu-toolchain-r/test >/dev/null
+  apt_update ppa
 else
   log "gcc-11 do repositório da distribuição ($(. /etc/os-release && echo "$PRETTY_NAME"); sem PPA)"
 fi
-apt-get install -y -q gcc-11 g++-11 >/dev/null
+apt_install gcc-11 g++-11
+log "apt: pronto ($(du -sh "$APT_CACHE/archives" 2>/dev/null | cut -f1) em .deb no volume)"
 update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 20
 update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 20
 id developer >/dev/null 2>&1 || useradd -m -u 1000 -s /bin/bash developer
