@@ -40,8 +40,11 @@ spec:
               value: "/tmp/xapp-rdl-asn1"
             - name: RAN_BACKEND
               value: {{ .Values.env.ranBackend | default "NORI_NS3" | quote }}
-            - name: USE_FAKE_SDL
-              value: {{ .Values.env.useFakeSdl | quote }}
+            # SDL do RIC (DBaaS): a RDL não sobe sem ele
+            - name: DBAAS_SERVICE_HOST
+              value: {{ .Values.env.dbaasHost | quote }}
+            - name: DBAAS_SERVICE_PORT
+              value: {{ .Values.env.dbaasPort | quote }}
             - name: RMR_SEED_RT
               value: {{ .Values.env.rmrSeedRt | quote }}
             - name: CONFIG_FILE

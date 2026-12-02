@@ -45,14 +45,27 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: .
-      USE_FAKE_SDL: "True"
       RDL_MODE: OFFLINE_SIMULATION
       RAN_BACKEND: NORI_NS3
       LD_LIBRARY_PATH: "/usr/local/lib:/usr/lib"
+      # SDL real: o DBaaS do O-RAN SC subido no passo abaixo (a RDL não tem armazenamento de reserva)
+      DBAAS_SERVICE_HOST: 127.0.0.1
+      DBAAS_SERVICE_PORT: "6379"
 
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
+
+    # O mesmo DBaaS da plataforma do RIC (imagem do Release J e o redis.conf do ConfigMap dele, com o módulo exstrings)
+    - name: DBaaS do RIC (ric-plt-dbaas 0.6.4)
+      run: |
+        set -euo pipefail
+        docker run -d --name dbaas -p 127.0.0.1:6379:6379 \
+          -v "$PWD/deploy/ric/dbaas/redis.conf:/data/redis.conf:ro" \
+          nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-dbaas:0.6.4 redis-server /data/redis.conf
+        for i in $(seq 1 30); do docker exec dbaas redis-cli ping 2>/dev/null | grep -q PONG && break; sleep 1; done
+        docker exec dbaas redis-cli ping
+        docker exec dbaas redis-cli module list
 
     - name: Set up Python 3.10
       uses: actions/setup-python@v5

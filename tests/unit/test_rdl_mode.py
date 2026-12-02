@@ -44,17 +44,22 @@ def test_governance_without_ricxappframe_refuses_mock(monkeypatch):
 
 
 class _FakeRealRMR(rx.MockRMRXapp):
-    """Substituto do RMRXapp do ricxappframe: registra que o transporte real foi escolhido."""
+    """Substituto do RMRXapp do ricxappframe: registra que o transporte real foi escolhido e o SDL pedido."""
+
+    def __init__(self, *args, use_fake_sdl=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.use_fake_sdl = use_fake_sdl
 
 
 def test_governance_uses_the_real_rmr_transport(monkeypatch):
     monkeypatch.setenv("RDL_MODE", "governance")
-    monkeypatch.setenv("USE_FAKE_SDL", "true")
     monkeypatch.setattr(rx, "_HAS_RICXAPPFRAME", True)
     monkeypatch.setattr(rx, "_RealRMRXapp", _FakeRealRMR)
     app = rx.RDLxApp(serve_http=False)
     assert app.mode == "GOVERNANCE" and not app.oran_strict
     assert type(app.xapp) is _FakeRealRMR
+    assert app.xapp.use_fake_sdl is False                      # o ricxappframe recebe o SDL real
+    assert isinstance(app.memory, rx.SdlRepository)
 
 
 def test_offline_simulation_keeps_the_mock_and_no_http(monkeypatch):

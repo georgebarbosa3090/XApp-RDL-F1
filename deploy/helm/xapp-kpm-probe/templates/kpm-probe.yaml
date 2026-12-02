@@ -101,6 +101,8 @@ spec:
             - { name: E2MGR_URL, value: {{ .Values.ric.e2mgrUrl | quote }} }
             - { name: SUBMGR_URL, value: {{ .Values.ric.submgrUrl | quote }} }
             - { name: APPMGR_URL, value: {{ .Values.ric.appmgrUrl | quote }} }
+            - { name: DBAAS_SERVICE_HOST, value: {{ required "ric.dbaasHost ausente: a RDL usa o SDL do RIC" .Values.ric.dbaasHost | quote }} }
+            - { name: DBAAS_SERVICE_PORT, value: {{ .Values.ric.dbaasPort | quote }} }
             - { name: KPM_RAN_FUNCTION_ID, value: {{ .Values.kpm.ranFunctionId | quote }} }
             - { name: KPM_REPORT_STYLE, value: {{ .Values.kpm.reportStyle | quote }} }
             - { name: KPM_REPORTING_PERIOD_MS, value: {{ .Values.kpm.reportingPeriodMs | quote }} }

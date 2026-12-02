@@ -354,7 +354,7 @@ def test_mro_counts_early_handover_and_needs_adjustable_a3():
 def test_safety_guard_accepts_a3_offset_within_bounds():
     from src.conflict_types import XAppAction
     from src.core.refinement import Refinement
-    from src.infrastructure.memory_module import MemoryModule
-    guard = Refinement(MemoryModule())
+    from tests.sdl_real import novo_sdl
+    guard = Refinement(novo_sdl())
     ok = lambda v: guard.check_bounds(XAppAction("mro", "gnb_0", "A3_OFFSET", v, 70))[0]  # noqa: E731
     assert ok(4.0) and ok(0.5) and not ok(11.0) and not ok(2.25)

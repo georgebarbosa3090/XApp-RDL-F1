@@ -46,7 +46,9 @@ env:
   # Nó E2 assinado pela RDL no ponto de entrada
   e2Node: "gnb_01"
   ranBackend: "NORI_NS3"
-  useFakeSdl: "false"
+  # SDL do RIC: o DBaaS da plataforma (Redis com o módulo exstrings), obrigatório
+  dbaasHost: "service-ricplt-dbaas-tcp.ricplt"
+  dbaasPort: "6379"
   rmrSeedRt: "/app/configs/routes.rt"
   configFile: "/app/configs/config-file.json"
   rmrWaitForReady: "false"
