@@ -86,3 +86,27 @@ ordem de subida (PR #5); ES-GR/TS-GR (PR #6); CI do Helm (PR #4); limpeza de dad
 xApps de 19–26/11 (proteção do handover recente, Load Balancer parcial com filtro de RSRP, MRO, CCO, escalonador
 por UE, qSlice, RANSlicer com medida ausente, EnergySaver sem aumento de potência, Beamformer ativo, AD/QP originais,
 QP por UE com margem conformal).
+
+## EEVS do S2 (reserva R de 80 % de PRB, prioridade 90 × handover H do TS, prioridade 80), pelo código da bancada
+
+Agregação padrão da bancada: **aditiva** (`RDL_EEVS_AGGREGATION`, padrão `additive` em `src/core/reasoning.py`).
+
+| Pesos | Agregação | U({R}) | U({H}) | U({R,H}) | Vence |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| padrão | média | 0,6843 | 0,5223 | 0,6626 | só a reserva |
+| padrão | aditiva | 0,4301 | 0,2670 | 0,6626 | reserva + handover |
+| A1 diurna | média | 0,7847 | 0,5853 | 0,7450 | só a reserva |
+| A1 diurna | aditiva | 0,4846 | 0,2949 | 0,7450 | reserva + handover |
+| A1 noturna | média | 0,7030 | 0,5903 | 0,7055 | reserva + handover |
+| A1 noturna | aditiva | 0,4366 | 0,3034 | 0,7055 | reserva + handover |
+
+Q, E, J, V por subconjunto: {R} 0,980/0,467/1,000/0 (média) ou 0,519/0,233 (aditiva); {H} 0,820/0,600/1,000/0,333
+(média) ou 0,386/0,300 (aditiva); {R,H} 0,905/0,533/0,992/0. No NORI (1 gNB) o handover não é atuável.
+
+## Malha fechada S8 (fase 1): sequência de Controls
+
+Na 9601: Control 1 na 12.ª Indication (~6,6 s) com 90/10 (`ranslicer_greenran` vence `embb_throughput` 80 e
+`isac_radar` 40, conflito DIRECT); Control 2 na 14.ª (~7,6 s) com 40/60 (`isac_radar` sozinha) e assim até 24
+Controls, todos com ACK. A regra v6 mede o Control 1, mas a janela "depois" (8,6–12,6 s) já está sob o Control 2:
+o INCONSISTENT é do método (efeito de uma sequência atribuído ao primeiro Control). Com 40/60 a vazão das duas
+fatias fica em 151,5 Mb/s (tetos não restringem nessa carga).
