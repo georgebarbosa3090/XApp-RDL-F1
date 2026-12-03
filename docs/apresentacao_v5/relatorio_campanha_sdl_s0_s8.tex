@@ -192,8 +192,12 @@ Detalhes no docs/23, §5.
     republicar no ciclo seguinte em vez de sair.
   \item \textbf{Verificação de ponta a ponta.} O Resource\_Optimizer\_GR publica as políticas 20001, 21000 e 21001,
     e a governança publica a 20000. O A1 Mediator as entrega à RDL, que registra cada uma como aplicada.
-  \item \textbf{No testbed.} O gate continua pendente até haver DBaaS persistente (ou registro dos tipos na subida
-    do RIC). Detalhes no docs/23, §6.
+  \item \textbf{DBaaS persistente.} O \texttt{deploy\_ric.sh} passou a subir o DBaaS com AOF e volume (PVC), sem
+    alterar o chart oficial (achado 85). Com o pod do DBaaS apagado e recriado, as 23 chaves, os 6 tipos, as 5
+    políticas e o registro do E2Term voltaram iguais, e a bancada ficou em ordem sem reparo: o critério 5 do gate
+    fechou na bancada.
+  \item \textbf{No testbed.} Desbloqueado: o mesmo \texttt{deploy\_ric.sh} sobe o DBaaS persistente. Falta repetir lá
+    o \texttt{verificar} e o reinício do DBaaS e levar os rApps ao SMO. Detalhes no docs/23, §6.6.
 \end{itemize}
 
 \end{document}

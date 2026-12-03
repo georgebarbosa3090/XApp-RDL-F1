@@ -24,8 +24,16 @@
 # deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh (rotas de ACK sem subscrição só para quem as declara),
 # montado pelo pós-renderizador. RTMGR_PATCHED=0 volta ao binário da imagem.
 #
+# DBaaS persistente (gate GA1, docs/07 e docs/23 §6.5): por padrão o pós-renderizador dá ao DBaaS um PVC em
+# /data (StorageClass padrão do cluster) e liga o AOF do Redis; os tipos e as políticas A1, o RNIB e o estado
+# da RDL sobrevivem ao reinício do pod. O volumeClaimTemplates de um StatefulSet não muda por upgrade: na
+# primeira vez (ou ao desligar) o StatefulSet do DBaaS é apagado e recriado, o que reinicia o DBaaS; depois,
+# rode bash scripts/bancada_ordem.sh reparar. RIC_DBAAS_PERSIST=0 volta ao chart oficial (Redis sem disco).
+#
 # Variáveis: RIC_RELEASE (j|i, padrão j), KUBECONFIG (padrão: o do cluster ativo, k3s ou k8s), ORAN_DIR (padrão ~/oran),
-#            RTMGR_PATCHED (1|0, padrão 1), RTMGR_RDL_DIR (padrão $ORAN_DIR/rtmgr-rdl)
+#            RTMGR_PATCHED (1|0, padrão 1), RTMGR_RDL_DIR (padrão $ORAN_DIR/rtmgr-rdl),
+#            RIC_DBAAS_PERSIST (1|0, padrão 1), RIC_DBAAS_PERSIST_SIZE (padrão 1Gi),
+#            RIC_DBAAS_STORAGECLASS (padrão: a StorageClass padrão do cluster)
 # =============================================================================
 set -euo pipefail
 
@@ -50,6 +58,8 @@ COMPONENTS=(dbaas appmgr rtmgr e2mgr e2term submgr a1mediator)
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 RTMGR_PATCHED="${RTMGR_PATCHED:-1}"
 RTMGR_RDL_DIR="${RTMGR_RDL_DIR:-$ORAN_DIR/rtmgr-rdl}"
+RIC_DBAAS_PERSIST="${RIC_DBAAS_PERSIST:-1}"
+DBAAS_STS=statefulset-ricplt-dbaas-server
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 
@@ -92,6 +102,12 @@ helm repo update local >/dev/null
 helm search repo local/ric-common
 
 # 3. componentes
+PLUGIN_INSTALADO="$(helm env HELM_PLUGINS)/$(basename "$POST_RENDERER_DIR")"
+if helm plugin list | awk '{print $1}' | grep -qx "$POST_RENDERER" \
+   && ! cmp -s "$PLUGIN_INSTALADO/ric_helm_post_renderer.py" "$POST_RENDERER_DIR/ric_helm_post_renderer.py"; then
+  say "O plugin $POST_RENDERER instalado difere do repositório: reinstalando de $POST_RENDERER_DIR"
+  helm plugin uninstall "$POST_RENDERER" >/dev/null
+fi
 if ! helm plugin list | awk '{print $1}' | grep -qx "$POST_RENDERER"; then
   say "Instalando o plugin pós-renderizador $POST_RENDERER"
   helm plugin install "$POST_RENDERER_DIR"
@@ -110,6 +126,24 @@ if [ "$RTMGR_PATCHED" = 1 ]; then
 else
   unset RIC_RTMGR_BINARY
   say "RtMgr: binário da imagem oficial (RTMGR_PATCHED=0)"
+fi
+if [ "$RIC_DBAAS_PERSIST" = 1 ]; then
+  export RIC_DBAAS_PERSIST_SIZE="${RIC_DBAAS_PERSIST_SIZE:-1Gi}"
+  export RIC_DBAAS_STORAGECLASS="${RIC_DBAAS_STORAGECLASS:-}"
+  say "DBaaS persistente: PVC de $RIC_DBAAS_PERSIST_SIZE em /data (StorageClass ${RIC_DBAAS_STORAGECLASS:-padrão do cluster}), AOF ligado"
+else
+  unset RIC_DBAAS_PERSIST_SIZE RIC_DBAAS_STORAGECLASS
+  say "DBaaS sem persistência (RIC_DBAAS_PERSIST=0): chart oficial, Redis sem disco"
+fi
+# O volumeClaimTemplates não muda por upgrade: recria o StatefulSet do DBaaS quando a persistência muda.
+if kubectl get sts -n "$NS" "$DBAAS_STS" >/dev/null 2>&1; then
+  tem_pvc="$(kubectl get sts -n "$NS" "$DBAAS_STS" -o jsonpath='{.spec.volumeClaimTemplates[*].metadata.name}')"
+  quer_pvc=""; [ "$RIC_DBAAS_PERSIST" = 1 ] && quer_pvc=data
+  if [ "$tem_pvc" != "$quer_pvc" ]; then
+    say "AVISO: a persistência do DBaaS muda; o StatefulSet $DBAAS_STS será recriado (o DBaaS reinicia)."
+    say "       Depois: bash scripts/bancada_ordem.sh reparar"
+    kubectl delete sts -n "$NS" "$DBAAS_STS" --wait=true
+  fi
 fi
 for c in "${COMPONENTS[@]}"; do
   say "== $c"

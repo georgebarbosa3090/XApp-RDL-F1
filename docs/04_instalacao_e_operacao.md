@@ -170,8 +170,7 @@ Descrição: cada linha é um passo da subida, do primeiro ao último. A coluna 
 
 ```bash
 bash scripts/deploy_ric.sh                         # passos 2 a 6, na ordem de COMPONENTS (RtMgr antes do E2Term)
-kubectl -n ricplt rollout restart deploy/deployment-ricplt-e2term-alpha   # só se o RtMgr reiniciou depois do E2Term
-kubectl -n ricplt rollout status deploy/deployment-ricplt-e2term-alpha
+bash scripts/bancada_ordem.sh reparar             # recria o E2Term se o RtMgr reiniciou depois dele (escala 0 e 1; achado 85)
 bash scripts/deploy_kpm_probe.sh ...               # passo 8 (e os charts das demais xApps)
 helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim   # passo 9 (só na primeira vez ou ao mudar patches)
 bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 antes de rodar
@@ -219,8 +218,12 @@ bash deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh tudo   # uma vez: RtMgr 0.9.6 com o
 bash scripts/deploy_ric.sh                    # implanta ou atualiza (Release J)
 RIC_RELEASE=i bash scripts/deploy_ric.sh      # Release I
 RTMGR_PATCHED=0 bash scripts/deploy_ric.sh    # RtMgr com o binário da imagem oficial
+RIC_DBAAS_STORAGECLASS=<classe> bash scripts/deploy_ric.sh   # DBaaS persistente numa StorageClass escolhida
+RIC_DBAAS_PERSIST=0 bash scripts/deploy_ric.sh                # DBaaS sem disco (chart oficial)
 bash scripts/deploy_ric.sh --status           # pods, serviços e releases
 ```
+
+- **DBaaS persistente (padrão desde 3/12/2026; achado 85, gate GA1).** O pós-renderizador monta o ConfigMap do DBaaS em `/conf`, cria um PVC `data` em `/data` (`RIC_DBAAS_PERSIST_SIZE`, padrão `1Gi`; StorageClass padrão do cluster ou `RIC_DBAAS_STORAGECLASS`) e liga o AOF do Redis. Tipos e políticas A1, RNIB, subscrições e estado da RDL sobrevivem ao reinício do pod. Quando a persistência muda, o script recria o StatefulSet do DBaaS (o DBaaS reinicia); depois rode `bash scripts/bancada_ordem.sh reparar`. No testbed, use uma StorageClass com `reclaimPolicy: Retain`. Detalhes e verificação no docs/23 §6.6.
 
 - **RtMgr com patch** ([docs/17](17_ric_real_em_todas_simulacoes.md) §6.2): o pod usa a imagem oficial 0.9.6 com um binário montado sobre `/rtmgr`, compilado do j-release com o patch [`0001-rotas-ack-so-para-quem-declara.patch`](../deploy/ric/rtmgr-rdl/0001-rotas-ack-so-para-quem-declara.patch).
   - Com o patch, as rotas de ACK sem subscrição ficam só para a xApp que declara recebê-las.
