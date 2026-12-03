@@ -104,33 +104,7 @@
 
 \vquatro{6}
 
-\begin{frame}{\novo Diagrama da decisão e do refinamento}
-  \centering
-  \begin{tikzpicture}[font=\tiny, node distance=2.6mm,
-      etapa/.style={draw=vazul, fill=vclaro, rounded corners=2pt, align=center, inner sep=2pt, minimum height=10mm, text width=17.5mm},
-      saida/.style={draw=critico, fill=critico!6, rounded corners=2pt, align=center, inner sep=2pt, text width=17.5mm},
-      ok/.style={draw=bom, fill=bom!8, rounded corners=2pt, align=center, inner sep=2pt, text width=17.5mm},
-      seta/.style={-{Stealth[length=1.4mm]}, vnavy, thick}]
-    \node[etapa] (in) {\textbf{Propostas}\\RMR 30000\\372 avaliadas};
-    \node[etapa, right=of in] (jan) {\textbf{Janela}\\crítica: na hora\\urgente: até 20 ms\\normal: 50–200 ms};
-    \node[etapa, right=of jan] (sg) {\textbf{Safety Guard}\\limites físicos\\(default-deny)};
-    \node[etapa, right=of sg] (arb) {\textbf{Arbitragem}\\63 conflitos\\TVS 43 · EEVS 20};
-    \node[etapa, right=of arb] (ref) {\textbf{Refinamento}\\intervalo 1000 ms\\limites A1, slew\\lote atômico};
-    \node[etapa, right=of ref] (desp) {\textbf{Despacho}\\303 selecionadas};
-    \node[saida, below=5mm of sg] (rs) {\textbf{SAFETY}: 10\\S7: 150~\% PRB, 60 dBm};
-    \node[saida, below=5mm of arb] (ra) {\textbf{perdeu a}\\\textbf{arbitragem}: 59};
-    \node[saida, below=5mm of ref] (rh) {\textbf{intervalo}: 0 recusas\\slew desligado\\sem limite A1};
-    \node[ok, above=4mm of desp] (ric) {\textbf{RIC Control}\\258, todos com ACK\\0 Failure};
-    \node[saida, below=5mm of desp] (na) {\textbf{não atuável}\\no NORI: 45};
-    \node[draw=vmid, fill=white, rounded corners=2pt, align=center, text width=36mm, below=6mm of rs, xshift=-14mm] (sdl)
-      {\textbf{SDL do RIC (DBaaS)}: proposta, conflito, decisão e recusa com motivo; a recusa volta à xApp pelo RMR 30001};
-    \draw[seta] (in) -- (jan); \draw[seta] (jan) -- (sg); \draw[seta] (sg) -- (arb); \draw[seta] (arb) -- (ref); \draw[seta] (ref) -- (desp);
-    \draw[seta, critico] (sg) -- (rs); \draw[seta, critico] (arb) -- (ra); \draw[seta, critico] (ref) -- (rh);
-    \draw[seta, bom] (desp) -- (ric); \draw[seta, critico] (desp) -- (na);
-    \draw[seta, vmid, densely dashed] (rs) -- (sdl); \draw[seta, vmid, densely dashed] (ra) |- (sdl);
-  \end{tikzpicture}
-  \fonte{Contagens da campanha de 2/12 (57 execuções, 457 janelas de decisão). Etapas e limites: \texttt{src/core/refinement.py} e \texttt{src/rdl\_xapp.py}.}
-\end{frame}
+
 
 \begin{frame}{\novo Safety Guard e refinamento: comportamento medido}
   \begin{columns}[T]
