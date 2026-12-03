@@ -50,7 +50,7 @@ Repositório & \texttt{cd7dbbe} no branch \texttt{bancada/sdl} (publicado): \tex
 \texttt{src/} da xApp & \texttt{0452738} (\texttt{xapp\_src\_commit} dos manifestos) \\
 Cluster & Kubernetes v1.36.7 via kubeadm no WSL2 (Ubuntu 24.04), nó único, 4 vCPUs \\
 Near-RT RIC & O-RAN SC Release J; DBaaS 0.6.4; RtMgr 0.9.6 com o patch de rotas de ACK/Failure; adaptador A1 oficial \\
-Non-RT RIC & A1-PMS; rApp de governança; rApp GreenRAN (otimizador de recursos); Neo4j com CronJob de exportação do grafo da RDL \\
+Non-RT RIC & A1-PMS; rApp de governança; rApp Resource\_Optimizer\_GR (otimizador de recursos do GreenRAN); Neo4j com CronJob de exportação do grafo da RDL \\
 RAN & NORI \texttt{8a30867} + patches 0001–0004 (sha256 do \texttt{versions.lock}); ns-3 3.42; 5G-LENA \texttt{78b7179}; E2AP v03.01, E2SM-KPM v03.00, E2SM-RC v03.01; imagem \texttt{ubuntu:22.04}, g++ 11.4; 1 gNB, 2 UEs (eMBB SST 1 e URLLC SST 2), 300 Mb/s por UE, 40 s simulados \\
 RDL & N1 + N2 (checkpoint \texttt{mappo\_seed101}) na \texttt{kpm-probe}; baseline B3; EEVS aditivo; Control a partir da 12.ª Indication; SDL via \texttt{ricsdl} 3.1.3, namespace \texttt{iqos-xapp-rdl} \\
 xApps & 12 em pods, com subscrição KPM própria: beamformer, CCO, embb-throughput, energysaver, isac-radar, load-balancer, MRO, qSlice, RANSlicer, TS original com AD/QP, ue-scheduler \\
@@ -164,5 +164,36 @@ No S2 (reserva de 80~\% de PRB, prioridade 90, contra handover, prioridade 80), 
 
 % -----------------------------------------------------------------------------------------------------------
 \input{gerado/relatorio_resultados.tex}
+
+% -----------------------------------------------------------------------------------------------------------
+\section{Atualização de 3/12: medidas KPM reais e laço Non-RT fechado}
+
+Os resultados acima são da campanha de 2/12. Em 3/12 dois elos da malha mudaram. Nenhum número desta seção
+altera os da campanha.
+
+\paragraph{Medidas KPM reais (patch 0005 do NORI).} Na S8 \texttt{nori\_S8\_B3\_p5g\_seed9707}, as 958 Indications do
+PCAP E2 foram decodificadas sem falha e comparadas, por UE, com uma referência independente:
+\begin{itemize}
+  \item vazão entregue de 152,0~Mb/s (FlowMonitor: 151,49~Mb/s);
+  \item RSRP de $-102{,}95$ e $-107{,}55$~dBm (TR 38.901, UMi-LOS: cerca de $-102$ e $-108$~dBm);
+  \item RSRQ de $-10{,}8$~dB (carga plena: $-10{,}79$~dB);
+  \item fila do RLC de 9486~B (limite de 10~KB), atraso de 1,94~ms e descarte de 50,85~\% (igual à perda da
+    FlowMonitor).
+\end{itemize}
+Na campanha de 2/12, o \texttt{DRB.UEThpDl} valia a carga oferecida pelo PDCP, não a vazão entregue (achado 83).
+Detalhes no docs/23, §5.
+
+\paragraph{Laço Non-RT fechado (gate operacional GA1).}
+\begin{itemize}
+  \item \textbf{Causa.} O DBaaS sem persistência perdeu os tipos de política A1 quando a bancada reiniciou. O A1
+    Mediator passou a responder 503 ao A1-PMS, que marcou o RIC como indisponível e respondeu 423 aos rApps, que
+    entraram em CrashLoopBackOff (achado 82).
+  \item \textbf{Correção.} O passo 6 do \texttt{bancada\_ordem.sh} verifica e recria os tipos, e os rApps passaram a
+    republicar no ciclo seguinte em vez de sair.
+  \item \textbf{Verificação de ponta a ponta.} O Resource\_Optimizer\_GR publica as políticas 20001, 21000 e 21001,
+    e a governança publica a 20000. O A1 Mediator as entrega à RDL, que registra cada uma como aplicada.
+  \item \textbf{No testbed.} O gate continua pendente até haver DBaaS persistente (ou registro dos tipos na subida
+    do RIC). Detalhes no docs/23, §6.
+\end{itemize}
 
 \end{document}
