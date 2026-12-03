@@ -243,7 +243,11 @@ reparar() {
   if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || ! e2t_registrado; then
     say "E2Term anterior ao RtMgr ou sem registro no E2Mgr: reiniciando o E2Term"
     agora=$(date +%s)
-    kubectl -n $RIC rollout restart deploy/deployment-ricplt-e2term-alpha
+    # Recria em vez de rollout restart: com o pod antigo vivo, o novo pode cair com "Failed to init
+    # inotify (inotify_init1) Too many open files" (fs.inotify.max_user_instances=128 do WSL).
+    kubectl -n $RIC scale deploy/deployment-ricplt-e2term-alpha --replicas=0
+    kubectl -n $RIC wait --for=delete pod -l app=ricplt-e2term-alpha --timeout=120s || true
+    kubectl -n $RIC scale deploy/deployment-ricplt-e2term-alpha --replicas=1
     kubectl -n $RIC rollout status deploy/deployment-ricplt-e2term-alpha --timeout=300s
     espera_rota "$agora"
     for _ in $(seq 1 18); do e2t_registrado && break; sleep 10; done

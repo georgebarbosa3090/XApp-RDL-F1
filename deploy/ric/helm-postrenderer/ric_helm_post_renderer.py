@@ -13,6 +13,12 @@ deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh, o Deployment do RtMgr continua com a im
 recebe esse binário montado sobre /rtmgr (hostPath, só leitura). O sha256 dele vai numa anotação do
 pod, para o Kubernetes recriar o pod quando o binário mudar. Sem a variável, nada muda.
 
+DBaaS persistente (gate GA1, docs/07): com RIC_DBAAS_PERSIST_SIZE (ex.: 1Gi), o StatefulSet do DBaaS
+(modo autônomo) ganha um PVC em /data (volumeClaimTemplates; StorageClass padrão do cluster ou
+RIC_DBAAS_STORAGECLASS), o redis.conf passa a ser lido de /conf e o AOF é ligado (appendonly yes,
+appendfsync everysec). Assim os tipos e as políticas A1, o RNIB e o estado da RDL sobrevivem ao
+reinício do pod. Sem a variável, nada muda (chart oficial: Redis sem disco).
+
 Empacotado como plugin postrenderer/v1 do Helm 4 (plugin.yaml ao lado), usado por
 scripts/deploy_ric.sh:
   helm plugin install deploy/ric/helm-postrenderer
@@ -28,6 +34,8 @@ import sys
 RBAC_OLD = "rbac.authorization.k8s.io/v1beta1"
 RBAC_NEW = "rbac.authorization.k8s.io/v1"
 RTMGR_DEPLOYMENT = "deployment-ricplt-rtmgr"
+DBAAS_STATEFULSET = "statefulset-ricplt-dbaas-server"
+DBAAS_CONFIGMAP = "configmap-ricplt-dbaas-config"
 
 
 def _one_match(pattern: str, body: str, what: str) -> "re.Match":
@@ -65,9 +73,45 @@ def mount_rtmgr_binary(body: str, path: str):
     return body, sha
 
 
+def persist_dbaas_statefulset(body: str, size: str, storage_class: str) -> str:
+    """DBaaS (modo autônomo) com volume persistente em /data; o redis.conf passa para /conf.
+
+    O chart oficial monta o ConfigMap (só leitura) no próprio /data, o "dir" do Redis: não há onde
+    gravar o AOF. Aqui o ConfigMap vai para /conf e /data vira um PVC do volumeClaimTemplates.
+    """
+    m = _one_match(r"^([ ]*)- /data/redis\.conf$", body, "args /data/redis.conf")
+    body = body[:m.start()] + f"{m.group(1)}- /conf/redis.conf" + body[m.end():]
+    m = _one_match(r"^([ ]*)- mountPath: /data\n\1  name: config$", body, "volumeMount config em /data")
+    ind = m.group(1)
+    body = (body[:m.start()] + f"{ind}- mountPath: /conf\n{ind}  name: config\n{ind}  readOnly: true\n"
+            f"{ind}- mountPath: /data\n{ind}  name: data" + body[m.end():])
+    sc = f"      storageClassName: {storage_class}\n" if storage_class else ""
+    vct = ("  volumeClaimTemplates:\n  - metadata:\n      name: data\n    spec:\n"
+           "      accessModes:\n      - ReadWriteOnce\n" + sc +
+           f"      resources:\n        requests:\n          storage: {size}\n")
+    m = _one_match(r"^spec:\n", body, "spec")
+    return body[:m.end()] + vct + body[m.end():]
+
+
+def persist_dbaas_config(body: str) -> str:
+    """Liga o AOF no redis.conf do DBaaS (appendonly yes, fsync a cada segundo).
+
+    O Helm 4 reformata o YAML: o redis.conf pode vir como bloco literal ou como string entre aspas
+    com "\\n" escapados; os dois formatos são tratados.
+    """
+    quoted = r'(?m)^  redis\.conf: ".*\\nappendonly no\\n.*"$'
+    if re.search(quoted, body):
+        return body.replace("\\nappendonly no\\n", "\\nappendonly yes\\nappendfsync everysec\\n", 1)
+    m = _one_match(r"^([ ]*)appendonly no$", body, "appendonly no")
+    ind = m.group(1)
+    return body[:m.start()] + f"{ind}appendonly yes\n{ind}appendfsync everysec" + body[m.end():]
+
+
 def transform(manifest: str):
     kept, log = [], []
     rtmgr_binary = os.environ.get("RIC_RTMGR_BINARY", "").strip()
+    dbaas_size = os.environ.get("RIC_DBAAS_PERSIST_SIZE", "").strip()
+    dbaas_sc = os.environ.get("RIC_DBAAS_STORAGECLASS", "").strip()
     for doc in re.split(r"(?m)^---[ \t]*$", manifest):
         body = doc.strip("\n")
         if not body.strip():
@@ -84,6 +128,18 @@ def transform(manifest: str):
         if rtmgr_binary and kind and kind.group(1) == "Deployment" and name and name.group(1) == RTMGR_DEPLOYMENT:
             body, sha = mount_rtmgr_binary(body, rtmgr_binary)
             log.append(f"binário do RtMgr com patch montado sobre /rtmgr em {label} (sha256 {sha[:12]})")
+        if dbaas_size and kind and name and name.group(1) == DBAAS_STATEFULSET and kind.group(1) == "StatefulSet":
+            if re.search(r"(?m)^[ ]*- /data/conf/redis\.conf$", body):
+                log.append(f"AVISO: {label} em alta disponibilidade; persistência não aplicada")
+            else:
+                body = persist_dbaas_statefulset(body, dbaas_size, dbaas_sc)
+                log.append(f"PVC de {dbaas_size} em /data e redis.conf em /conf em {label}")
+        if dbaas_size and kind and name and name.group(1) == DBAAS_CONFIGMAP and kind.group(1) == "ConfigMap":
+            if "sentinel.conf" in body:
+                log.append(f"AVISO: {label} em alta disponibilidade; AOF não ligado")
+            else:
+                body = persist_dbaas_config(body)
+                log.append(f"AOF ligado (appendonly yes, appendfsync everysec) em {label}")
         kept.append(body)
     return "".join(f"---\n{b}\n" for b in kept), log
 

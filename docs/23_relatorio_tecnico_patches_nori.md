@@ -342,10 +342,54 @@ publicação a substitui.
 
 ### 6.5 O que levar para o testbed
 
-- O DBaaS sem persistência é uma escolha do chart do RIC. No testbed é preciso dar persistência ao DBaaS
-  (`appendonly yes` com volume) ou registrar os tipos A1 a cada subida do RIC. Sem isso, qualquer reinício do Redis
-  abre o laço Non-RT, sem aviso nos rApps.
+- O DBaaS sem persistência é uma escolha do chart do RIC. Desde 3/12 o `deploy_ric.sh` dá persistência ao DBaaS
+  por padrão (§6.6); no testbed, o mesmo script sobe o mesmo DBaaS. Sem isso, qualquer reinício do Redis abre o laço
+  Non-RT, sem aviso nos rApps.
 - Um rApp de produção deve tratar 423 e 503 como transitórios e expor seu estado (política pendente ou publicada)
   ao SMO, em vez de sair.
 - O `bancada_ordem.sh verificar` (passos 1–6) é o critério de "bancada em ordem" para a malha completa: E2 (passos
   1–5) e A1 (passo 6).
+
+### 6.6 DBaaS persistente (achado 85; critério 5 do gate GA1)
+
+O chart `dbaas` do ric-dep não tem opção de persistência no modo autônomo. Ele monta o ConfigMap, só leitura, no
+próprio `/data`, que é o `dir` do Redis. O chart oficial não foi alterado. O pós-renderizador do Helm
+(`deploy/ric/helm-postrenderer/ric_helm_post_renderer.py`) muda o manifesto do DBaaS:
+
+- o ConfigMap passa a ser montado em `/conf`, e o Redis lê `/conf/redis.conf`;
+- `/data` vira um PVC `data` (`volumeClaimTemplates`, `ReadWriteOnce`, StorageClass padrão do cluster);
+- o `redis.conf` ganha `appendonly yes` e `appendfsync everysec`; o RDB continua desligado (`save ""`).
+
+O `scripts/deploy_ric.sh` faz isso por padrão:
+
+```bash
+bash scripts/deploy_ric.sh                                  # RIC_DBAAS_PERSIST=1, PVC de 1Gi
+RIC_DBAAS_STORAGECLASS=<classe> bash scripts/deploy_ric.sh  # testbed: classe com reclaimPolicy Retain
+RIC_DBAAS_PERSIST=0 bash scripts/deploy_ric.sh              # chart oficial, Redis sem disco
+```
+
+O `volumeClaimTemplates` de um StatefulSet não muda por `helm upgrade`. Quando a persistência muda, o script apaga e
+recria o StatefulSet do DBaaS, o que reinicia o DBaaS e apaga o estado antigo. Depois disso, rode
+`bash scripts/bancada_ordem.sh reparar`. O script também reinstala o plugin quando o instalado difere do repositório.
+
+Na migração da bancada (3/12/2026), o `reparar` reiniciou o E2Term, e o pod novo caiu com "Failed to init inotify
+(inotify_init1) Too many open files": o pod antigo ainda estava vivo, e o WSL tem
+`fs.inotify.max_user_instances=128`. O `reparar` agora recria o E2Term (escala 0 e 1).
+
+**Verificação na bancada (3/12/2026).** Com a bancada em ordem, o pod `statefulset-ricplt-dbaas-server-0` foi
+apagado e recriado (novo `uid`, PVC `data-statefulset-ricplt-dbaas-server-0` em `local-path`):
+
+| | Antes | Depois |
+| :-- | :-- | :-- |
+| chaves no Redis (`dbsize`) | 23 | 23, mesma lista |
+| tipos A1 | 20000, 20001, 20002, 20008, 21000, 21001 | os mesmos |
+| políticas | `rdl-governance`, `greenran-rdl`, `greenran-ranslicer`, `greenran-energysaver`, `ts-limiar` | as mesmas |
+| E2T no E2Mgr (`/v1/e2t/list`) | `10.109.97.25:38000` | o mesmo |
+| `bancada_ordem.sh verificar` | bancada em ordem | bancada em ordem, sem `reparar` |
+
+Como as políticas persistem no A1 Mediator, ele não as reenvia. A RDL continua com a política efetiva da última
+entrega (`a1_policy`, `applied: true`).
+
+**No testbed.** Use o mesmo `deploy_ric.sh` e uma StorageClass com `reclaimPolicy: Retain`, para o volume
+sobreviver a um `helm uninstall`. Repita o teste acima: apague o pod do DBaaS e rode o `verificar` sem `reparar`.
+Com isso, o critério 5 do GA1 fica fechado também no testbed.
