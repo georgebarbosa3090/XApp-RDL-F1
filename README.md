@@ -138,7 +138,7 @@ bash scripts/run_nori_scenario.sh S1 1001
 bash scripts/run_nori_campaign.sh
 bash scripts/run_native_campaign.sh        # campanha nativa S0–S7 × B0–B3 + análise, certificação e relatório
 bash scripts/observe/panel.sh              # painel padrão (tmux, 6 abas): NORI, RDL, KPM e cotas, RIC, rApps e A1, E2AP (docs/05 §1)
-bash scripts/observe/abas.sh k8s           # qualquer aba avulsa (lista: bash scripts/observe/abas.sh); no Windows Terminal: scripts/observe/abrir_abas.ps1 (docs/05 §1)
+bash scripts/observe/abas.sh k8s           # qualquer aba avulsa (lista: bash scripts/observe/abas.sh); no Windows Terminal: bash scripts/observe/abas.sh abrir-wt (docs/05 §1)
 bash scripts/observe/deploy_observability.sh   # InfluxDB + Grafana (Helm); depois influx_live.sh e grafana.sh -> http://localhost:3000 (guia de comandos: docs/05 §2.7; Rancher: §2.8)
 ```
 

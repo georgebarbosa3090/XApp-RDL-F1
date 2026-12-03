@@ -50,13 +50,12 @@ Três formas de abrir as 6 de uma vez:
 bash scripts/observe/panel.sh            # tmux no Ubuntu do WSL: janela 0 = campanha, 1–6 = abas; Ctrl-b <n>; Ctrl-b d sai
 bash scripts/observe/panel.sh completo   # padrão + todas as avulsas (influx e grafana só com o monitoramento instalado)
 bash scripts/observe/panel.sh rdl kpm    # só as abas escolhidas
+bash scripts/observe/abas.sh abrir-wt    # Windows Terminal (a partir do WSL): uma aba do Windows por aba
 ```
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\observe\abrir_abas.ps1    # Windows Terminal, uma aba do Windows por aba
-```
-
-O `-ExecutionPolicy Bypass` vale só para essa chamada; a política do sistema não muda. No terminal do Claude Code
+O `abrir-wt` usa a interoperabilidade do WSL (`cmd.exe /c wt.exe`). Cada aba do Windows Terminal roda
+`wsl.exe -d Ubuntu --cd <raiz> -e bash scripts/observe/abas.sh <aba>`. O repositório não leva scripts `.ps1`
+(`.gitignore`), e por isso o lançador fica no próprio catálogo. No terminal do Claude Code
 (app desktop), as 6 abas são abertas com `bash scripts/observe/abas.sh <aba>` em cada uma. Para encerrar o painel
 tmux: `tmux kill-session -t rdl`.
 
@@ -79,11 +78,7 @@ bash scripts/observe/abas.sh               # lista as abas (padrão e avulsas)
 bash scripts/observe/abas.sh k8s           # roda a aba k8s neste terminal; Ctrl-C encerra
 bash scripts/observe/abas.sh ric e2term    # argumentos depois do nome vão para o script (aqui, só o E2Term)
 bash scripts/observe/k8s_live.sh           # equivalente: o script direto
-```
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\observe\abrir_abas.ps1 k8s ric_nodes   # abas avulsas no Windows Terminal
-powershell -ExecutionPolicy Bypass -File scripts\observe\abrir_abas.ps1 -Lista          # catálogo
+bash scripts/observe/abas.sh abrir-wt k8s ric_nodes   # abas avulsas, cada uma numa aba do Windows Terminal
 ```
 
 `deploy_observability.sh` e `deploy_rancher.sh` não são abas: instalam o InfluxDB e o Grafana (seção 2.7) e o
