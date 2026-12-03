@@ -87,6 +87,19 @@
 \vquatro{4}
 \vquatro{5}
 
+\begin{frame}{\novo Defeito do RtMgr do slide anterior: estado em 2/12}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}L@{}}
+    \toprule
+    \textbf{O que o slide anterior diz} & \textbf{Estado em 2/12 (Release J)} \\ \midrule
+    O RtMgr duplica as rotas de ACK/Failure, e o E2Term entrega a só uma xApp
+      & \textbf{Corrigido.} A causa não era só o RtMgr: o SubMgr usa o \texttt{ricInstanceID} para identificar a subscrição, e o ACK vai para quem é dono daquele número. Duas correções resolveram: a RDL passou a usar o \texttt{ricInstanceID} da própria subscrição, e o RtMgr recebeu o patch que cria as rotas de ACK/Failure só para quem as declara. Na campanha, os \textbf{261 ACKs} chegaram pela subscrição da própria RDL, todos correlacionados, com \textbf{0 repassados e 0 desviados}, com 13 xApps registradas. \\ \addlinespace
+    Subscrição fundida: só uma xApp recebe as Indications
+      & \textbf{Não persiste no Release J.} No teste \texttt{nori\_S8\_B0\_relj\_fundida\_seed9302}, as duas xApps receberam as 70 Indications da subscrição única. A bancada mantém uma subscrição por xApp por projeto, não como contorno. \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
 \begin{frame}{\novo O que mudou na bancada desde a v4 (18/11)}
   \footnotesize
   \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}L@{}}
