@@ -342,17 +342,15 @@ def track_kpm(meid: str, payload: bytes, sha: str) -> None:
     entry = LAST_KPM.setdefault(meid, {})
     if kpm["format"] == 1:
         entry.update(node=kpm["node"], node_sha256=sha, node_at=time.monotonic())
-        n = kpm["node"]
-        event("kpm", meid=meid, format=1, sha256=sha,
-              node={k: n.get(k) for k in ("RRU.PrbUsedDl", "RRU.PrbAvailDl", "DRB.MeanActiveUeDl", "RRC.ConnMean",
-                                          "TB.TotNbrDlInitial", "QosFlow.PdcpPduVolumeDL_Filter")})
+        # Todas as medidas decodificadas (antes, 6 fixas): as do patch 0005 do NORI (PEE.AvgPower, RRU.PrbTotDl,
+        # DRB.BufferSize.Qos) entram no registro e nos painéis (docs/23 §5)
+        event("kpm", meid=meid, format=1, sha256=sha, node=dict(kpm["node"]))
     elif kpm["format"] == 3:
         entry.update(ues=kpm["ues"], ues_sha256=sha, ues_at=time.monotonic())
+        # Todas as medidas por UE (antes, 5 fixas): RSRP por célula, RSRQ, SINR L3, atraso do SDU no RLC, descarte
+        # e fila do RLC do patch 0005 passam a ser registrados (docs/23 §5)
         event("kpm", meid=meid, format=3, sha256=sha,
-              ues=[{"ue_id": u.get("ue_id"),
-                    **{k: (u.get("measurements") or {}).get(k) for k in ("DRB.NetworkSlicing.SST", "RRU.PrbUsedDl",
-                                                                         "DRB.UEThpDl", "TB.TotNbrDl.1", "L1M.RS-SINR.Bin127")}}
-                   for u in kpm["ues"]])
+              ues=[{"ue_id": u.get("ue_id"), **(u.get("measurements") or {})} for u in kpm["ues"]])
 
 
 def current_scenario() -> str:
