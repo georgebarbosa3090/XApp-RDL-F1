@@ -251,6 +251,7 @@ O chart aplica os patches do projeto sobre o NORI listados no `versions.lock`, n
 | [`0002-rdl-controles-e2`](../deploy/helm/nori-ns3/files/patches/0002-rdl-controles-e2.patch) | controles da RDL em várias células: handover, offset A3 e peso do escalonador (E2SM-RC); estado e potência da célula (E2SM-CCC), com ACK ou Failure ([17 §4](17_ric_real_em_todas_simulacoes.md)) |
 | [`0003-rdl-cenarios-multicelula`](../deploy/helm/nori-ns3/files/patches/0003-rdl-cenarios-multicelula.patch) | exemplo `nori-rdl-multicell`, com um nó E2 por gNB ([17 §4](17_ric_real_em_todas_simulacoes.md)) |
 | [`0004-rdl-control-no-tempo-simulado`](../deploy/helm/nori-ns3/files/patches/0004-rdl-control-no-tempo-simulado.patch) | o RIC Control e o primeiro relatório de cada subscrição rodam no tempo simulado corrente, e não no de parede ([17 §6.2](17_ric_real_em_todas_simulacoes.md), achado 73) |
+| [`0005-rdl-medidas-kpm`](../deploy/helm/nori-ns3/files/patches/0005-rdl-medidas-kpm.patch) | medidas do KPM para as xApps em malha fechada: RSRP por célula e RSRQ pelo modelo de propagação, fila e descarte do RLC, atraso do SDU com a espera na fila, PRBs reais da BWP, `PEE.AvgPower` e vazão por UE pela janela real ([23 §5](23_relatorio_tecnico_patches_nori.md)) |
 
 Descrição: cada linha é um patch do projeto sobre o NORI `8a30867`, na ordem em que o chart os aplica.
 

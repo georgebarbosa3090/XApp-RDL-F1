@@ -39,7 +39,11 @@ deployment = "helm: deploy/helm/nori-ns3"
 #   0004-rdl-control-no-tempo-simulado.patch: o trabalho que chega pela thread do E2 (RIC Control e
 #   primeiro relatório de cada subscrição) passa a rodar no tempo simulado corrente, e não no tempo
 #   de parede decorrido; com a simulação atrasada, o Control caía depois do fim (achado 73).
-nori_patches = "0001-rc-control-ack.patch:94a1d0911eb276ec279eb878fd8d0ab8a6d46af68a4a44973a7ade6e1516e3eb,0002-rdl-controles-e2.patch:a91f7aa9a44813e2251a806e449a6dc97adc813b5097853a35bf6fdb566fb4fe,0003-rdl-cenarios-multicelula.patch:cece4d9304ac5bbe470213738c5778aa2b6e410d859e39174558042cf7ce25d2,0004-rdl-control-no-tempo-simulado.patch:08fd7889ea0fa362fb0d32ab0da6c84e7a13d54933903a327c4762c67a91201f"
+#   0005-rdl-medidas-kpm.patch: medidas do KPM para as xApps em malha fechada (docs/23 §5): RSRP por
+#   célula e RSRQ pelo modelo de propagação do canal (TS 38.215), fila do RLC e descarte reconstruídos
+#   pelos traces do PDCP/RLC, atraso do SDU com a espera na fila, PRBs reais da BWP, PEE.AvgPower
+#   (EARTH) e vazão por UE dividida pela janela real (antes 1/N com N subscrições).
+nori_patches = "0001-rc-control-ack.patch:94a1d0911eb276ec279eb878fd8d0ab8a6d46af68a4a44973a7ade6e1516e3eb,0002-rdl-controles-e2.patch:a91f7aa9a44813e2251a806e449a6dc97adc813b5097853a35bf6fdb566fb4fe,0003-rdl-cenarios-multicelula.patch:cece4d9304ac5bbe470213738c5778aa2b6e410d859e39174558042cf7ce25d2,0004-rdl-control-no-tempo-simulado.patch:08fd7889ea0fa362fb0d32ab0da6c84e7a13d54933903a327c4762c67a91201f,0005-rdl-medidas-kpm.patch:d754d9c988ecdcd2e954d088a04e23fd77ea91f8128d405e02859294a0929f40"
 
 # Pilha nativa sem NORI (FlowMonitor dos cenários de conflito S0-S7; sem E2).
 [profile.native]

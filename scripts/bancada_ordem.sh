@@ -12,6 +12,8 @@
 #      E2Mgr ao subir, e o E2Mgr repassa ao RtMgr (POST /ric/v1/handles/e2t). Um RtMgr reiniciado depois
 #      do E2Term não conhece o E2T e recusa a associação do nó ("E2TAddress doesn't exist"): E2 Setup
 #      Failure. As xApps também devem subir depois do RtMgr (tabela de rotas limpa, docs/12 §10.6).
+#   2b. O E2Mgr precisa ter a instância do E2Term registrada (/v1/e2t/list não vazio, achado 49); se a
+#      perder, ignora o E2 Setup sem log de erro no E2Term (visto de novo em 3/12, execuções 9702-9704).
 #   3. A tabela do RtMgr precisa chegar ao E2Term (rota 12001 E2 Setup -> E2Mgr) antes de o NORI
 #      conectar; sem ela o E2Term descarta o E2 Setup (RMR_ERR_NOENDPT).
 #   4. No AppMgr, só xApps com pod: xApp registrada sem pod faz o RtMgr esperar ~12 s por xApp a cada
@@ -49,6 +51,33 @@ tabela_12001() {  # epoch da última tabela completa (com 12001 -> E2Mgr) empurr
   [ -n "$t" ] && date -d "${t}Z" +%s
 }
 
+e2t_registrado() {  # o E2Mgr tem ao menos uma instância de E2T (achado 49: a lista esvazia e o E2 Setup
+  # fica sem resposta; o keep-alive 1101 do E2Mgr para o E2Term depende da rota que o RtMgr monta a partir
+  # dessa mesma lista, e sem ela o E2Mgr dá o E2Term por morto)
+  e2mgr_get http://localhost:3800/v1/e2t/list | python3 -c '
+import json, sys
+try:
+    sys.exit(0 if json.load(sys.stdin) else 1)
+except Exception:
+    sys.exit(1)'
+}
+
+e2term_rmr_pronto() {  # o E2Term atual já recebeu mensagem RMR de outro componente ("stop sending
+  # E2_TERM_INIT") e, depois disso, não registrou "GOT No messages" nem RMR_ERR_NOENDPT para o 12001. Antes
+  # disso ele aceita o SCTP do NORI mas descarta o E2 Setup (visto em 3/12, nori_S8_B3_p5e_seed9705: conexão
+  # às 13:10:03, RMR pronto só às 13:10:35). O /v1/e2t/list sozinho não basta: o endereço é o IP do serviço,
+  # que continua registrado no RNIB depois de o E2Term reiniciar.
+  kubectl -n $RIC logs deploy/deployment-ricplt-e2term-alpha 2>/dev/null | grep -v 'RMR \[INFO\]' | python3 -c '
+import re, sys
+ok = False
+for linha in sys.stdin:
+    if "stop sending E2_TERM_INIT" in linha:
+        ok = True
+    elif "GOT No messages from any xApp" in linha or ("RMR_ERR_NOENDPT" in linha and "12001" in linha):
+        ok = False
+sys.exit(0 if ok else 1)'
+}
+
 verificar() {
   FALHAS=0
   say "1. Plataforma do RIC pronta"
@@ -63,6 +92,12 @@ verificar() {
   else
     erro "E2Term ($(date -d @"${t_e2t:-0}" +%T)) é anterior ao RtMgr ($(date -d @"${t_rt:-0}" +%T)): reinicie o E2Term"
   fi
+  say "2b. Instância do E2Term registrada no E2Mgr (achado 49)"
+  if e2t_registrado; then
+    ok "E2Mgr conhece o E2Term: $(e2mgr_get http://localhost:3800/v1/e2t/list | head -c 160)"
+  else
+    erro "E2Mgr sem instância de E2T (/v1/e2t/list vazio): o E2 Setup do NORI fica sem resposta; reinicie o E2Term"
+  fi
   say "3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term"
   local t_last
   t_last=$(tabela_12001 30m)
@@ -70,6 +105,12 @@ verificar() {
     ok "tabela de $(date -d @"$t_last" +%T) com 12001 -> E2Mgr"
   else
     erro "nenhuma tabela com 12001 -> E2Mgr depois do início do E2Term (espere a distribuição do RtMgr)"
+  fi
+  say "3b. E2Term com RMR pronto (recebeu do E2Mgr e não perdeu a rota do E2 Setup depois)"
+  if e2term_rmr_pronto; then
+    ok "E2Term parou o E2_TERM_INIT e não registrou falha de RMR depois"
+  else
+    erro "E2Term ainda sem RMR pronto (sem 'stop sending E2_TERM_INIT' ou com RMR_ERR_NOENDPT 12001 depois): espere ou reinicie o E2Term"
   fi
   say "4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod"
   local reg com_pod
@@ -119,12 +160,18 @@ reparar() {
   local t_rt t_e2t agora
   t_rt=$(started $RIC ricplt-rtmgr); t_e2t=$(started $RIC ricplt-e2term-alpha)
   if [ -z "$t_rt" ]; then say "RtMgr sem pod pronto: rode bash scripts/deploy_ric.sh"; return 1; fi
-  if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ]; then
-    say "E2Term anterior ao RtMgr: reiniciando o E2Term"
+  if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || ! e2t_registrado; then
+    say "E2Term anterior ao RtMgr ou sem registro no E2Mgr: reiniciando o E2Term"
     agora=$(date +%s)
     kubectl -n $RIC rollout restart deploy/deployment-ricplt-e2term-alpha
     kubectl -n $RIC rollout status deploy/deployment-ricplt-e2term-alpha --timeout=300s
     espera_rota "$agora"
+    for _ in $(seq 1 18); do e2t_registrado && break; sleep 10; done
+    e2t_registrado && say "E2Term registrado no E2Mgr" || say "AVISO: E2Mgr ainda sem instância de E2T"
+  fi
+  if ! e2term_rmr_pronto; then
+    say "esperando o RMR do E2Term ficar pronto (até 3 min)"
+    for _ in $(seq 1 18); do e2term_rmr_pronto && break; sleep 10; done
   fi
   local velhas=()
   for d in $(kubectl -n $XNS get deploy -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.readyReplicas}{"\n"}{end}' | awk '$2>=1{print $1}'); do
