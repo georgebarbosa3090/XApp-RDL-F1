@@ -22,7 +22,7 @@
 #   6. Laço Non-RT (se o A1-PMS estiver implantado): os tipos de política A1 da RDL, do GreenRAN e do TS
 #      (20008) no A1 Mediator, o ric1 AVAILABLE no A1-PMS e os rApps prontos. Os tipos ficam no SDL (DBaaS,
 #      sem persistência): um reinício do DBaaS os apaga, o A1 Mediator responde 503 ao A1-PMS, o ric1 fica
-#      UNAVAILABLE e os rApps recebem 423 (visto em 3/12, docs/07 achado 77).
+#      UNAVAILABLE e os rApps recebem 423 (visto em 3/12, docs/07, achado 82).
 # =============================================================================
 set -uo pipefail
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)

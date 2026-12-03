@@ -16,7 +16,7 @@ patches em ordem, com detecção cumulativa; um patch fora do lock reprova a reg
 | 0002 `rdl-controles-e2` | handover, A3, peso do escalonador (RC) e estado/potência da célula (CCC), com ACK ou Failure | aplicado |
 | 0003 `rdl-cenarios-multicelula` | exemplo `nori-rdl-multicell` (um nó E2 por gNB) | aplicado |
 | 0004 `rdl-control-no-tempo-simulado` | trabalho da thread do E2 executado no tempo simulado (achado 73) | aplicado |
-| 0005 `rdl-medidas-kpm` | medidas do KPM para as xApps em malha fechada (este documento, §5) | em validação |
+| 0005 `rdl-medidas-kpm` | medidas do KPM para as xApps em malha fechada (este documento, §5) | validado na área de desenvolvimento (9707, §5.5); S8 oficial depende do `helm upgrade` do chart |
 
 ---
 
@@ -167,7 +167,56 @@ PDUs de status entram como saída, e a fila fica subestimada; as execuções do 
 
 ### 5.5 Resultados da segunda versão
 
-*(Preenchido após a revalidação, a partir das execuções `nori_S8_B3_p5b_seed9702` e seguintes.)*
+Duas execuções da S8 em malha fechada pelo RIC real (Release J), com o mesmo exemplo da §5.2 (300 Mb/s oferecidos
+por UE, 40 s simulados, E2Periodicity de 1 s):
+
+- **`nori_S8_B3_p5f_seed9706`:** segunda versão do 0005, ainda com a vazão pelo PDCP.
+- **`nori_S8_B3_p5g_seed9707`:** versão final, com a vazão entregue pelo RLC do UE (sha256 do patch
+  `d754d9c988ec…` no `versions.lock`).
+
+As estatísticas vêm de **todas** as Indications do PCAP E2, decodificadas pelo codec do projeto (958 em cada
+execução, 0 falhas de decodificação), e não de amostras.
+
+**Cadeia (9707):**
+
+- E2 Setup (#002), Subscription (#012), KPM_t0 (#176), RIC Control decidido pela RDL-N1 (#177), ACK (#178) e
+  KPM_t1 (#201);
+- concordância do tshark 4.2.2 com o codec em 1052 mensagens;
+- ACK correlacionado na xApp em 6,5 ms;
+- 78 Indications recebidas pela xApp por RMR, todas casadas por sha256 com o PCAP.
+
+| Medida (mediana por UE) | 9701 (1ª versão) | 9706 | 9707 (final) | Referência independente |
+| :-- | :-- | :-- | :-- | :-- |
+| `RF.serving.RSRP` UE1 / UE2 | −247 dBm | −100,47 / −111,03 dBm | −102,95 / −107,55 dBm | UMi-LOS (TR 38.901) sem ganho de feixe: ≈ −102 (20 m) / −108 dBm (40 m) |
+| `RF.serving.RSRQ` UE1 / UE2 | 0 | −10,81 / −11,00 dB | −10,82 / −10,88 dB | carga plena: 10·log10(1/12) ≈ −10,79 dB |
+| `RF.serving.RSSINR` (L3) UE1 / UE2 | 51,7 / 37,0 dB | 49,36 / 36,68 dB | 44,64 / 39,94 dB | SINR do 5G-LENA, com ganho dos arranjos |
+| `DRB.BufferSize.Qos` (fila do RLC) | centenas de MB | 9486 B (máx 10 034) | 9486 B (máx 9780) | `MaxTxBufferSize` = 10 KB |
+| `DRB.RlcSduDelayDl` (×0,1 ms) | 15,6 (constante) | 19,4 | 19,4 (1,94 ms) | espera na fila (Little) + atraso de ar |
+| `DRB.RlcPacketDropRateDl` | — | 50,85 % | 50,85 % | perda da FlowMonitor: 50,85 % |
+| `DRB.UEThpDl` | 12× menor que a FlowMonitor | 308,8 Mb/s (carga oferecida) | **152,0 Mb/s** | FlowMonitor: **151,49 Mb/s** por fluxo |
+| `PEE.AvgPower` (nó) | 520 W | 520,05 W | 520,05 W | EARTH com TxPower de 4 dBm (§5.7) |
+
+**Leitura dos resultados:**
+
+- **Vazão.** A 9706 mostrou que o volume do PDCP é a carga **oferecida**: metade dos pacotes é descartada na fila
+  do RLC antes da transmissão. A versão final mede o volume **entregue** ao RLC do UE e coincide com a FlowMonitor
+  (erro de 0,3 %). Para uma xApp de fatiamento, essa é a diferença entre ver a demanda e ver o serviço prestado.
+- **Rádio.** O RSRP fica dentro de 1 dB do valor de referência do TR 38.901. O RSRQ segue a carga plena de um gNB
+  com todos os PRBs ocupados (266 de 266 no nó), como esperado com 300 Mb/s oferecidos.
+- **Fila, atraso e descarte.** São coerentes entre si: fila quase cheia (9,5 de 10 KB), espera de cerca de 1,9 ms
+  e descarte igual à perda medida de forma independente pela FlowMonitor.
+- **RSRP e SINR mudam entre as execuções 9706 e 9707,** embora a configuração de rádio seja a mesma. Medido, não
+  investigado: a causa provável é a posição dos UEs ou o sombreamento, que dependem da semente.
+- **PEE.** Continua sem sensibilidade à carga com o TxPower padrão; ver §5.7.
+
+**Efeito do RIC Control nas duas execuções.** As regras v5 e v6 deram INCONSISTENT e NOT_TESTABLE: os tetos
+decididos (SST1 ≤ 40 %, SST2 ≤ 60 %) não restringem com dois UEs saturados, e a vazão por fatia ficou em 151,49 Mb/s
+antes e depois. Isso não está ligado ao 0005: é a calibração do cenário S8 (níveis que restringem: 10, 15, 20 e
+30 %).
+
+**Proveniência.** As duas execuções rodaram com o 0005 aplicado à área de desenvolvimento do NORI. A proveniência
+registrada lista os patches do chart (0001–0004), então elas validam a técnica, mas não entram em campanha
+certificada. A S8 oficial com o 0005 depende do `helm upgrade` do chart `nori-ns3`, que já leva o patch e o sha256.
 
 ### 5.6 Falha de E2 Setup durante a validação: plataforma, não patch
 
@@ -233,3 +282,70 @@ A verificação de ordem antiga aprovava a bancada nos dois estados, e por isso 
   acrescentar o filtro L3 (TS 38.331, coeficiente k) sobre um RSRP com desvanecimento rápido, quando o 5G-LENA o expuser.
 - `DRB.RlcPacketDropRateDl` é a medida mais sensível para a xApp de fatiamento: com 300 Mb/s oferecidos, a fração de
   descarte expõe diretamente quanto cada fatia perde, o que a vazão sozinha não mostra.
+
+## 6. Plataforma: laço Non-RT fechado (rApps, A1-PMS, A1 Mediator e RDL)
+
+Não é patch do NORI, mas fecha a malha que o NORI alimenta. Registrado aqui porque condiciona qualquer xApp ou rApp
+que dependa de política A1.
+
+### 6.1 Sintoma
+
+Em 3/12/2026 o laço Non-RT estava aberto:
+
+- os rApps de governança e do GreenRAN estavam em CrashLoopBackOff (59 reinícios);
+- o A1-PMS recebia 503 do A1 Mediator ao recriar a política `20008/ts-limiar`, a cada minuto.
+
+A RDL decidia só com a configuração de base, sem as políticas de energia, SLA e governança.
+
+### 6.2 Causa (achado 82 do docs/07)
+
+1. O DBaaS (Redis do SDL do RIC) roda sem persistência (`appendonly no`, `save ""`). Os tipos de política A1 ficam
+   nele.
+2. A bancada reiniciou (WSL). O A1 Mediator voltou com `GET /A1-P/v2/policytypes` = `[]` e passou a responder
+   "Policy Type Not Found" (HTTP 503) ao PUT do A1-PMS.
+3. O A1-PMS sincroniza o RIC recriando as políticas que guarda. A falha marcou o `ric1` como UNAVAILABLE, com
+   `policytype_ids` vazio.
+4. Com o RIC indisponível, o A1-PMS respondeu 423 aos rApps. Os rApps tratavam qualquer resposta diferente de
+   200/201 como fatal e saíam com código 1, e o Kubernetes os reiniciava sem fim.
+
+### 6.3 Correção
+
+- **Bancada** (`scripts/bancada_ordem.sh`, passo 6): verifica os 6 tipos A1 (20000 governança, 20001 intenção
+  GreenRAN, 20002 modelo CARDL, 21000 RANSlicer-GreenRAN, 21001 EnergySaver-GreenRAN, 20008 TS), o `ric1`
+  AVAILABLE e os rApps prontos. O `reparar` faz quatro coisas:
+  - recria os tipos pelo E2Mgr, a partir da fonte única `src/interfaces/a1_rmr.py`;
+  - reinicia o pod AD/QP, que registra o 20008 ao subir;
+  - espera o A1-PMS sincronizar;
+  - reinicia os rApps parados.
+- **rApps** (`rapps/governance_rapp.py`, `rapps/resource_optimizer_gr.py`): em serviço, RIC indisponível (423),
+  tipo ausente (503) e RDL fora do ar passam a ser transitórios. A política fica pendente e é republicada no ciclo
+  seguinte. Com `--once`, o erro continua sendo devolvido (`tests/unit/test_rapps_resiliencia.py`).
+- **Nome:** o rApp do GreenRAN passou a se chamar **Resource_Optimizer_GR**:
+  - arquivo `rapps/resource_optimizer_gr.py`;
+  - deployment `rapp-resource-optimizer-gr`;
+  - serviço `Resource_Optimizer_GR` no A1-PMS.
+
+  As instâncias (`greenran-*`) não mudaram, porque o mapa de donos dos campos A1 (`RDL_A1_FIELD_OWNERS`) usa o ID
+  da instância.
+
+### 6.4 Verificação de ponta a ponta (3/12/2026, commit `e04c4b18`)
+
+| Elo | Evidência |
+| :-- | :-- |
+| rApp → A1-PMS | Resource_Optimizer_GR publica 20001/`greenran-rdl`, 21000/`greenran-ranslicer` e 21001/`greenran-energysaver` com HTTP 201; a governança publica 20000/`rdl-governance` com HTTP 200 |
+| A1-PMS → A1 Mediator | `ric1` AVAILABLE, `policytype_ids` = 20000, 20001, 20002, 20008, 21000, 21001; 5 políticas (`ts-limiar`, `rdl-governance`, `greenran-rdl`, `greenran-energysaver`, `greenran-ranslicer`) |
+| A1 Mediator → RDL | eventos `a1_policy` na kpm-probe com `status: OK` e `applied: true`; a política efetiva muda `energy_weight`, `sla_weight` e `allow_neighbor_sleep` |
+
+Ao trocar o serviço antigo pelo novo, a RDL registrou `DELETED` para `greenran-rdl` e, 4 s depois, a mesma instância
+de novo. É o comportamento esperado: remover todas as políticas restaura a configuração de base, e a nova
+publicação a substitui.
+
+### 6.5 O que levar para o testbed
+
+- O DBaaS sem persistência é uma escolha do chart do RIC. No testbed é preciso dar persistência ao DBaaS
+  (`appendonly yes` com volume) ou registrar os tipos A1 a cada subida do RIC. Sem isso, qualquer reinício do Redis
+  abre o laço Non-RT, sem aviso nos rApps.
+- Um rApp de produção deve tratar 423 e 503 como transitórios e expor seu estado (política pendente ou publicada)
+  ao SMO, em vez de sair.
+- O `bancada_ordem.sh verificar` (passos 1–6) é o critério de "bancada em ordem" para a malha completa: E2 (passos
+  1–5) e A1 (passo 6).
