@@ -189,15 +189,30 @@ estivesse estourando algum limite do RIC. As verificações foram estas:
    endpoint based on msg type"). É o **achado 49** de novo: o RtMgr monta a rota do keep-alive a partir da lista de
    E2T do próprio E2Mgr, e, se essa lista se perde, o E2Mgr deixa de aceitar o E2 Setup, sem nenhum log no E2Term.
 
-**Correção na bancada.** O `scripts/bancada_ordem.sh` ganhou o passo 2b, que confere `/v1/e2t/list`. O `reparar`
-reinicia o E2Term quando a lista está vazia, porque ao subir ele envia o E2_TERM_INIT e se registra de novo. A
-verificação de ordem antiga aprovava a bancada nesse estado, e por isso a falha passou despercebida.
+5. **Segunda causa, depois do reinício do E2Term (9705).** Com o E2T de novo na lista, a 9705 também ficou sem
+   resposta. O log do E2Term mostra a conexão do NORI e, logo depois, `RMR_ERR_NOENDPT` ao enviar o E2 Setup ao
+   E2Mgr (tipo 12001). O RMR de um E2Term recém-reiniciado só passa a ter rota para o E2Mgr quando o RtMgr distribui
+   a tabela nova: na 9705 isso levou 32 s depois da conexão do NORI. O E2 Setup que chega nesse intervalo é perdido
+   sem resposta, e o e2sim não o reenvia. Além disso, `/v1/e2t/list` lista o E2T pelo IP fixo do serviço, então a
+   entrada aparece mesmo antes de o RMR estar pronto: o passo 2b sozinho dá falso positivo.
+
+**Correção na bancada.** O `scripts/bancada_ordem.sh` ganhou dois passos:
+
+- **2b:** confere `/v1/e2t/list` no E2Mgr. O `reparar` reinicia o E2Term quando a lista está vazia ou quando o
+  E2Term subiu antes do RtMgr, porque ao subir ele envia o E2_TERM_INIT e se registra de novo; depois espera o
+  registro (até 3 min).
+- **3b:** confere que o RMR do E2Term está pronto. O log precisa ter "stop sending E2_TERM_INIT" e, depois disso,
+  nem "GOT No messages from any xApp" nem `RMR_ERR_NOENDPT` com 12001. O `reparar` espera até 3 min por isso antes
+  de liberar o NORI.
+
+A verificação de ordem antiga aprovava a bancada nos dois estados, e por isso a falha passou despercebida. Com 2b e
+3b, a 9706 teve a cadeia completa (E2 Setup, subscrição, Indications, RIC Control e ACK).
 
 **Lição para quem desenvolve xApps no O-RAN SC:**
 
 - Não basta checar se os pods do RIC estão prontos.
-- É preciso conferir o estado lógico do RIC: o registro do E2T no E2Mgr e as rotas 12001 (E2 Setup) e 1101
-  (keep-alive) nas tabelas do RtMgr.
+- É preciso conferir o estado lógico do RIC: o registro do E2T no E2Mgr, as rotas 12001 (E2 Setup) e 1101
+  (keep-alive) nas tabelas do RtMgr e se o RMR do E2Term já recebeu essas rotas.
 - Uma xApp que não recebe Indications pode estar diante de um RIC que nunca aceitou o nó E2, e nenhum componente
   avisa isso em log de erro.
 

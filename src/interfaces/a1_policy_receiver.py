@@ -59,7 +59,7 @@ class A1PolicyManager:
                     }
                 }
             },
-            # GreenRAN (OpenRAN@Brasil, UFPA): objetivos que o rApp-ResourceOptimizer
+            # GreenRAN (OpenRAN@Brasil, UFPA): objetivos que o rApp Resource_Optimizer_GR
             # repassa à coordenação Near-RT entre RANSlicer-GreenRAN e EnergySaver-GreenRAN.
             "20001": {
                 "name": "GreenRAN_Intent_Policy",
@@ -74,7 +74,7 @@ class A1PolicyManager:
                     }
                 }
             },
-            # GreenRAN: intenção do rApp-ResourceOptimizer para o RANSlicer-GreenRAN (src/greenran; doc 11)
+            # GreenRAN: intenção do rApp Resource_Optimizer_GR para o RANSlicer-GreenRAN (src/greenran; doc 11)
             "21000": {
                 "name": "GreenRAN_RANSlicer_Intent",
                 "description": "Alvos de SLA da fatia eMBB (cameras) e piso da fatia mMTC (sensores) para o RANSlicer-GreenRAN",
@@ -89,7 +89,7 @@ class A1PolicyManager:
                     }
                 }
             },
-            # GreenRAN: política do rApp-ResourceOptimizer para o EnergySaver-GreenRAN
+            # GreenRAN: política do rApp Resource_Optimizer_GR para o EnergySaver-GreenRAN
             "21001": {
                 "name": "GreenRAN_EnergySaver_Policy",
                 "description": "Janela de economia, limiares de desligamento e religamento e celulas minimas ativas para o EnergySaver-GreenRAN",

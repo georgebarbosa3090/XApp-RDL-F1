@@ -282,7 +282,7 @@ O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e,
 | | `low_power_threshold_dbm` (−10 a 43) | limiar de potência reduzida das regras entre células |
 | 20002 `CARDL_Model_Policy` | `marl_enabled` (bool), `min_confidence` (0–1) | só a RDL-N2 (Fase 2) usa: liga o MAPPO e define a confiança mínima; a RDL-N1 armazena e ignora |
 
-O tipo 20001 é o ponto de contato previsto com o rApp-ResourceOptimizer do GreenRAN (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
+O tipo 20001 é o ponto de contato previsto com o rApp Resource_Optimizer_GR (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
 
 ## 8. Limitações conhecidas
 

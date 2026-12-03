@@ -17,7 +17,7 @@ segue() {  # $1 = deployment, $2 = rótulo, $3 = cor
 }
 segue a1pms a1pms 96 &
 segue rapp-governance governanca 33 &
-segue rapp-greenran-optimizer greenran 32 &
+segue rapp-resource-optimizer-gr Resource_Optimizer_GR 32 &
 while true; do
   kubectl -n ricxapp logs -f --since=10m deploy/kpm-probe 2>/dev/null | grep --line-buffered '"event": "a1_policy"\|"event": "a1_query"' \
     | sed -u 's/^/\x1b[35m[A1->RDL]\x1b[0m /'

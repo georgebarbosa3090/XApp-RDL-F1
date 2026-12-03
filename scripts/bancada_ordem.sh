@@ -19,6 +19,10 @@
 #   4. No AppMgr, só xApps com pod: xApp registrada sem pod faz o RtMgr esperar ~12 s por xApp a cada
 #      distribuição de rotas, o que atrasa as rotas das subscrições além do prazo do SubMgr.
 #   5. NORI por último, pronto (/workspace/READY) e sem simulação em andamento.
+#   6. Laço Non-RT (se o A1-PMS estiver implantado): os tipos de política A1 da RDL, do GreenRAN e do TS
+#      (20008) no A1 Mediator, o ric1 AVAILABLE no A1-PMS e os rApps prontos. Os tipos ficam no SDL (DBaaS,
+#      sem persistência): um reinício do DBaaS os apaga, o A1 Mediator responde 503 ao A1-PMS, o ric1 fica
+#      UNAVAILABLE e os rApps recebem 423 (visto em 3/12, docs/07 achado 77).
 # =============================================================================
 set -uo pipefail
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
@@ -60,6 +64,35 @@ try:
     sys.exit(0 if json.load(sys.stdin) else 1)
 except Exception:
     sys.exit(1)'
+}
+
+A1_URL=http://service-ricplt-a1mediator-http.$RIC:10000
+NRT=nonrtric
+REPO="${REPO:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)}"
+nonrt_implantado() { kubectl -n $NRT get deploy a1pms >/dev/null 2>&1; }
+a1_tipos_esperados() {  # tipos da RDL e do GreenRAN (src/interfaces/a1_rmr.py) e 20008 se o pod AD/QP do TS existe
+  local t="20000 20001 20002 21000 21001"
+  kubectl -n $XNS get deploy xapp-ts-adqp >/dev/null 2>&1 && t="$t 20008"
+  echo "$t"
+}
+a1_tipos_faltando() {  # imprime os tipos esperados que o A1 Mediator não tem
+  e2mgr_get "$A1_URL/A1-P/v2/policytypes" | python3 -c '
+import json, sys
+try:
+    tem = {str(t) for t in json.load(sys.stdin)}
+except Exception:
+    tem = set()
+print(" ".join(t for t in sys.argv[1:] if t not in tem))' $(a1_tipos_esperados)
+}
+a1pms_ric_estado() { e2mgr_get http://a1pms.$NRT:8081/a1-policy/v2/rics | python3 -c '
+import json, sys
+try:
+    print(" ".join("%s=%s" % (r["ric_id"], r["state"]) for r in json.load(sys.stdin)["rics"]) or "nenhum")
+except Exception:
+    print("inacessível")'; }
+rapps_sem_pod() {  # rApps (rótulo part-of=rdl-rapps) sem réplica pronta (CrashLoopBackOff, por exemplo)
+  kubectl -n $NRT get deploy -l app.kubernetes.io/part-of=rdl-rapps \
+    -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.readyReplicas}{"\n"}{end}' 2>/dev/null | awk '$2<1{print $1}'
 }
 
 e2term_rmr_pronto() {  # o E2Term atual já recebeu mensagem RMR de outro componente ("stop sending
@@ -140,6 +173,19 @@ EOF
   else
     ok "nenhuma simulação rodando"
   fi
+  say "6. Laço Non-RT: tipos A1 no A1 Mediator, ric1 no A1-PMS e rApps"
+  if nonrt_implantado; then
+    local falta estado parados
+    falta=$(a1_tipos_faltando)
+    if [ -z "$falta" ]; then ok "A1 Mediator com os tipos $(a1_tipos_esperados)"
+    else erro "A1 Mediator sem os tipos [$falta] (DBaaS reiniciado?): o A1-PMS recebe 503 e marca o RIC UNAVAILABLE"; fi
+    estado=$(a1pms_ric_estado)
+    if echo "$estado" | grep -q '=AVAILABLE'; then ok "A1-PMS: $estado"; else erro "A1-PMS: $estado"; fi
+    parados=$(rapps_sem_pod | tr '\n' ' ')
+    if [ -z "$parados" ]; then ok "rApps prontos"; else erro "rApps sem pod pronto: $parados"; fi
+  else
+    ok "A1-PMS não implantado (sem laço Non-RT nesta bancada)"
+  fi
   if [ "$FALHAS" -eq 0 ]; then say "bancada em ordem"; return 0; fi
   say "$FALHAS verificação(ões) falharam"; return 1
 }
@@ -154,6 +200,40 @@ espera_rota() {  # espera uma tabela com 12001 -> E2Mgr empurrada depois de $1 (
     sleep 10
   done
   say "AVISO: a tabela com 12001 não apareceu em 5 min"; return 1
+}
+
+repara_nonrt() {  # recria os tipos A1 que o DBaaS perdeu, espera o A1-PMS e reinicia os rApps parados
+  local falta
+  falta=$(a1_tipos_faltando)
+  if [ -n "$falta" ]; then
+    say "A1 Mediator sem os tipos [$falta]: registrando"
+    local py="${PYTHON:-python3}" defs
+    defs=$(cd "$REPO" && "$py" scripts/a1/register_policy_types.py --dry-run) || { say "AVISO: sem as definições A1 ($REPO)"; defs="[]"; }
+    echo "$defs" | python3 -c '
+import json, sys
+for d in json.load(sys.stdin):
+    if str(d["policy_type_id"]) in sys.argv[1:]:
+        print(d["policy_type_id"], json.dumps(d, ensure_ascii=False))' $falta | while read -r id def; do
+      echo "$def" | kubectl -n $RIC exec -i deploy/deployment-ricplt-e2mgr -- \
+        curl -s -o /dev/null -w "  PUT $id: HTTP %{http_code}\n" -X PUT -H 'Content-Type: application/json' \
+        --data-binary @- "$A1_URL/A1-P/v2/policytypes/$id"
+    done
+    if echo " $falta " | grep -q ' 20008 '; then  # o pod AD/QP registra o 20008 ao subir (ts_adqp.py)
+      say "reiniciando o pod AD/QP do TS para registrar o tipo 20008"
+      kubectl -n $XNS rollout restart deploy/xapp-ts-adqp
+      kubectl -n $XNS rollout status deploy/xapp-ts-adqp --timeout=300s
+    fi
+  fi
+  say "esperando o A1-PMS sincronizar o ric1 (até 3 min)"
+  for _ in $(seq 1 18); do a1pms_ric_estado | grep -q '=AVAILABLE' && break; sleep 10; done
+  say "A1-PMS: $(a1pms_ric_estado)"
+  local parados
+  parados=$(rapps_sem_pod)
+  if [ -n "$parados" ]; then
+    say "reiniciando os rApps parados: $(echo $parados)"
+    for d in $parados; do kubectl -n $NRT rollout restart "deploy/$d"; done
+    for d in $parados; do kubectl -n $NRT rollout status "deploy/$d" --timeout=300s; done
+  fi
 }
 
 reparar() {
@@ -183,6 +263,7 @@ reparar() {
     kubectl -n $XNS rollout restart "${velhas[@]}"
     for d in "${velhas[@]}"; do kubectl -n $XNS rollout status "$d" --timeout=600s; done
   fi
+  if nonrt_implantado; then repara_nonrt; fi
   verificar
 }
 

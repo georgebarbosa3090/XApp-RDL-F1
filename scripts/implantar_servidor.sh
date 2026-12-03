@@ -17,7 +17,7 @@
 #   rdl             kpm-probe com a RDL-N1 e a RDL-N2 (RDL_LEVEL=N12, values-rdl-pods.yaml)
 #   xapps           xApps proponentes, uma por pod
 #   ts              TS original e pod AD/QP, com a política A1 20008
-#   rapps           rApps (GreenRAN ResourceOptimizer e governança)
+#   rapps           rApps (Resource_Optimizer_GR e governança)
 #   governanca      NetworkPolicies do ric-governance (values-rdl-pods.yaml) e teste da conectividade permitida e bloqueada
 #   observabilidade InfluxDB 2 e Grafana no namespace monitoring
 #   grafo           Neo4j com o exportador do grafo, lendo GET /kg da RDL na kpm-probe

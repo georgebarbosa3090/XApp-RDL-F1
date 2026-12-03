@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-rApp-ResourceOptimizer do GreenRAN (atividade A1.7): coordena o RANSlicer-GreenRAN e o EnergySaver-GreenRAN
+rApp Resource_Optimizer_GR (atividade A1.7): coordena o RANSlicer-GreenRAN e o EnergySaver-GreenRAN
 na escala Non-RT (> 1 s), por políticas A1 publicadas no A1-PMS (doc 11).
 
 Entradas:
@@ -32,8 +32,8 @@ Regras de coordenação:
 4. **Conflito implícito** reportado pela RDL: suspende os desligamentos até o operador analisar.
 
 Uso:
-    python rapps/greenran_resource_optimizer.py --pms-url http://<a1pms>:8081 --rdl-url http://<rdl>:8080 --once
-    python rapps/greenran_resource_optimizer.py --intent-text "priorizar câmeras de dia e economizar energia à noite" --dry-run --hour 3
+    python rapps/resource_optimizer_gr.py --pms-url http://<a1pms>:8081 --rdl-url http://<rdl>:8080 --once
+    python rapps/resource_optimizer_gr.py --intent-text "priorizar câmeras de dia e economizar energia à noite" --dry-run --hour 3
 """
 import argparse
 import json
@@ -158,7 +158,7 @@ def main(argv=None) -> int:
     p.add_argument("--intents", default="", help="arquivo JSON de intenção")
     p.add_argument("--intent-text", default="")
     p.add_argument("--ric-id", default="ric1")
-    p.add_argument("--service-id", default="greenran-resource-optimizer")
+    p.add_argument("--service-id", default="Resource_Optimizer_GR")
     p.add_argument("--interval-s", type=float, default=60.0)
     p.add_argument("--once", action="store_true")
     p.add_argument("--dry-run", action="store_true")
@@ -174,11 +174,18 @@ def main(argv=None) -> int:
     last: Dict[str, Any] = {}
     while True:
         hour = args.hour if args.hour is not None else datetime.now().hour
-        report = _get_json(f"{args.rdl_url.rstrip('/')}/governance") if args.rdl_url else {}
         kpi: Dict[str, Any] = {}
-        if args.kpi_url:
-            kpi = _get_json(args.kpi_url)
-        elif args.kpi_file:
+        try:
+            report = _get_json(f"{args.rdl_url.rstrip('/')}/governance") if args.rdl_url else {}
+            if args.kpi_url:
+                kpi = _get_json(args.kpi_url)
+        except Exception as exc:  # RDL ou fonte de KPI fora do ar: tenta de novo no próximo ciclo
+            if args.once:
+                raise
+            print(f"RDL ou KPI indisponível ({exc}); nova tentativa em {args.interval_s:.0f} s", flush=True)
+            time.sleep(args.interval_s)
+            continue
+        if not args.kpi_url and args.kpi_file:
             with open(args.kpi_file, "r", encoding="utf-8") as fh:
                 kpi = json.load(fh)
         result = plan(intent, hour, report, kpi)
@@ -189,8 +196,19 @@ def main(argv=None) -> int:
             return 0
         for body in bodies:
             if last.get(body["policytype_id"]) != body["policy_data"]:
-                if publish(args.pms_url, body) not in (200, 201):
-                    return 1
+                try:
+                    status = publish(args.pms_url, body)
+                except Exception as exc:
+                    print(f"A1-PMS inacessível: {exc}", flush=True)
+                    status = 0
+                if status not in (200, 201):
+                    # --once devolve erro; em serviço, RIC indisponível (423) ou tipo ausente no A1 Mediator (503) é
+                    # transitório: a política fica pendente e é republicada no próximo ciclo, sem CrashLoop
+                    if args.once:
+                        return 1
+                    print(f"{body['policytype_id']} não publicada (HTTP {status}); nova tentativa no próximo ciclo",
+                          flush=True)
+                    continue
                 last[body["policytype_id"]] = body["policy_data"]
         if args.once:
             return 0

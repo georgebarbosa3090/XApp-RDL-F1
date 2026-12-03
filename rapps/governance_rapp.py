@@ -141,7 +141,14 @@ def main(argv=None) -> int:
             with open(args.report, "r", encoding="utf-8") as fh:
                 report = json.load(fh)
         else:
-            report = fetch_report(args.rdl_url)
+            try:
+                report = fetch_report(args.rdl_url)
+            except Exception as exc:  # RDL fora do ar ou reiniciando: tenta de novo no próximo ciclo
+                if args.once:
+                    raise
+                print(f"RDL indisponível ({exc}); nova tentativa em {args.interval_s:.0f} s", flush=True)
+                time.sleep(args.interval_s)
+                continue
         decision = decide(report, args.quarantine_safety, args.quarantine_unauthorized, args.critical_abuse, previous)
         previous = decision
         body = policy_body(args.ric_id, args.service_id, args.policy_id, decision["policy_data"])
@@ -150,9 +157,19 @@ def main(argv=None) -> int:
                               "recommendations": decision["recommendations"]}, indent=2, ensure_ascii=False))
             return 0
         if decision["policy_data"] != last_policy:
-            status = publish(args.pms_url, body)
+            try:
+                status = publish(args.pms_url, body)
+            except Exception as exc:
+                print(f"A1-PMS inacessível: {exc}", flush=True)
+                status = 0
             if status not in (200, 201):
-                return 1
+                # --once devolve erro. Em serviço, o RIC indisponível no A1-PMS (423) ou o A1 Mediator sem o tipo
+                # (503) é transitório: a política é republicada no próximo ciclo, sem derrubar o pod (CrashLoop)
+                if args.once:
+                    return 1
+                print(f"política não publicada (HTTP {status}); nova tentativa em {args.interval_s:.0f} s", flush=True)
+                time.sleep(args.interval_s)
+                continue
             last_policy = decision["policy_data"]
         for rec in decision["recommendations"]:
             print("Recomendação:", json.dumps(rec, ensure_ascii=False))

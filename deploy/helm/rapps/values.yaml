@@ -29,9 +29,9 @@ resources:
 rapps:
   # Políticas 20001 (RDL), 21000 (RANSlicer-GreenRAN) e 21001 (EnergySaver-GreenRAN) a cada intervalo. A hora do
   # período (dia ou noite) é a do relógio do pod, em UTC (a imagem não traz a base de fusos horários).
-  - name: greenran-optimizer
-    script: greenran_resource_optimizer.py
-    args: ["--service-id", "greenran-resource-optimizer", "--interval-s", "60"]
+  - name: resource-optimizer-gr
+    script: resource_optimizer_gr.py
+    args: ["--service-id", "Resource_Optimizer_GR", "--interval-s", "60"]
     enabled: true
   # Política 20000 (rdl-governance) a partir do relatório GET /governance da RDL
   - name: governance

@@ -460,7 +460,7 @@ A1=\$(kubectl -n ricplt get svc \textbackslash
   --a1-url http://\$A1:10000
 kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp
 kubectl -n nonrtric rollout restart \textbackslash
-  deploy/rapp-governance deploy/rapp-greenran-optimizer
+  deploy/rapp-governance deploy/rapp-resource-optimizer-gr
 bash scripts/bancada_ordem.sh reparar
 \end{semiverbatim}
     \scriptsize O DBaaS volta vazio e perde os tipos A1.

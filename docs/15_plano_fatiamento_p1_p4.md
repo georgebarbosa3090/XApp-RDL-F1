@@ -19,7 +19,7 @@ Descrição: P1 e P4 não competem. O P1 dá fatia real logo, mas com troca lent
 
 ### 2.1 Ideia
 
-Cada fatia é um S-NSSAI (SST e SD) no núcleo, com DNN, SMF e UPF próprios e QoS ou AMBR por fatia. A decisão de fatia (que UE fica em que fatia, e com que limite) vem do RANSlicer-GreenRAN, da rApp-ResourceOptimizer ou da RDL; a troca acontece no núcleo. É o caminho que o GT IQoS da UFPA já percorreu no testbed: xApp classificadora e gerenciadora de fatias em srsRAN, RIC do O-RAN SC e Open5GS, trocando a fatia do UE pelo SST da sessão PDU no núcleo, com vazão e PRB do KPM como entradas ([varredura, §3](compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md)).
+Cada fatia é um S-NSSAI (SST e SD) no núcleo, com DNN, SMF e UPF próprios e QoS ou AMBR por fatia. A decisão de fatia (que UE fica em que fatia, e com que limite) vem do RANSlicer-GreenRAN, da rApp Resource_Optimizer_GR ou da RDL; a troca acontece no núcleo. É o caminho que o GT IQoS da UFPA já percorreu no testbed: xApp classificadora e gerenciadora de fatias em srsRAN, RIC do O-RAN SC e Open5GS, trocando a fatia do UE pelo SST da sessão PDU no núcleo, com vazão e PRB do KPM como entradas ([varredura, §3](compliance/VARREDURA_TESTBEDS_OPENRAN_BRASIL.md)).
 
 ### 2.2 Arquitetura
 
@@ -30,7 +30,7 @@ Cada fatia é um S-NSSAI (SST e SD) no núcleo, com DNN, SMF e UPF próprios e Q
 | Núcleo | Open5GS: AMF, NSSF, UDM e UDR comuns; um SMF e um UPF por fatia | seleciona SMF e UPF pelo S-NSSAI ([exemplo com Open5GS e srsRAN][s5ui-srsran]; [com UERANSIM][s5ui-snssai]); limita cada fatia pelo AMBR ou QoS da assinatura |
 | Near-RT RIC | RIC do O-RAN SC, xApp RDL, RANSlicer-GreenRAN, KPM | o RANSlicer propõe; a RDL arbitra com as demais xApps |
 | Atuador do núcleo (novo) | adaptador entre a RDL e o provisionamento do Open5GS | aplica a troca de fatia e o limite por fatia; devolve o resultado como um ACK do RC |
-| Non-RT RIC | rApp-ResourceOptimizer e A1 21000 | intenção por fatia, como já é para o RANSlicer |
+| Non-RT RIC | rApp Resource_Optimizer_GR e A1 21000 | intenção por fatia, como já é para o RANSlicer |
 
 Descrição: o que é novo para a RDL é só o atuador do núcleo e o parâmetro que ele aplica; KPM, arbitragem, Safety Guard e registro continuam os mesmos.
 

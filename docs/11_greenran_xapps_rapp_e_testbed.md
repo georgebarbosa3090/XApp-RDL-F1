@@ -1,4 +1,4 @@
-# 11 — xApps do GreenRAN, rApp-ResourceOptimizer e backends do testbed UFPA
+# 11 — xApps do GreenRAN, rApp Resource_Optimizer_GR e backends do testbed UFPA
 
 Implementado em 2026-11-11, conforme a proposta GreenRAN (atividades A1.5, A1.6 e A1.7) e o relatório de adequação ([`reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md`](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md)). Autor: George Barbosa ([`AUTHORS.md`](../AUTHORS.md)).
 
@@ -8,7 +8,7 @@ Implementado em 2026-11-11, conforme a proposta GreenRAN (atividades A1.5, A1.6 
 
 ```mermaid
 flowchart TD
-    I["Intenção do operador<br/>(JSON ou texto; Agent-AI = UNICAMP)"] --> R["rApp-ResourceOptimizer<br/>rapps/greenran_resource_optimizer.py"]
+    I["Intenção do operador<br/>(JSON ou texto; Agent-AI = UNICAMP)"] --> R["rApp Resource_Optimizer_GR<br/>rapps/resource_optimizer_gr.py"]
     G["RDL: GET /governance"] --> R
     K["indicadores de SLA e carga"] --> R
     R -->|"A1 20001: pesos e sleep"| H["xApp RDL"]
@@ -70,9 +70,15 @@ Campos da política A1 21001 (valores padrão):
 
 **Pendente:** o handover dividido por UE (cada UE para a sua melhor vizinha). A RDL aplica o `HANDOVER` à célula inteira, porque `XAppAction` não tem o campo do UE. Exige o campo `ue` no esquema da proposta (RMR 30000) e na atuação, a ser coordenado com os campos novos do doc 14. No testbed, a RSRP das vizinhas por UE depende de o agente E2 reportá-la (por exemplo, por relatórios de medição RRC via E2SM-RC REPORT). Sem isso, a EnergySaver-GreenRAN usa o destino pela carga.
 
-## 4. rApp-ResourceOptimizer (A1.7)
+## 4. rApp Resource_Optimizer_GR (A1.7)
 
-[`rapps/greenran_resource_optimizer.py`](../rapps/greenran_resource_optimizer.py) publica três políticas no A1-PMS, com as instâncias `greenran-rdl`, `greenran-ranslicer` e `greenran-energysaver`. Os donos dos campos estão no mapa `RDL_A1_FIELD_OWNERS` (doc 10 §5.1).
+**Nome.** Resource_Optimizer_GR (até 3/12/2026, `greenran_resource_optimizer.py`, deployment
+`rapp-greenran-optimizer`) é a implementação deste repositório do rApp-ResourceOptimizer previsto na proposta
+GreenRAN (atividade A1.7). No cluster: deployment `rapp-resource-optimizer-gr` (namespace `nonrtric`) e serviço
+`Resource_Optimizer_GR` no A1-PMS. As instâncias das políticas (`greenran-*`) não mudaram, porque o mapa de donos
+dos campos A1 usa o ID da instância.
+
+[`rapps/resource_optimizer_gr.py`](../rapps/resource_optimizer_gr.py) publica três políticas no A1-PMS, com as instâncias `greenran-rdl`, `greenran-ranslicer` e `greenran-energysaver`. Os donos dos campos estão no mapa `RDL_A1_FIELD_OWNERS` (doc 10 §5.1).
 
 | Regra | Efeito |
 | :-- | :-- |
@@ -121,7 +127,7 @@ A recomendação é P3, P1 e P5. Até a decisão, o passo 4 abaixo pode conferir
 2. Subir o Near-RT RIC (O-RAN SC; a bancada usa a Release J, `scripts/deploy_ric.sh`) e ligar o agente E2 da CU/DU ao E2Term. Gates TB1–TB4: E2 Setup, subscrição e KPM.
 3. Implantar a kpm-probe com `RDL_BACKEND_PROFILE` e conferir RIC Control e ACK de cota de PRB (TB5–TB6).
 4. Implantar a xApp RDL, a RANSlicer-GreenRAN e a EnergySaver-GreenRAN (papéis `ranslicer` e `energysaver` em `src/main.py`), o chart `ric-governance` e o registro de xApps; conferir a arbitragem entre as duas (TB7).
-5. Implantar o A1-PMS (chart `a1pms`) e o rApp-ResourceOptimizer; conferir a política mudando a decisão (GR1).
+5. Implantar o A1-PMS (chart `a1pms`) e o rApp Resource_Optimizer_GR; conferir a política mudando a decisão (GR1).
 6. Rodar o cenário GreenRAN pré-registrado com energia medida (GR4).
 
 ## 6. Testes

@@ -52,7 +52,7 @@ Margem do TVS no S8, xSlice menos eMBB, com os pesos padrão 0,40/0,25/0,15/0,10
 
 ### 2.2 As políticas do rApp não resolvem, e uma delas acerta pelo motivo errado
 
-A política A1 escreve `w_sla` e `w_energy` sem renormalizar (`RDLxApp._apply_a1_policy` e `Reasoning.apply_policy`). Os demais pesos ficam no padrão. Margem do S8 com os valores de `rapps/greenran_resource_optimizer.py`, calculada com a classe `Reasoning` real (código no Apêndice A):
+A política A1 escreve `w_sla` e `w_energy` sem renormalizar (`RDLxApp._apply_a1_policy` e `Reasoning.apply_policy`). Os demais pesos ficam no padrão. Margem do S8 com os valores de `rapps/resource_optimizer_gr.py`, calculada com a classe `Reasoning` real (código no Apêndice A):
 
 | Política A1 do rApp | `w_sla` | `w_energy` | Margem (xSlice − eMBB) | Vence |
 | :-- | --: | --: | --: | :-- |
@@ -129,7 +129,7 @@ Nenhum vetor de pesos faz a decisão certa pelo motivo certo. Por isso a Parte A
 - **Regra:** uma candidata cuja previsão leva uma fatia com SLA abaixo do requisito (s_SLA < 1) é inelegível se outra candidata do mesmo conflito mantém s_SLA = 1.
 - **Se todas violam:** vence a de maior s_SLA.
 - **Motivo de recusa novo:** `SLA_PROTECTION`. Hoje são 7 motivos (`REASONS`, `src/core/proposal_registry.py`).
-  - A recusa não pode ser contada como `LOST_ARBITRATION`. O rApp aumenta o peso de energia quando o EnergySaver perde arbitragens à noite (`greenran_resource_optimizer.py`), e uma recusa por proteção de SLA não deve alimentar essa regra.
+  - A recusa não pode ser contada como `LOST_ARBITRATION`. O rApp aumenta o peso de energia quando o EnergySaver perde arbitragens à noite (`resource_optimizer_gr.py`), e uma recusa por proteção de SLA não deve alimentar essa regra.
 - **Analogia com a Fase 2:** é a restrição de custo do CMDP da RDL-N2 (`cost_limit` = 0,05 em `cardl/marl/mappo.py`) levada à heurística. A diferença é que a guarda é uma regra determinística, não um multiplicador de Lagrange.
 
 ### 4.5 Modo heurístico
@@ -349,7 +349,7 @@ Saída: −0,0125; −0,0108; +0,0925; +0,1292; +0,0042. Para o artigo, este cá
 
 ## Fontes
 
-- Código F1: `src/core/reasoning.py`, `src/rdl_xapp.py` (`_apply_a1_policy`), `src/conflict_types.py`, `src/core/proposal_registry.py`, `src/closed_loop/hrdl_slice_loop.py`, `src/e2/v3/codec.py`, `rapps/greenran_resource_optimizer.py`, `scripts/certification/run_conflict_experiment.py`, `simulations/ns3/rdl-nr-common.h`, `simulations/ns3/conflicts/catalog.json`, `src/infrastructure/memory_module.py`.
+- Código F1: `src/core/reasoning.py`, `src/rdl_xapp.py` (`_apply_a1_policy`), `src/conflict_types.py`, `src/core/proposal_registry.py`, `src/closed_loop/hrdl_slice_loop.py`, `src/e2/v3/codec.py`, `rapps/resource_optimizer_gr.py`, `scripts/certification/run_conflict_experiment.py`, `simulations/ns3/rdl-nr-common.h`, `simulations/ns3/conflicts/catalog.json`, `src/infrastructure/memory_module.py`.
 - Código F2: `cardl/marl/calibration.py`, `cardl/marl/select.py`, `cardl/marl/mappo.py`, `cardl/calibration/slice_cap_curve_v5.json`.
 - Dados: `artigos/dados/insights/p1_tvs_s8_decomposicao.csv`, `p1_tvs_s8_limiares.csv`, `p1_tvs_s8_sensibilidade.csv`, `p1_g5_s8_recalculado.csv`, `p2_calibracao_validacao_fora_amostra.csv` e `p2_lacuna_observacao.csv`; `docs/preregistros/07_campanha_g5_s8.md` (tabela de resultados); `docs/06` §5.4.
 - Cálculos deste desenho: margens sob A1 (Apêndice A); fração do simplex (Monte Carlo com 2·10⁶ pontos); previsões do S8b pela curva v5 (`CapCurve.ratio`: 0,8763 em 35 %; 1,0 em 45 % e 55 %).

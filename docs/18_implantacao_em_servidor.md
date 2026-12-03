@@ -126,7 +126,7 @@ bash scripts/implantar_servidor.sh xapps ts  # só as fases dadas
 | 5 | `rdl` | `kpm-probe` com a RDL-N1 e a RDL-N2 (`RDL_LEVEL=N12`, `values-rdl-pods.yaml`) | `scripts/deploy_kpm_probe.sh` | `ricxapp` |
 | 6 | `xapps` | as 10 xApps proponentes, uma por pod | `scripts/deploy_xapps.sh` | `ricxapp` |
 | 7 | `ts` | TS original, pod AD/QP e política A1 20008 | `scripts/deploy_ts_original.sh` | `ricxapp` |
-| 8 | `rapps` | rApp GreenRAN ResourceOptimizer e rApp de governança | `scripts/deploy_rapps.sh` | `nonrtric` |
+| 8 | `rapps` | rApp Resource_Optimizer_GR e rApp de governança | `scripts/deploy_rapps.sh` | `nonrtric` |
 | 9 | `governanca` | NetworkPolicies do `ric-governance` para a bancada de pods e teste da conectividade permitida e bloqueada (§6.2) | `helm upgrade --install ric-governance` | `ricplt`, `ricxapp` |
 | 10 | `observabilidade` | InfluxDB 2 e Grafana, com o dashboard das simulações | `scripts/observe/deploy_observability.sh` | `monitoring` |
 | 11 | `grafo` | Neo4j e o exportador, que lê `GET /kg` da RDL na `kpm-probe` (§6.1) | `helm upgrade --install kg-neo4j` | `nonrtric` |

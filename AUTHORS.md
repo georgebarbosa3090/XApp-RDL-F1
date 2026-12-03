@@ -14,7 +14,7 @@ Escrito para este projeto. Os arquivos principais trazem o cabeçalho `Autor: Ge
 | RANSlicer-GreenRAN e EnergySaver-GreenRAN do GreenRAN | `src/greenran/` |
 | Perfis de backend do testbed (NORI, srsRAN, OAI) | `src/e2/backends/testbed_profiles.py`, `configs/testbed_ufpa/backends/` |
 | kpm-probe (xApp que fecha o loop E2 real na bancada NORI) | `deploy/helm/xapp-kpm-probe/files/kpm_probe.py` |
-| rApp-ResourceOptimizer e rApp de governança | `rapps/` |
+| rApp Resource_Optimizer_GR e rApp de governança | `rapps/` |
 | xApps de referência: Rogue, qSlice (até 2026-11-22, URLLC Slice Guard; até 2026-11-21, `qos-xslice`) e transporte RMR comum | `reference-xapps/rogue-xapp/`, `reference-xapps/qslice/`, `reference-xapps/common/` |
 | xApps de referência reimplementadas em Python, inspiradas em trabalhos de terceiros (sem código deles): Energy Saving, Traffic Steering | `reference-xapps/energy-saving/`, `reference-xapps/traffic-steering/` |
 | Cenários ns-3/5G-LENA, harness de atuação, certificador, campanhas, charts Helm e documentação | `simulations/`, `scripts/`, `deploy/helm/`, `docs/` |

@@ -41,7 +41,7 @@ core:
 ric:
   near_rt_ric: A_CONFIRMAR          # ex.: O-RAN SC (a bancada da Fase 1 usa a Release I, ric-dep 0a6f18e)
   near_rt_ric_release: A_CONFIRMAR
-  non_rt_ric: A_CONFIRMAR           # onde roda o rApp-ResourceOptimizer
+  non_rt_ric: A_CONFIRMAR           # onde roda o rApp Resource_Optimizer_GR
   a1_policy_types:                  # tipos que a RDL-N1 aceita hoje (src/interfaces/a1_policy_receiver.py)
     - 20000                         # ORAN_RDL_Governance_Policy
     - 20001                         # GreenRAN_Intent_Policy (proposta, a combinar com a UFRGS)

@@ -25,7 +25,7 @@ mMTC dos sensores (SST 2; App2). A cada período, por célula:
    média da eficiência. É o caso do KPM do NORI, cuja vazão por UE vem sempre 0 (docs/12 §10.6 e §10.16).
 
 A intenção chega pela política A1 21000 (``GreenRAN_RANSlicer_Intent``), publicada pelo
-rApp-ResourceOptimizer.
+rApp Resource_Optimizer_GR.
 """
 
 import math
