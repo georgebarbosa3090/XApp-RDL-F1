@@ -39,6 +39,20 @@ Definidos em [`reproducibility/provenance_policy.yaml`](../reproducibility/prove
 | G5 | ≥ 30 sementes pareadas elegíveis por baseline B0–B3 com E2 | CERTIFIED (S8, 30 pares; [pré-registro do G5](preregistros/07_campanha_g5_s8.md)) |
 | G6 | G4 e G5 certificados + reprodução independente | NOT_CERTIFIED (falta a reprodução independente) |
 
+**Gate operacional GA1: laço Non-RT fechado.** Não é avaliado pelo certificador: é conferido pela bancada
+(`scripts/bancada_ordem.sh verificar`, passo 6) e pela aba `rapps` (docs/05 §2.11). Exige cinco condições:
+
+1. o A1 Mediator com os tipos 20000, 20001, 20002, 21000, 21001 e 20008;
+2. o A1-PMS com o `ric1` AVAILABLE;
+3. os rApps prontos e publicando com HTTP 200/201;
+4. a RDL registrando `a1_policy` com `applied: true`;
+5. depois de um reinício do DBaaS ou da bancada, 1–4 de volta só com o `reparar`.
+
+Estado:
+
+- **Bancada: FECHADO em 3/12/2026** (commit `e04c4b18`; achado 82; docs/23 §6).
+- **Testbed: pendente.** Falta o DBaaS persistente ou o registro dos tipos na subida do RIC.
+
 Regras do certificador por execução: manifesto presente; origem explícita e elegível; `run_id` que não corresponda a gerador estatístico; campos obrigatórios do backend; `run_status=SUCCESS` e `exit_code=0`; versões e commits iguais ao perfil do backend no lock; todos os arquivos com hash e hashes conferindo; grupos de evidência bruta exigidos (FlowMonitor e, no NORI, PCAP/RAW); FlowMonitor com fluxos recebidos; artefatos E2 por mensagem e correlação RC/ACK (só NORI); horários coerentes. No NORI, as mensagens E2 vêm da dissecação do PCAP em `experiments/e2_dissection/<run>/` ([`e2_pcap_dissect.py`](../scripts/certification/e2_pcap_dissect.py)): ela só vale se o hash do PCAP conferir, e só conta para G1–G4 quando o tshark concorda com o dissecador do projeto mensagem a mensagem (R14 `PASS`).
 
 O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`, `LOCAL_GENERATOR`, `CAUSAL_FIXTURE`, `DISCRETE_EVENT_SIMULATOR`, `EMULATED`, `MANUAL`, `ESTIMATED`, `DEMO_RUN`; execuções geradas por scripts com RNG estatístico; mensagens E2 impressas pelo código do cenário; hashes gerados pelo próprio pipeline (provam integridade, não execução); decodificação pelo codec local (autoconsistência).

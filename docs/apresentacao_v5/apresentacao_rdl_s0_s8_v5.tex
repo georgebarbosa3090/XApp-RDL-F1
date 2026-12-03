@@ -59,7 +59,7 @@
 \subtitle{Fase 1 (RDL-N1, regras e políticas): cenários S0–S8, malha aberta, E2 real e malha fechada \\ v5: campanha pelo RIC Release J com a RDL no SDL do RIC}
 \author[George Barbosa (PPGC/UFPA – GreenRAN)]{George Barbosa}
 \institute{\scriptsize PPGC – UFPA \\ Projeto GreenRAN / OpenRAN@Brasil \\ \texttt{github.com/georgebarbosa3090/XApp-RDL-F1}}
-\date[Dados até 2 de dezembro de 2026]{Dados até 2 de dezembro de 2026}
+\date[Dados até 3 de dezembro de 2026]{Dados até 3 de dezembro de 2026}
 
 \begin{document}
 
@@ -111,6 +111,38 @@
     NORI & patches 0002 (handover, A3, escalonador, estado e potência com ACK/Failure), 0003 (multicélula), 0004 (Control no tempo simulado); detecção cumulativa dos patches; cache do apt \\
     Bancada em pods & 12 xApps com subscrição própria, TS original com AD/QP, rApps no Non-RT RIC, grafo da RDL no Neo4j \\
     RDL e xApps & proteção do handover recém-confirmado; Load Balancer parcial com filtro de RSRP; MRO, CCO e escalonador por UE; qSlice; RANSlicer sem proposta quando falta medida \\
+    NORI 0005 (3/12) & medidas KPM reais para as xApps: RSRP/RSRQ pelo modelo de propagação, fila, atraso e descarte do RLC, vazão entregue ao UE, PEE \\
+    Laço Non-RT (3/12) & fechado de ponta a ponta: tipos A1 recriados pela bancada, rApps resilientes, rApp do GreenRAN renomeado \textbf{Resource\_Optimizer\_GR} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Arquitetura da simulação (1/2): RAN e Near-RT RIC}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.27\textwidth}LL@{}}
+    \toprule
+    \textbf{Componente} & \textbf{Papel na simulação} & \textbf{Por que importa} & \textbf{No testbed real} \\ \midrule
+    NORI (ns-3.42, 5G-LENA, e2sim; patches 0001–0005) & nó E2 que simula O-CU/O-DU e o canal 3GPP; responde a KPM, RC e CCC & é a ``RAN'' que mede e obedece: sem ele não há percepção nem efeito para validar a decisão & gNB srsRAN ou OAI com agente E2, USRP N310/B210 (perfil GreenRAN UFPA) \\
+    E2Term & termina o SCTP do E2 e converte E2AP em RMR & toda Indication, Control e ACK passa por ele; os achados 49 e 84 mostram que é o elo mais frágil & mesmo componente, com rede SCTP real (MTU, multihoming) \\
+    E2Mgr, RtMgr, SubMgr & cadastro do nó E2, rotas RMR, subscrições REST & sem rota 12001 o E2 Setup se perde em silêncio; sem a subscrição não há KPM & mesmos; o \texttt{bancada\_ordem.sh} (passos 1–5) vira o checklist de subida \\
+    DBaaS (SDL) & estado do RNIB, das subscrições, da RDL e dos tipos A1 & a RDL guarda propostas, conflitos e decisões no SDL; um reinício sem persistência apaga os tipos A1 (achado 82) & Redis com persistência (AOF + volume) \\
+    kpm-probe com a RDL-N1/N2 & recebe o KPM, coleta propostas, resolve conflitos (TVS), passa pelo Safety Guard e envia o RIC Control & é a contribuição: a decisão hierárquica entre xApps concorrentes, medida da percepção à ação & mesma imagem; o tempo percepção→ação (17–20 ms aqui) passa a ser o orçamento real \\
+    11 xApps proponentes, TS original com AD/QP & geram propostas concorrentes (fatia, energia, handover, feixe) & criam os conflitos que a RDL arbitra; o TS e o AD/QP são as xApps originais do O-RAN SC & as mesmas; as que dependem de medida ausente na RAN real ficam sem proposta \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Arquitetura da simulação (2/2): Non-RT RIC, SMO e operação}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.27\textwidth}LL@{}}
+    \toprule
+    \textbf{Componente} & \textbf{Papel na simulação} & \textbf{Por que importa} & \textbf{No testbed real} \\ \midrule
+    A1 Mediator & recebe as políticas A1 e as entrega à RDL por RMR & é a porta Non-RT → Near-RT; sem os tipos registrados, recusa tudo (503) & mesmo; tipos registrados na subida do RIC \\
+    A1-PMS (Non-RT RIC) & guarda as políticas dos rApps e as sincroniza com o RIC & se marca o RIC como UNAVAILABLE, nenhum rApp publica (423) & mesmo, dentro do SMO (ONAP/OSC) \\
+    Resource\_Optimizer\_GR & traduz intenção, SLA e período do dia em 3 políticas: pesos da RDL (20001), RANSlicer (21000), EnergySaver (21001) & coordena energia × QoS na escala de minutos; a RDL arbitra na escala de milissegundos & implementação de referência do rApp-ResourceOptimizer do GreenRAN (UFRGS) \\
+    rApp de governança & lê o relatório da RDL e decide quarentena e tetos de prioridade (20000) & fiscaliza as xApps (Safety, origem, abuso de ações críticas) & mesmo, com autorização via R1/CAPIF \\
+    Bancada e observação & \texttt{bancada\_ordem.sh} (passos 1–6); painel de 6 abas (\texttt{scripts/observe}) & mostra a cadeia inteira ao vivo e impede rodar com a bancada fora de ordem & mesmos scripts, apontados para o cluster do testbed \\
+    Certificação & dissecação do PCAP E2, gates G0–G6 & nenhum número sem execução identificada e evidência bruta & mesma regra; muda a origem (\texttt{SRSRAN\_E2}, \texttt{OPENRANBR\_TESTBED}) \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -279,6 +311,51 @@
 
 % ------------------------------- Leitura -------------------------------
 \vquatro{29}
+
+\begin{frame}{\novo Medidas KPM reais do NORI (patch 0005, S8 de 3/12)}
+  \ideia{O que a xApp recebe por E2 passa a bater com uma referência independente: vazão com a FlowMonitor, RSRP com o TR 38.901, descarte com a perda medida.}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}p{0.16\textwidth}p{0.17\textwidth}L@{}}
+    \toprule
+    \textbf{Medida (mediana por UE)} & \textbf{Antes (9701)} & \textbf{Agora (9707)} & \textbf{Referência independente} \\ \midrule
+    \texttt{DRB.UEThpDl} & 12× menor & \textbf{152,0 Mb/s} & FlowMonitor: 151,49 Mb/s (erro de 0,3 \%) \\
+    \texttt{RF.serving.RSRP} UE1 / UE2 & $-247$ dBm & $-102{,}95$ / $-107{,}55$ dBm & UMi-LOS (TR 38.901): $\approx -102$ / $-108$ dBm \\
+    \texttt{RF.serving.RSRQ} & 0 & $-10{,}82$ / $-10{,}88$ dB & carga plena: $10\log_{10}(1/12) \approx -10{,}79$ dB \\
+    \texttt{DRB.BufferSize.Qos} (fila RLC) & centenas de MB & 9486 B & limite do RLC UM: 10 KB \\
+    \texttt{DRB.RlcSduDelayDl} & 1,56 ms fixo & 1,94 ms & espera na fila (lei de Little) + ar \\
+    \texttt{DRB.RlcPacketDropRateDl} & — & 50,85 \% & perda da FlowMonitor: 50,85 \% \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{\texttt{nori\_S8\_B3\_p5g\_seed9707}: 958 Indications do PCAP E2 decodificadas (0 falhas); E2 Setup → Subscription → KPM → Control da RDL-N1 → ACK em 6,5 ms. Área de desenvolvimento do NORI: valida a técnica, não entra em campanha certificada. Relatório técnico: docs/23 §5.}
+\end{frame}
+
+\begin{frame}{\novo Laço Non-RT fechado (3/12)}
+  \ideia{A política do rApp chega à decisão da RDL: Resource\_Optimizer\_GR e governança → A1-PMS → A1 Mediator → RDL, verificado de ponta a ponta.}
+  \scriptsize
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{O que estava aberto}
+    \begin{itemize}
+      \item DBaaS sem persistência: depois de reiniciar a bancada, o A1 Mediator ficou sem tipos de política.
+      \item A1-PMS recebeu 503 ao recriar a 20008, marcou o \texttt{ric1} como UNAVAILABLE e passou a responder 423 aos rApps.
+      \item Os rApps saíam com erro: CrashLoopBackOff, 59 reinícios.
+    \end{itemize}
+    \textbf{Correção}
+    \begin{itemize}
+      \item \texttt{bancada\_ordem.sh}, passo 6: tipos A1, \texttt{ric1} AVAILABLE e rApps prontos; o \texttt{reparar} recria e reinicia.
+      \item rApps em serviço tratam 423/503 como transitórios e republicam no ciclo seguinte.
+    \end{itemize}
+    \column{0.49\textwidth}
+    \textbf{Evidência (commit \texttt{e04c4b18})}
+    \begin{itemize}
+      \item Resource\_Optimizer\_GR: 20001, 21000 e 21001 publicadas com HTTP 201; governança: 20000 com HTTP 200.
+      \item A1-PMS: \texttt{ric1} AVAILABLE, 6 tipos, 5 políticas.
+      \item A1 Mediator: \texttt{rdl-governance}, \texttt{greenran-rdl}, \texttt{greenran-ranslicer}, \texttt{greenran-energysaver}, \texttt{ts-limiar}.
+      \item RDL: \texttt{a1\_policy} com \texttt{applied: true}; a política efetiva muda \texttt{sla\_weight}, \texttt{energy\_weight} e \texttt{allow\_neighbor\_sleep}.
+    \end{itemize}
+  \end{columns}
+  \fonte{docs/07, achado 82; docs/23 §6. Aba \texttt{rapps} do painel padrão: \texttt{bash scripts/observe/abas.sh rapps}.}
+\end{frame}
 
 \begin{frame}{\novo Insights da campanha de 2/12 (RIC Release J, SDL)}
   \footnotesize
@@ -449,21 +526,16 @@ bash scripts/conferir_patches_nori.sh
 bash scripts/bancada_ordem.sh verificar
 bash scripts/bancada_ordem.sh reparar
 \end{semiverbatim}
-    \scriptsize Confere: plataforma do RIC pronta; E2Term depois do RtMgr; tabela com \texttt{12001 -> E2Mgr}; xApps registradas = xApps com pod, todas depois do RtMgr; NORI pronto e sem simulação. O \texttt{reparar} reinicia na ordem só o que estiver fora.
+    \scriptsize Confere: (1) plataforma do RIC pronta; (2) E2Term depois do RtMgr; (2b) E2Term registrado no E2Mgr; (3) tabela com \texttt{12001 -> E2Mgr}; (3b) RMR do E2Term pronto; (4) xApps registradas = xApps com pod, todas depois do RtMgr; (5) NORI pronto e sem simulação; (6) laço Non-RT: tipos A1, \texttt{ric1} AVAILABLE e rApps prontos. O \texttt{reparar} corrige na ordem só o que estiver fora, inclusive os tipos A1 que o DBaaS perde ao reiniciar.
     \column{0.48\textwidth}
-    \textbf{Depois de reiniciar o WSL}
+    \textbf{Observação ao vivo (painel padrão, 6 abas)}
 \begin{semiverbatim}\scriptsize
-A1=\$(kubectl -n ricplt get svc \textbackslash
-  service-ricplt-a1mediator-http \textbackslash
-  -o jsonpath='\{.spec.clusterIP\}')
-.venv/bin/python scripts/a1/register_policy_types.py \textbackslash
-  --a1-url http://\$A1:10000
-kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp
-kubectl -n nonrtric rollout restart \textbackslash
-  deploy/rapp-governance deploy/rapp-resource-optimizer-gr
-bash scripts/bancada_ordem.sh reparar
+bash scripts/observe/panel.sh          # tmux
+bash scripts/observe/abas.sh abrir-wt  # Windows Terminal
+bash scripts/observe/abas.sh           # catálogo
+bash scripts/observe/abas.sh k8s       # aba avulsa
 \end{semiverbatim}
-    \scriptsize O DBaaS volta vazio e perde os tipos A1.
+    \scriptsize \texttt{nori} (execução), \texttt{rdl} (percepção → decisão → ação), \texttt{kpm} (medidas e cotas), \texttt{ric} (logs), \texttt{rapps} (Non-RT e A1), \texttt{e2ap} (protocolo). Avulsas: \texttt{xapp}, \texttt{ric\_nodes}, \texttt{k8s}, \texttt{ues}, \texttt{pods}, \texttt{influx}, \texttt{grafana}.
   \end{columns}
 \end{frame}
 
@@ -523,7 +595,46 @@ python gerar_tex.py ...
   \end{columns}
 \end{frame}
 
-\begin{frame}{\novo Limites e próximos passos (atualizados em 2/12)}
+\begin{frame}{\novo Da simulação ao testbed real: o que se espera}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}LL@{}}
+    \toprule
+    \textbf{Elo} & \textbf{O que a simulação já mostrou} & \textbf{Expectativa e risco no testbed (srsRAN/OAI + USRP, perfil GreenRAN UFPA)} \\ \midrule
+    E2 (Setup, Subscription, KPM) & cadeia completa pelo RIC Release J; KPM com medidas reais (0005) & mesmas mensagens; o risco é o agente E2 do gNB não expor as mesmas medidas (RSRP por célula, fila do RLC): xApp sem medida não propõe \\
+    Decisão da RDL & 17–20 ms da percepção à ação; ACK entre 1,7 e 6,5 ms & o tempo de decisão não depende da RAN; o do Control depende do agente E2 e da rede SCTP \\
+    Ação na RAN (RC/CCC) & cotas de PRB aplicadas com ACK; efeito medido pela FlowMonitor & só o que o gNB implementar do E2SM-RC/CCC é atuável; o efeito vem de medidas de UE reais, com ruído e mobilidade \\
+    Laço Non-RT (A1) & fechado de ponta a ponta em 3/12 (gate GA1) & mesmo caminho; exige DBaaS persistente e rApps no SMO com autorização (R1/CAPIF) \\
+    Energia (PEE) & modelo EARTH, sem sensibilidade à carga com TxPower de 4 dBm & medida real de potência (PDU ou RU); a EnergySaver-GreenRAN e o Resource\_Optimizer\_GR passam a ter efeito mensurável \\
+    Certificação & PCAP E2 dissecado por ferramenta independente & mesma regra, origem \texttt{SRSRAN\_E2} ou \texttt{OPENRANBR\_TESTBED}; G6 pede a reprodução independente \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Gate GA1: laço Non-RT fechado}
+  \ideia{Antes de rodar no testbed, a política de um rApp tem de chegar à decisão da RDL, e continuar chegando depois de um reinício do RIC.}
+  \scriptsize
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \textbf{Critérios} (verificados por \texttt{bancada\_ordem.sh verificar}, passo 6, e pela aba \texttt{rapps})
+    \begin{enumerate}
+      \item A1 Mediator com os 6 tipos: 20000, 20001, 20002, 21000, 21001, 20008.
+      \item A1-PMS com o \texttt{ric1} AVAILABLE.
+      \item rApps prontos, sem CrashLoopBackOff, publicando com HTTP 200/201.
+      \item A RDL registra \texttt{a1\_policy} com \texttt{applied: true} para cada política publicada.
+      \item Depois de reiniciar o DBaaS ou a bancada, 1–4 voltam sem intervenção manual além do \texttt{reparar}.
+    \end{enumerate}
+    \column{0.42\textwidth}
+    \textbf{Estado}
+    \begin{itemize}
+      \item \textbf{Bancada (3/12): FECHADO.} Critérios 1–4 verificados de ponta a ponta (commit \texttt{e04c4b18}); critério 5 coberto pelo \texttt{reparar} (passo 6).
+      \item \textbf{Testbed: pendente.} Falta o DBaaS persistente (ou o registro dos tipos na subida do RIC) e os rApps no SMO do testbed.
+    \end{itemize}
+    \textbf{Por que é gate}: com o laço aberto, a RDL decide só com a configuração de base. As políticas de energia, SLA e governança, que são a razão do GreenRAN, não chegam, e nada avisa.
+  \end{columns}
+  \fonte{GA1 é um gate operacional da bancada, não um gate do certificador (G0–G6). docs/07, achado 82; docs/23 §6.}
+\end{frame}
+
+\begin{frame}{\novo Limites e próximos passos (atualizados em 3/12)}
   \footnotesize
   \begin{columns}[T]
     \column{0.49\textwidth}
@@ -539,7 +650,8 @@ python gerar_tex.py ...
     \begin{itemize}
       \item Intervalo mínimo do refinamento no tempo da RAN (simulado) e janela de efeito por Control no certificador.
       \item Política A1 de proteção da URLLC que de fato mude o TVS; rever o teto 1,0 da nota de prioridade.
-      \item rApps tolerantes a 503 e governança exposta também no modo catálogo.
+      \item DBaaS persistente (ou tipos A1 registrados na subida do RIC) para levar o gate GA1 ao testbed; governança exposta também no modo catálogo.
+      \item S8 oficial com o patch 0005 pelo chart do NORI (\texttt{helm upgrade}) e calibração do S8 para tetos que restrinjam.
       \item Portar S0–S7 para o NORI multicélula e rodar a malha fechada em todos os cenários.
       \item Campanha G5 (B0–B3) pelo RIC Release J; RDL-N2 (Fase 2) e testbed físico.
     \end{itemize}
