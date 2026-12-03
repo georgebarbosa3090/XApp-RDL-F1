@@ -1,0 +1,10 @@
+% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.
+\begin{frame}{\novo Malha fechada S8: cada Control muda a RAN, e o seguinte desfaz}
+\begin{columns}[T]\column{0.64\textwidth}\includegraphics[width=\linewidth]{figuras/malha_fechada_sequencia.pdf}
+\column{0.34\textwidth}\small\begin{itemize}
+\item 1.º Control (12.ª Indication): a RDL resolve o conflito direto entre RANSlicer, vazão eMBB e ISAC.
+\item O teto que vence corta a URLLC de imediato.
+\item A ISAC Radar repropõe 40~\% a cada $\sim$2 Indications; sem concorrente, seu Control sai e desfaz o anterior.
+\item Por isso a regra de efeito do certificador, que mede 2 s depois do 1.º Control, vê a cota seguinte.
+\end{itemize}\end{columns}\end{frame}
+

@@ -1,5 +1,5 @@
 % Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.
-\begin{frame}{A campanha em números (2 de dezembro de 2026)}
+\begin{frame}{\novo A campanha em números (2 de dezembro de 2026)}
 \small Bancada: RIC Release J no Kubernetes; NORI \texttt{8a30867} com os patches 0001–0004; RDL N1+N2 na kpm-probe gravando no SDL do RIC; B3 (RDL-N1), Control a partir da 12.ª Indication; 40 s simulados por execução.\par\medskip
 \resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}\toprule
 \textbf{Fase} & \textbf{execuções} & \textbf{cadeia E2 completa} & \textbf{Controls} & \textbf{ACKs} & \textbf{Failures} & \textbf{ACK (mediana)} \\ \midrule
@@ -8,14 +8,14 @@ S0–S8 com propostas do catálogo & 45 & 30 & 30 & 30 & 0 & 1{,}68 ms \\
 \midrule\textbf{Total} & 57 & 42 & 258 & 258 & 0 & 1{,}73 ms \\ \bottomrule\end{tabular}}
 \fonte{Cadeia completa: E2 Setup, Subscription, KPM$_{t0}$, RIC Control, ACK e KPM$_{t1}$ no PCAP do E2Term, dissecado sem o codec da xApp e conferido pelo tshark. A malha fechada inclui a 9402 e a 9403 (mesmo dia, mesma bancada).}
 \end{frame}
-\begin{frame}{Cadeia E2 por cenário}
+\begin{frame}{\novo Cadeia E2 por cenário}
 \begin{columns}[T]\column{0.62\textwidth}\includegraphics[width=\linewidth]{figuras/cadeia_e2.pdf}
 \column{0.36\textwidth}\small\textbf{Leitura}\begin{itemize}
 \item Cadeia completa no catálogo: S0, S1, S2, S6, S7, S8.
 \item Sem Control: S3, S4, S5. As ações desses cenários (potência, handover) não são atuáveis no NORI: a RDL decide e registra, mas não há o que enviar.
 \item Malha fechada S8: 12 de 12.
 \end{itemize}\end{columns}\end{frame}
-\begin{frame}{O que a RDL decidiu, por cenário}\footnotesize
+\begin{frame}{\novo O que a RDL decidiu, por cenário}\footnotesize
 \resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrlrrl@{}}\toprule
 & \textbf{propostas} & \textbf{conflitos} & \textbf{tipo} & \textbf{não atuáveis} & \textbf{Controls} & \textbf{vencedora do 1.º Control (valor)} \\ \midrule
 S0 & 2{,}0 & 0{,}0 & — & 1{,}0 & 1{,}0 & xslice (80) ×5 \\
@@ -31,7 +31,7 @@ S8 malha fechada & 23{,}2 & 1{,}1 & DIRECT & 0{,}0 & 19{,}0 & ranslicer\_greenra
 \bottomrule\end{tabular}}
 \fonte{Médias por execução. Catálogo: as propostas do cenário; malha fechada: as que as xApps enviaram pelo RMR 30000. Não atuáveis: decididas e registradas, mas sem controle no NORI.}
 \end{frame}
-\begin{frame}{Malha fechada S8: cada Control muda a RAN, e o seguinte desfaz}
+\begin{frame}{\novo Malha fechada S8: cada Control muda a RAN, e o seguinte desfaz}
 \begin{columns}[T]\column{0.64\textwidth}\includegraphics[width=\linewidth]{figuras/malha_fechada_sequencia.pdf}
 \column{0.34\textwidth}\small\begin{itemize}
 \item 1.º Control (12.ª Indication): a RDL resolve o conflito direto entre RANSlicer, vazão eMBB e ISAC.
@@ -39,7 +39,7 @@ S8 malha fechada & 23{,}2 & 1{,}1 & DIRECT & 0{,}0 & 19{,}0 & ranslicer\_greenra
 \item A ISAC Radar repropõe 40~\% a cada $\sim$2 Indications; sem concorrente, seu Control sai e desfaz o anterior.
 \item Por isso a regra de efeito do certificador, que mede 2 s depois do 1.º Control, vê a cota seguinte.
 \end{itemize}\end{columns}\end{frame}
-\begin{frame}{Efeito na RAN e nos UEs: a cota de PRB funciona e segue a curva}
+\begin{frame}{\novo Efeito na RAN e nos UEs: a cota de PRB funciona e segue a curva}
 \begin{columns}[T]\column{0.58\textwidth}\includegraphics[width=\linewidth]{figuras/teto_vs_vazao.pdf}
 \column{0.40\textwidth}\footnotesize
 \textbf{Leitura por Control} (203 Controls que vigoraram $\ge$ 1,5 s): abaixo de $\sim$40~\% a vazão da fatia cai na proporção do teto; acima, satura no tráfego oferecido (151,5 Mb/s).\par\medskip
@@ -52,7 +52,7 @@ NOT TESTABLE & 22 & 19 \\
 \end{columns}
 \fonte{Leitura por Control: vazão da fatia do Control + 0,5 s até o Control seguinte, contra os 4 s antes, na série do NORI; é uma leitura adicional, não substitui as regras v5 e v6.}
 \end{frame}
-\begin{frame}{O que cada decisão fez com os UEs (catálogo)}
+\begin{frame}{\novo O que cada decisão fez com os UEs (catálogo)}
 \begin{columns}[T]\column{0.58\textwidth}\includegraphics[width=\linewidth]{figuras/vazao_antes_depois.pdf}
 \column{0.40\textwidth}\small\begin{itemize}
 \item A eMBB fica em 151,5 Mb/s em todos: o teto dela ($\ge$ 70~\%) não restringe essa carga.
@@ -62,7 +62,7 @@ NOT TESTABLE & 22 & 19 \\
 \end{itemize}\end{columns}
 \fonte{Regra v6 do certificador (janela de 4 s antes e depois do Control); CONSISTENT em todas as execuções com Control do catálogo.}
 \end{frame}
-\begin{frame}{xApps e rApps na malha fechada}\small\begin{columns}[T]\column{0.46\textwidth}
+\begin{frame}{\novo xApps e rApps na malha fechada}\small\begin{columns}[T]\column{0.46\textwidth}
 \textbf{Quem propôs à RDL (S8, malha fechada)}\par\smallskip\begin{tabular}{@{}lr@{}}\toprule xApp & propostas \\ \midrule
 isac\_radar & 257 \\
 ranslicer\_greenran & 15 \\
@@ -72,7 +72,7 @@ embb\_throughput & 7 \\
 \item Modo \texttt{xapps}: leem a governança da RDL e republicam 20001, 21000 e 21001 (HTTP 200). Políticas inalteradas: o GreenRAN não detectou SLA em risco.
 \item Modo \texttt{catalog}: o \texttt{/governance} e o \texttt{/kg} da kpm-probe respondem 503 (sem decisor persistente) e os dois rApps entram em CrashLoopBackOff; o export do grafo também falha.
 \end{itemize}\end{columns}\end{frame}
-\begin{frame}{SDL e grafo de conhecimento: o que a RDL registrou}\footnotesize
+\begin{frame}{\novo SDL e grafo de conhecimento: o que a RDL registrou}\footnotesize
 \begin{tabular}{@{}lrrrrrrr@{}}\toprule
 & \multicolumn{4}{c}{\textbf{chaves da RDL no DBaaS do RIC}} & \multicolumn{3}{c}{\textbf{grafo (Neo4j)}} \\ \cmidrule(lr){2-5}\cmidrule(lr){6-8}
 \textbf{momento} & propostas & conflitos & decisões & recusas & nós & propostas & resoluções \\ \midrule
@@ -84,7 +84,7 @@ depois do catálogo & 379 & 65 & 65 & 28 & 489 & 207 & 14 \\
 \bottomrule\end{tabular}
 \fonte{Contagens no \texttt{statefulset-ricplt-dbaas-server-0} (namespace \texttt{iqos-xapp-rdl}) e no Neo4j (\texttt{RdlNode}; relações PROPOSED e RESOLVED\_BY), coletadas pelo script da campanha. No modo catálogo cada decisão cria e fecha a própria RDL: as chaves crescem, o grafo só é exportado no modo \texttt{xapps}.}
 \end{frame}
-\begin{frame}{Tempos: Control $\rightarrow$ ACK pelo RIC e atraso da simulação}
+\begin{frame}{\novo Tempos: Control $\rightarrow$ ACK pelo RIC e atraso da simulação}
 \begin{columns}[T]\column{0.5\textwidth}\includegraphics[width=\linewidth]{figuras/ack_latencia.pdf}
 \column{0.5\textwidth}\includegraphics[width=\linewidth]{figuras/atraso_tempo_real.pdf}\end{columns}
 \fonte{ACK: tempo entre o envio do RIC Control pela RDL e a chegada do ACK correlacionado, medido na xApp. Atraso: quanto a simulação de 40 s ficou atrás do relógio ao fim; com o patch 0004 os Controls são aplicados no tempo simulado, então o atraso não desloca a aplicação, mas alonga as execuções.}

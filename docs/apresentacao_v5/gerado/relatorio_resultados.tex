@@ -132,6 +132,98 @@ depois do catálogo & 379 & 65 & 65 & 28 & 489 & 207 & 14 \\
 \caption{Latência do ACK (esquerda) e atraso da simulação em relação ao relógio (direita).}
 \end{figure}
 
+\subsection{Tempo médio de decisão da RDL por cenário}
+
+\begin{table}[H]\small\centering
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+& S0 & S1 & S2 & S3 & S4 & S5 & S6 & S7 & S8 & S8 MF \\ \midrule
+média (ms) & 1,58 & 1,77 & 1,70 & 4,15 & 2,21 & 1,88 & \textbf{5,85} & 1,75 & 1,83 & 1,37 \\
+mediana (ms) & 1,03 & 1,93 & 1,52 & 3,70 & 2,00 & 1,95 & 5,68 & 1,50 & 1,87 & 0,87 \\
+decisões & 5 & 5 & 5 & 5 & 5 & 5 & 5 & 5 & 5 & 228 \\
+\bottomrule
+\end{tabular}
+\caption{Tempo de decisão medido dentro da RDL (\texttt{decision\_wall\_ms}). A tempestade do S6 (8 propostas, 4 conflitos) é a decisão mais cara; o S3 usa o modelo de consumo da estação (EARTH) no TVS de potência.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figuras/decisao_por_cenario.pdf}
+\caption{Tempo médio de decisão por cenário (barra = desvio-padrão).}
+\end{figure}
+
+\subsection{Da percepção à ação na RAN}
+
+Para cada um dos 258 RIC Controls, o tempo foi decomposto casando o PCAP do E2 (a Indication que a kpm-probe recebeu, o Control e o ACK no fio) com os eventos da xApp, todos no mesmo nó e, portanto, no mesmo relógio (\texttt{docs/apresentacao\_v5/tempos\_cadeia.py}). A ação na RAN é a chegada do Control ao NORI, que o aplica no tempo simulado corrente (patch 0004).
+
+\begin{table}[H]\small\centering
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Etapa} & \textbf{mediana} & \textbf{P95} \\ \midrule
+percepção: Indication no fio $\rightarrow$ kpm-probe (E2Term, RMR) & 4,1 ms & 9,5 ms \\
+na xApp: KPM recebido $\rightarrow$ Control enviado & 3,0 ms & 10,0 ms \\
+\quad dos quais a decisão da RDL & 0,93 ms & 4,0 ms \\
+despacho: xApp $\rightarrow$ E2Term $\rightarrow$ fio & 0,83 ms & 2,0 ms \\
+aplicação e ACK no NORI & 0,27 ms & 1,4 ms \\
+retorno do ACK à xApp & 0,47 ms & 3,6 ms \\ \midrule
+\textbf{Indication no fio $\rightarrow$ ação na RAN} & \textbf{8,6 ms} & \textbf{18,7 ms} \\
+Indication no fio $\rightarrow$ ACK na xApp & 9,7 ms & 22,1 ms \\
+\bottomrule
+\end{tabular}
+\caption{Etapas da percepção à ação na RAN. Os eventos da xApp têm resolução de 1 ms, então etapas curtas podem sair ligeiramente negativas em Controls isolados.}
+\end{table}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figuras/tempo_etapas_area.pdf}
+\caption{Composição do tempo até a RAN por cenário (área empilhada, medianas). Quase todo o tempo está na percepção e no processamento dentro da xApp; o NORI aplica e confirma em $\sim$0,3 ms.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.48\textwidth]{figuras/correlacao_decisao.pdf}\hfill
+\includegraphics[width=0.46\textwidth]{figuras/correlacao_matriz.pdf}
+\caption{Correlação de Pearson. A decisão fica mais lenta com mais propostas e conflitos na janela (r = 0,37 e 0,42). O tempo até a RAN acompanha o tempo dentro da xApp (r = 0,85) e a decisão da RDL (0,81); despacho e NORI são quase constantes.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.8\textwidth]{figuras/linha_decisao_malha_fechada.pdf}
+\caption{Malha fechada: tempos estáveis ao longo da execução (mediana por ordem do Control; faixa mínimo–máximo). O 1.º Control, que resolve o conflito entre três xApps, é o mais lento.}
+\end{figure}
+
+\subsection{Safety Guard e refinamento}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=3mm,
+    etapa/.style={draw=azul, fill=azul!6, rounded corners=2pt, align=center, inner sep=2pt, minimum height=11mm, text width=19mm},
+    saida/.style={draw=red!70!black, fill=red!5, rounded corners=2pt, align=center, inner sep=2pt, text width=19mm},
+    ok/.style={draw=green!50!black, fill=green!6, rounded corners=2pt, align=center, inner sep=2pt, text width=19mm},
+    seta/.style={-{Stealth[length=1.5mm]}, thick}]
+  \node[etapa] (in) {\textbf{Propostas}\\RMR 30000\\372 avaliadas};
+  \node[etapa, right=of in] (sg) {\textbf{Safety Guard}\\limites físicos};
+  \node[etapa, right=of sg] (arb) {\textbf{Arbitragem}\\63 conflitos\\TVS 43 · EEVS 20};
+  \node[etapa, right=of arb] (ref) {\textbf{Refinamento}\\intervalo, A1,\\slew, lote};
+  \node[etapa, right=of ref] (desp) {\textbf{Despacho}\\303 selecionadas};
+  \node[saida, below=5mm of sg] (rs) {SAFETY: 10};
+  \node[saida, below=5mm of arb] (ra) {perdeu a arbitragem: 59};
+  \node[saida, below=5mm of ref] (rh) {intervalo: 0 recusas};
+  \node[ok, above=4mm of desp] (ric) {RIC Control: 258, todos com ACK};
+  \node[saida, below=5mm of desp] (na) {não atuável: 45};
+  \draw[seta] (in) -- (sg); \draw[seta] (sg) -- (arb); \draw[seta] (arb) -- (ref); \draw[seta] (ref) -- (desp);
+  \draw[seta] (sg) -- (rs); \draw[seta] (arb) -- (ra); \draw[seta] (ref) -- (rh); \draw[seta] (desp) -- (ric); \draw[seta] (desp) -- (na);
+\end{tikzpicture}
+\caption{Diagrama da decisão e do refinamento, com o que passou em cada etapa na campanha (457 janelas de decisão).}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Safety Guard} (limites físicos, recusa por padrão, antes da arbitragem): recusou as 10 propostas da xApp rogue nas 5 execuções do S7 (PRB 150~\% fora de 0–100~\%; 60 dBm fora de $-10$ a 43 dBm), com motivo \texttt{SAFETY} gravado no SDL. A proposta legítima da xSlice (70~\%) passou e foi atuada.
+  \item \textbf{Intervalo mínimo por alvo} (1000 ms; 100 ms para ações críticas): 0 recusas. Os 213 intervalos entre Controls consecutivos da malha fechada ficaram entre 3 e 14 s no relógio (mediana 6,4 s), mas entre 1 e 3 s no tempo simulado (mediana 2,0 s; 23 com até 1 s). A trava conta o tempo de parede; com a simulação 3 a 6 vezes mais lenta que o real, ela não protege a RAN.
+  \item \textbf{Limites da política A1:} nenhum teto de PRB na política ativa. \textbf{Slew-rate:} desligado. \textbf{Lote atômico:} todos válidos.
+  \item \textbf{Despacho:} 45 ações selecionadas não eram atuáveis no NORI (potência e handover em S0, S2, S3, S4, S5 e S6), registradas sem RIC Control.
+\end{itemize}
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.75\textwidth]{figuras/intervalo_controls.pdf}
+\caption{Intervalo entre Controls consecutivos na malha fechada: tempo simulado (o que a RAN vive) $\times$ relógio (o que o refinamento mede).}
+\end{figure}
+
 % -----------------------------------------------------------------------------------------------------------
 \section{Achados operacionais}
 

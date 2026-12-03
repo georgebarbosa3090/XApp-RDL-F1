@@ -1,0 +1,14 @@
+% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.
+\begin{frame}{\novo SDL e grafo de conhecimento: o que a RDL registrou}\footnotesize
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+& \multicolumn{4}{c}{\textbf{chaves da RDL no DBaaS do RIC}} & \multicolumn{3}{c}{\textbf{grafo (Neo4j)}} \\ \cmidrule(lr){2-5}\cmidrule(lr){6-8}
+\textbf{momento} & propostas & conflitos & decisões & recusas & nós & propostas & resoluções \\ \midrule
+início (14:10) & 48 & 3 & 3 & 4 & 111 & 27 & 3 \\
+antes da malha fechada & 59 & 7 & 7 & 7 & 111 & 27 & 3 \\
+depois da malha fechada & 262 & 18 & 18 & 22 & 487 & 206 & 14 \\
+antes do catálogo & 264 & 19 & 19 & 22 & 489 & 207 & 14 \\
+depois do catálogo & 379 & 65 & 65 & 28 & 489 & 207 & 14 \\
+\bottomrule\end{tabular}
+\fonte{Contagens no \texttt{statefulset-ricplt-dbaas-server-0} (namespace \texttt{iqos-xapp-rdl}) e no Neo4j (\texttt{RdlNode}; relações PROPOSED e RESOLVED\_BY), coletadas pelo script da campanha. No modo catálogo cada decisão cria e fecha a própria RDL: as chaves crescem, o grafo só é exportado no modo \texttt{xapps}.}
+\end{frame}
+
