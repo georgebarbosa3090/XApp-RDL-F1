@@ -1,0 +1,12 @@
+% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.
+\begin{frame}{\novo xApps e rApps na malha fechada}\small\begin{columns}[T]\column{0.46\textwidth}
+\textbf{Quem propôs à RDL (S8, malha fechada)}\par\smallskip\begin{tabular}{@{}lr@{}}\toprule xApp & propostas \\ \midrule
+isac\_radar & 257 \\
+ranslicer\_greenran & 15 \\
+embb\_throughput & 7 \\
+\bottomrule\end{tabular}\par\smallskip As outras xApps não propuseram: sem condição de disparo no NORI (1 gNB, sem atraso no KPM, sem vizinha).
+\column{0.50\textwidth}\textbf{rApps (Non-RT RIC)}\begin{itemize}
+\item Modo \texttt{xapps}: leem a governança da RDL e republicam 20001, 21000 e 21001 (HTTP 200). Políticas inalteradas: o GreenRAN não detectou SLA em risco.
+\item Modo \texttt{catalog}: o \texttt{/governance} e o \texttt{/kg} da kpm-probe respondem 503 (sem decisor persistente) e os dois rApps entram em CrashLoopBackOff; o export do grafo também falha.
+\end{itemize}\end{columns}\end{frame}
+

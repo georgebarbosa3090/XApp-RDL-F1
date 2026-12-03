@@ -68,7 +68,7 @@ def main() -> int:
                 statistics.median(lat) if lat else None)
     mf = [r for r in rows if r["mode"] == "xapps"]
     ca = [r for r in rows if r["mode"] == "catalog"]
-    s.append(r"\begin{frame}{A campanha em números (2 de dezembro de 2026)}")
+    s.append(r"\begin{frame}{\novo A campanha em números (2 de dezembro de 2026)}")
     s.append(r"\small Bancada: RIC Release J no Kubernetes; NORI \texttt{8a30867} com os patches 0001–0004; RDL N1+N2 na kpm-probe gravando no SDL do RIC; B3 (RDL-N1), Control a partir da 12.ª Indication; 40 s simulados por execução.\par\medskip")
     s.append(r"\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}\toprule")
     s.append(r"\textbf{Fase} & \textbf{execuções} & \textbf{cadeia E2 completa} & \textbf{Controls} & \textbf{ACKs} & \textbf{Failures} & \textbf{ACK (mediana)} \\ \midrule")
@@ -81,7 +81,7 @@ def main() -> int:
     s.append(r"\end{frame}")
 
     # 2. Cadeia E2 por cenário -----------------------------------------------------------------------
-    s.append(r"\begin{frame}{Cadeia E2 por cenário}")
+    s.append(r"\begin{frame}{\novo Cadeia E2 por cenário}")
     s.append(r"\begin{columns}[T]\column{0.62\textwidth}\includegraphics[width=\linewidth]{figuras/cadeia_e2.pdf}")
     s.append(r"\column{0.36\textwidth}\small\textbf{Leitura}\begin{itemize}")
     sem = [c for c in CEN if grupo(rows, "catalog", c) and not any(r["chain_complete"] for r in grupo(rows, "catalog", c))]
@@ -93,7 +93,7 @@ def main() -> int:
     s.append(r"\end{itemize}\end{columns}\end{frame}")
 
     # 3. O que a RDL decidiu por cenário ---------------------------------------------------------------
-    s.append(r"\begin{frame}{O que a RDL decidiu, por cenário}\footnotesize")
+    s.append(r"\begin{frame}{\novo O que a RDL decidiu, por cenário}\footnotesize")
     s.append(r"\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrlrrl@{}}\toprule")
     s.append(r"& \textbf{propostas} & \textbf{conflitos} & \textbf{tipo} & \textbf{não atuáveis} & \textbf{Controls} & \textbf{vencedora do 1.º Control (valor)} \\ \midrule")
     for modo, cen, rot in [("catalog", c, c) for c in CEN] + [("xapps", "S8", "S8 malha fechada")]:
@@ -114,7 +114,7 @@ def main() -> int:
     s.append(r"\end{frame}")
 
     # 4. Malha fechada: sequência ----------------------------------------------------------------------
-    s.append(r"\begin{frame}{Malha fechada S8: cada Control muda a RAN, e o seguinte desfaz}")
+    s.append(r"\begin{frame}{\novo Malha fechada S8: cada Control muda a RAN, e o seguinte desfaz}")
     s.append(r"\begin{columns}[T]\column{0.64\textwidth}\includegraphics[width=\linewidth]{figuras/malha_fechada_sequencia.pdf}")
     s.append(r"\column{0.34\textwidth}\small\begin{itemize}")
     s.append(r"\item 1.º Control (12.ª Indication): a RDL resolve o conflito direto entre RANSlicer, vazão eMBB e ISAC.")
@@ -125,7 +125,7 @@ def main() -> int:
 
     # 5. Efeito na RAN ----------------------------------------------------------------------------------
     pts = [c for r in rows for c in r.get("effect_per_control") or [] if c["hold_s"] >= 1.5]
-    s.append(r"\begin{frame}{Efeito na RAN e nos UEs: a cota de PRB funciona e segue a curva}")
+    s.append(r"\begin{frame}{\novo Efeito na RAN e nos UEs: a cota de PRB funciona e segue a curva}")
     s.append(r"\begin{columns}[T]\column{0.58\textwidth}\includegraphics[width=\linewidth]{figuras/teto_vs_vazao.pdf}")
     s.append(r"\column{0.40\textwidth}\footnotesize")
     v5 = Counter((r["effect_v5"] or {}).get("verdict") for r in rows if r["effect_v5"])
@@ -141,7 +141,7 @@ def main() -> int:
     s.append(r"\end{frame}")
 
     # 5b. Efeito para os UEs por cenário (catálogo) ---------------------------------------------------------
-    s.append(r"\begin{frame}{O que cada decisão fez com os UEs (catálogo)}")
+    s.append(r"\begin{frame}{\novo O que cada decisão fez com os UEs (catálogo)}")
     s.append(r"\begin{columns}[T]\column{0.58\textwidth}\includegraphics[width=\linewidth]{figuras/vazao_antes_depois.pdf}")
     s.append(r"\column{0.40\textwidth}\small\begin{itemize}")
     s.append(r"\item A eMBB fica em 151,5 Mb/s em todos: o teto dela ($\ge$ 70~\%) não restringe essa carga.")
@@ -156,7 +156,7 @@ def main() -> int:
     prop = Counter()
     for r in mf:
         prop.update(r["proposals_by_xapp"])
-    s.append(r"\begin{frame}{xApps e rApps na malha fechada}\small\begin{columns}[T]\column{0.46\textwidth}")
+    s.append(r"\begin{frame}{\novo xApps e rApps na malha fechada}\small\begin{columns}[T]\column{0.46\textwidth}")
     s.append(r"\textbf{Quem propôs à RDL (S8, malha fechada)}\par\smallskip\begin{tabular}{@{}lr@{}}\toprule xApp & propostas \\ \midrule")
     for x, n in prop.most_common():
         s.append(f"{str(x).replace('_', r'\_')} & {n} \\\\")
@@ -170,7 +170,7 @@ def main() -> int:
     ordem = [e for e in ("antes", "fase1_antes", "fase1_depois", "fase2_antes", "fase2_depois") if (a.estados / f"estado_{e}").exists()]
     rot = {"antes": "início (14:10)", "fase1_antes": "antes da malha fechada", "fase1_depois": "depois da malha fechada",
            "fase2_antes": "antes do catálogo", "fase2_depois": "depois do catálogo"}
-    s.append(r"\begin{frame}{SDL e grafo de conhecimento: o que a RDL registrou}\footnotesize")
+    s.append(r"\begin{frame}{\novo SDL e grafo de conhecimento: o que a RDL registrou}\footnotesize")
     s.append(r"\begin{tabular}{@{}lrrrrrrr@{}}\toprule")
     s.append(r"& \multicolumn{4}{c}{\textbf{chaves da RDL no DBaaS do RIC}} & \multicolumn{3}{c}{\textbf{grafo (Neo4j)}} \\ \cmidrule(lr){2-5}\cmidrule(lr){6-8}")
     s.append(r"\textbf{momento} & propostas & conflitos & decisões & recusas & nós & propostas & resoluções \\ \midrule")
@@ -184,15 +184,20 @@ def main() -> int:
     s.append(r"\end{frame}")
 
     # 8. Tempo: ACK e atraso da simulação -----------------------------------------------------------------
-    s.append(r"\begin{frame}{Tempos: Control $\rightarrow$ ACK pelo RIC e atraso da simulação}")
+    s.append(r"\begin{frame}{\novo Tempos: Control $\rightarrow$ ACK pelo RIC e atraso da simulação}")
     s.append(r"\begin{columns}[T]\column{0.5\textwidth}\includegraphics[width=\linewidth]{figuras/ack_latencia.pdf}")
     s.append(r"\column{0.5\textwidth}\includegraphics[width=\linewidth]{figuras/atraso_tempo_real.pdf}\end{columns}")
     s.append(r"\fonte{ACK: tempo entre o envio do RIC Control pela RDL e a chegada do ACK correlacionado, medido na xApp. Atraso: quanto a simulação de 40 s ficou atrás do relógio ao fim; com o patch 0004 os Controls são aplicados no tempo simulado, então o atraso não desloca a aplicação, mas alonga as execuções.}")
     s.append(r"\end{frame}")
 
     a.out.parent.mkdir(parents=True, exist_ok=True)
-    a.out.write_text("% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.\n" + "\n".join(s) + "\n", encoding="utf-8")
-    print("escrito", a.out)
+    cab = "% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.\n"
+    a.out.write_text(cab + "\n".join(s) + "\n", encoding="utf-8")
+    # também um arquivo por slide (campanha_01.tex, ...), para intercalar com os slides da v4
+    partes = ("\n".join(s)).split(r"\begin{frame}")[1:]
+    for i, p in enumerate(partes, 1):
+        (a.out.parent / f"campanha_{i:02d}.tex").write_text(cab + r"\begin{frame}" + p + "\n", encoding="utf-8")
+    print("escrito", a.out, "e", len(partes), "slides separados")
     return 0
 
 
