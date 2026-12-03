@@ -6,7 +6,7 @@ Avaliação feita em 2026-11-10 para o projeto GreenRAN (testbed UFPA). Para cad
 
 | Framework | O que é | O que acrescentaria | Custo / risco | Recomendação |
 | :-- | :-- | :-- | :-- | :-- |
-| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp-ResourceOptimizer chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 09) |
+| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp Resource_Optimizer_GR chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 09) |
 | **SMO completo (ONAP + O-RAN SC)** | orquestração, O1/O2, inventário, rApps, AI/ML workflow | fidelidade ao GreenRAN (Rede-5G-Green com SMO) | dezenas de GB de RAM; só no testbed | **documentar passo a passo** para o testbed (doc 09 §4) |
 | **NORI** (UFPA/LASSE, já em uso) | ns-3 + 5G-LENA com E2 real para o Near-RT RIC do O-RAN SC | já é a bancada E2 do projeto | atraso de aplicação do Control (achado 36), KPM limitado (achados 30–31) | **manter**; propor upstream o ACK do RC (achado 26) |
 | **ns-O-RAN** (Mavenir/Northeastern, [artigo](https://deepai.org/publication/ns-o-ran-simulating-o-ran-5g-systems-in-ns-3)) e seu ambiente Gym | ns-3 (mmWave/LTE) ligado ao RIC; Gym para DRL | ambiente Gym de referência para comparar o MAPPO | pilha diferente da do projeto (ns-3-mmwave, não 5G-LENA) | **referência metodológica**; não trocar a pilha |
@@ -82,7 +82,7 @@ As escalas do O-RAN são: tempo real (DU/CU) abaixo de 10 ms, Near-RT RIC de 10 
 | O que é crítico, a cota e os intervalos mínimos | rApp → política A1 20000 (`critical_targets`, `critical_control_interval_ms`, `cooling_lockout_ms`) | configurar o caminho rápido é decisão de operação, não de cada xApp |
 | Aprendizado sobre os conflitos (quem briga com quem, onde, quantas recusas por histerese) | Non-RT RIC (rApp ou *data lake* do SMO) | lê `GET /rejections` (resumo) e as métricas Prometheus e ajusta a política em segundos ou minutos |
 
-**O que falta:** a exportação ativa para o SMO (O1/VES ou R1) não existe; hoje o rApp tem de ler `GET /rejections` e as métricas Prometheus. O rApp de exemplo (`rapps/greenran_resource_optimizer.py`) ainda não lê esse resumo.
+**O que falta:** a exportação ativa para o SMO (O1/VES ou R1) não existe; hoje o rApp tem de ler `GET /rejections` e as métricas Prometheus. O rApp de exemplo (`rapps/resource_optimizer_gr.py`) ainda não lê esse resumo.
 
 ### 2.6 xApps fora do "guarda-chuva" da RDL (implementado em 2026-11-11)
 

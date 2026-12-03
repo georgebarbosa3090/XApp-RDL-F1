@@ -29,7 +29,7 @@
 | 08 | [Frameworks e ações críticas](08_frameworks_e_acoes_criticas.md) | Frameworks avaliados para o GreenRAN; classes de urgência e alternativas fora da RDL (dApps, E2SM-RC Policy, guarda na DU, A1) |
 | 09 | [SMO, Non-RT RIC e rApp](09_smo_non_rt_ric_e_rapp.md) | A1-PMS do O-RAN SC na bancada, A1 via RMR, fluxo de ML do MAPPO, passo a passo do SMO completo |
 | 10 | [Governança hierárquica das xApps](10_governanca_hierarquica_xapps.md) | Registro e NetworkPolicy, interceptação por rota, conflito implícito, rApp de governança, supervisão sob demanda; onde ficam dbaas, NetworkX e Neo4j |
-| 11 | [xApps do GreenRAN, rApp e testbed](11_greenran_xapps_rapp_e_testbed.md) | RANSlicer-GreenRAN, EnergySaver-GreenRAN, rApp-ResourceOptimizer; perfis srsRAN (GERCOM) e OAI (LACIS) |
+| 11 | [xApps do GreenRAN, rApp e testbed](11_greenran_xapps_rapp_e_testbed.md) | RANSlicer-GreenRAN, EnergySaver-GreenRAN, rApp Resource_Optimizer_GR; perfis srsRAN (GERCOM) e OAI (LACIS) |
 | 12 | [xApps originais em malha fechada](12_xapps_originais_malha_fechada.md) | xApps originais propondo em malha fechada nas simulações de cenário: orquestrador, baselines B0/B3/N12, resultados por cenário |
 | 13 | [Modelo de energia](13_modelo_de_energia.md) | Instrumentação no ns-3, modelo de potência da estação base e métrica por cenário |
 | 14 | [Calibração de pesos](14_calibracao_de_pesos.md) | Calibração dos pesos do TVS/EEVS com dados |

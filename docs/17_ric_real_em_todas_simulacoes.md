@@ -99,7 +99,7 @@ Etapas 4 e 5 (§8), implantadas em 27/11 no RIC J. Todos os charts seguem o padr
 | Traffic Steering original (`ric-app-ts` `beb44e0`, C++) | `xapp-ts-original` | `xapp-ts-original`; `scripts/build_ts_pod_bundle.sh` e `scripts/deploy_ts_original.sh` | no ar; A1 20008 chega, mas o TS não lê o limiar (§5.3) |
 | AD e QP do TS (papéis da D3) e destino do `HandOff` | `xapp-ts-adqp` | idem | no ar, emulados (§5.3) |
 | xSlice, ES Orange (FlexRIC) | — | backend OSC do `libe42_shim` (docs/12 §7.1) | outra sessão |
-| rApp-ResourceOptimizer do GreenRAN | `rapp-greenran-optimizer` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` | no ar, publica 20001, 21000 e 21001 (§5.2) |
+| rApp Resource_Optimizer_GR | `rapp-resource-optimizer-gr` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` | no ar, publica 20001, 21000 e 21001 (§5.2) |
 | rApp de governança | `rapp-governance` (`nonrtric`) | idem | no ar; leu o `/governance` e publicou a 20000, aplicada pela RDL (§5.2) |
 
 Descrição: cada linha é uma xApp ou um rApp, o pod que o roda, o chart e o script de implantação, e o que foi verificado. As derivadas `energy_saving`, `traffic_steering` e `rogue_xapp` estão no chart, desligadas: os papéis delas são do ES Orange, do TS original e do teste de segurança do S7 e do S15.
@@ -125,7 +125,7 @@ Cada xApp do chart `xapps-proponentes` (`files/xapp_pod.py`) é a classe do `src
 
 ### 5.2 A1 do rApp até a xApp
 
-Verificado em 27/11, 16:31 UTC, com o `rapp-greenran-optimizer` em pod no `nonrtric`:
+Verificado em 27/11, 16:31 UTC, com o `rapp-resource-optimizer-gr` em pod no `nonrtric`:
 - o rApp publicou 20001, 21000 e 21001 no A1-PMS (`a1pms.nonrtric:8081`), com HTTP 201 (às 16:54, o `rapp-governance` leu o `/governance` da RDL e publicou a 20000, aplicada pela RDL);
 - o A1 Mediator entregou pelo RMR 20010: a 20001 à RDL (`kpm-probe`, `applied: true`), a 21000 à `xapp-ranslicer` e a 21001 à `xapp-energysaver` (evento `a1_policy` com `status: OK`);
 - cada xApp respondeu 20011.
@@ -171,7 +171,7 @@ Medida com `scripts/observe/pods_memory.sh` (`memory.current` do cgroup de cada 
 | cada uma das 10 proponentes `xapp-*` | 51 a 62 MB | 192 MiB |
 | `xapp-ts-adqp` | 56 MB | 192 MiB |
 | `xapp-ts-original` (TS e coletor de rotas) | 13 MB | 128 + 32 MiB |
-| `rapp-greenran-optimizer` | 23 MB | 128 MiB |
+| `rapp-resource-optimizer-gr` | 23 MB | 128 MiB |
 
 Descrição: memória ocupada por cada pod novo, com o limite posto no chart. As 13 xApps e o rApp somam cerca de 680 MB. Com eles e a plataforma no ar, ficaram 1,7 GB disponíveis no WSL.
 

@@ -113,7 +113,7 @@ bash scripts/implantar_servidor.sh tudo             # rtmgr, ric, nonrtric, rdl,
 | `nonrtric` | A1-PMS 2.8.1 com o `A1MediatorAdapterI` e os tipos de política no A1 Mediator | `nonrtric` |
 | `rdl` | kpm-probe com a RDL-N1 e a RDL-N2 (`RDL_LEVEL=N12`) | `ricxapp` |
 | `xapps`, `ts` | xApps proponentes (uma por pod) e o Traffic Steering original com AD/QP | `ricxapp` |
-| `rapps` | rApp GreenRAN ResourceOptimizer e rApp de governança | `nonrtric` |
+| `rapps` | rApp Resource_Optimizer_GR e rApp de governança | `nonrtric` |
 | `governanca` | NetworkPolicies do `ric-governance`, aplicadas pelo kube-router no k8s | `ricplt`, `ricxapp` |
 | `observabilidade`, `grafo` | InfluxDB 2 + Grafana; Neo4j com o exportador do grafo da RDL | `monitoring`, `nonrtric` |
 | `nori` | chart `nori-ns3` (horas na primeira compilação; a fase não espera) | `ricsim` |
@@ -252,7 +252,7 @@ Windows 11 + WSL2 Ubuntu 24.04 (kernel 6.18, 10 GB e 4 CPUs no WSL), modalidade 
 | Kubernetes v1.36.7 (kubeadm), Flannel, kube-router, local-path, metrics-server | `kube-system`, `kube-flannel`, `local-path-storage` | pronto | nó `Ready` em 10.250.0.10; StorageClass `local-path` padrão |
 | RtMgr corrigido (patch `0001-rotas-ack-so-para-quem-declara`) | — | compilado | sha256 `4e1527ff602f…`, idêntico ao da estação anterior (build reprodutível) |
 | Near-RT RIC **Release J** (DBaaS 0.6.4, AppMgr 0.5.8, RtMgr 0.9.6 + patch, E2Mgr 6.0.6, E2Term 6.0.6, SubMgr 0.10.2, A1 Mediator 3.2.2) | `ricplt` | 7/7 prontos | `bancada_ordem.sh verificar`: E2Term depois do RtMgr, rota do E2 Setup (12001 → E2Mgr) presente, 13 xApps registradas = 13 com pod |
-| Non-RT RIC: A1-PMS 2.8.1 (`A1MediatorAdapterI`) e rApps (GreenRAN ResourceOptimizer, governança) | `nonrtric` | prontos | — |
+| Non-RT RIC: A1-PMS 2.8.1 (`A1MediatorAdapterI`) e rApps (Resource_Optimizer_GR, governança) | `nonrtric` | prontos | — |
 | RDL-N1 + RDL-N2 na kpm-probe (`RDL_LEVEL=N12`, `rc.decision: xapps`) e 11 xApps proponentes | `ricxapp` | prontas | — |
 | TS original (`ric-app-ts` beb44e0) e pod AD/QP | `ricxapp` | prontos | pacote compilado aqui (RMR 4.9.4 `f447e29`, xapp-frame-cpp `j-release` `86cba26`; 84 bibliotecas, `MANIFEST.sha256` conferido) |
 | Governança (`ric-governance`, `values-rdl-pods.yaml`) | `ricplt` | aplicada pelo kube-router | RDL → E2Term permitida; proponente → E2Term **bloqueada**; proponente → RDL e rApp → RDL permitidas |

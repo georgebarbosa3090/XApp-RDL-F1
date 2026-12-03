@@ -208,8 +208,8 @@ CLOSED_LOOP_CFG = ROOT / "simulations" / "ns3" / "conflicts" / "closed_loop.json
 
 class RAppStep:
     """
-    rApp-ResourceOptimizer na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
-    políticas (``rapps/greenran_resource_optimizer.plan``) com a intenção do cenário e o KPI da fatia de
+    rApp Resource_Optimizer_GR na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
+    políticas (``rapps/resource_optimizer_gr.plan``) com a intenção do cenário e o KPI da fatia de
     câmeras (SST 1) medido no KPM, e as entrega como chegariam pelo A1:
       - 20001 (RDL): ao gerenciador A1 da xApp RDL (B3*), que reaplica pesos e regras;
       - 21000 / 21001: às xApps RANSlicer-GreenRAN e EnergySaver-GreenRAN (mensagem 20010).
@@ -223,8 +223,8 @@ class RAppStep:
     def __init__(self, drivers: List[XAppDriver], baseline: "WindowBaseline", intent: Dict[str, Any], hour: int,
                  ue_sst: Dict[int, int], period_s: float = 10.0, governance: bool = True):
         import importlib.util
-        spec = importlib.util.spec_from_file_location("greenran_resource_optimizer",
-                                                      ROOT / "rapps" / "greenran_resource_optimizer.py")
+        spec = importlib.util.spec_from_file_location("resource_optimizer_gr",
+                                                      ROOT / "rapps" / "resource_optimizer_gr.py")
         self.rapp = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.rapp)
         # Governança no Non-RT RIC (desde 2026-11-20, pedido do autor): o rApp de governança da Fase 1

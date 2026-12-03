@@ -367,7 +367,7 @@ Nenhuma dessas melhorias muda a campanha pré-registrada sem novo registro. Elas
 
 ### 8.1 Piloto exploratório da E7 (semente 16901, 2026-11-13/14)
 
-- **O que rodou:** `scripts/run_closed_loop_pilot.sh`, nove cenários (G1, G2, S9–S15) × B0/B3, todas as xApps do cenário lendo o KPM e o rApp-ResourceOptimizer com A1 no laço. O TS ainda era a derivada (o original entrou depois, na E3). Tabelas geradas por `scripts/closed_loop/analisar_piloto.py` em `reports/avaliacao/piloto_malha_fechada_seed16901/`.
+- **O que rodou:** `scripts/run_closed_loop_pilot.sh`, nove cenários (G1, G2, S9–S15) × B0/B3, todas as xApps do cenário lendo o KPM e o rApp Resource_Optimizer_GR com A1 no laço. O TS ainda era a derivada (o original entrou depois, na E3). Tabelas geradas por `scripts/closed_loop/analisar_piloto.py` em `reports/avaliacao/piloto_malha_fechada_seed16901/`.
 - **Desvios:**
   - o commit `9f31e260` (só o script do piloto) entrou depois do início do G2/B0;
   - o WSL caiu às 19:07 de 13/11 com o piloto e o build do TS rodando juntos (falta de memória). O G1/B0 parou em t = 20 s e foi refeito do início pelo próprio script. Build e piloto passaram a rodar em sequência;
@@ -466,7 +466,7 @@ O ciclo de referência é o da bancada NORI S8 (apresentação de 10/11, fluxo 0
 | :-- | :-- | :-- |
 | Execuções | cenário × baseline × semente, status, duração, commits | manifesto |
 | Rede | gNBs, UEs registrados (conectados), handovers observados no KPM, ping-pong (volta à célula em ≤ 5 s), janelas com célula dormindo, mudanças de potência | `closed_loop_log.jsonl` (KPM) |
-| Mensagens | Indications KPM, propostas das xApps (RMR 30000) por xApp e parâmetro, recusas devolvidas, políticas A1 por tipo e caminho (rApp-ResourceOptimizer → A1 → RDL, RANSlicer, EnergySaver, TS) | `closed_loop_log.jsonl` |
+| Mensagens | Indications KPM, propostas das xApps (RMR 30000) por xApp e parâmetro, recusas devolvidas, políticas A1 por tipo e caminho (rApp Resource_Optimizer_GR → A1 → RDL, RANSlicer, EnergySaver, TS) | `closed_loop_log.jsonl` |
 | Cadeia E2 | E2 Setup, subscrições, KPM_t0, decisões, RIC Control Request, ACK, Failure (por causa), timeout, KPM_t1 e veredito | `e2_chain.jsonl` + `verificar_cadeia.py` |
 | Conflitos | mesma janela e em sequência, pares e recursos, resoluções da RDL por estratégia (TVS/EEVS) e por tipo (direto, indireto, entre células), oscilações (inversões em TX_POWER e PRB_QUOTA) | log de janelas e de atuação |
 | Controle da RAN | ações por parâmetro e status, ajustes por gNB | `rdl_actuation_log.csv` |

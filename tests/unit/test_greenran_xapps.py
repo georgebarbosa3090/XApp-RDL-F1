@@ -1,4 +1,4 @@
-"""RANSlicer-GreenRAN, EnergySaver-GreenRAN e rApp-ResourceOptimizer do GreenRAN (doc 11)."""
+"""RANSlicer-GreenRAN, EnergySaver-GreenRAN e rApp Resource_Optimizer_GR (doc 11)."""
 import importlib.util
 import json
 import sys
@@ -187,10 +187,10 @@ def test_greenran_proposals_go_through_the_rdl_pipeline(monkeypatch, tmp_path):
         app.stop()
 
 
-# ---------------------------------------------------------------- rApp-ResourceOptimizer
+# ---------------------------------------------------------------- rApp Resource_Optimizer_GR
 
 def _rapp():
-    spec = importlib.util.spec_from_file_location("greenran_resource_optimizer", ROOT / "rapps" / "greenran_resource_optimizer.py")
+    spec = importlib.util.spec_from_file_location("resource_optimizer_gr", ROOT / "rapps" / "resource_optimizer_gr.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
