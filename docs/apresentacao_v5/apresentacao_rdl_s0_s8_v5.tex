@@ -93,7 +93,7 @@
     \toprule
     \textbf{Área} & \textbf{Mudança} \\ \midrule
     Plataforma & RIC Release I $\rightarrow$ \textbf{Release J}, adaptador A1 oficial, Kubernetes (kubeadm) ao lado do k3s \\
-    RtMgr 0.9.6 & patch: rotas de ACK/Failure só para quem as declara (o defeito do slide anterior; relatório enviado ao O-RAN SC) \\
+    RtMgr 0.9.6 & patch: rotas de ACK/Failure só para quem as declara; a RDL usa o \texttt{ricInstanceID} da própria subscrição (o defeito do slide anterior). Relatório e patch para o O-RAN SC prontos em \texttt{docs/osc}; submissão pendente \\
     Estado da RDL & \textbf{SDL do RIC obrigatório}: propostas, conflitos, decisões e recusas no DBaaS, sem armazenamento local \\
     NORI & patches 0002 (handover, A3, escalonador, estado e potência com ACK/Failure), 0003 (multicélula), 0004 (Control no tempo simulado); detecção cumulativa dos patches; cache do apt \\
     Bancada em pods & 12 xApps com subscrição própria, TS original com AD/QP, rApps no Non-RT RIC, grafo da RDL no Neo4j \\
