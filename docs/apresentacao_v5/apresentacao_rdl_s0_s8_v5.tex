@@ -308,6 +308,221 @@
 \vquatro{32}
 \vquatro{33}
 
+% ------------------------------- Como executar (passo a passo atualizado) -------------------------------
+\begin{frame}{Passo 0: requisitos}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}p{0.3\textwidth}L@{}}
+    \toprule
+    \textbf{Item} & \textbf{Usado na campanha} & \textbf{Observação} \\ \midrule
+    Sistema & Windows 11 + WSL2 Ubuntu 24.04, ou Ubuntu 22.04/24.04 nativo & WSL com \texttt{[boot] systemd=true} em \texttt{/etc/wsl.conf} \\
+    CPU e memória & 4 vCPUs; WSL com 10 GB (\texttt{.wslconfig}) & 16 GB de RAM sobe tudo; mais CPU deixa a simulação perto do tempo real \\
+    Disco & $\ge$ 40 GB livres & o volume do NORI usa $\sim$25 GB \\
+    Kernel & módulo \texttt{sctp} & o E2 Setup do NORI ao E2Term é SCTP \\
+    Ferramentas & \texttt{git}, \texttt{curl}, Helm 4, \texttt{uv} (Python), \texttt{tshark} & o pós-renderizador do RIC exige Helm 4 \\
+    Rede & GitHub, GitLab, gerrit/nexus3.o-ran-sc.org, Docker Hub, PyPI & sem PPA do Launchpad: NORI em \texttt{ubuntu:22.04} (Passo 4) \\
+    Artefatos fora do git & binário do RtMgr com o patch; pacote do TS original & sem o binário, a fase \texttt{rtmgr} compila o RtMgr \\
+    \bottomrule
+  \end{tabularx}
+  \begin{alertblock}{WSL}
+    \footnotesize O WSL desliga a distribuição sem sessão aberta e o cluster cai: mantenha \texttt{wsl -d Ubuntu -- sleep infinity} aberto enquanto usar a bancada.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 1: ambiente, repositório e Python}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \textbf{1.1 Pacotes e SCTP}
+\begin{semiverbatim}\scriptsize
+sudo apt-get update
+sudo apt-get install -y git curl build-essential \textbackslash
+  cmake ninja-build python3 tshark
+sudo modprobe sctp
+echo sctp | sudo tee /etc/modules-load.d/sctp.conf
+\end{semiverbatim}
+    \textbf{1.2 Helm 4}
+\begin{semiverbatim}\scriptsize
+U=https://raw.githubusercontent.com/helm/helm/main
+curl -fsSL -o get_helm.sh \$U/scripts/get-helm-4
+bash get_helm.sh && helm version
+\end{semiverbatim}
+    \column{0.46\textwidth}
+    \textbf{1.3 Repositórios e ambiente Python}
+\begin{semiverbatim}\scriptsize
+cd \$HOME
+G=https://github.com/georgebarbosa3090
+git clone \$G/XApp-RDL-F1
+git clone \$G/XApp-RDL-F2
+cd XApp-RDL-F1
+git checkout bancada/sdl
+uv sync --extra test
+\end{semiverbatim}
+    \footnotesize O \texttt{.venv} do repositório é o usado por todos os scripts (\texttt{PYTHON=\$HOME/XApp-RDL-F1/.venv/bin/python}). A XApp-RDL-F2 traz a RDL-N2.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 2: cluster Kubernetes (kubeadm) ou k3s}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{2.1 Kubernetes via kubeadm (usado na campanha)}
+\begin{semiverbatim}\scriptsize
+sudo bash scripts/install_k8s_kubeadm.sh
+sudo bash scripts/install_k8s_kubeadm.sh --status
+export KUBECONFIG=\$HOME/.kube/config
+kubectl get nodes -o wide   # Ready, 10.250.0.10
+\end{semiverbatim}
+    \scriptsize Nó único v1.36.7 com containerd, Flannel, kube-router (NetworkPolicy), local-path e metrics-server. Idempotente: roda de novo para conferir.
+    \column{0.48\textwidth}
+    \textbf{2.2 Ou k3s}
+\begin{semiverbatim}\scriptsize
+sudo bash scripts/install_k3s_service.sh
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+\end{semiverbatim}
+    \textbf{2.3 Alternar entre os dois}
+\begin{semiverbatim}\scriptsize
+sudo bash scripts/cluster_mode.sh status
+sudo bash scripts/cluster_mode.sh k3s
+sudo bash scripts/cluster_mode.sh k8s
+\end{semiverbatim}
+    \scriptsize O \texttt{cluster\_mode.sh} limpa a rede (\texttt{cni0}, \texttt{flannel.1}) e o \texttt{crictl} de um antes de ligar o outro.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 3: bancada completa (RIC Release J, Non-RT RIC, RDL, xApps)}
+  \begin{columns}[T]
+    \column{0.44\textwidth}
+\begin{semiverbatim}\scriptsize
+cd \$HOME/XApp-RDL-F1
+bash scripts/implantar_servidor.sh pre
+bash scripts/implantar_servidor.sh tudo
+# ou uma fase só, por exemplo:
+bash scripts/implantar_servidor.sh xapps ts
+\end{semiverbatim}
+    \scriptsize O \texttt{pre} só confere a estação. O \texttt{tudo} sobe as fases na ordem ao lado. O DBaaS do RIC é o SDL obrigatório da RDL.
+    \column{0.54\textwidth}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}lL@{}}
+      \toprule
+      \textbf{Fase} & \textbf{O que sobe} \\ \midrule
+      \texttt{rtmgr} & RtMgr 0.9.6 com o patch das rotas de ACK \\
+      \texttt{ric} & Near-RT RIC Release J (\texttt{ricplt}), com DBaaS \\
+      \texttt{nonrtric} & A1-PMS e os tipos de política A1 \\
+      \texttt{rdl} & kpm-probe com a RDL N1+N2 (\texttt{ricxapp}) \\
+      \texttt{xapps}, \texttt{ts} & 11 proponentes e o TS original com AD/QP \\
+      \texttt{rapps} & rApps de governança e GreenRAN \\
+      \texttt{governanca} & NetworkPolicies do RIC \\
+      \texttt{observabilidade}, \texttt{grafo} & InfluxDB + Grafana; Neo4j \\
+      \texttt{nori} & NORI no \texttt{ricsim} (Passo 4) \\
+      \texttt{ordem} & reinício ordenado e verificação (Passo 5) \\
+      \bottomrule
+    \end{tabularx}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 4: NORI (ns-3.42 + 5G-LENA + e2sim, um nó E2)}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+\begin{semiverbatim}\scriptsize
+helm upgrade --install nori-ns3 deploy/helm/nori-ns3 \textbackslash
+  -n ricsim --create-namespace \textbackslash
+  --set image=ubuntu:22.04 \textbackslash
+  --set toolchain.gcc11Source=distro \textbackslash
+  --set aptMirror=http://br.archive.ubuntu.com/ubuntu/
+kubectl -n ricsim logs -f deploy/nori-ns3
+kubectl -n ricsim exec deploy/nori-ns3 -- \textbackslash
+  test -f /workspace/READY && echo pronto
+bash scripts/conferir_patches_nori.sh
+\end{semiverbatim}
+    \column{0.43\textwidth}
+    \scriptsize
+    \begin{itemize}
+      \item Compila tudo no pod, sem Docker: e2sim com ASN.1 v3.01, ns-3.42, 5G-LENA e o NORI \texttt{8a30867}, e aplica os patches 0001–0004 (ACK, controles, multicélula, Control no tempo simulado).
+      \item 1.ª vez: $\sim$35 min com 2 processos (\texttt{build.jobs}); depois, o cache do apt e os marcadores no volume deixam o reinício pronto em $\sim$2 min.
+      \item \texttt{BUILD\_INFO.json} no pod registra SO, compilador e patches; o \texttt{conferir\_patches\_nori.sh} confere a árvore contra o lock.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 5: ordem de subida e reparo}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{semiverbatim}\scriptsize
+bash scripts/bancada_ordem.sh verificar
+bash scripts/bancada_ordem.sh reparar
+\end{semiverbatim}
+    \scriptsize Confere: plataforma do RIC pronta; E2Term depois do RtMgr; tabela com \texttt{12001 -> E2Mgr}; xApps registradas = xApps com pod, todas depois do RtMgr; NORI pronto e sem simulação. O \texttt{reparar} reinicia na ordem só o que estiver fora.
+    \column{0.48\textwidth}
+    \textbf{Depois de reiniciar o WSL}
+\begin{semiverbatim}\scriptsize
+A1=\$(kubectl -n ricplt get svc \textbackslash
+  service-ricplt-a1mediator-http \textbackslash
+  -o jsonpath='\{.spec.clusterIP\}')
+.venv/bin/python scripts/a1/register_policy_types.py \textbackslash
+  --a1-url http://\$A1:10000
+kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp
+kubectl -n nonrtric rollout restart \textbackslash
+  deploy/rapp-governance deploy/rapp-greenran-optimizer
+bash scripts/bancada_ordem.sh reparar
+\end{semiverbatim}
+    \scriptsize O DBaaS volta vazio e perde os tipos A1.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 6: executar cada cenário}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{6.1 S0–S8 com as propostas do catálogo}
+\begin{semiverbatim}\scriptsize
+helm upgrade kpm-probe deploy/helm/xapp-kpm-probe \textbackslash
+ -n ricxapp --reuse-values \textbackslash
+ --set rc.decision=catalog --set rc.afterIndications=12
+bash scripts/run_nori_scenario.sh S0 9501
+bash scripts/run_nori_scenario.sh S1 9501
+...
+bash scripts/run_nori_scenario.sh S8 9501
+\end{semiverbatim}
+    \scriptsize Um cenário por comando: \texttt{<S0..S8> <semente>}. \texttt{BASELINE=B0..B3} troca o baseline (padrão B3, a RDL).
+    \column{0.48\textwidth}
+    \textbf{6.2 S8 em malha fechada (xApps reais)}
+\begin{semiverbatim}\scriptsize
+helm upgrade kpm-probe deploy/helm/xapp-kpm-probe \textbackslash
+ -n ricxapp --reuse-values \textbackslash
+ --set rc.decision=xapps --set rc.afterIndications=12
+RC_MODE=xapps RUN_TAG=_xapps \textbackslash
+ bash scripts/run_nori_scenario.sh S8 9601
+\end{semiverbatim}
+    \scriptsize Cada execução verifica a ordem da bancada, roda 40 s simulados ao vivo no NORI e traz a evidência: manifesto, PCAP do E2, eventos das xApps, dissecação e efeito na RAN.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 7: campanha, certificação e análise}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{semiverbatim}\scriptsize
+# campanha (pula as execuções que já existem)
+bash scripts/run_nori_campaign.sh --no-deploy \textbackslash
+ --scenarios "S0 S1 S2 S3 S4 S5 S6 S7 S8" \textbackslash
+ --seeds "9501 9502 9503 9504 9505"
+# demonstração completa com SDL (docs/21)
+bash scripts/demo_s8_validacao_sdl.sh 9402
+# certificação de uma execução
+.venv/bin/python scripts/certification/certify_chain.py \textbackslash
+ --run nori_S8_B3_xapps_seed9601
+\end{semiverbatim}
+    \column{0.46\textwidth}
+    \textbf{Análise desta apresentação} (\texttt{docs/apresentacao\_v5})
+\begin{semiverbatim}\scriptsize
+python analise_campanha.py --repo \$HOME/XApp-RDL-F1 \textbackslash
+ --out dados --runs 'nori_S?_B3_seed950?'
+python tempos_cadeia.py --repo \$HOME/XApp-RDL-F1 \textbackslash
+ --dados dados
+python graficos_campanha.py ...
+python graficos_decisao.py ...
+python gerar_tex.py ...
+\end{semiverbatim}
+    \scriptsize Observabilidade: \texttt{scripts/observe/grafana.sh} (Grafana) e \texttt{kubectl -n nonrtric port-forward svc/kg-neo4j 7474:7474} (grafo).
+  \end{columns}
+\end{frame}
+
 \begin{frame}{\novo Limites e próximos passos (atualizados em 2/12)}
   \footnotesize
   \begin{columns}[T]
