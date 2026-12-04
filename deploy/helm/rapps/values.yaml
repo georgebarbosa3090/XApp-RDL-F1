@@ -1,0 +1,40 @@
+# rApps como Deployments no nonrtric (docs/17 §5, etapa 4). Sem Docker: imagem Python oficial; o requests (única
+# dependência dos rApps) vai para um venv no volume. O código é o "git archive" de rapps/ num commit
+# (scripts/deploy_rapps.sh). Caminho A1 real: rApp -> A1-PMS -> A1 Mediator -> RMR 20010 -> xApp.
+
+image: python:3.10-slim-bookworm
+
+# requests e dependências, nas versões do venv da kpm-probe (pip freeze de 27/11), instaladas com --no-deps
+pip: ["requests==2.34.2", "urllib3==2.8.0", "idna==3.20", "certifi==2026.10.23", "charset-normalizer==3.5.2"]
+
+a1pmsUrl: http://a1pms.nonrtric:8081
+rdlUrl: http://service-ricxapp-kpm-probe-http.ricxapp:8080    # a RDL do pod da kpm-probe (GET /governance)
+ricId: ric1
+
+# Pacote de rapps/ e commit de origem: preenchidos por scripts/deploy_rapps.sh
+rappsBundle: ""
+rappsCommit: ""
+
+storage:
+  size: 64Mi
+  storageClassName: local-path
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+rapps:
+  # Políticas 20001 (RDL), 21000 (RANSlicer-GreenRAN) e 21001 (EnergySaver-GreenRAN) a cada intervalo. A hora do
+  # período (dia ou noite) é a do relógio do pod, em UTC (a imagem não traz a base de fusos horários).
+  - name: resource-optimizer-gr
+    script: resource_optimizer_gr.py
+    args: ["--service-id", "Resource_Optimizer_GR", "--interval-s", "60"]
+    enabled: true
+  # Política 20000 (rdl-governance) a partir do relatório GET /governance da RDL
+  - name: governance
+    script: governance_rapp.py
+    args: ["--service-id", "rdl-governance-rapp", "--policy-id", "rdl-governance", "--interval-s", "30"]
+    enabled: true

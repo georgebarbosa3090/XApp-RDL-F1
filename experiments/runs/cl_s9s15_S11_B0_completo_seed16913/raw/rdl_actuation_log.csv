@@ -1,0 +1,31 @@
+time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
+29.2,0,1,HANDOVER,1,18,load_balancer,load_balancer-g0-HANDOVER-29.200-1,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+29.2,0,1,HANDOVER,1,14,load_balancer,load_balancer-g0-HANDOVER-29.200-2,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+29.2,0,1,HANDOVER,1,3,load_balancer,load_balancer-g0-HANDOVER-29.200-3,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+29.2,0,1,HANDOVER,1,17,load_balancer,load_balancer-g0-HANDOVER-29.200-4,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-1,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-10,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-11,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-12,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-13,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-14,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-15,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-16,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-17,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-18,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-19,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-2,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-20,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,17,traffic_steering,traffic_steering-g1-HANDOVER-29.400-21,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-22,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-23,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-24,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,17,traffic_steering,traffic_steering-g1-HANDOVER-29.400-25,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-26,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-3,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-4,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,17,traffic_steering,traffic_steering-g1-HANDOVER-29.400-5,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-6,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,3,traffic_steering,traffic_steering-g1-HANDOVER-29.400-7,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,14,traffic_steering,traffic_steering-g1-HANDOVER-29.400-8,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29.4,1,2,HANDOVER,0,18,traffic_steering,traffic_steering-g1-HANDOVER-29.400-9,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover

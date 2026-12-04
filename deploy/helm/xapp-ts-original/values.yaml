@@ -1,0 +1,84 @@
+# Traffic Steering original (o-ran-sc/ric-app-ts, commit beb44e0) como pod, sem Docker (docs/17 §5, etapa 5).
+#
+# Pod xapp-ts-original: o binário ts_xapp compilado no WSL (docs/12 §4.3), com as bibliotecas e o carregador
+#   dinâmico do Ubuntu num diretório montado por hostPath (scripts/build_ts_pod_bundle.sh). A imagem só fornece o
+#   processo; o binário roda pelo carregador do pacote. Tabela de rotas estática (RMR_RTG_SVC=-1): o TS_UE_LIST
+#   (30000) do TS vai só ao pod AD/QP, nunca à RDL.
+# Pod xapp-ts-adqp: AD e QP emulados (D3) e o destino REST do HandOff, que vira proposta HANDOVER à RDL pelo 30000.
+#   Registra o TS no AppMgr com a política 20008. Usa o venv e o RMR do volume da kpm-probe (implante-a antes).
+
+image: python:3.10-slim-bookworm
+
+# Diretório do pacote do TS no nó. Gerado por scripts/build_ts_pod_bundle.sh; o MANIFEST.sha256 é conferido na
+# partida do pod. Obrigatório: o scripts/deploy_ts_original.sh passa TS_BUNDLE_DIR (padrão ~/xapps-originais/ts-pod-bundle).
+tsBundleHostPath: ""
+
+# Descritor original do repositório (third_party/xapps/ric-app-ts/xapp-descriptor/config-file.json) com o destino do
+# controle REST apontando para o pod AD/QP; preenchido por scripts/deploy_ts_original.sh
+tsDescriptor: ""
+tsCommit: beb44e010c83be8dbd892c50f3b1bc39297700af
+
+# Tipo A1 20008 do TS (limiar em %), registrado no A1 Mediator pelo pod AD/QP; a instância é publicada pelo A1-PMS
+# (scripts/deploy_ts_original.sh) e chega ao TS pelo 20010
+policyType:
+  policy_type_id: 20008
+  name: tsapolicy
+  description: Traffic Steering (ric-app-ts) - limiar de melhora da vizinha sobre a servidora para pedir handover
+  create_schema:
+    $schema: http://json-schema.org/draft-07/schema#
+    type: object
+    additionalProperties: false
+    properties:
+      threshold:
+        type: integer
+        default: 0
+        minimum: 0
+        maximum: 100
+thresholdPct: 5
+
+dataClaim: kpm-probe-data
+pins:
+  rmr:
+    version: 4.9.4
+    sha256: 76b48a28fc7b3fe38b1f3784e2ef958bd85265613b4793f8ec2c6b09bd10f84a
+  python:
+    ricxappframe: "3.2.2"
+    asn1tools: "0.169.0"
+    hrdl: ["pydantic==2.13.5", "numpy==2.2.6", "pycrate==0.8.1", "requests==2.34.2", "structlog==26.1.0"]
+  noriAsn:
+    files:
+      e2sm-v03.01.asn: 2e3a0ec42bafec8a8084ada1e92a968004cfa199d2ec86d8356f0ee42a2b202e
+      e2sm-kpm-v03.00.asn: 9f13a077601f701685296fb777d57891d0c9691af3711b6b234fdef135fd84b6
+      e2sm-rc-v03.01.asn: ec0a8d603301854199ce86e85d7c19576aa82d3757540ee1bdec9e6b003f211b
+
+ric:
+  e2mgrUrl: http://service-ricplt-e2mgr-http.ricplt:3800
+  submgrUrl: http://service-ricplt-submgr-http.ricplt:8088
+  appmgrUrl: http://service-ricplt-appmgr-http.ricplt:8080
+  a1mediatorUrl: http://service-ricplt-a1mediator-http.ricplt:10000
+  a1mediatorRmr: service-ricplt-a1mediator-rmr.ricplt:4562
+
+kpm:
+  ranFunctionId: 200
+  reportStyle: 1
+  reportingPeriodMs: 1000
+  granularityPeriodMs: 1000
+  measNames: [RRU.PrbUsedDl, RRU.PrbAvailDl, RRU.PrbTotDl, DRB.MeanActiveUeDl, RRC.ConnMean]
+  measPerm: 14          # Action Definition própria (as proponentes usam 1 a 13)
+
+adqp:
+  adThpMbps: 0.2        # AD emulada (D3, modo absoluto): UE com vazão abaixo disso é anômalo
+  tsPriority: 80        # prioridade das propostas HANDOVER do TS (a mesma do adaptador da malha fechada)
+
+# Pacote do src/ do pod AD/QP: no ConfigMap xapp-ts-adqp-bundle-src, fora da release (docs/04 §7.4); o
+# scripts/deploy_ts_original.sh passa aqui só o commit e o sha256, que o pod confere ao subir
+srcCommit: ""
+srcSha256: ""
+
+resources:
+  ts:
+    requests: {cpu: 20m, memory: 32Mi}
+    limits: {memory: 128Mi}
+  adqp:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 192Mi}

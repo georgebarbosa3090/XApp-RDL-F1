@@ -1,4 +1,4 @@
-"""xApp1-RANSlicer, xApp2-EnergySaver e rApp-ResourceOptimizer do GreenRAN (doc 12)."""
+"""RANSlicer-GreenRAN, EnergySaver-GreenRAN e rApp Resource_Optimizer_GR (doc 11)."""
 import importlib.util
 import json
 import sys
@@ -12,8 +12,11 @@ from rdl_transport import RdlTransport  # noqa: E402
 
 from src.conflict_types import XAppAction  # noqa: E402
 from src.greenran.common import CellSample, SeasonalProfile, SliceKpi, normalize_kpm  # noqa: E402
-from src.greenran.xapp1_ranslicer import RanSlicer  # noqa: E402
-from src.greenran.xapp2_energysaver import ACTIVE, EVACUATING, SLEEP, EnergySaver  # noqa: E402
+from src.greenran.ranslicer_greenran import RanSlicer  # noqa: E402
+from src.greenran.energysaver_greenran import ACTIVE, EVACUATING, SLEEP, EnergySaver  # noqa: E402
+
+# as regras testadas aqui são as de decisão; a observação mínima tem teste próprio (test_energysaver_greenran_melhorias)
+EnergySaver.DEFAULTS = {**EnergySaver.DEFAULTS, "es_min_observation_s": 0.0}
 from src.interfaces.a1_policy_receiver import A1PolicyManager  # noqa: E402
 
 
@@ -47,7 +50,7 @@ def test_seasonal_profile():
     assert p.to_dict()["c"][3] == 15.0
 
 
-# ---------------------------------------------------------------- xApp1-RANSlicer
+# ---------------------------------------------------------------- RANSlicer-GreenRAN
 
 def sample(cell, load, thp, delay, prb=50, ues=2):
     return CellSample(cell, 0.0, load_pct=load, slices={1: SliceKpi(thp_mbps=thp, delay_ms=delay, prb_used=prb, ues=ues),
@@ -55,33 +58,68 @@ def sample(cell, load, thp, delay, prb=50, ues=2):
 
 
 def test_ranslicer_computes_safe_quota_from_measured_efficiency():
-    x = RanSlicer(transport=transport("xapp1_ranslicer"))
+    x = RanSlicer(transport=transport("ranslicer_greenran"))
     x.observe(sample("gnb_0", load=60, thp=25.0, delay=40))       # eMBB ≈ 50 % dos PRBs → 0,5 Mb/s por ponto
     (p,) = x.step(now=0)
     assert p["parameter"] == "PRB_QUOTA" and p["priority"] == 90       # vazão 25 < alvo 30: SLA em risco
     assert p["value"] == 69.0                                          # 30 × 1,15 ÷ 0,5 = 69
-    assert x.step(now=1)[0]["value"] == 69.0                           # ainda em risco: repete
+    assert x.step(now=1) == []                                         # em risco, mesmo teto: o em vigor basta
     resp = x.handle_a1(a1_msg(21000, "greenran-ranslicer", {"embb_min_thp_mbps": 10, "mmtc_min_prb_pct": 20}))
     assert resp["status"] == "OK"
-    (p,) = x.step(now=2)
+    assert x.step(now=2) == []                                         # sem risco, mas o último risco foi há < 10 s
+    (p,) = x.step(now=12)
     assert p["value"] == 23.0 and p["priority"] == 75                  # 10 × 1,15 ÷ 0,5 = 23
-    assert x.step(now=3) == []                                         # mudança < 2 pontos: nada
+    assert x.step(now=15) == []                                        # mudança < 2 pontos: nada
+
+
+def test_ranslicer_does_not_oscillate_and_reverts_on_refusal():
+    """Piloto da malha fechada: ruído de eficiência 54 ↔ 56 não pode virar proposta a cada janela."""
+    x = RanSlicer(transport=transport("ranslicer_greenran"), eff_alpha=1.0)
+    sent = []
+    for k in range(50):                                                # 10 s em janelas de 0,2 s
+        thp = 25.0 if k % 2 else 26.0                                  # em risco (alvo 30) com ruído
+        x.observe(sample("gnb_0", load=60, thp=thp, delay=40))
+        sent += x.step(now=0.2 * k)
+    values = [p["value"] for p in sent]
+    assert values == sorted(values) and len(sent) <= 3                 # só sobe, e no máximo a cada 2 s
+    # recusa da RDL: o teto de referência volta ao anterior, e a xApp pode repropor depois do intervalo
+    y = RanSlicer(transport=transport("ranslicer_greenran"))
+    y.observe(sample("gnb_0", load=60, thp=40.0, delay=10))
+    (first,) = y.step(now=0)
+    y.observe(sample("gnb_0", load=60, thp=20.0, delay=10))
+    (second,) = y.step(now=3)
+    assert second["value"] > first["value"]
+    y.on_result({"node_id": "gnb_0", "parameter": "PRB_QUOTA", "reason": "NOT_SELECTED"})
+    assert y.last_cap["gnb_0"] == first["value"]
+    assert y.step(now=4) == []                                         # dentro do intervalo
+    assert y.step(now=5.5)[0]["value"] == second["value"]              # repropõe o teto recusado
+
+
+def test_ranslicer_asymmetric_hysteresis_breaks_the_slow_cycle():
+    """2ª rodada do piloto: reduzir sem risco recriava o risco (49 -> 57 -> 51 -> 59 ... a cada 2 s)."""
+    x = RanSlicer(transport=transport("ranslicer_greenran"), eff_alpha=1.0)
+    values = []
+    for k in range(100):                                               # 20 s; risco em metade das janelas
+        thp = 25.0 if (k // 10) % 2 == 0 else 45.0
+        x.observe(sample("gnb_0", load=60, thp=thp, delay=40))
+        values += [p["value"] for p in x.step(now=0.2 * k)]
+    assert values == sorted(values)                                    # nunca desce perto do risco
 
 
 def test_ranslicer_delay_raises_quota_and_learned_policy_is_shielded():
-    x = RanSlicer(transport=transport("xapp1_ranslicer"), learned_policy=lambda state: 99.0)
+    x = RanSlicer(transport=transport("ranslicer_greenran"), learned_policy=lambda state: 99.0)
     x.handle_a1(a1_msg(21000, "op", {"embb_min_thp_mbps": 5, "ranslicer_learned_policy": True, "mmtc_min_prb_pct": 15}))
     x.observe(sample("gnb_0", load=60, thp=30.0, delay=250))
     (p,) = x.step(now=0)
     assert p["value"] == 85.0                                          # política pede 99; escudo corta em 100 − 15
-    low = RanSlicer(transport=transport("xapp1_ranslicer"), learned_policy=lambda state: 1.0)
+    low = RanSlicer(transport=transport("ranslicer_greenran"), learned_policy=lambda state: 1.0)
     low.handle_a1(a1_msg(21000, "op", {"ranslicer_learned_policy": True}))
     low.observe(sample("gnb_0", load=60, thp=40.0, delay=10))
     assert low.step(now=0)[0]["value"] == 44.0                         # eficiência 40 ÷ 50 = 0,8: 30 × 1,15 ÷ 0,8 → 44; não desce abaixo
     assert low.handle_a1(a1_msg(21000, "op", {"es_sleep_threshold_pct": 5}))["status"] == "ERROR"
 
 
-# ---------------------------------------------------------------- xApp2-EnergySaver
+# ---------------------------------------------------------------- EnergySaver-GreenRAN
 
 def cell(cid, load, ues):
     s = CellSample(cid, 0.0, load_pct=load, slices={1: SliceKpi(ues=ues)} if ues else {})
@@ -90,7 +128,7 @@ def cell(cid, load, ues):
 
 def test_energysaver_evacuates_then_sleeps_and_wakes():
     hour = {"h": 2}
-    x = EnergySaver(transport=transport("xapp2_energysaver"), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]},
+    x = EnergySaver(transport=transport("energysaver_greenran"), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]},
                     hour_of=lambda t: hour["h"])
     x.observe(cell("gnb_0", 30, 5))
     x.observe(cell("gnb_1", 5, 2))
@@ -107,7 +145,7 @@ def test_energysaver_evacuates_then_sleeps_and_wakes():
 
 def test_energysaver_respects_window_min_cells_and_rejections():
     hour = {"h": 14}
-    x = EnergySaver(transport=transport("xapp2_energysaver"), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]},
+    x = EnergySaver(transport=transport("energysaver_greenran"), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]},
                     hour_of=lambda t: hour["h"])
     x.observe(cell("gnb_0", 20, 5))
     x.observe(cell("gnb_1", 0, 0))
@@ -120,7 +158,7 @@ def test_energysaver_respects_window_min_cells_and_rejections():
     assert p["parameter"] == "CELL_STATE" and x.state["gnb_1"] == SLEEP
     x.on_result({"node_id": "gnb_1", "parameter": "CELL_STATE", "reason": "SAFETY"})
     assert x.state["gnb_1"] == ACTIVE                                  # recusado pela RDL
-    assert x.status()["xapp_id"] == "xapp2_energysaver"
+    assert x.status()["xapp_id"] == "energysaver_greenran"
 
 
 def test_greenran_proposals_go_through_the_rdl_pipeline(monkeypatch, tmp_path):
@@ -132,9 +170,9 @@ def test_greenran_proposals_go_through_the_rdl_pipeline(monkeypatch, tmp_path):
     try:
         sent = []
         app.dispatcher.dispatch_control = lambda decision, **_: sent.append(decision.selected_actions[0]) or "req"
-        slicer = RanSlicer(transport=transport("xapp1_ranslicer"))
+        slicer = RanSlicer(transport=transport("ranslicer_greenran"))
         slicer.observe(sample("gnb_1", load=60, thp=25.0, delay=40))
-        saver = EnergySaver(transport=transport("xapp2_energysaver"), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]},
+        saver = EnergySaver(transport=transport("energysaver_greenran"), neighbors={"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]},
                             hour_of=lambda t: 2)
         saver.observe(cell("gnb_0", 30, 5))
         saver.observe(cell("gnb_1", 0, 0))
@@ -149,10 +187,10 @@ def test_greenran_proposals_go_through_the_rdl_pipeline(monkeypatch, tmp_path):
         app.stop()
 
 
-# ---------------------------------------------------------------- rApp-ResourceOptimizer
+# ---------------------------------------------------------------- rApp Resource_Optimizer_GR
 
 def _rapp():
-    spec = importlib.util.spec_from_file_location("greenran_resource_optimizer", ROOT / "rapps" / "greenran_resource_optimizer.py")
+    spec = importlib.util.spec_from_file_location("resource_optimizer_gr", ROOT / "rapps" / "resource_optimizer_gr.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -174,7 +212,7 @@ def test_rapp_plans_three_policies_accepted_by_a1_and_owners():
     assert risk["policies"]["21001"]["es_min_active_cells"] == 2 and risk["policies"]["21000"]["slice_safety_margin"] == 0.30
     implicit = r.plan({}, hour=2, report={"implicit_conflicts": [{"node_id": "gnb_1"}]})
     assert implicit["policies"]["21001"]["es_sleep_threshold_pct"] == 0.0
-    losing = r.plan({}, hour=2, report={"rejections": {"by_xapp": {"xapp2_energysaver": {"LOST_ARBITRATION": 9, "SAFETY": 1}}}})
+    losing = r.plan({}, hour=2, report={"rejections": {"by_xapp": {"energysaver_greenran": {"LOST_ARBITRATION": 9, "SAFETY": 1}}}})
     assert losing["policies"]["20001"]["energy_weight"] == pytest.approx(0.55)
     day = r.plan({"energy_priority": "low"}, hour=14)
     assert day["policies"]["20001"]["energy_weight"] == 0.05

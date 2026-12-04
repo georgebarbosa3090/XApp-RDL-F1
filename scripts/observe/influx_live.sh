@@ -4,7 +4,7 @@
 # Uso (Ubuntu do WSL): bash scripts/observe/influx_live.sh [--once] [--no-campaign]
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 PORT="${INFLUX_LOCAL_PORT:-18086}"
 kubectl -n monitoring port-forward svc/influxdb2 "$PORT:80" >/dev/null 2>&1 &
 PF=$!

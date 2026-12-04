@@ -29,17 +29,31 @@ class ControlDispatcher:
 
     def __init__(self, rmr_client, sdl_repo: SdlRepository,
                  backend: Optional[RANBackendAdapter] = None,
-                 default_timeout_s: float = 5.0):
+                 default_timeout_s: float = 5.0,
+                 allocator=None):
         self.rmr = rmr_client
         self.sdl = sdl_repo
         self.backend = backend
-        self.allocator = get_ric_request_id_allocator()
+        # A xApp no RIC passa o próprio alocador, ligado às suas subscrições (docs/17 §6.1)
+        self.allocator = allocator if allocator is not None else get_ric_request_id_allocator()
         self.encoder = E2SMRCEncoder()
         self.default_timeout_s = default_timeout_s
         self.pending_requests: Dict[str, Dict[str, Any]] = {}
-        self.req_key_to_id: Dict[Tuple[str, int, int, int], str] = {}
+        # RICrequestID -> Controls pendentes, na ordem de envio. Com o ricInstanceID da subscrição própria
+        # (docs/17 §6.1) o RICrequestID se repete; o nó responde na ordem e cada ACK/Failure fecha o mais antigo.
+        self.req_key_to_id: Dict[Tuple[str, int, int, int], List[str]] = {}
         self.rollback_history: List[Dict[str, Any]] = []
         self._lock = threading.RLock()
+
+    def _unlink_key(self, key: Tuple[str, int, int, int], control_request_id: str) -> None:
+        """Tira o Control da fila do seu RICrequestID (chamar com o lock)."""
+        ids = self.req_key_to_id.get(key)
+        if not ids:
+            return
+        if control_request_id in ids:
+            ids.remove(control_request_id)
+        if not ids:
+            del self.req_key_to_id[key]
 
     def _send(self, payload: bytes, meid: str) -> bool:
         """Envia RIC_CONTROL_REQUEST ao E2 Node ``meid`` (MEID obrigatório para roteamento no E2Term)."""
@@ -141,6 +155,12 @@ class ControlDispatcher:
             decision_id=getattr(decision, "decision_id", None),
             action_id=action_id
         )
+        if req_id_obj is None:
+            logger.error(
+                "Control bloqueado: o nó não tem subscrição própria desta xApp (docs/17 §6.1)",
+                node_id=target_node,
+            )
+            return None
         control_request_id = str(uuid.uuid4())
         requestor_id = req_id_obj.requestor_id
         instance_id = req_id_obj.instance_id
@@ -186,7 +206,7 @@ class ControlDispatcher:
             "action_id": action_id,
             "parameter": param,
             "target_value": val,
-            "strategy_used": getattr(decision, "strategy_used", "DETERMINISTIC_H_RDL"),
+            "strategy_used": getattr(decision, "strategy_used", "RDL_N1"),
             "conflict_id": getattr(decision, "conflict_id", None),
             "previous_safe_value": getattr(decision, "previous_safe_value", None),
             "style_type": style_type,
@@ -199,12 +219,8 @@ class ControlDispatcher:
 
         key = (target_node, ran_fn_id, requestor_id, instance_id)
         with self._lock:
-            if key in self.req_key_to_id:
-                self.allocator.pop_correlation(target_node, ran_fn_id, requestor_id, instance_id)
-                logger.error("RICrequestID duplicado enquanto ainda estava pendente", key=key)
-                return None
             self.pending_requests[control_request_id] = tracking_info
-            self.req_key_to_id[key] = control_request_id
+            self.req_key_to_id.setdefault(key, []).append(control_request_id)
 
         correlation_id = causal_tracker.correlation_id(
             target_node, ran_fn_id, requestor_id, instance_id
@@ -218,7 +234,7 @@ class ControlDispatcher:
             old_val=tracking_info["previous_safe_value"],
             new_val=val,
             kpm_before=getattr(decision, "state", {}).get("kpm_before"),
-            strategy=tracking_info.get("strategy_used", "DETERMINISTIC_H_RDL"),
+            strategy=tracking_info.get("strategy_used", "RDL_N1"),
             decision_latency_ms=decision_latency_ms,
             conflict_id=tracking_info["conflict_id"],
             conflict_ids=getattr(decision, "conflict_ids", []),
@@ -244,7 +260,7 @@ class ControlDispatcher:
             tracking_info["status"] = "SEND_FAILED"
             with self._lock:
                 self.pending_requests.pop(control_request_id, None)
-                self.req_key_to_id.pop(key, None)
+                self._unlink_key(key, control_request_id)
             self.allocator.pop_correlation(target_node, ran_fn_id, requestor_id, instance_id)
             causal_tracker.record_send_failure(correlation_id)
             logger.error(f"RMR rejeitou RIC_CONTROL_REQUEST {control_request_id}; despacho cancelado.")
@@ -258,12 +274,12 @@ class ControlDispatcher:
         with self._lock:
             if node_id:
                 key = (node_id, ran_function_id, requestor_id, instance_id)
-                control_id = self.req_key_to_id.get(key)
-                return (control_id, key) if control_id else None
+                ids = self.req_key_to_id.get(key)
+                return (ids[0], key) if ids else None
             matches = [
-                (key, control_id)
-                for key, control_id in self.req_key_to_id.items()
-                if key[1:] == (ran_function_id, requestor_id, instance_id)
+                (key, ids[0])
+                for key, ids in self.req_key_to_id.items()
+                if ids and key[1:] == (ran_function_id, requestor_id, instance_id)
             ]
             if len(matches) != 1:
                 logger.error(
@@ -297,7 +313,7 @@ class ControlDispatcher:
                     info["status"] = "ACKNOWLEDGED"
                     info["ack_received_at"] = time.time()
                     info["finalized_at"] = info["ack_received_at"]
-                    self.req_key_to_id.pop(key, None)
+                    self._unlink_key(key, ctrl_id)
                     accepted = True
             if accepted and info is not None:
                 rtt_ms = (info["ack_received_at"] - info["sent_at"]) * 1000.0
@@ -343,7 +359,7 @@ class ControlDispatcher:
                     info["status"] = "FAILED"
                     info["cause"] = cause
                     info["finalized_at"] = time.time()
-                    self.req_key_to_id.pop(key, None)
+                    self._unlink_key(key, ctrl_id)
                     accepted = True
             if accepted and info is not None:
                 try:
@@ -379,7 +395,7 @@ class ControlDispatcher:
                     info["status"] = "TIMEOUT"
                     info["finalized_at"] = current_time
                     key = (info["meid"], info["ran_function_id"], info["requestor_id"], info["instance_id"])
-                    self.req_key_to_id.pop(key, None)
+                    self._unlink_key(key, ctrl_id)
                     timed_out.append((ctrl_id, info))
 
         for ctrl_id, info in timed_out:
@@ -448,10 +464,16 @@ class ControlDispatcher:
             f"Restaurando nó {target_node} parâmetro {param} -> {safe_val}"
         )
 
-        # O rollback é uma nova transação E2AP: usa RICrequestID próprio (o original pode
-        # ainda receber ACK/FAILURE tardio) e o mesmo caminho de codificação do controle.
+        # O rollback é uma nova transação E2AP, sem pedido de ACK, e usa o mesmo caminho de codificação do
+        # controle. No RIC, o RICrequestID é o da subscrição própria do nó (docs/17 §6.1).
         ran_fn_id = info["ran_function_id"]
         rollback_id = self.allocator.allocate(node_id=target_node, ran_function_id=ran_fn_id)
+        if rollback_id is None:
+            info["rollback_status"] = "UNAVAILABLE"
+            info["rollback_error"] = "Node has no own E2 subscription for this xApp."
+            self._persist_rollback_status(control_request_id, info)
+            logger.error("Rollback bloqueado: o nó não tem subscrição própria desta xApp", node_id=target_node)
+            return False
         try:
             pdu_aper = self._encode_rollback_pdu(info, safe_val, rollback_id.requestor_id, rollback_id.instance_id)
             if not self._send(pdu_aper, target_node):

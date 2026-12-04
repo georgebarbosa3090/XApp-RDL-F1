@@ -42,8 +42,24 @@ else
 fi
 echo -e "${BLUE}======================================================================${NC}"
 
-# 0. Verificar se o cluster k3d existe; se não existir, criar automaticamente
-if ! k3d cluster list ${CLUSTER_NAME} 2>/dev/null | grep -q "${CLUSTER_NAME}"; then
+# Cluster de destino, pelo serviço ativo (alternar com scripts/cluster_mode.sh):
+#   k8s — kubeadm (scripts/install_k8s_kubeadm.sh), kubelet ativo
+#   k3s — k3s nativo do WSL (scripts/install_k3s_service.sh), serviço k3s ativo
+#   k3d — legado (k3s em Docker), criado aqui se não existir
+# Forçar com CLUSTER_RUNTIME=k8s|k3s|k3d.
+if [ -z "${CLUSTER_RUNTIME:-}" ]; then
+    if systemctl is-active --quiet kubelet 2>/dev/null; then CLUSTER_RUNTIME=k8s
+    elif systemctl is-active --quiet k3s 2>/dev/null; then CLUSTER_RUNTIME=k3s
+    else CLUSTER_RUNTIME=k3d; fi
+fi
+echo -e "${CYAN}   Cluster: ${CLUSTER_RUNTIME}${NC}"
+
+# 0. k8s/k3s: usa o cluster já instalado. k3d: verifica se o cluster existe; se não existir, cria
+if [ "$CLUSTER_RUNTIME" = "k8s" ] || [ "$CLUSTER_RUNTIME" = "k3s" ]; then
+    if [ "$CLUSTER_RUNTIME" = "k3s" ]; then export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+    else export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"; fi
+    kubectl get nodes >/dev/null || { echo -e "${RED}Cluster ${CLUSTER_RUNTIME} inacessível (KUBECONFIG=$KUBECONFIG); veja 'bash scripts/cluster_mode.sh status'${NC}" >&2; exit 2; }
+elif ! k3d cluster list ${CLUSTER_NAME} 2>/dev/null | grep -q "${CLUSTER_NAME}"; then
     echo -e "\n${YELLOW}[0/6] Cluster '${CLUSTER_NAME}' não encontrado. Criando cluster k3d automaticamente...${NC}"
     docker network disconnect -f k3d-${CLUSTER_NAME} rancher-server 2>/dev/null || true
     k3d cluster create ${CLUSTER_NAME} \
@@ -67,16 +83,32 @@ else
     k3d kubeconfig merge ${CLUSTER_NAME} --kubeconfig-switch-context -d 2>/dev/null || true
     k3d kubeconfig get ${CLUSTER_NAME} > ~/.kube/config 2>/dev/null || true
 fi
-export KUBECONFIG=~/.kube/config
+export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"
 
 # 1. Build da Imagem Docker Unificada
 echo -e "\n${YELLOW}[1/6] Construindo imagem Docker unificada (${IMAGE_NAME}:${IMAGE_TAG})...${NC}"
 docker build --file docker/Dockerfile --tag ${IMAGE_NAME}:${IMAGE_TAG} .
 
-# 2. Importação Automática para os nós do k3d
-echo -e "\n${YELLOW}[2/6] Importando imagem para os nós do k3d...${NC}"
-K3D_NODES=$(docker ps --format '{{.Names}}' | grep -E "k3d-.*-(server-[0-9]|agent-[0-9])" || true)
-if [ -n "$K3D_NODES" ]; then
+# 2. Importação Automática para o containerd do cluster
+if [ "$CLUSTER_RUNTIME" = "k8s" ]; then
+    # kubeadm: o kubelet usa o containerd do próprio host (namespace k8s.io); o Docker guarda as imagens à parte
+    echo -e "\n${YELLOW}[2/6] Importando imagem no containerd do nó (namespace k8s.io)...${NC}"
+    SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+    docker save ${IMAGE_NAME}:${IMAGE_TAG} | $SUDO ctr -n k8s.io images import -
+    K3D_NODES=""
+elif [ "$CLUSTER_RUNTIME" = "k3s" ]; then
+    # k3s nativo: containerd embutido do k3s
+    echo -e "\n${YELLOW}[2/6] Importando imagem no containerd do k3s...${NC}"
+    SUDO=""; [ "$(id -u)" -eq 0 ] || SUDO="sudo"
+    docker save ${IMAGE_NAME}:${IMAGE_TAG} | $SUDO k3s ctr images import -
+    K3D_NODES=""
+else
+    echo -e "\n${YELLOW}[2/6] Importando imagem para os nós do k3d...${NC}"
+    K3D_NODES=$(docker ps --format '{{.Names}}' | grep -E "k3d-.*-(server-[0-9]|agent-[0-9])" || true)
+fi
+if [ "$CLUSTER_RUNTIME" = "k8s" ] || [ "$CLUSTER_RUNTIME" = "k3s" ]; then
+    :
+elif [ -n "$K3D_NODES" ]; then
     for node in $K3D_NODES; do
         echo " -> Carregando no nó containerd: $node"
         docker save ${IMAGE_NAME}:${IMAGE_TAG} | docker exec -i $node ctr images import - || true
@@ -93,17 +125,18 @@ echo -e "\n${YELLOW}[3/6] Provisionando plataforma Near-RT RIC (namespace ${NAME
 kubectl create namespace ${NAMESPACE_RIC} --dry-run=client -o yaml | kubectl apply -f -
 kubectl create namespace ${NAMESPACE_XAPP} --dry-run=client -o yaml | kubectl apply -f -
 
-# O Near-RT RIC (O-RAN SC Release I) é implantado à parte: bash scripts/deploy_ric_i_release.sh (docs/04, seção 7.2)
+# O Near-RT RIC (O-RAN SC, Release J por padrão) é implantado à parte: bash scripts/deploy_ric.sh (docs/04, seção 7.2)
 if ! kubectl get deployment deployment-ricplt-e2term-alpha -n ${NAMESPACE_RIC} >/dev/null 2>&1; then
-    echo " -> Near-RT RIC não encontrado em ${NAMESPACE_RIC}: rode antes 'bash scripts/deploy_ric_i_release.sh'" >&2
+    echo " -> Near-RT RIC não encontrado em ${NAMESPACE_RIC}: rode antes 'bash scripts/deploy_ric.sh'" >&2
     exit 3
 fi
 
 # 4. Deploy das 3 Reference xApps via Helm (ricxapp)
 echo -e "\n${YELLOW}[4/6] Realizando deploy das 3 Reference xApps via Helm no namespace ${NAMESPACE_XAPP}...${NC}"
 
-echo " -> 4.1 Instalando 1. xSlice QoS xApp (peihaoY/xslice-oran)..."
-helm upgrade --install ricxapp-qos-xslice deploy/helm/xapp-qos-xslice \
+echo " -> 4.1 Instalando 1. qSlice (xApp própria; até 2026-11-22, xapp-urllc-slice-guard; até 2026-11-21, xapp-qos-xslice)..."
+helm uninstall ricxapp-qos-xslice -n ${NAMESPACE_XAPP} 2>/dev/null || true   # release antigo (renomeado)
+helm upgrade --install ricxapp-qslice deploy/helm/xapp-qslice \
   --namespace ${NAMESPACE_XAPP} \
   --create-namespace \
   --set image.pullPolicy=Never \
@@ -143,7 +176,7 @@ fi
 # 6. Validação de Rollout e Status
 echo -e "\n${YELLOW}[6/6] Validando rollout dos Pods no namespace ${NAMESPACE_XAPP}...${NC}"
 
-kubectl rollout status deployment/ricxapp-qos-xslice -n ${NAMESPACE_XAPP} --timeout=90s
+kubectl rollout status deployment/ricxapp-qslice -n ${NAMESPACE_XAPP} --timeout=90s
 kubectl rollout status deployment/ricxapp-energy-saving -n ${NAMESPACE_XAPP} --timeout=90s
 kubectl rollout status deployment/ricxapp-traffic-steering -n ${NAMESPACE_XAPP} --timeout=90s
 

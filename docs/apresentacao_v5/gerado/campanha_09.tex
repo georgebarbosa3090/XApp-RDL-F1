@@ -1,0 +1,6 @@
+% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.
+\begin{frame}{\novo Tempos: Control $\rightarrow$ ACK pelo RIC e atraso da simulação}
+\begin{columns}[T]\column{0.5\textwidth}\includegraphics[width=\linewidth]{figuras/ack_latencia.pdf}
+\column{0.5\textwidth}\includegraphics[width=\linewidth]{figuras/atraso_tempo_real.pdf}\end{columns}
+\fonte{ACK: tempo entre o envio do RIC Control pela RDL e a chegada do ACK correlacionado, medido na xApp. Atraso: quanto a simulação de 40 s ficou atrás do relógio ao fim; com o patch 0004 os Controls são aplicados no tempo simulado, então o atraso não desloca a aplicação, mas alonga as execuções.}
+\end{frame}

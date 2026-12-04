@@ -1,0 +1,51 @@
+RtMgr 0.9.6 (ric-plt-rtmgr, ramo j-release, 114546b51b21ea1c8ba4c8c6f5302499812addb4): rotas RIC_CONTROL_ACK e
+RIC_CONTROL_FAILURE com subid -1 só para a xApp que declara recebê-las (docs/21 §6.1).
+
+--- a/pkg/rpe/rpe.go	2026-11-27 13:11:47.508256200 -0300
++++ b/pkg/rpe/rpe.go	2026-11-27 13:11:47.736257211 -0300
+@@ -36,6 +36,7 @@
+ 	"routing-manager/pkg/sbi"
+ 	"runtime"
+ 	"strconv"
++	"strings"
+ 
+ 	"gerrit.o-ran-sc.org/r/ric-plt/xapp-frame/pkg/xapp"
+ )
+@@ -159,6 +160,19 @@
+ 	//	xapp.Logger.Trace("Route added: MessageType: %v, Tx: %v, Rx: %v, SubId: %v", messageId, tx, rx, SubId)
+ }
+ 
++// declaresRxMessage diz se a xApp lista msg em rxMessages. Aceita itens com vírgulas: a ric-app-rc
++// declara "RIC_CONTROL_ACK, RIC_CONTROL_FAILURE, RIC_ERROR_INDICATION" numa string só.
++func declaresRxMessage(ep *rtmgr.Endpoint, msg string) bool {
++	for _, item := range ep.RxMessages {
++		for _, name := range strings.Split(item, ",") {
++			if strings.TrimSpace(name) == msg {
++				return true
++			}
++		}
++	}
++	return false
++}
++
+ func (r *Rpe) generateXappRoutes(xAppEp *rtmgr.Endpoint, subManEp *rtmgr.Endpoint, routeTable *rtmgr.RouteTable) {
+ 	xapp.Logger.Debug("rpe.generateXappRoutes invoked")
+ 	xapp.Logger.Debug("Endpoint: %v, xAppType: %v", xAppEp.Name, xAppEp.XAppType)
+@@ -173,8 +187,15 @@
+ 		//E2 Termination -> xApp
+ 		///		r.addRoute("RIC_CONTROL_ACK", e2TermEp, xAppEp, routeTable, -1, "")
+ 		///		r.addRoute("RIC_CONTROL_FAILURE", e2TermEp, xAppEp, routeTable, -1, "")
+-		r.addRoute("RIC_CONTROL_ACK", nil, xAppEp, routeTable, -1, "")
+-		r.addRoute("RIC_CONTROL_FAILURE", nil, xAppEp, routeTable, -1, "")
++		// Rota sem subscrição (subid -1) só para a xApp que declara receber a mensagem. Sem isso, cada
++		// xApp ganha uma linha mse|12041|-1 e outra mse|12042|-1; a RMR guarda só a última, e a ordem vem
++		// de um mapa Go, então o dono da rota muda a cada regeneração da tabela.
++		if declaresRxMessage(xAppEp, "RIC_CONTROL_ACK") {
++			r.addRoute("RIC_CONTROL_ACK", nil, xAppEp, routeTable, -1, "")
++		}
++		if declaresRxMessage(xAppEp, "RIC_CONTROL_FAILURE") {
++			r.addRoute("RIC_CONTROL_FAILURE", nil, xAppEp, routeTable, -1, "")
++		}
+ 	}
+ 	//xApp->A1Mediator
+ 	if xAppEp.XAppType != sbi.PlatformType && len(xAppEp.Policies) > 0 {

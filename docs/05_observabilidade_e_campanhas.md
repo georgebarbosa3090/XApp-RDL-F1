@@ -26,25 +26,63 @@ Pré-requisitos:
 - tshark 4.2.2 local (ver docs/04);
 - `tmux`, só para o painel.
 
-## 1. Painel pronto (tmux)
+## 1. Painel padrão de 6 abas e abas avulsas
+
+Cada aba é um shell de `scripts/observe/` que roda sozinho num terminal. O catálogo
+[`scripts/observe/abas.sh`](../scripts/observe/abas.sh) dá a cada uma um nome curto e define o **painel padrão**: as
+6 abas que, juntas, mostram a cadeia inteira de uma execução em malha fechada (RAN simulada, E2, RIC, decisão da
+RDL, ação na RAN e laço Non-RT). As outras são **avulsas**: sobem uma a uma, quando a análise pede.
+
+### 1.1 Painel padrão (6 abas)
+
+| Aba | Script | O que mostra |
+| :-- | :-- | :-- |
+| `nori` | `nori_live.sh` | execução NORI corrente: vazão por fatia, `[RDL-UE]`, E2 Setup, Subscription e Control recebido |
+| `rdl` | `rdl_live.sh` | pipeline da RDL: percepção, propostas, conflitos, Safety Guard, refinamento, decisão, cortes, ação na RAN e ACK, com o tempo percepção→ação |
+| `kpm` | `kpm_cotas_live.sh` | medidas KPM do nó e por UE (RSRP, RSRQ, SINR, vazão entregue, fila e atraso do RLC, descarte, PEE) e cotas de PRB em vigor |
+| `ric` | `ric_live.sh` | logs filtrados de E2Term, E2Mgr, SubMgr e RtMgr (RMR, rotas, subscrições) |
+| `rapps` | `rapps_live.sh` | Non-RT RIC: A1-PMS, rApps Resource_Optimizer_GR e governança, e as políticas A1 aplicadas pela RDL |
+| `e2ap` | `e2ap_live.sh` | E2AP decodificado ao vivo pelo tshark (Setup, Subscription, Indication, Control, ACK) |
+
+Três formas de abrir as 6 de uma vez:
 
 ```bash
-bash scripts/observe/panel.sh          # sessão tmux "rdl"; Ctrl-b <número> troca de aba; Ctrl-b d sai sem parar
+bash scripts/observe/panel.sh            # tmux no Ubuntu do WSL: janela 0 = campanha, 1–6 = abas; Ctrl-b <n>; Ctrl-b d sai
+bash scripts/observe/panel.sh completo   # padrão + todas as avulsas (influx e grafana só com o monitoramento instalado)
+bash scripts/observe/panel.sh rdl kpm    # só as abas escolhidas
+bash scripts/observe/abas.sh abrir-wt    # Windows Terminal (a partir do WSL): uma aba do Windows por aba
 ```
 
-| Janela | Conteúdo |
-| :-- | :-- |
-| 0 campanha | terminal livre, com os comandos de campanha sugeridos |
-| 1 nori | execução NORI corrente |
-| 2 e2ap | E2AP decodificado ao vivo |
-| 3 xapp | eventos da xApp |
-| 4 ric | logs do RIC (em cima) e estado dos nós e subscrições (embaixo) |
-| 5 k8s | pods e deployments |
-| 6 ues | registro de UEs |
-| 7 influx | alimentador do InfluxDB (só se o monitoramento estiver instalado, seção 2.7) |
-| 8 grafana | Grafana em http://localhost:3000 (idem) |
+O `abrir-wt` usa a interoperabilidade do WSL (`cmd.exe /c wt.exe`). Cada aba do Windows Terminal roda
+`wsl.exe -d Ubuntu --cd <raiz> -e bash scripts/observe/abas.sh <aba>`. O repositório não leva scripts `.ps1`
+(`.gitignore`), e por isso o lançador fica no próprio catálogo. No terminal do Claude Code
+(app desktop), as 6 abas são abertas com `bash scripts/observe/abas.sh <aba>` em cada uma. Para encerrar o painel
+tmux: `tmux kill-session -t rdl`.
 
-Para encerrar o painel: `tmux kill-session -t rdl`.
+### 1.2 Abas avulsas
+
+| Aba | Script | O que mostra |
+| :-- | :-- | :-- |
+| `xapp` | `xapp_live.sh` | eventos brutos da kpm-probe: subscrição, KPM por UE, decisão do RDL-N1, Control e ACK |
+| `ric_nodes` | `ric_nodes.sh` | nós E2 no E2Mgr, subscrições no SubMgr e xApps no AppMgr (a cada 3 s) |
+| `k8s` | `k8s_live.sh` | deployments, statefulsets e pods de ricplt, ricxapp e ricsim (a cada 2 s) |
+| `ues` | `ue_live.sh` | linhas `[RDL-UE]` da execução NORI (RRC, célula, IMSI, IP e fatia) |
+| `pods` | `pods_memory.sh` | memória por pod e limite, mais o disponível no WSL |
+| `influx` | `influx_live.sh` | alimenta o InfluxDB com NORI, xApp e campanhas (exige `deploy_observability.sh`, seção 2.7) |
+| `grafana` | `grafana.sh` | port-forward do Grafana em http://localhost:3000 (idem) |
+
+Para subir uma aba avulsa, no terminal que estiver aberto:
+
+```bash
+bash scripts/observe/abas.sh               # lista as abas (padrão e avulsas)
+bash scripts/observe/abas.sh k8s           # roda a aba k8s neste terminal; Ctrl-C encerra
+bash scripts/observe/abas.sh ric e2term    # argumentos depois do nome vão para o script (aqui, só o E2Term)
+bash scripts/observe/k8s_live.sh           # equivalente: o script direto
+bash scripts/observe/abas.sh abrir-wt k8s ric_nodes   # abas avulsas, cada uma numa aba do Windows Terminal
+```
+
+`deploy_observability.sh` e `deploy_rancher.sh` não são abas: instalam o InfluxDB e o Grafana (seção 2.7) e o
+Rancher (seção 2.8).
 
 ## 2. Comandos de cada aba (para subir manualmente)
 
@@ -106,7 +144,7 @@ kubectl -n ricsim exec -i deploy/nori-ns3 -- tcpdump -i any -U -s 0 -w - sctp 2>
 
 A dissecação completa, com hashes, concordância com o tshark e papéis da cadeia, continua sendo feita depois, sobre o PCAP da execução (`scripts/certification/e2_pcap_dissect.py`). A aba ao vivo serve para acompanhar; não é evidência.
 
-### 2.3 xApp: subscrição, KPM por UE, decisão do H-RDL, Control e ACK
+### 2.3 xApp: subscrição, KPM por UE, decisão do RDL-N1, Control e ACK
 
 ```bash
 bash scripts/observe/xapp_live.sh                 # também cada Indication RMR: --indications
@@ -118,7 +156,7 @@ O script formata os eventos JSON da kpm-probe (`scripts/observe/format_xapp_even
 - RIC Subscription (HTTP do SubMgr e `SubscriptionId`) e Subscription Response do nó;
 - `KPM nó`: PRBs usados e disponíveis, UEs ativos, RRC conectados;
 - `KPM UEs`: UE, SST da fatia, PRBs, vazão e TBs;
-- a decisão do H-RDL: cenário, tipo de conflito → estratégia, propostas selecionadas, não atuáveis e não selecionadas;
+- a decisão do RDL-N1: cenário, tipo de conflito → estratégia, propostas selecionadas, não atuáveis e não selecionadas;
 - `RIC Control -> nó` (RICrequestID, função 300, teto por SST) e `RIC Control ACK do nó`, com a latência.
 
 O comando manual equivalente:
@@ -287,7 +325,7 @@ Os painéis de RIC Control ficam vazios em execuções sem Control, como as exec
 | `xapp_indication` | `rmr_message` (RIC Indication) | `count`, `length` | `run` |
 | `xapp_control` | `control_request` | cotas por fatia, ordem do Control (B0), intervalo do par KPM | `run`, `source`, `rmr_ok` |
 | `xapp_control_outcome` | `control_outcome` | latência e correlação do ACK | `run`, `outcome` |
-| `xapp_decision` | `control_decision` | decisão do H-RDL | `run`, `source` |
+| `xapp_decision` | `control_decision` | decisão do RDL-N1 | `run`, `source` |
 | `campanha_execucao` | `slice_effect*.json` e manifestos (histórico completo na primeira passada) | `verdict_code`, `embb_before_mbps`, `embb_after_mbps`, `urllc_before_mbps`, `urllc_after_mbps`, `urllc_predicted_mbps` | `run`, `rule`, `verdict` |
 | `certificado` | certificado mais recente | `certified`, `verdict_code`, `reason` | `gate`, `verdict`, `certificate` |
 
@@ -376,6 +414,60 @@ kubectl get ns | grep -E 'cattle|cert-manager|fleet' || echo "Rancher ausente"
 helm list -A | grep -E 'rancher|cert-manager' || echo "nenhum release do Rancher"
 ```
 
+### 2.9 RDL: pipeline de decisão
+
+```bash
+bash scripts/observe/rdl_live.sh                 # ou: bash scripts/observe/abas.sh rdl
+bash scripts/observe/rdl_live.sh --kpm-cada 5    # percepção (KPM) a cada 5 s, em vez de 1 s
+```
+
+Lê o stdout da kpm-probe (`ricxapp`) e o formata com `format_rdl_pipeline.py`, uma linha por etapa:
+
+- PERCEPÇÃO (KPM recebido);
+- PROPOSTA (xApp, parâmetro, valor, prioridade);
+- CONFLITO (tipo, estratégia, nível);
+- SAFETY (proposta bloqueada pelo Safety Guard);
+- REFINAMENTO;
+- DECISÃO (selecionada e cotas);
+- CORTE (propostas não selecionadas, com o motivo);
+- AÇÃO RAN (RIC Control enviado, com o tempo percepção→ação);
+- ACK;
+- A1 (política recebida do Non-RT RIC);
+- RDL (decisão formalizada).
+
+Reconecta sozinho quando o pod da kpm-probe reinicia.
+
+### 2.10 KPM e cotas
+
+```bash
+bash scripts/observe/kpm_cotas_live.sh           # ou: bash scripts/observe/abas.sh kpm
+```
+
+Quadro redesenhado a cada 2 s (`painel_kpm_cotas.py`) com todas as medidas do evento `kpm` da kpm-probe:
+
+- do nó: PRBs, PEE e fila do RLC;
+- por UE: RSRP por célula, RSRQ, SINR, vazão entregue, atraso e descarte do RLC.
+
+Mostra também as cotas de PRB por fatia em vigor na RAN, do último RIC Control com ACK. As medidas vêm do patch
+0005 do NORI (docs/23 §5).
+
+### 2.11 rApps e A1 (Non-RT RIC)
+
+```bash
+bash scripts/observe/rapps_live.sh               # ou: bash scripts/observe/abas.sh rapps
+```
+
+Mostra os pods do `nonrtric` e os logs ao vivo, com a origem de cada linha:
+
+- `[a1pms]`: sincronização com o RIC e PUT das políticas;
+- `[Resource_Optimizer_GR]`: políticas 20001, 21000 e 21001;
+- `[governanca]`: política 20000;
+- `[A1->RDL]`: políticas que a RDL recebeu e aplicou.
+
+O laço Non-RT está fechado quando os três aparecem em sequência: o rApp publica com HTTP 201/200, o A1-PMS tem o
+`ric1` AVAILABLE e a RDL registra `a1_policy` com `applied: true`. O passo 6 de `bash scripts/bancada_ordem.sh
+verificar` confere isso antes de cada execução (docs/07, achado 82).
+
 ## 3. Campanha NORI: S0–S8 × 5 sementes, com a cadeia certificada
 
 ```bash
@@ -397,7 +489,7 @@ O resumo tem uma linha por execução, com:
 - os papéis da cadeia no PCAP;
 - a concordância com o tshark;
 - as Indications casadas com a xApp;
-- as estratégias do H-RDL;
+- as estratégias do RDL-N1;
 - o que foi atuado e o que não foi atuável;
 - o veredito do efeito na RAN.
 
@@ -409,7 +501,7 @@ Cada execução fica em três lugares:
 - `experiments/xapp_logs/<run>/`: eventos da xApp recortados;
 - `experiments/e2_dissection/<run>/`: dissecação E2 e `slice_effect.json`.
 
-Na bancada NORI, o baseline padrão é o B3 (H-RDL real). Para a campanha do G5, a xApp também decide como B0 (sem coordenação: toda proposta atuável vai à RAN na ordem de chegada, vale a última), B1 (FIFO por alvo) e B2 (prioridade estática por alvo), com a mesma semântica da pilha nativa (`src/closed_loop/catalog_loop.decide_baseline`). O baseline é escolhido com `--baselines` ou `BASELINE=B0..B3`, gravado em `/data/rdl_baseline` e no `run_id` (`nori_<S>_<B>_seed<N>`). A fonte da decisão registrada é `BASELINE_B0`, `BASELINE_B1`, `BASELINE_B2` ou `H_RDL` ([pré-registro do G5](preregistros/07_campanha_g5_s8.md)).
+Na bancada NORI, o baseline padrão é o B3 (RDL-N1 real). Para a campanha do G5, a xApp também decide como B0 (sem coordenação: toda proposta atuável vai à RAN na ordem de chegada, vale a última), B1 (FIFO por alvo) e B2 (prioridade estática por alvo), com a mesma semântica da pilha nativa (`src/closed_loop/catalog_loop.decide_baseline`). O baseline é escolhido com `--baselines` ou `BASELINE=B0..B3`, gravado em `/data/rdl_baseline` e no `run_id` (`nori_<S>_<B>_seed<N>`). A fonte da decisão registrada é `BASELINE_B0`, `BASELINE_B1`, `BASELINE_B2` ou `H_RDL` ([pré-registro do G5](preregistros/07_campanha_g5_s8.md)).
 
 Para acompanhar a campanha ao vivo, abra o painel (seção 1) ou as abas da seção 2. Rode a campanha em primeiro plano em uma delas.
 
@@ -445,7 +537,7 @@ python3 scripts/certification/certify_chain.py          # certificado em reports
 
 ## 6. Limites
 
-- O NORI tem um único gNB e só atua cota de PRB por fatia. Nos cenários que dependem de potência, handover ou de vários gNBs (S3, S4, S5), ou nas propostas desse tipo dos demais cenários, a decisão do H-RDL é registrada, mas não há efeito na RAN para medir.
+- O NORI tem um único gNB e só atua cota de PRB por fatia. Nos cenários que dependem de potência, handover ou de vários gNBs (S3, S4, S5), ou nas propostas desse tipo dos demais cenários, a decisão do RDL-N1 é registrada, mas não há efeito na RAN para medir.
 - A decisão é única por execução: não há rearbitragem periódica, como no cronograma da pilha nativa.
 - A previsão de efeito usa a curva v5 (teto → vazão, `experiments/calibration/slice_cap_curve_v5.json`), calibrada com 2 UEs e tráfego de 300 Mb/s. Fora dessa configuração, o veredito de efeito não vale.
 

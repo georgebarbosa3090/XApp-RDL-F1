@@ -61,6 +61,37 @@ RC_PARAM_SST, RC_PARAM_MAX_PRB, RC_PARAM_MIN_PRB, RC_PARAM_DEDICATED_PRB = 3, 4,
 NORI_RC_SLICE_IDS = {"list": RC_PARAM_RRM_POLICY_RATIO_LIST, "sst": RC_PARAM_SST, "max": RC_PARAM_MAX_PRB,
                      "min": RC_PARAM_MIN_PRB, "dedicated": RC_PARAM_DEDICATED_PRB}
 
+# Controles da RDL em cenários multicelulares (docs/17 §4; patch 0002-rdl-controles-e2 do chart nori-ns3).
+# O NORI escolhe o tipo de controle pelo ricRequestorID (model/ric-control-message.cc) e confere estilo e
+# ação no cabeçalho E2SM-RC. Handover Control (estilo 3, ação 1, parâmetros 1 > 2 > 3 > 4) segue o E2SM-RC,
+# conferido em duas implementações abertas: srsRAN (lib/e2/e2sm/e2sm_rc/e2sm_rc_control_action_cu_executor.cpp)
+# e O-RAN SC ric-app-rc (control/rcTypes.go). As ações 65001 e 65002 são extensões do projeto: nenhuma fonte
+# lida define ação E2SM-RC para margem do A3 nem para peso do escalonador. TX_POWER e CELL_STATE vão pela
+# E2SM-CCC (RAN function 4, JSON), estrutura O-NrCellDu: administrativeState é do esquema E2SM-CCC v7 do NORI;
+# a potência é a extensão "x-rdl-txPowerDbm", porque esse esquema não tem atributo de potência.
+RC_STYLE_CONNECTED_MODE_MOBILITY = 3
+RC_ACTION_HANDOVER = 1
+RC_ACTION_A3_OFFSET = 65001          # extensão do projeto
+RC_ACTION_SCHEDULER_WEIGHT = 65002   # extensão do projeto
+RC_PARAM_TARGET_PRIMARY_CELL, RC_PARAM_CHOICE_TARGET_CELL, RC_PARAM_NR_CELL, RC_PARAM_NR_CGI = 1, 2, 3, 4
+CCC_RAN_FUNCTION_ID = 4
+CCC_STYLE_CELL_CONFIGURATION = 2
+CCC_TX_POWER_ATTRIBUTE = "x-rdl-txPowerDbm"  # extensão do projeto (o esquema E2SM-CCC v7 não tem potência)
+RDL_CONTROLS: Dict[str, Dict[str, Any]] = {
+    "PRB_QUOTA": {"service_model": "E2SM-RC", "ran_function_id": 300, "requestor": 1003,
+                  "style": RC_STYLE_RADIO_RESOURCE_ALLOCATION, "action": RC_ACTION_SLICE_PRB_QUOTA},
+    "HANDOVER": {"service_model": "E2SM-RC", "ran_function_id": 300, "requestor": 1004,
+                 "style": RC_STYLE_CONNECTED_MODE_MOBILITY, "action": RC_ACTION_HANDOVER},
+    "A3_OFFSET": {"service_model": "E2SM-RC", "ran_function_id": 300, "requestor": 1005,
+                  "style": RC_STYLE_CONNECTED_MODE_MOBILITY, "action": RC_ACTION_A3_OFFSET},
+    "SCHEDULER_WEIGHT": {"service_model": "E2SM-RC", "ran_function_id": 300, "requestor": 1006,
+                         "style": RC_STYLE_RADIO_RESOURCE_ALLOCATION, "action": RC_ACTION_SCHEDULER_WEIGHT},
+    "TX_POWER": {"service_model": "E2SM-CCC", "ran_function_id": CCC_RAN_FUNCTION_ID, "requestor": 1007,
+                 "style": CCC_STYLE_CELL_CONFIGURATION, "action": None},
+    "CELL_STATE": {"service_model": "E2SM-CCC", "ran_function_id": CCC_RAN_FUNCTION_ID, "requestor": 1008,
+                   "style": CCC_STYLE_CELL_CONFIGURATION, "action": None},
+}
+
 
 class CodecError(ValueError):
     pass
@@ -396,6 +427,13 @@ class E2smCodec:
                               decision_accept: bool = True) -> bytes:
         """Control Header Format 1: estilo 2, ação 6. O UEID (obrigatório no Format 1) é nominal:
         a cota é por fatia e o NORI só o registra em log."""
+        return self.rc_control_header(RC_STYLE_RADIO_RESOURCE_ALLOCATION, RC_ACTION_SLICE_PRB_QUOTA, plmn,
+                                      amf_ue_ngap_id, decision_accept)
+
+    def rc_control_header(self, style: int, action: int, plmn: bytes = b"\x00\xf1\x10", amf_ue_ngap_id: int = 0,
+                          decision_accept: Optional[bool] = True) -> bytes:
+        """Control Header Format 1 com UEID gNB-UEID. No NORI, o AMF-UE-NGAP-ID é o IMSI (é o ID que o
+        KPM por UE reporta); o handover usa esse ID para achar o UE, os demais controles o ignoram."""
         if len(plmn) != 3:
             raise CodecError("PLMN Identity tem 3 octetos")
         header = {
@@ -404,12 +442,60 @@ class E2smCodec:
                 "guami": {"pLMNIdentity": plmn, "aMFRegionID": (b"\x01", 8),
                           "aMFSetID": (b"\x00\x40", 10), "aMFPointer": (b"\x04", 6)},
             }),
-            "ric-Style-Type": RC_STYLE_RADIO_RESOURCE_ALLOCATION,
-            "ric-ControlAction-ID": RC_ACTION_SLICE_PRB_QUOTA,
+            "ric-Style-Type": style,
+            "ric-ControlAction-ID": action,
         }
         if decision_accept is not None:
             header["ric-ControlDecision"] = "accept" if decision_accept else "reject"
         return self.rc.encode("E2SM-RC-ControlHeader", {"ric-controlHeader-formats": ("controlHeader-Format1", header)})
+
+    def nr_cgi(self, plmn: bytes, nr_cell_identity: int) -> bytes:
+        """NR-CGI em APER (PLMN de 3 octetos + NRCellIdentity de 36 bits). No NORI, a identidade é o ID da
+        célula do gNB (o mesmo número do gNB ID no E2 Setup)."""
+        if len(plmn) != 3:
+            raise CodecError("PLMN Identity tem 3 octetos")
+        if not 0 <= nr_cell_identity < 2 ** 36:
+            raise CodecError(f"NRCellIdentity fora de 36 bits: {nr_cell_identity}")
+        return self.rc.encode("NR-CGI", {"pLMNIdentity": plmn,
+                                         "nRCellIdentity": ((nr_cell_identity << 4).to_bytes(5, "big"), 36)})
+
+    def rc_handover_message(self, plmn: bytes, target_cell_id: int) -> bytes:
+        """Handover Control (estilo 3, ação 1): 1 Target Primary Cell ID > 2 CHOICE Target Cell > 3 NR Cell >
+        4 NR CGI (OCTET STRING com o NR-CGI em APER, como no srsRAN)."""
+        def structure(param_id: int, children: List[Dict[str, Any]]) -> Dict[str, Any]:
+            return {"ranParameter-ID": param_id,
+                    "ranParameter-valueType": ("ranP-Choice-Structure",
+                                               {"ranParameter-Structure": {"sequence-of-ranParameters": children}})}
+        nr_cgi = {"ranParameter-ID": RC_PARAM_NR_CGI,
+                  "ranParameter-valueType": ("ranP-Choice-ElementFalse",
+                                             {"ranParameter-value": ("valueOctS", self.nr_cgi(plmn, target_cell_id))})}
+        top = structure(RC_PARAM_TARGET_PRIMARY_CELL,
+                        [structure(RC_PARAM_CHOICE_TARGET_CELL, [structure(RC_PARAM_NR_CELL, [nr_cgi])])])
+        return self.rc.encode("E2SM-RC-ControlMessage",
+                              {"ric-controlMessage-formats": ("controlMessage-Format1", {"ranP-List": [top]})})
+
+    def rc_int_param_message(self, param_id: int, value: int) -> bytes:
+        """Control Message Format 1 com um único parâmetro inteiro (A3_OFFSET, SCHEDULER_WEIGHT)."""
+        item = {"ranParameter-ID": param_id,
+                "ranParameter-valueType": ("ranP-Choice-ElementFalse", {"ranParameter-value": ("valueInt", int(value))})}
+        return self.rc.encode("E2SM-RC-ControlMessage",
+                              {"ric-controlMessage-formats": ("controlMessage-Format1", {"ranP-List": [item]})})
+
+    def rc_decode_handover_target(self, data: bytes) -> Dict[str, Any]:
+        """Lê o NR CGI do Handover Control como o NORI lê (patch 0002), para verificação do que foi enviado."""
+        decoded = self.rc.decode("E2SM-RC-ControlMessage", data)
+        _, body = decoded["ric-controlMessage-formats"]
+        node = body["ranP-List"][0]
+        if node["ranParameter-ID"] != RC_PARAM_TARGET_PRIMARY_CELL:
+            raise CodecError("Handover Control sem o parâmetro 1 (Target Primary Cell ID)")
+        vt = node["ranParameter-valueType"]
+        for wanted in (RC_PARAM_CHOICE_TARGET_CELL, RC_PARAM_NR_CELL, RC_PARAM_NR_CGI):
+            items = vt[1]["ranParameter-Structure"]["sequence-of-ranParameters"]
+            child = next(i for i in items if i["ranParameter-ID"] == wanted)
+            vt = child["ranParameter-valueType"]
+        cgi = self.rc.decode("NR-CGI", vt[1]["ranParameter-value"][1])
+        bits, _n = cgi["nRCellIdentity"]
+        return {"plmn": cgi["pLMNIdentity"].hex(), "nr_cell_identity": int.from_bytes(bits, "big") >> 4}
 
     def rc_slice_quota_message(self, quotas: Sequence[SlicePrbQuota], param_ids: Optional[Dict[str, int]] = None) -> bytes:
         ids = {**NORI_RC_SLICE_IDS, **(param_ids or {})}
@@ -459,6 +545,80 @@ class E2smCodec:
                 quotas.append(SlicePrbQuota(fields.get(ids["sst"], 0), fields.get(ids["max"], 100),
                                             fields.get(ids["min"], 0), fields.get(ids["dedicated"], 0)))
         return quotas
+
+
+# ---------------------------------------------------------------------------
+# E2SM-CCC (JSON, esquema E2SM-CCC v7 do NORI): configuração da célula DU
+# ---------------------------------------------------------------------------
+
+def ccc_control_header(style: int = CCC_STYLE_CELL_CONFIGURATION) -> bytes:
+    """RIC-Control-Header do E2SM-CCC: controlHeaderFormat com ricStyleType (2 = configuração da célula)."""
+    import json
+    return json.dumps({"controlHeaderFormat": {"ricStyleType": style}}, separators=(",", ":")).encode("utf-8")
+
+
+def ccc_cell_du_message(cell_local_id: int, administrative_state: Optional[str] = None,
+                        tx_power_dbm: Optional[float] = None) -> bytes:
+    """E2SM-CCC Control Message Format 1 com uma ConfigurationStructureWrite da O-NrCellDu.
+
+    ``administrative_state``: LOCKED (CELL_STATE 0) ou UNLOCKED (CELL_STATE 1), atributo do esquema v7;
+    ``tx_power_dbm``: extensão ``x-rdl-txPowerDbm`` (o esquema v7 não tem potência)."""
+    import json
+    if administrative_state is None and tx_power_dbm is None:
+        raise CodecError("O-NrCellDu sem atributo a escrever")
+    new: Dict[str, Any] = {"cellLocalId": int(cell_local_id)}
+    if administrative_state is not None:
+        if administrative_state not in ("LOCKED", "UNLOCKED", "SHUTTINGDOWN"):
+            raise CodecError(f"administrativeState inválido: {administrative_state}")
+        new["administrativeState"] = administrative_state
+    if tx_power_dbm is not None:
+        if not -30.0 <= float(tx_power_dbm) <= 60.0:
+            raise CodecError(f"potência fora de [-30, 60] dBm: {tx_power_dbm}")
+        new[CCC_TX_POWER_ATTRIBUTE] = float(tx_power_dbm)
+    msg = {"controlMessageFormat": {"listOfConfigurationStructures": [{
+        "ranConfigurationStructureName": "O-NrCellDu",
+        "oldValuesOfAttributes": {"ranConfigurationStructure": {"cellLocalId": int(cell_local_id)}},
+        "newValuesOfAttributes": {"ranConfigurationStructure": new},
+    }]}}
+    return json.dumps(msg, separators=(",", ":")).encode("utf-8")
+
+
+def build_rdl_control(codec: E2smCodec, parameter: str, value: float, plmn: bytes, cell_id: int,
+                      ue_id: Optional[int] = None, target_cell_id: Optional[int] = None) -> Dict[str, Any]:
+    """Cabeçalho e mensagem do RIC Control de uma ação da RDL, com o requestor e a RAN function do NORI.
+
+    ``cell_id``: célula do nó E2 que recebe o controle; ``ue_id``: IMSI do UE (HANDOVER);
+    ``target_cell_id``: célula de destino (HANDOVER). Devolve requestor, ran_function_id, header, message,
+    estilo, ação e o modelo de serviço."""
+    spec = RDL_CONTROLS.get(parameter)
+    if spec is None or parameter == "PRB_QUOTA":
+        raise CodecError(f"parâmetro sem codificação por build_rdl_control: {parameter}")
+    if parameter == "HANDOVER":
+        if ue_id is None or target_cell_id is None:
+            raise CodecError("HANDOVER exige o UE (IMSI) e a célula de destino")
+        header = codec.rc_control_header(spec["style"], spec["action"], plmn, int(ue_id))
+        message = codec.rc_handover_message(plmn, int(target_cell_id))
+    elif parameter == "A3_OFFSET":
+        steps = int(round(float(value) * 2))      # passos de 0,5 dB, como o a3-Offset do 3GPP TS 38.331
+        if not 0 <= steps <= 30:
+            raise CodecError(f"A3_OFFSET fora de [0, 15] dB: {value}")
+        header = codec.rc_control_header(spec["style"], spec["action"], plmn)
+        message = codec.rc_int_param_message(1, steps)
+    elif parameter == "SCHEDULER_WEIGHT":
+        weight = int(round(float(value)))
+        if not 1 <= weight <= 100:
+            raise CodecError(f"SCHEDULER_WEIGHT fora de [1, 100]: {value}")
+        header = codec.rc_control_header(spec["style"], spec["action"], plmn)
+        message = codec.rc_int_param_message(1, weight)
+    elif parameter == "TX_POWER":
+        header = ccc_control_header(spec["style"])
+        message = ccc_cell_du_message(cell_id, tx_power_dbm=float(value))
+    else:  # CELL_STATE
+        header = ccc_control_header(spec["style"])
+        message = ccc_cell_du_message(cell_id, administrative_state="UNLOCKED" if float(value) >= 1 else "LOCKED")
+    return {"parameter": parameter, "requestor": spec["requestor"], "ran_function_id": spec["ran_function_id"],
+            "service_model": spec["service_model"], "style": spec["style"], "action": spec["action"],
+            "header": header, "message": message}
 
 
 def build_slice_quota_control(codec: E2smCodec, requestor: int, instance: int, ran_function_id: int,

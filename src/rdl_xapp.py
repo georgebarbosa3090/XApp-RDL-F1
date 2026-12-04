@@ -58,7 +58,7 @@ from src.infrastructure.memory_module import MemoryModule
 from src.core.perception import Perception
 from src.core.reasoning import Reasoning
 from src.core.refinement import Refinement
-from src.core.inter_cell import InterCellRules, load_inter_cell_config
+from src.core.inter_cell import HANDOVER_PING_PONG, InterCellRules, load_inter_cell_config
 from src.core.knowledge_graph import KnowledgeGraph
 from src.core.decision_window import AdaptiveDecisionWindow, Urgency, WindowConfig, parse_critical_targets
 from src.core import proposal_registry as preg
@@ -93,6 +93,7 @@ from src.e2.e2ap.constants import (
 )
 from src.conflict_types import (
     XAppAction,
+    target_parameter,
     KPMReport,
     ConflictEvent,
     ConflictSeverity,
@@ -102,7 +103,7 @@ from src.conflict_types import (
 )
 
 from src.infrastructure.ran_backend_factory import get_ran_backend_adapter
-from src.infrastructure.ric_request_id_allocator import get_ric_request_id_allocator
+from src.infrastructure.ric_request_id_allocator import RicRequestIdAllocator
 
 logger = setup_logger("rdl_xapp")
 
@@ -111,23 +112,55 @@ RIC_SUB_REQ = RIC_SUBSCRIPTION_REQ
 RIC_SUB_RESP = RIC_SUBSCRIPTION_RESP
 RIC_SUB_FAILURE = RIC_SUBSCRIPTION_FAILURE
 
+# Modos de operação (RDL_MODE). Todo valor fora desta lista é erro de configuração na partida:
+# antes, um modo desconhecido (como "governance", o padrão do chart) caía em silêncio no MockRMRXapp.
+#   OFFLINE_SIMULATION: RMR simulado, memória local; testes e experimentos de simulação.
+#   GOVERNANCE: RMR real (ricxappframe obrigatório), fora do modo estrito; é o modo do chart Helm.
+#   O_RAN_INTEROP: RMR real, SDL, registro de xApps obrigatório e despacho bloqueado até a
+#                  interoperabilidade do backend ser verificada.
+RDL_MODES = ("OFFLINE_SIMULATION", "GOVERNANCE", "O_RAN_INTEROP")
+_MODE_ALIASES = {
+    "OFFLINE_SIMULATION": "OFFLINE_SIMULATION", "SIMULATION": "OFFLINE_SIMULATION",
+    "GOVERNANCE": "GOVERNANCE",
+    "O_RAN_INTEROP": "O_RAN_INTEROP", "ORAN-STRICT": "O_RAN_INTEROP", "ORAN_STRICT": "O_RAN_INTEROP",
+    "STRICT": "O_RAN_INTEROP",
+}
+
+
+def parse_rdl_mode(raw: Optional[str]) -> str:
+    """Modo canônico de ``RDL_MODE`` (vazio = OFFLINE_SIMULATION). Valor desconhecido levanta ValueError."""
+    value = (raw or "OFFLINE_SIMULATION").strip().upper()
+    if value not in _MODE_ALIASES:
+        raise ValueError(f"RDL_MODE desconhecido: {raw!r}. Valores aceitos: {', '.join(RDL_MODES)} "
+                         f"(apelidos: {', '.join(sorted(set(_MODE_ALIASES) - set(RDL_MODES)))})")
+    return _MODE_ALIASES[value]
+
+
+def _env_flag(name: str, default: str) -> bool:
+    return os.getenv(name, default).strip().lower() in ("true", "1", "yes")
+
 
 class RDLxApp:
-    def __init__(self):
+    def __init__(self, serve_http: Optional[bool] = None):
+        """``serve_http=False`` não sobe os servidores HTTP de saúde (8080) e métricas (8081): usado
+        pelos executores de experimento, que só chamam o pipeline de decisão. Padrão: ``RDL_SERVE_HTTP``
+        (true)."""
         self.running = True
         os.environ.setdefault("CONFIG_FILE", "/app/configs/config-file.json")
+        self.serve_http = _env_flag("RDL_SERVE_HTTP", "true") if serve_http is None else bool(serve_http)
+        # Nó E2 assinado e com capacidades estáticas registradas no ponto de entrada (um nó por instância)
+        self.e2_node_id = os.getenv("RDL_E2_NODE", "gnb_01").strip() or "gnb_01"
 
-        # Modos de Operação (O_RAN_INTEROP / ORAN-STRICT | SIMULATION / OFFLINE_SIMULATION | STANDALONE)
-        raw_mode = os.getenv("RDL_MODE", "OFFLINE_SIMULATION").upper()
-        self.mode = "O_RAN_INTEROP" if raw_mode in ("O_RAN_INTEROP", "ORAN-STRICT", "ORAN_STRICT", "STRICT") else raw_mode
+        self.mode = parse_rdl_mode(os.getenv("RDL_MODE"))
         self.oran_strict = (self.mode == "O_RAN_INTEROP")
+        self.real_rmr = self.mode in ("GOVERNANCE", "O_RAN_INTEROP")
 
+        if self.real_rmr and not _HAS_RICXAPPFRAME:
+            raise RuntimeError(
+                f"ricxappframe / RMR é obrigatório no modo {self.mode}: "
+                "o MockRMRXapp não envia nem recebe mensagens e não pode substituir o transporte real."
+            )
         if self.mode == "O_RAN_INTEROP":
-            if not _HAS_RICXAPPFRAME:
-                raise RuntimeError(
-                    "ImportError: ricxappframe / RMR é obrigatório no modo O_RAN_INTEROP. "
-                    "Fallback para MockRMR é estritamente proibido em ambiente O-RAN estrito."
-                )
             use_fake_sdl = False
             rmr_wait_for_ready = os.getenv("RMR_WAIT_FOR_READY", "false").lower() in ("true", "1", "yes")
         else:
@@ -145,6 +178,9 @@ class RDLxApp:
                 logger.warning("SDL indisponível no ambiente local. Utilizando MemoryModule.")
                 self.memory = MemoryModule()
 
+        # Decisões da proteção da ação recente no ping-pong (docs/12 §10.10), no formato das resoluções do
+        # Reasoning, para os logs de decisão e o painel (não passam pelo TVS/EEVS)
+        self.guard_events: List[Dict[str, Any]] = []
         # Regras entre células compartilhadas pela percepção (detecção) e pelo raciocínio (EEVS)
         self.inter_cell_rules = InterCellRules.from_config(load_inter_cell_config())
         self.knowledge_graph = KnowledgeGraph(max_events=int(os.getenv("RDL_KG_MAX_EVENTS", "5000")))
@@ -168,7 +204,7 @@ class RDLxApp:
         }
         self.a1_policies = A1PolicyManager()
         owners_file = os.getenv("RDL_A1_FIELD_OWNERS")
-        if owners_file:  # dono e precedência por campo da A1 (doc 11 §5.1)
+        if owners_file:  # dono e precedência por campo da A1 (doc 10 §5.1)
             with open(owners_file, "r", encoding="utf-8") as fh:
                 self.a1_policies.set_field_owners(json.load(fh))
         self.a1_policies.add_listener(self._apply_a1_policy)
@@ -183,15 +219,14 @@ class RDLxApp:
             lambda full=False: self.knowledge_graph.to_dict() if full else self.knowledge_graph.stats()
         )
         self.health.set_state(AppState.STARTING)
-        self.health.run()
         self.metrics = MetricsServer(port=8081)
-        self.metrics.start()
+        if self.serve_http:
+            self.health.run()
+            self.metrics.start()
         self.asn1_decoder = KpmDecoder()
         self.rc_encoder = RCEncoder()
         self.rc_mapper = RCMapper(ran_function_id=3)
         self.backend = get_ran_backend_adapter(os.getenv("RAN_BACKEND"))
-        self.allocator = get_ric_request_id_allocator()
-
         # Subscrição E2 via API REST do SubMgr (O-RAN SC). Em modo estrito usa o endereço
         # padrão da plataforma; fora dele, só quando SUBMGR_URL é configurado.
         submgr_url = os.getenv("SUBMGR_URL") or (
@@ -201,6 +236,13 @@ class RDLxApp:
             SubscriptionManager(submgr_url=submgr_url) if submgr_url else None
         )
         self.health.subscription_callback = self._subscription_notification_handler
+        # Com o SubMgr, todo Control usa o ricInstanceID da subscrição desta xApp no nó, e um nó sem
+        # subscrição própria não recebe Control: o E2Term devolve o ACK ao dono do número (docs/17 §6.1).
+        self.allocator = RicRequestIdAllocator()
+        self.allocator.require_subscription = self.subscription_manager is not None
+        # Resposta direta do RDL_ACTION_RESULT (30001): origem RMR de cada xApp e wormholes abertos (docs/17 §6.3)
+        self._proposer_src: Dict[str, str] = {}
+        self._result_wormholes: Dict[str, int] = {}
 
         # Decision Window properties (Feature 1 + Fast-Flush URLLC)
         self.proposal_buffer: List[XAppAction] = []
@@ -209,7 +251,7 @@ class RDLxApp:
         self.window_start: float = 0.0
         self.WINDOW_DURATION_MS = 200
         self.MAX_PROPOSALS = 4096
-        # Classes de urgência e janela adaptativa (doc 09 §2.2), ligada por padrão desde 2026-11-11;
+        # Classes de urgência e janela adaptativa (doc 08 §2.2), ligada por padrão desde 2026-11-11;
         # RDL_ADAPTIVE_WINDOW=false volta à janela fixa de 200 ms (prioridade >= 80 antecipa o fechamento).
         self.decision_window = AdaptiveDecisionWindow(WindowConfig(
             base_window_ms=float(self.WINDOW_DURATION_MS),
@@ -222,7 +264,7 @@ class RDLxApp:
         window_cfg.proposal_max_age_ms = float(os.getenv("RDL_PROPOSAL_MAX_AGE_MS", "1000"))
         window_cfg.defer_max_ttl_ms = float(os.getenv("RDL_DEFER_MAX_TTL_MS", "3000"))
         self._critical_targets_baseline = set(window_cfg.critical_targets)
-        # Governança (doc 11): registro de xApps, modo sob demanda, interceptação e conflito implícito
+        # Governança (doc 10): registro de xApps, modo sob demanda, interceptação e conflito implícito
         self.xapp_registry = XAppRegistry.from_env()
         self.on_demand_queue: List[XAppAction] = []
         self.on_demand_lookback_s = float(os.getenv("RDL_ON_DEMAND_LOOKBACK_S", "2.0"))
@@ -249,7 +291,7 @@ class RDLxApp:
         self.active_subscriptions: Dict[str, bool] = {}
         self.decision_loop_started = False
 
-        if self.mode == "O_RAN_INTEROP":
+        if self.real_rmr:
             self.xapp = _RealRMRXapp(
                 default_handler=self._default_handler,
                 rmr_port=4560,
@@ -277,7 +319,7 @@ class RDLxApp:
                 self.reasoning.memory = self.memory
                 self.refinement.memory = self.memory
 
-        # Registro de propostas não atendidas (doc 09 §2.4): consulta em GET /rejections
+        # Registro de propostas não atendidas (doc 08 §2.4): consulta em GET /rejections
         self.proposals = ProposalRegistry(max_entries=int(os.getenv("RDL_REJECTION_LOG_SIZE", "5000")),
                                           store=self.memory)
         self.health.rejections_provider = self._rejections_view
@@ -288,7 +330,8 @@ class RDLxApp:
             rmr_client=self.xapp,
             sdl_repo=self.memory,
             backend=self.backend,
-            default_timeout_s=5.0
+            default_timeout_s=5.0,
+            allocator=self.allocator,
         )
 
         self.xapp.register_callback(self._kpm_indication_handler, RIC_INDICATION)
@@ -314,9 +357,10 @@ class RDLxApp:
             pass
 
     def start(self):
-        logger.info(f"Iniciando xApp RDL (H-RDL Fase 1 | Modo: {self.mode})")
-        self.health.run()
-        self.metrics.start()
+        logger.info(f"Iniciando xApp RDL (RDL-N1 Fase 1 | Modo: {self.mode})")
+        if self.serve_http:
+            self.health.run()
+            self.metrics.start()
         self.running = True
         self.xapp.run()
 
@@ -433,15 +477,15 @@ class RDLxApp:
             )
         else:
             # Registra capacidades estaticas pre-configuradas em modo DEV/UNIT/OFFLINE
-            self.backend.register_static_profile_capabilities("gnb_01")
+            self.backend.register_static_profile_capabilities(self.e2_node_id)
         # Inicia subscricao E2SM-KPM com o tempo de reporte padrao do backend
         kpm_period = self.backend.metadata.default_kpm_period_ms
         from src.e2.rc.capability_registry import rc_capability_registry
         try:
-            kpm_fn_id = rc_capability_registry.get_kpm_function_id("gnb_01")
+            kpm_fn_id = rc_capability_registry.get_kpm_function_id(self.e2_node_id)
             if self.oran_strict:
-                rc_capability_registry.get_rc_function_id("gnb_01")
-            subscribed = self.send_subscription_request(node_id="gnb_01", ran_function_id=kpm_fn_id, report_period_ms=kpm_period, xapp_instance=xapp_instance)
+                rc_capability_registry.get_rc_function_id(self.e2_node_id)
+            subscribed = self.send_subscription_request(node_id=self.e2_node_id, ran_function_id=kpm_fn_id, report_period_ms=kpm_period, xapp_instance=xapp_instance)
             if not subscribed:
                 if self.oran_strict:
                     self.health.set_state(AppState.DEGRADED)
@@ -464,7 +508,7 @@ class RDLxApp:
                     error=str(e),
                 )
             else:
-                self.send_subscription_request(node_id="gnb_01", ran_function_id=2, report_period_ms=kpm_period, xapp_instance=xapp_instance)
+                self.send_subscription_request(node_id=self.e2_node_id, ran_function_id=2, report_period_ms=kpm_period, xapp_instance=xapp_instance)
                 self.health.set_state(AppState.READY)
                 self.metrics.ready_state.set(1)
 
@@ -516,6 +560,9 @@ class RDLxApp:
         ctx, success = result
         if success:
             self.active_subscriptions[ctx.meid] = True
+            instance = getattr(ctx, "e2_event_instance_id", None)
+            if instance is not None:
+                self.allocator.bind_subscription_instance(ctx.meid, instance)
             self.health.set_state(AppState.READY)
             self.metrics.ready_state.set(1)
             logger.info("Subscrição E2 confirmada pelo SubMgr", meid=ctx.meid, subscription_id=ctx.subscription_id)
@@ -524,6 +571,7 @@ class RDLxApp:
                 threading.Thread(target=self._decision_loop, daemon=True).start()
         else:
             self.active_subscriptions.pop(ctx.meid, None)
+            self.allocator.unbind_subscription_instance(ctx.meid)
             self.metrics.subs_failures.inc()
             logger.error("Subscrição E2 recusada", meid=ctx.meid, cause=ctx.error_cause)
             if not any(self.active_subscriptions.values()):
@@ -556,7 +604,10 @@ class RDLxApp:
         failed_meid = summary.get("meid") if isinstance(summary, dict) else None
         if failed_meid and failed_meid in self.active_subscriptions:
             self.active_subscriptions.pop(failed_meid, None)
+            self.allocator.unbind_subscription_instance(failed_meid)
         else:
+            for meid in list(self.active_subscriptions):
+                self.allocator.unbind_subscription_instance(meid)
             self.active_subscriptions.clear()
         if not self.active_subscriptions:
             self.health.set_state(AppState.DEGRADED)
@@ -650,6 +701,8 @@ class RDLxApp:
                     self._reject(action, preg.UNAUTHORIZED, why)
                     self._safe_rmr_free(xapp_instance, sbuf)
                     return
+                if source:
+                    self._proposer_src[xapp_id] = source   # destino do 30001 (resposta direta, docs/17 §6.3)
                 try:
                     self._enqueue(action)
                 except OverflowError:
@@ -993,10 +1046,42 @@ class RDLxApp:
             "action_id", "xapp_id", "node_id", "parameter", "value", "reason", "detail",
             "retry_after_ms", "deferred", "decision_id", "winner_xapp_id")}}
         try:
-            if self.xapp.rmr_send(json.dumps(payload).encode("utf-8"), RDL_ACTION_RESULT):
+            delivery = self._send_result(json.dumps(payload).encode("utf-8"), entry["xapp_id"])
+            if delivery != "failed":
                 self.metrics.rmr_tx.inc()
         except Exception as exc:  # o aviso nunca bloqueia a decisão
             logger.warning("Falha ao enviar RDL_ACTION_RESULT", error=str(exc))
+
+    def _send_result(self, body: bytes, xapp_id: str) -> str:
+        """Envia o 30001 direto à xApp que propôs, por wormhole até a origem RMR da proposta (docs/17 §6.3).
+
+        O RtMgr 0.9.6 gera várias linhas para o mesmo tipo e remetente, e a RMR guarda só a última: pela
+        tabela de rotas, o 30001 pode chegar a uma proponente só, e não à autora. Sem origem conhecida ou
+        com falha no wormhole, cai na tabela. Devolve "wormhole", "route_table" ou "failed".
+        """
+        target = self._proposer_src.get(xapp_id)
+        mrc = getattr(self.xapp, "_mrc", None)
+        if target and mrc is not None:
+            try:
+                from ricxappframe.rmr import rmr
+                whid = self._result_wormholes.get(target)
+                if whid is None:
+                    whid = rmr.rmr_wh_open(mrc, target.encode())
+                    if whid is not None and whid >= 0:
+                        self._result_wormholes[target] = whid
+                if whid is not None and whid >= 0:
+                    sbuf = rmr.rmr_alloc_msg(mrc, len(body), payload=body, gen_transaction_id=True,
+                                             mtype=RDL_ACTION_RESULT)
+                    sbuf = rmr.rmr_wh_send_msg(mrc, whid, sbuf)
+                    state = rmr.message_summary(sbuf)[rmr.RMR_MS_MSG_STATE]
+                    rmr.rmr_free_msg(sbuf)
+                    if state == rmr.RMR_OK:
+                        return "wormhole"
+                    rmr.rmr_wh_close(mrc, whid)
+                    self._result_wormholes.pop(target, None)
+            except Exception as exc:  # cai na tabela de rotas
+                logger.warning("Wormhole para o RDL_ACTION_RESULT falhou", target=target, error=str(exc))
+        return "route_table" if self.xapp.rmr_send(body, RDL_ACTION_RESULT) else "failed"
 
     def _rejections_view(self, xapp_id: Optional[str] = None, node_id: Optional[str] = None,
                          reason: Optional[str] = None, since: float = 0.0, limit: int = 100) -> Dict[str, Any]:
@@ -1005,6 +1090,12 @@ class RDLxApp:
         return {"summary": {**self.proposals.summary(), "deferred_pending": deferred},
                 "entries": self.proposals.query(xapp_id=xapp_id, node_id=node_id, reason=reason,
                                                 since=since, limit=limit)}
+
+    def process_actions(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
+        """API pública do pipeline de decisão (Perception → Reasoning → Refinement → despacho) sobre um
+        grupo de propostas já fechado. Usada pelos executores de experimento e pelo orquestrador da
+        malha fechada, que não passam pela janela nem pelo transporte RMR."""
+        return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
 
     def _process_action_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
         """
@@ -1056,11 +1147,11 @@ class RDLxApp:
                 logger.warning("Falha ao registrar conflito no grafo de conhecimento", error=str(exc))
 
         def target_of(act: XAppAction) -> Tuple[str, str]:
-            return (act.node_id, act.parameter)
+            return (act.node_id, target_parameter(act))
 
         def is_incumbent(act: XAppAction) -> bool:
             """Ação já confirmada pela RAN: mantê-la não gera novo controle."""
-            return self.perception.get_committed_action(act.node_id, act.parameter) is act
+            return self.perception.get_committed_action(act.node_id, target_parameter(act)) is act
 
         def register(conflict: ConflictEvent) -> None:
             logger.info("Conflito Detectado", conflict_id=conflict.conflict_id, type=conflict.conflict_type.name)
@@ -1146,6 +1237,38 @@ class RDLxApp:
                 or all(is_incumbent(act) for act in reduced)
             ):
                 continue  # a oposição foi eliminada no estágio direto
+            if conflict.rule == HANDOVER_PING_PONG:
+                # Proteção da ação recente (docs/12 §10.10): o handover já confirmado não pode ser desfeito, e a
+                # volta dentro da janela de ping-pong só passa com prioridade maior que a dele pela margem
+                # configurada. Sem isso, o EEVS (que pondera prioridade, não estabilidade) deixava passar a volta
+                # de uma xApp de prioridade um pouco maior, e o ping-pong acontecia (S5 em malha fechada).
+                rules = self.perception.inter_cell_rules
+                kept = [act for act in reduced if act.parameter == "HANDOVER" and is_incumbent(act)]
+                if kept:
+                    holder = max(kept, key=lambda act: act.priority)
+                    reverse = [act for act in reduced if act.parameter == "HANDOVER" and not is_incumbent(act)
+                               and act.priority < holder.priority + rules.pingpong_override_margin]
+                    if reverse:
+                        register_guard = f"ping-pong: handover confirmado mantido (janela de {rules.pingpong_window_s:g} s)"
+                        for act in reverse:
+                            blocked_targets.add(target_of(act))
+                            block_reason.setdefault(target_of(act), (preg.LOST_ARBITRATION, register_guard, holder))
+                        for act in kept:
+                            admit(target_of(act), act, conflict.conflict_id)
+                        self.guard_events.append({
+                            "conflict_type": conflict.conflict_type.name, "rule": conflict.rule,
+                            "involved": [a.action_id for a in kept + reverse],
+                            "winners": [a.action_id for a in kept], "strategy": "PINGPONG_GUARD"})
+                        logger.info("Ping-pong evitado: volta recusada", conflict=conflict.conflict_id,
+                                    kept=holder.action_id, refused=len(reverse))
+                        reduced = [act for act in reduced if all(act is not r for r in reverse)]
+                        targets = {target_of(act) for act in reduced}
+                        if (
+                            len(targets) < 2
+                            or len({act.xapp_id for act in reduced}) < 2
+                            or all(is_incumbent(act) for act in reduced)
+                        ):
+                            continue
             sub_conflict = ConflictEvent(
                 conflict_type=conflict.conflict_type,
                 severity=conflict.severity,
@@ -1154,6 +1277,7 @@ class RDLxApp:
                 description=conflict.description,
                 conflict_id=conflict.conflict_id,
                 detected_at=conflict.detected_at,
+                rule=conflict.rule,
             )
             resolution, is_valid, reason = arbitrate(sub_conflict)
             winners_by_target: Dict[Tuple[str, str], XAppAction] = {}
@@ -1251,7 +1375,7 @@ class RDLxApp:
         # 5. Despacho de Controle para Ações Admitidas via ControlDispatcher
         dispatched_actions = []
         for act in all_selected:
-            previous_action = self.perception.get_committed_action(act.node_id, act.parameter)
+            previous_action = self.perception.get_committed_action(act.node_id, target_parameter(act))
             kpm = self.perception.get_latest_kpm(act.node_id)
             per_action_decision = RDLDecision(
                 decision_id=f"{decision.decision_id}-{act.action_id[:6]}",
@@ -1318,12 +1442,12 @@ class RDLxApp:
 
             self._release_deferred()
             for action in self._take_on_demand():
-                # Supervisão sob demanda: sem disputa, a proposta é decidida sozinha (doc 11 §3)
+                # Supervisão sob demanda: sem disputa, a proposta é decidida sozinha (doc 10 §3)
                 self.metrics.on_demand.inc()
                 self._process_action_group([action], on_demand=True)
             critical, batch = self._take_ready_actions()
             if critical:
-                # Caminho rápido: ação crítica decidida sem esperar a janela (doc 09 §2.2)
+                # Caminho rápido: ação crítica decidida sem esperar a janela (doc 08 §2.2)
                 logger.info("Caminho crítico", actions=len(critical))
                 self._process_action_group(critical, fast_path=True)
             if batch:
@@ -1348,7 +1472,7 @@ class RDLxApp:
         if self.oran_strict and not self.backend.metadata.protocol_interoperability_verified:
             logger.error("Controle rejeitado: interoperabilidade E2 não foi validada.")
             return False
-        previous_action = self.perception.get_committed_action(node_id, parameter)
+        previous_action = self.perception.get_committed_action(node_id, target_parameter(target_action))
         decision = RDLDecision(
             decision_id=decision_id or str(uuid.uuid4())[:8],
             selected_actions=[target_action],

@@ -77,6 +77,13 @@ int main (int argc, char *argv[])
     cmd.AddValue ("udpIntervalUs", "Intervalo entre pacotes UDP por UE (us)", udpIntervalUs);
     bool disableSrs = false;
     cmd.AddValue ("disableSrs", "Desativar SRS (contorno de falha do 5G-LENA em handover)", disableSrs);
+    // Malha fechada (docs/16 §10.8): opções com padrão igual ao comportamento anterior.
+    std::string channel = "";
+    uint32_t urllcUes = 0;
+    cmd.AddValue ("channel", "Canal 3GPP (UMa, UMi-StreetCanyon...); vazio = fábricas padrão", channel);
+    cmd.AddValue ("urllcUes", "UEs URLLC (os primeiros N: 128 B a cada 1 ms); 0 = todos iguais", urllcUes);
+    std::string scheduler = "rr";
+    cmd.AddValue ("scheduler", "Escalonador MAC: rr (padrão do 5G-LENA) ou pf (OFDMA-PF com SCHEDULER_WEIGHT)", scheduler);
     cmd.Parse (argc, argv);
     if (disableSrs)
     {
@@ -175,6 +182,15 @@ int main (int argc, char *argv[])
     Ptr<NrHelper> nrHelper = CreateObject<NrHelper> ();
     nrHelper->SetBeamformingHelper (idealBeamformingHelper);
     nrHelper->SetEpcHelper (epcHelper);
+    if (scheduler == "pf")
+    {
+        // docs/16 §10.17: PF com índice de justiça ajustável pela RDL (SCHEDULER_WEIGHT)
+        nrHelper->SetSchedulerTypeId (RdlSchedulerOfdmaPF::GetTypeId ());
+    }
+    else if (scheduler != "rr")
+    {
+        NS_FATAL_ERROR ("--scheduler deve ser rr ou pf");
+    }
 
     nrHelper->SetUeAntennaAttribute ("NumRows", UintegerValue (1));
     nrHelper->SetUeAntennaAttribute ("NumColumns", UintegerValue (1));
@@ -188,6 +204,11 @@ int main (int argc, char *argv[])
     CcBwpCreator::SimpleOperationBandConf bandConf (centralFreq, bandwidth, 1);
     OperationBandInfo band = ccBwpCreator.CreateOperationBandContiguousCc (bandConf);
     Ptr<NrChannelHelper> channelHelper = CreateObject<NrChannelHelper> ();
+    if (!channel.empty ())
+    {
+        // Canal 3GPP do 5G-LENA (UMa, UMi-StreetCanyon...); vazio = fábricas padrão (RSRP igual em todas as células)
+        channelHelper->ConfigureFactories (channel, "Default", "ThreeGpp");
+    }
     channelHelper->AssignChannelsToBands ({band});
     BandwidthPartInfoPtrVector allBwps = CcBwpCreator::GetAllBwps ({band});
 
@@ -227,11 +248,16 @@ int main (int argc, char *argv[])
 
         UdpClientHelper client (ueIpIface.GetAddress (i), port);
         client.SetAttribute ("MaxPackets", UintegerValue (0xFFFFFFFF));
-        client.SetAttribute ("Interval", TimeValue (MicroSeconds (udpIntervalUs))); // 1024B a cada udpIntervalUs
-        client.SetAttribute ("PacketSize", UintegerValue (1024));
+        bool urllc = i < urllcUes;                                                   // URLLC: 128 B a cada 1 ms
+        client.SetAttribute ("Interval", TimeValue (urllc ? MilliSeconds (1) : MicroSeconds (udpIntervalUs)));
+        client.SetAttribute ("PacketSize", UintegerValue (urllc ? 128 : 1024));
         clientApps.Add (client.Install (remoteHost));
     }
     RdlActuation rdlActuation (nrHelper, gNbDevs, ueDevs);
+    for (uint32_t i = 0; i < ueNum; ++i)
+    {
+        rdlActuation.SetUeSst (i, i < urllcUes ? 2 : 1);                             // fatia no KPM: URLLC 2, eMBB 1
+    }
     rdlActuation.Load (actionSchedule);
     RdlKpiSampler rdlKpi (ueDevs, kpiPeriod, simTime);
 #else

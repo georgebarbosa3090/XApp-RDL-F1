@@ -13,7 +13,7 @@ pins:
   python:
     ricxappframe: "3.2.2"
     asn1tools: "0.169.0"
-    # Dependências do H-RDL (src/), nas versões do uv.lock para Python 3.10
+    # Dependências do RDL-N1 (src/), nas versões do uv.lock para Python 3.10
     hrdl: ["pydantic==2.13.5", "numpy==2.2.6", "pycrate==0.8.1", "requests==2.34.2", "structlog==26.1.0"]
   # ASN.1 do E2SM usado pelo NORI, baixado no commit fixado e conferido por sha256
   noriAsn:
@@ -42,8 +42,8 @@ kpm:
 
 # RIC Control E2SM-RC v3.01: depois da N-ésima Indication KPM de cada conexão, envia um Control com
 # cotas de PRB por fatia (estilo 2, ação 6) e registra o ACK/Failure.
-#   decision: hrdl  -> cotas decididas pelo H-RDL sobre o KPM_t0 (fase 4; decision_source=H_RDL)
-#   decision: catalog -> o H-RDL arbitra as propostas do cenário de conflito (S0–S8) lido de /data/rdl_scenario
+#   decision: hrdl  -> cotas decididas pelo RDL-N1 sobre o KPM_t0 (fase 4; decision_source=H_RDL)
+#   decision: catalog -> o RDL-N1 arbitra as propostas do cenário de conflito (S0–S8) lido de /data/rdl_scenario
 #                        (padrão: scenario); só a cota de PRB no gNB 0 vira Control (docs/05)
 #   decision: fixed -> cotas de sliceQuotas (fase 3; decision_source=FIXED_PROBE)
 rc:
@@ -55,9 +55,38 @@ rc:
   afterIndications: 4
   sliceQuotas: "1:70:10:5,2:30:10:5"   # sst:max:min:dedicado (% de PRB); SST 1 = eMBB, 2 = URLLC
 
-# Pacote do src/ (obrigatório) e commit de origem: preenchidos por scripts/deploy_kpm_probe.sh
-srcBundle: ""
+# Pacote do src/ de um commit: o scripts/deploy_kpm_probe.sh o põe no ConfigMap kpm-probe-bundle-src (fora da
+# release: os pacotes nos valores e no manifesto passavam do limite de 1 MiB do segredo do Helm) e passa aqui só
+# o commit e o sha256 do pacote, que reinicia o pod quando muda.
 srcCommit: ""
+srcSha256: ""
+
+# RDL completa no pod (docs/17 §5; modo rc.decision: xapps). persistent: um decisor RDLxApp que vive o tempo do pod
+# (registro de xApps, recusas, grafo e A1 entre decisões; GET /governance, /rejections e /rdl na porta 8080).
+#   level: N1  -> RDL-N1 (src/rdl_xapp.py)
+#   level: N12 -> RDL-N1 + RDL-N2 da Fase 2 (cardl.hierarchy), com o PyTorch; troca a imagem para a do torch
+#                 (python 3.12) e exige o pacote da Fase 2 (scripts/deploy_kpm_probe.sh com RDL_LEVEL=N12)
+rdl:
+  level: N1
+  persistent: true
+  # git archive de cardl/ + seleção + checkpoint do XApp-RDL-F2: no ConfigMap kpm-probe-bundle-f2 (fora da
+  # release, como o do src/); aqui só o commit e o sha256 do pacote, preenchidos pelo script
+  f2Commit: ""
+  f2Sha256: ""
+  # O torch 2.15.0 (o das campanhas N12, venv xapp-rdl) não tem roda para o Python 3.10
+  n12Image: python:3.12-slim-bookworm
+  torch:
+    index: https://download.pytorch.org/whl/cpu
+    spec: torch==2.15.0+cpu
+    # dependências do torch 2.15.0, nas versões do venv xapp-rdl do WSL (instaladas com --no-deps)
+    deps: ["filelock==4.2.4", "typing-extensions==4.16.0", "setuptools==78.1.0", "sympy==1.14.0", "mpmath==1.3.0",
+           "networkx==3.7", "jinja2==3.1.6", "markupsafe==3.0.3", "fsspec==2026.9.0"]
+  n12Resources:
+    requests:
+      cpu: 100m
+      memory: 384Mi
+    limits:
+      memory: 1536Mi
 
 storage:
   size: 1Gi
@@ -68,4 +97,16 @@ resources:
     cpu: 100m
     memory: 256Mi
   limits:
-    memory: 1Gi       # o H-RDL (numpy, pydantic, pycrate) e a instalação inicial passam de 512 Mi
+    memory: 1Gi       # o RDL-N1 (numpy, pydantic, pycrate) e a instalação inicial passam de 512 Mi
+
+# xApps proponentes da malha fechada no NORI (docs/12 §10.2; com rc.decision: xapps): RANSlicer-GreenRAN,
+# qSlice e embb_throughput, lendo o KPM real pelo RIC e propondo à RDL pelo RMR 30000.
+proponentes:
+  enabled: false
+  xapps: [ranslicer, qslice, embb_throughput]
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 768Mi

@@ -1,7 +1,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Perfis de backend do testbed UFPA (doc 12 §4): NORI (referência verificada), srsRAN Project (laboratório
+Perfis de backend do testbed UFPA (doc 11 §4): NORI (referência verificada), srsRAN Project (laboratório
 GERCOM) e OpenAirInterface com agente E2 do FlexRIC (laboratório LACIS).
 
 Os dois laboratórios usam pilhas diferentes; a escolha final fica para depois da implantação do projeto.

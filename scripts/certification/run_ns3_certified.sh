@@ -169,6 +169,20 @@ def out(cmd):
         return subprocess.run(cmd, capture_output=True, text=True, check=False).stdout.strip().splitlines()[0]
     except Exception:
         return ""
+def repo_changes():
+    """Mudanças não commitadas (e arquivos novos) no código que decide ou executa a simulação.
+    None quando o git não responde a tempo (WSL sobre /mnt/c pode ser lento). core.autocrlf=true: o checkout do
+    Windows grava CRLF, e sem normalizar o git do WSL via 147 arquivos alterados só no fim de linha (cl_n12)."""
+    code = ["src", "scripts", "simulations", "configs", "reference-xapps", "xapps-originais", "third_party"]
+    try:
+        res = subprocess.run(["git", "-c", "core.filemode=false", "-c", "core.autocrlf=true", "-C", "${REPO_DIR}", "status", "--porcelain", "--untracked-files=normal", "--"] + code,
+                             capture_output=True, text=True, check=False, timeout=90)
+    except Exception:
+        return None
+    if res.returncode != 0:
+        return None
+    return [line[3:] for line in res.stdout.splitlines() if line.strip()]
+changes = repo_changes()
 manifest = {
     "run_id": "${RUN_ID}",
     "source": ${SOURCES},
@@ -179,6 +193,10 @@ manifest = {
     "command": redact_text("cd ${NS3_DIR} && ./ns3 run 'scratch/${SCENARIO} ${SIM_ARGS}'"),
     "rng_args": "${RNG_ARGS}",
     "action_schedule_sha256": "${SCHEDULE_SHA}" or None,
+    # docs/12: malha fechada quando o orquestrador define RDL_CONTROL_SOCKET; o registro por janela
+    # (KPM, propostas, decisão, ações) fica em raw/closed_loop_log.jsonl e entra nos hashes.
+    "control_mode": "closed_loop" if "${RDL_CONTROL_SOCKET:-}" else "open_loop_schedule",
+    "decision_window_s": float("${RDL_DECISION_WINDOW:-0.2}") if "${RDL_CONTROL_SOCKET:-}" else None,
     "run_status": "${RUN_STATUS}",
     "exit_code": int("${EXIT_CODE}"),
     "started_at_utc": "${STARTED}",
@@ -189,6 +207,11 @@ manifest = {
     "nr_commit": "${LENA_COMMIT}" or None,
     "nori_commit": "${NORI_COMMIT}" or None,
     "repo_git_sha": out(["git", "-C", "${REPO_DIR}", "rev-parse", "--short=7", "HEAD"]),
+    # SHA completo e estado da árvore (auditoria de 2026-11-13, R3): uma execução com código não
+    # commitado fica identificável. repo_dirty = None quando o git não respondeu.
+    "repo_git_sha_full": out(["git", "-C", "${REPO_DIR}", "rev-parse", "HEAD"]) or None,
+    "repo_dirty": None if changes is None else bool(changes),
+    "repo_dirty_paths": None if changes is None else changes[:50],
     "scenario_sha256": out(["sha256sum", "${SCRATCH_SRC}"]).split(" ")[0],
     "support_files_sha256": {
         __import__("os").path.basename(h): out(["sha256sum", h]).split(" ")[0]

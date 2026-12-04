@@ -1,0 +1,159 @@
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -74,6 +74,37 @@
+     m_netDev = netDev;
+     m_rrc = m_netDev->GetObject<NrGnbNetDevice>()->GetRrc();
+     m_e2DuCalculator = CreateObject<NoriE2Report>();
++    // [xapp-rdl 0004] O construtor roda na thread principal, antes de Simulator::Run: o escoamento
++    // da fila começa no tempo simulado 0 e se reagenda sozinho.
++    Simulator::ScheduleWithContext(m_netDev->GetNode()->GetId(),
++                                   Seconds(0),
++                                   &E2Interface::DrainPostedEvents,
++                                   this);
++}
++
++// [xapp-rdl 0004] Período do escoamento da fila da thread do E2, em tempo simulado (1 ms)
++static const int64_t kXappRdlDrainPeriodUs = 1000;
++
++void
++E2Interface::PostToSimulation(std::function<void()> fn)
++{
++    std::lock_guard<std::mutex> lock(m_postedMutex);
++    m_posted.push_back(std::move(fn));
++}
++
++void
++E2Interface::DrainPostedEvents()
++{
++    std::vector<std::function<void()>> batch;
++    {
++        std::lock_guard<std::mutex> lock(m_postedMutex);
++        batch.swap(m_posted);
++    }
++    for (auto& fn : batch)
++    {
++        fn();
++    }
++    Simulator::Schedule(MicroSeconds(kXappRdlDrainPeriodUs), &E2Interface::DrainPostedEvents, this);
+ }
+ 
+ TypeId
+@@ -438,12 +469,8 @@
+                                 << ", ranFuncionId " << +params.ranFuncionId << ", actionId "
+                                 << +params.actionId);
+ 
+-    uint32_t nodeId = m_netDev->GetNode()->GetId();
+-    Simulator::ScheduleWithContext(nodeId,
+-                                   MicroSeconds(0),
+-                                   &E2Interface::BuildAndSendReportMessage,
+-                                   this,
+-                                   params);
++    // [xapp-rdl 0004] primeiro relatório no tempo simulado corrente
++    PostToSimulation([this, params]() { BuildAndSendReportMessage(params); });
+ }
+ 
+ void E2Interface::CccSubscriptionCallback(E2AP_PDU_t* subReqPdu)
+@@ -465,9 +492,8 @@
+         auto params = e2Term->ProcessRicSubscriptionRequest(subReqPdu);
+         NS_LOG_INFO("CCC Subscription accepted, scheduling periodic indications.");
+ 
+-        uint32_t nodeId = m_netDev->GetNode()->GetId();
+-        Simulator::ScheduleWithContext(nodeId, MicroSeconds(0),
+-                                       &E2Interface::BuildAndSendCccIndication, this, params);
++        // [xapp-rdl 0004] primeira indicação CCC no tempo simulado corrente
++        PostToSimulation([this, params]() { BuildAndSendCccIndication(params); });
+ 
+         } else if (procedureCode == ProcedureCode_id_RICcontrol) {
+         NS_LOG_INFO("CCC RIC Control received.");
+@@ -551,12 +577,8 @@
+                     SendRicControlOutcome(req, bad);
+                     return;
+                 }
+-                Simulator::ScheduleWithContext(m_netDev->GetNode()->GetId(),
+-                                               MicroSeconds(0),
+-                                               &E2Interface::ApplyRdlCccControl,
+-                                               this,
+-                                               req,
+-                                               cellDu);
++                // [xapp-rdl 0004] aplicado no tempo simulado corrente
++                PostToSimulation([this, req, cellDu]() { ApplyRdlCccControl(req, cellDu); });
+                 return;
+             }
+         }
+@@ -681,12 +703,8 @@
+     {
+         NS_LOG_INFO("Applying RAN Slicing control directive from RIC");
+         auto quotas = ctrlMsg.GetPrbQuotas();
+-        uint32_t nodeId = m_netDev->GetNode()->GetId();
+-        Simulator::ScheduleWithContext(nodeId,
+-                                       MicroSeconds(0),
+-                                       &E2Interface::ApplySlicingControl,
+-                                       this,
+-                                       quotas);
++        // [xapp-rdl 0004] aplicado no tempo simulado corrente (antes: no tempo de parede decorrido)
++        PostToSimulation([this, quotas]() { ApplySlicingControl(quotas); });
+ 
+         // [xapp-rdl 0001-rc-control-ack] O NORI 8a30867 aplica o RIC Control E2SM-RC mas não o
+         // confirma (só a função CCC envia ACK). Confirma aqui, com o mesmo código da CCC, quando
+@@ -752,18 +770,18 @@
+         // [xapp-rdl 0002] Decodificado aqui (o PDU não sobrevive ao retorno); aplicado no fio da
+         // simulação, que então responde com ACK ou Failure.
+         RdlControlRequest req = ReadControlRequestIds(sub_req_pdu, 300);
+-        Simulator::ScheduleWithContext(m_netDev->GetNode()->GetId(),
+-                                       MicroSeconds(0),
+-                                       &E2Interface::ApplyRdlRcControl,
+-                                       this,
+-                                       req,
+-                                       ctrlMsg.GetRequestType(),
+-                                       ctrlMsg.GetControlStyleType(),
+-                                       ctrlMsg.GetControlActionId(),
+-                                       ctrlMsg.HasControlHeader(),
+-                                       ctrlMsg.GetUeId(),
+-                                       ctrlMsg.GetTargetNrCellId(),
+-                                       ctrlMsg.GetTopLevelIntParams());
++        // [xapp-rdl 0004] aplicado no tempo simulado corrente; os campos são lidos aqui, na thread
++        // do E2, porque o PDU não sobrevive ao retorno do callback
++        auto type = ctrlMsg.GetRequestType();
++        auto style = ctrlMsg.GetControlStyleType();
++        auto action = ctrlMsg.GetControlActionId();
++        auto hasHeader = ctrlMsg.HasControlHeader();
++        auto ueId = ctrlMsg.GetUeId();
++        auto targetCellId = ctrlMsg.GetTargetNrCellId();
++        auto params = ctrlMsg.GetTopLevelIntParams();
++        PostToSimulation([this, req, type, style, action, hasHeader, ueId, targetCellId, params]() {
++            ApplyRdlRcControl(req, type, style, action, hasHeader, ueId, targetCellId, params);
++        });
+         break;
+     }
+     case RicControlMessage::TS:
+--- a/model/E2-interface.h
++++ b/model/E2-interface.h
+@@ -12,8 +12,11 @@
+ #include "oran-interface.h"
+ #include "ric-control-message.h"
+ 
++#include <functional>
+ #include <map>
++#include <mutex>
+ #include <string>
++#include <vector>
+ 
+ #include "ns3/nr-bearer-stats-calculator.h"
+ #include "ns3/nr-gnb-net-device.h"
+@@ -190,6 +193,16 @@
+     static RdlControlRequest ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction);
+     double XappRdlDlPdcpKbits(uint64_t imsi);
+ 
++    // [xapp-rdl 0004] Trabalho vindo da thread do E2 (SCTP) executado no tempo SIMULADO corrente.
++    // No RealtimeSimulatorImpl, ScheduleWithContext chamado fora da thread principal agenda o evento
++    // no tempo de parede decorrido desde o início; com a simulação atrasada, o RIC Control caía
++    // depois do fim da simulação (docs/21 §6.2, achado 73). A thread do E2 só enfileira; um evento
++    // da própria simulação, a cada 1 ms simulado, esvazia a fila.
++    void PostToSimulation(std::function<void()> fn);
++    void DrainPostedEvents();
++    std::mutex m_postedMutex;
++    std::vector<std::function<void()>> m_posted;
++
+     bool m_rdlLocked{false};          //!< célula LOCKED (CELL_STATE=0, sono emulado)
+     double m_rdlSavedTxPowerDbm{0.0}; //!< potência a restaurar no UNLOCKED
+     // bool m_applyPrbSlicing{true};   // example ccc-slicing-demo

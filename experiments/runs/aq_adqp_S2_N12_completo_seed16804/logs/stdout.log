@@ -1,0 +1,23 @@
+[RDL-CTL] malha fechada: socket /tmp/rdl_ctl_562878.sock, janela 0.2 s
+[RDL-KPI] t=1.0s vazao=0.00 Mbps atraso=0.00 ms
+[RDL-ACT] t=1.200s gnb=1 cell=2 PRB_QUOTA=25.000 xapp=urllc_slice_guard id=urllc_slice_guard-g1-PRB_QUOTA-1.200-1 -> APPLIED (RBG 133/533)
+[RDL-ACT] t=1.800s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-1.800-1 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=2.0s vazao=83.81 Mbps atraso=26.53 ms
+[RDL-KPI] t=3.0s vazao=83.40 Mbps atraso=25.90 ms
+[RDL-KPI] t=4.0s vazao=94.85 Mbps atraso=12.67 ms
+[RDL-KPI] t=5.0s vazao=94.54 Mbps atraso=12.78 ms
+[RDL-KPI] t=6.0s vazao=44.53 Mbps atraso=10.46 ms
+[RDL-KPI] t=7.0s vazao=94.84 Mbps atraso=12.74 ms
+[RDL-KPI] t=8.0s vazao=100.22 Mbps atraso=7.65 ms
+[RDL-KPI] t=9.0s vazao=95.08 Mbps atraso=12.85 ms
+[RDL-KPI] t=10.0s vazao=94.73 Mbps atraso=12.78 ms
+[RDL-KPI] t=11.0s vazao=100.13 Mbps atraso=7.71 ms
+[RDL-ACT] t=12.000s gnb=1 cell=2 PRB_QUOTA=80.000 xapp=urllc_slice_guard id=urllc_slice_guard-g1-PRB_QUOTA-12.000-2 -> APPLIED (RBG 426/533)
+[RDL-KPI] t=12.0s vazao=96.44 Mbps atraso=7.54 ms
+[RDL-KPI] t=13.0s vazao=158.17 Mbps atraso=6.37 ms
+[RDL-KPI] t=14.0s vazao=158.26 Mbps atraso=6.32 ms
+[RDL-KPI] t=15.0s vazao=158.04 Mbps atraso=6.33 ms
+[RDL-KPI] t=16.0s vazao=158.23 Mbps atraso=6.32 ms
+[RDL-KPI] t=17.0s vazao=158.26 Mbps atraso=6.32 ms
+[RDL-KPI] t=18.0s vazao=119.62 Mbps atraso=6.67 ms
+[RDL-KPI] t=19.0s vazao=158.04 Mbps atraso=6.40 ms

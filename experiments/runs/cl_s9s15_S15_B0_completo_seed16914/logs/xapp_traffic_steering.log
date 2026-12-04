@@ -1,0 +1,1970 @@
+[WARN] jwrapper: element [10] is undefined or of unknown type
+[WARN] jwrapper: element [32] is undefined or of unknown type
+[WARN] jwrapper: element [77] is undefined or of unknown type
+[INFO] listening on port 4560
+1795528802783 1235561/RMR [INFO] ric message routing library on SI95 p=4560 mv=3 flg=00 id=a (9f31e260 4.9.4 built: Nov 13 2026)
+[INFO] Policy Callback got a message, type=20010, length=112
+[INFO] Payload is {"operation": "CREATE", "policy_type_id": 20008, "policy_instance_id": "ts-limiar", "payload": {"threshold": 5}}
+[INFO] Setting Threshold for A1-P value: 5%
+[INFO] AD Callback got a message, type=30003, length=273
+[INFO] Payload is [{"ue-id": "32", "time": 1767225601200, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=39, payload={"UEPredictionSet": ["32","1","7","9"]}
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"32": {"2": [7600, 0], "1": [6600, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"1": {"1": [6600, 0], "2": [7600, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 1,
+    "ue": "1",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:07 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"7": {"1": [6600, 0], "2": [7600, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 2,
+    "ue": "7",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:07 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"9": {"1": [6600, 0], "2": [7600, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 3,
+    "ue": "9",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:07 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] AD Callback got a message, type=30003, length=342
+[INFO] Payload is [{"ue-id": "32", "time": 1767225601200, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=44, payload={"UEPredictionSet": ["32","1","7","9","16"]}
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"32": {"2": [8600, 0], "1": [6200, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"1": {"2": [8600, 0], "1": [6200, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"7": {"2": [8600, 0], "1": [6200, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"9": {"2": [8600, 0], "1": [6200, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"16": {"1": [6200, 0], "2": [8600, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 4,
+    "ue": "16",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:09 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] AD Callback got a message, type=30003, length=410
+[INFO] Payload is [{"ue-id": "32", "time": 1767225601200, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=48, payload={"UEPredictionSet": ["32","1","7","9","16","6"]}
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"32": {"2": [9400, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"1": {"2": [9400, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"7": {"2": [9400, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"9": {"2": [9400, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"16": {"2": [9400, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"6": {"1": [6000, 0], "2": [9400, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 5,
+    "ue": "6",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:10 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] AD Callback got a message, type=30003, length=410
+[INFO] Payload is [{"ue-id": "32", "time": 1767225601200, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=48, payload={"UEPredictionSet": ["32","1","7","9","16","6"]}
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"32": {"2": [9800, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"1": {"2": [9800, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"7": {"2": [9800, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"9": {"2": [9800, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"16": {"2": [9800, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=39
+[INFO] Payload is {"6": {"2": [9800, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=410
+[INFO] Payload is [{"ue-id": "32", "time": 1767225601200, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=48, payload={"UEPredictionSet": ["32","1","7","9","16","6"]}
+[INFO] Prediction Callback got a message, type=30002, length=41
+[INFO] Payload is {"32": {"2": [10000, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"1": {"2": [10000, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"7": {"2": [10000, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"9": {"2": [10000, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=41
+[INFO] Payload is {"16": {"2": [10000, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=40
+[INFO] Payload is {"6": {"2": [10000, 0], "1": [6000, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1439
+[INFO] Payload is [{"ue-id": "32", "time": 1767225601200, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=117, payload={"UEPredictionSet": ["32","1","7","9","16","6","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19"]}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [10000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"1": {"2": [10000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"7": {"2": [10000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"9": {"2": [10000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"16": {"2": [10000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"6": {"2": [10000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 6,
+    "ue": "0",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 7,
+    "ue": "2",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 8,
+    "ue": "3",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 9,
+    "ue": "4",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 10,
+    "ue": "5",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 11,
+    "ue": "8",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 12,
+    "ue": "10",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 13,
+    "ue": "11",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 14,
+    "ue": "12",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 15,
+    "ue": "13",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 16,
+    "ue": "14",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 17,
+    "ue": "15",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 18,
+    "ue": "17",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:14 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 19,
+    "ue": "18",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:15 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"1": [0, 0], "2": [10000, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 20,
+    "ue": "19",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:15 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] AD Callback got a message, type=30003, length=1748
+[INFO] Payload is [{"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601400, "Degradation": "RSRQ"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601600, "Degradation": "RSRQ"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601800, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602000, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=142, payload={"UEPredictionSet": ["1","7","9","32","16","32","6","32","32","32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"1": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"7": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"9": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"16": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"6": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"1": [0, 0], "2": [12400, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 21,
+    "ue": "2",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:16 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"1": [0, 0], "2": [12400, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 22,
+    "ue": "3",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:16 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"1": [0, 0], "2": [12400, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 23,
+    "ue": "4",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:16 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [12400, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1748
+[INFO] Payload is [{"ue-id": "1", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225601400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601400, "Degradation": "RSRQ"}, {"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601600, "Degradation": "RSRQ"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601800, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602000, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=142, payload={"UEPredictionSet": ["1","7","9","32","16","32","6","32","32","32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"1": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"7": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"9": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"16": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"6": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"1": [0, 0], "2": [14800, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 24,
+    "ue": "2",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:18 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"1": [0, 0], "2": [14800, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 25,
+    "ue": "3",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:18 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"1": [0, 0], "2": [14800, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 26,
+    "ue": "4",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:18 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [14800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1481
+[INFO] Payload is [{"ue-id": "16", "time": 1767225601600, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601600, "Degradation": "RSRQ"}, {"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601800, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602000, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=125, payload={"UEPredictionSet": ["16","32","6","32","32","32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"16": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"6": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"1": [0, 0], "2": [15200, 0]}}
+[INFO] Sending a HandOff CONTROL message to "http://127.0.0.1:60275/handoff"
+[INFO] HandOff request is {
+    "command": "HandOff",
+    "seqNo": 27,
+    "ue": "2",
+    "fromCell": "1",
+    "toCell": "2",
+    "timestamp": "Tue Nov 24 11:00:20 2026",
+    "reason": "HandOff Control Request from TS xApp",
+    "ttl": 10
+}
+[INFO] HandOff reply is {
+    "status": "accepted"
+}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15200, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1349
+[INFO] Payload is [{"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601800, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602000, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=115, payload={"UEPredictionSet": ["6","32","32","32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"6": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [15800, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1349
+[INFO] Payload is [{"ue-id": "6", "time": 1767225601800, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225601800, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602000, "Degradation": "RSRQ"}, {"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=115, payload={"UEPredictionSet": ["6","32","32","32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"6": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1155
+[INFO] Payload is [{"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=101, payload={"UEPredictionSet": ["32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=1155
+[INFO] Payload is [{"ue-id": "32", "time": 1767225602200, "Degradation": "RSRQ"}, {"ue-id": "0", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225602400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225602400, "Degradation": "RSRQ"}]
+[INFO] Prediction Request length=101, payload={"UEPredictionSet": ["32","0","2","3","4","5","8","10","11","12","13","14","15","17","18","19","32"]}
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"0": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"2": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"3": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"4": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"5": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=37
+[INFO] Payload is {"8": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"10": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"11": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"12": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"13": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"14": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"15": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"17": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"18": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"19": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=38
+[INFO] Payload is {"32": {"2": [16000, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] AD Callback got a message, type=30003, length=2750
+[INFO] Payload is [{"ue-id": "0", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "1", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "2", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "3", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "4", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "5", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "6", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "7", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "8", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "9", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "10", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "11", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "12", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "13", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "14", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "15", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "16", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "17", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "18", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "19", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "20", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "21", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "22", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "23", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "24", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "25", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "26", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "27", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "28", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "29", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "30", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "31", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "32", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "33", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "34", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "35", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "36", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "37", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "38", "time": 1767225608400, "Degradation": "Throughput"}, {"ue-id": "39", "time": 1767225608400, "Degradation": "Throughput"}]
+[INFO] Prediction Request length=212, payload={"UEPredictionSet": ["0","1","2","3","4","5","6","7","8","9","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","28","29","30","31","32","33","34","35","36","37","38","39"]}
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"0": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"1": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"2": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"3": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"4": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"5": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"6": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"7": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"8": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=33
+[INFO] Payload is {"9": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"10": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"11": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"12": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"13": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"14": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"15": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"16": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"17": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"18": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"19": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"20": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"21": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"22": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"23": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"24": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"25": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"26": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"27": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"28": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"29": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"30": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"31": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"32": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"33": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"34": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"35": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"36": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"37": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"38": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one
+[INFO] Prediction Callback got a message, type=30002, length=34
+[INFO] Payload is {"39": {"2": [0, 0], "1": [0, 0]}}
+[INFO] The current serving cell "2" is the best one

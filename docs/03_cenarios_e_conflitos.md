@@ -2,7 +2,7 @@
 
 ## 1. Tipos de conflito
 
-| Tipo | Definição | Exemplo | Tratamento na H-RDL |
+| Tipo | Definição | Exemplo | Tratamento na RDL-N1 |
 | :-- | :-- | :-- | :-- |
 | Direto | Duas xApps pedem valores diferentes para o mesmo parâmetro do mesmo nó | xSlice pede 75 % de PRB, Energy Saving pede 30 % | detectado; TVS escolhe um vencedor |
 | Indireto | Parâmetros diferentes do mesmo nó que afetam os mesmos KPIs | redução de potência junto com reserva de PRB | detectado pelo grafo de KPIs; EEVS escolhe o subconjunto |
@@ -14,6 +14,14 @@
 ## 2. Cenários
 
 Os cenários estão em [`simulations/ns3/`](../simulations/ns3/README.md). Todos usam 5G-LENA na banda de 3,5 GHz e tráfego UDP downlink de um host remoto para os UEs.
+
+Topologias (tema claro, geradas da configuração por [`scripts/figuras_topologia_cenarios.py`](../scripts/figuras_topologia_cenarios.py); detalhes em [`figures/README.md`](figures/README.md#topologias-de-cenários)):
+
+![Topologias S0–S8](figures/02_cenarios_e_topologias/topologias_s0_s8_claro.png)
+
+S9–S15, G1 e G2 ficam fora da campanha S0–S8. São os cenários de generalização para a Fase 2 (CA-RDL, hoje RDL-N2), seção 2.3:
+
+![Topologias da Fase 2](figures/02_cenarios_e_topologias/topologias_fase2_s9_s15_g1_g2_claro.png)
 
 ### 2.1 Cenários de conflito com atuação na RAN (S0–S7)
 
@@ -27,14 +35,29 @@ Desde 2026-11-08 estes cenários aplicam, durante a simulação, as ações deci
 | S3 | `scenario_rdl_energy_vs_qos` | 2 gNBs a 50 m (grade), 20 UEs, 50 MHz | duas classes de tráfego | xSlice 40 dBm (prio 90) × Energy Saving 10 dBm (prio 65) na mesma célula |
 | S4 | `scenario_rdl_ts_vs_energy` | macro + small cell a 200 m, 40 UEs | 30 UEs pesados (1024 B / 8 ms), 10 leves | Traffic Steering handover gNB0 → gNB1 (prio 80) × Energy Saving 0 dBm na gNB1 (prio 65) — conflito entre células |
 | S5 | `scenario_rdl_temporal_pingpong` | 2 gNBs a 150 m, 24 UEs no meio | 512 B / 10 ms | Traffic Steering gNB0 → gNB1 e Load Balancer gNB1 → gNB0, alternados a cada 2 s (18–26 s) |
-| S6 | `scenario_rdl_conflict_storm` | 4 gNBs em quadrado de 200 m, 30 UEs (`--loadLevel=0`) | 512 B / 5 ms | seis xApps disputam PRB e potência nas quatro gNBs a cada 0,5 s |
+| S6 | `scenario_rdl_conflict_storm` | 4 gNBs em quadrado de 200 m, 30 UEs (`--loadLevel=0`) | 512 B / 5 ms | cinco xApps (Energy Saving em três gNBs) disputam PRB e potência nas quatro gNBs a cada 0,5 s (detalhe abaixo) |
 | S7 | `scenario_rdl_fault_injection` | 2 gNBs a 200 m, 20 UEs | 512 B / 15 ms | xApp maliciosa pede 60 dBm e PRB 150 % (prio 100) contra xSlice PRB 70 % |
 
 Observações dos experimentos:
 
 - S2, S4 e S5 rodam com `--disableSrs=true`: o 5G-LENA v5.1 aborta em handover em massa por SRS sobrepostos no gNB de destino.
+- **Como o S6 injeta a tempestade (malha aberta):** o catálogo tem oito fluxos de proposta, defasados em 20 ms e repetidos a cada 0,5 s de 10 s a 15 s; `expand_proposals` (`scripts/certification/run_conflict_experiment.py`) desdobra cada fluxo em 10 eventos, num total de 80 propostas. As oito de cada rodada cabem em 0,14 s e caem na mesma janela de decisão de 200 ms, com quatro conflitos simultâneos:
+
+  | Início | xApp | gNB | Parâmetro | Valor | Prioridade | Conflito |
+  | :-: | :-- | :-: | :-- | :-: | :-: | :-- |
+  | 10,00 s | xslice | 0 | PRB_QUOTA | 85 | 90 | direto de PRB na gNB0 |
+  | 10,02 s | energy_saving | 0 | PRB_QUOTA | 25 | 65 | (mesmo alvo) |
+  | 10,04 s | load_balancer | 1 | PRB_QUOTA | 60 | 75 | indireto na gNB1 (PRB × potência) |
+  | 10,06 s | energy_saving | 1 | TX_POWER | 15 | 65 | (mesma célula) |
+  | 10,08 s | beamformer | 2 | TX_POWER | 38 | 70 | direto de potência na gNB2 |
+  | 10,10 s | energy_saving | 2 | TX_POWER | 12 | 65 | (mesmo alvo) |
+  | 10,12 s | isac_radar | 3 | PRB_QUOTA | 40 | 60 | direto de PRB na gNB3 |
+  | 10,14 s | xslice | 3 | PRB_QUOTA | 90 | 90 | (mesmo alvo) |
+
+  O baseline decide janela a janela e o resultado vira `raw/action_schedule.csv`, aplicado pelo ns-3: no B0 as 80 propostas chegam à RAN (57 oscilações por execução); no B3 a RDL escolhe um vencedor por alvo e o intervalo mínimo de 1000 ms barra a repetição seguinte (25 ações, nenhuma oscilação). No NORI (modo catalog) a `kpm-probe` usa só a primeira ocorrência de cada xApp/gNB/parâmetro numa única decisão.
+- **S6 só com xApps (malha fechada, decisão do autor de 2026-11-18):** daqui em diante o S6 de referência é o da malha fechada, sem nenhuma proposta do catálogo: qSlice (papel `xslice`; até 2026-11-21, a derivada do xSlice), EnergySaver-GreenRAN, Load Balancer, Beamformer e ISAC Radar leem o KPM do ns-3 e propõem por conta própria (`scripts/closed_loop/orchestrator.py --scenario S6 --xapps completo`); do catálogo ficam só a topologia, o tráfego e quais xApps participam. A tempestade passa a ser a que as xApps de fato geram, e, se não ocorrer, isso é o resultado. A versão por catálogo fica como evidência histórica da malha aberta.
 - A rede de base do S7 é limitada por interferência entre as duas células (atraso de 75–150 ms antes do conflito); restringir PRB numa célula reduz o atraso das duas.
-- No S4 e no S5 os conflitos ocorrem entre células. Até 2026-11-10 a H-RDL não os detectava, e as campanhas registradas até essa data (nativa de 2026-11-08 e NORI de 2026-11-09) refletem isso. Desde então o B3 detecta os dois: no S4 a redução de potência da gNB1 perde para o handover (`HANDOVER_INTO_REDUCED_CELL`, prioridade 80 > 65); no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`, 80 > 70). Execuções novas desses cenários não são comparáveis às anteriores sem declarar a mudança.
+- No S4 e no S5 os conflitos ocorrem entre células. Até 2026-11-10 a RDL-N1 não os detectava, e as campanhas registradas até essa data (nativa de 2026-11-08 e NORI de 2026-11-09) refletem isso. Desde então o B3 detecta os dois: no S4 a redução de potência da gNB1 perde para o handover (`HANDOVER_INTO_REDUCED_CELL`, prioridade 80 > 65); no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`, 80 > 70). Execuções novas desses cenários não são comparáveis às anteriores sem declarar a mudança.
 
 ### 2.2 Cenário S8 e o porte para a bancada NORI
 
@@ -84,13 +107,13 @@ Uma semente (9101), B0 e B3, 18 execuções em `experiments/runs/nr_{S9..S15,G1,
 **Desde 2026-11-11:**
 
 - **S12 e S14:** portadora reduzida (S12 10 MHz, S14 50 MHz; `load_note` no catálogo), para o teto de PRB restringir. Validação por rodada curta com a semente 9102 antes da campanha pareada ([pré-registro 10](preregistros/10_campanha_s9_s15_g1_g2.md)).
-- **Baselines depois da troca do EEVS (achado 66):** `B3` = H-RDL atual (EEVS aditivo); `B3A` = apelido do B3, nome das execuções do pré-registro 09; `B3M` = H-RDL com EEVS por média, para reproduzir as campanhas até a 10. As execuções `B3` gravadas até a campanha 10 usaram média; o campo `eevs_aggregation` do `decision_log.json` registra a agregação de cada execução.
-- **Baseline `B3A` (histórico):** o mesmo H-RDL do B3 com o EEVS aditivo ([pré-registro 09](preregistros/09_eevs_aditivo.md)). Muda a decisão só em S2, S13 (admite o handover de evacuação, achado 55) e S15.
+- **Baselines depois da troca do EEVS (achado 66):** `B3` = RDL-N1 atual (EEVS aditivo); `B3A` = apelido do B3, nome das execuções do pré-registro 09; `B3M` = RDL-N1 com EEVS por média, para reproduzir as campanhas até a 10. As execuções `B3` gravadas até a campanha 10 usaram média; o campo `eevs_aggregation` do `decision_log.json` registra a agregação de cada execução.
+- **Baseline `B3A` (histórico):** o mesmo RDL-N1 do B3 com o EEVS aditivo ([pré-registro 09](preregistros/09_eevs_aditivo.md)). Muda a decisão só em S2, S13 (admite o handover de evacuação, achado 55) e S15.
 - **Análise:** o analisador passou a incluir G1, G2 e o B3A. Antes, o padrão de nome de execução os descartava (achado 61); por isso o relatório de análise de 2026-11-11 não tem G1 nem G2.
 
 ## 3. xApps que geram as propostas
 
-As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, Energy Saving, Traffic Steering, Load Balancer, ISAC, injetor de falhas e uma xApp maliciosa de teste). Em [`reference-xapps/`](../reference-xapps/README.md) restam xSlice, Energy Saving, Traffic Steering e Rogue; Beamformer, ISAC Radar, Load Balancer e Bouncer saíram em 2026-11-10 (achado 58). Nos experimentos de simulação as propostas vêm do catálogo, não dos processos das xApps; isso torna a carga de conflito idêntica entre baselines e sementes. A avaliação das xApps (origem, parâmetros aceitos pela RDL, entrega das propostas) está na [seção 7.1 do relatório de adequação](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md): as xApps próprias propõem parâmetros fora do catálogo da RDL e nenhuma xApp de referência entrega propostas à RDL implantada.
+As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, Energy Saving, Traffic Steering, Load Balancer, ISAC, injetor de falhas e uma xApp maliciosa de teste). Em [`reference-xapps/`](../reference-xapps/README.md) restam qSlice (papel do xSlice; até 2026-11-21, `qos-xslice`), Energy Saving, Traffic Steering e Rogue; Beamformer, ISAC Radar, Load Balancer e Bouncer saíram em 2026-11-10 (achado 58). Nos experimentos de simulação as propostas vêm do catálogo, não dos processos das xApps; isso torna a carga de conflito idêntica entre baselines e sementes. A avaliação das xApps (origem, parâmetros aceitos pela RDL, entrega das propostas) está na [seção 7.1 do relatório de adequação](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md): as xApps próprias propõem parâmetros fora do catálogo da RDL e nenhuma xApp de referência entrega propostas à RDL implantada.
 
 ## 4. Cenários na bancada NORI (porte de S0–S8 com E2 real)
 
@@ -99,13 +122,13 @@ As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, En
 | Nativa (ns-3.48 + 5G-LENA v5.1) | S0–S7 (`simulations/ns3/scenario_s*.cc`) | não | G0 |
 | NORI (ns-3.42 + 5G-LENA + E2 real) | S0–S8 (variante `nori-rc-slicing-flowmon`) | sim | G0–G4 |
 
-A pilha nativa aplica um cronograma de ações dentro do ns-3, sem E2. Por isso a cadeia KPM_t0 → H-RDL → E2SM-RC → ACK → KPM_t1 só pode ser certificada na bancada NORI, o único lugar onde o nó E2 fala com o RIC.
+A pilha nativa aplica um cronograma de ações dentro do ns-3, sem E2. Por isso a cadeia KPM_t0 → RDL-N1 → E2SM-RC → ACK → KPM_t1 só pode ser certificada na bancada NORI, o único lugar onde o nó E2 fala com o RIC.
 
 Na bancada NORI, cada cenário do catálogo (`simulations/ns3/conflicts/catalog.json`) roda assim:
 
 1. O cenário é escrito em `/data/rdl_scenario`, no volume da xApp kpm-probe.
 2. A xApp, em modo `catalog`, assina o KPM do nó.
-3. Na 12.ª Indication, o H-RDL real (`src/closed_loop/catalog_loop.py`) arbitra as propostas das xApps do cenário. O estado de entrada é o KPM decodificado: PRBs do nó, UEs e fatias.
+3. Na 12.ª Indication, o RDL-N1 real (`src/closed_loop/catalog_loop.py`) arbitra as propostas das xApps do cenário. O estado de entrada é o KPM decodificado: PRBs do nó, UEs e fatias.
 4. Se houver o que atuar, a xApp envia o RIC Control E2SM-RC (função 300). O ACK e o efeito na vazão por fatia são medidos.
 
 O que o NORI consegue atuar:
@@ -120,7 +143,7 @@ As propostas não atuáveis aparecem na decisão (`not_actuated`, com o motivo).
 
 Cada execução faz uma única decisão. Ela usa a primeira ocorrência de cada proposta (xApp, gNB, parâmetro) e mantém o gNB de origem no alvo (`<meid>#g<gnb>`). Assim, propostas para gNBs diferentes não viram conflito falso.
 
-| Cenário | Decisão do H-RDL (verificada em `tests/unit/test_catalog_loop.py`) | Control no NORI |
+| Cenário | Decisão do RDL-N1 (verificada em `tests/unit/test_catalog_loop.py`) | Control no NORI |
 | :-- | :-- | :-- |
 | S0 | xslice `PRB_QUOTA` 80; `TX_POWER` no gNB 1 não atuável | 80/20 |
 | S1 | conflito direto → TVS escolhe xslice 75 | 75/25 |
@@ -130,7 +153,7 @@ Cada execução faz uma única decisão. Ela usa a primeira ocorrência de cada 
 | S5 | ping-pong entre células desde 2026-11-10: o `HANDOVER` do gNB 1 não é selecionado; o do gNB 0 vence (não atuável) | nenhum |
 | S6 | xslice 85 | 85/15 |
 | S7 | Safety Guard bloqueia `rogue_xapp` (`TX_POWER` 60 e `PRB_QUOTA` 150); xslice 70 | 70/30 |
-| S8 | conflito direto xslice 25 × embb_throughput 80 → H-RDL escolhe embb_throughput 80 | 80/20 |
+| S8 | conflito direto xslice 25 × embb_throughput 80 → RDL-N1 escolhe embb_throughput 80 | 80/20 |
 
 ### 4.1 S8: o closed loop do NORI
 
@@ -152,4 +175,4 @@ A decisão usa as duas mensagens do par. Os sha256 de ambas ficam registrados em
 
 Na execução `nori_S1_B3_seed1001`, o gatilho registrado era a mensagem de formato 1 do par. No fio, porém, a última mensagem antes do Control era a de formato 3, que também entrou na decisão.
 
-A xApp também só decide quando a Indication recebida completa o par do período (nó e UEs chegados a no máximo 0,5 s um do outro), em qualquer ordem de entrega, para que uma decisão rápida não use os UEs do período anterior (achado 48). Além disso, a xApp aquece o H-RDL antes do primeiro KPM (evento `decision_warm_up`). Isso evita que a importação das bibliotecas atrase o Control na hora da decisão.
+A xApp também só decide quando a Indication recebida completa o par do período (nó e UEs chegados a no máximo 0,5 s um do outro), em qualquer ordem de entrega, para que uma decisão rápida não use os UEs do período anterior (achado 48). Além disso, a xApp aquece o RDL-N1 antes do primeiro KPM (evento `decision_warm_up`). Isso evita que a importação das bibliotecas atrase o Control na hora da decisão.

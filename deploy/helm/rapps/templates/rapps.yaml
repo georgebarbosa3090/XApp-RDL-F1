@@ -1,0 +1,99 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rapps-code
+  namespace: {{ .Release.Namespace }}
+  labels: {app.kubernetes.io/part-of: rdl-rapps}
+data:
+  # git archive de rapps/ de um commit (tar.gz em base64), gerado por scripts/deploy_rapps.sh
+  rapps.tar.gz.b64: |
+{{ required "use scripts/deploy_rapps.sh (pacote de rapps/ de um commit)" .Values.rappsBundle | indent 4 }}
+  entrypoint.sh: |
+    #!/usr/bin/env bash
+    # venv com o requests no volume (uma vez, com trava: os dois rApps sobem juntos) e código de rapps/ do commit
+    set -euo pipefail
+    D=/data
+    log() { echo "[$(date -u +%H:%M:%S)] ${RAPP_NAME}: $*"; }
+    STAMP="$D/.stamp-venv-$(echo "$PIP_PKGS" | sha256sum | cut -c1-16)"
+    exec 9>"$D/.venv.lock"
+    flock 9
+    if [ ! -f "$STAMP" ]; then
+      log "venv: $PIP_PKGS"
+      rm -rf "$D/venv" && python3 -m venv "$D/venv"
+      "$D/venv/bin/pip" install -q --no-cache-dir --no-deps $PIP_PKGS
+      "$D/venv/bin/python" -c "import requests"
+      touch "$STAMP"
+    fi
+    flock -u 9
+    APP="$D/app-${RAPP_NAME}/${RAPPS_COMMIT}"
+    if [ ! -d "$APP/rapps" ]; then
+      rm -rf "$D/app-${RAPP_NAME}" && mkdir -p "$APP"
+      base64 -d /code/rapps.tar.gz.b64 | tar -xz -C "$APP"
+    fi
+    log "rapps/ do commit ${RAPPS_COMMIT}; A1-PMS ${A1PMS_URL}; RDL ${RDL_URL}"
+    exec "$D/venv/bin/python" -u "$APP/rapps/${RAPP_SCRIPT}" --pms-url "$A1PMS_URL" --rdl-url "$RDL_URL" \
+      --ric-id "$RIC_ID" "$@"
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rapps-data
+  namespace: {{ .Release.Namespace }}
+  labels: {app.kubernetes.io/part-of: rdl-rapps}
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: {{ .Values.storage.storageClassName }}
+  resources:
+    requests:
+      storage: {{ .Values.storage.size }}
+{{- range $r := .Values.rapps }}
+{{- if $r.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rapp-{{ $r.name }}
+  namespace: {{ $.Release.Namespace }}
+  labels: {app.kubernetes.io/part-of: rdl-rapps, app.kubernetes.io/name: rapp-{{ $r.name }}}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: rapp-{{ $r.name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: rapp-{{ $r.name }}
+        app.kubernetes.io/part-of: rdl-rapps
+      annotations:
+        checksum/code: {{ printf "%s%s" $.Values.rappsCommit (toJson $r) | sha256sum }}
+    spec:
+      containers:
+        - name: rapp
+          image: {{ $.Values.image }}
+          command: ["bash", "/code/entrypoint.sh"]
+          args: {{ toJson $r.args }}
+          env:
+            - { name: RAPP_NAME, value: {{ $r.name | quote }} }
+            - { name: RAPP_SCRIPT, value: {{ $r.script | quote }} }
+            - { name: RAPPS_COMMIT, value: {{ required "rappsCommit ausente" $.Values.rappsCommit | quote }} }
+            - { name: PIP_PKGS, value: {{ join " " $.Values.pip | quote }} }
+            - { name: A1PMS_URL, value: {{ $.Values.a1pmsUrl | quote }} }
+            - { name: RDL_URL, value: {{ $.Values.rdlUrl | quote }} }
+            - { name: RIC_ID, value: {{ $.Values.ricId | quote }} }
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          volumeMounts:
+            - { name: data, mountPath: /data }
+            - { name: code, mountPath: /code }
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: rapps-data
+        - name: code
+          configMap:
+            name: rapps-code
+{{- end }}
+{{- end }}

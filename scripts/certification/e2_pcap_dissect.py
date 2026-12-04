@@ -458,18 +458,26 @@ def assign_chain_roles(messages: List[Dict[str, Any]], kinds: Dict[int, str]) ->
         if resp:
             roles["e2_setup"] = resp["index"]
 
-    sub_resp = None
+    sub_resps = []
     for sub_req in (m for m in messages if m.get("role") == "subscription_request" and m["direction"] == "RIC->E2_NODE"):
         key = _req_key(sub_req)
         if key is None or kinds.get(key[2]) not in (None, "KPM"):
             continue
-        sub_resp = first(lambda m, k=key: m.get("role") == "subscription_response" and _req_key(m) == k,
-                         sub_req["index"])
-        if sub_resp:
-            roles["subscription"] = sub_resp["index"]
-            break
-    if not sub_resp:
+        resp = first(lambda m, k=key: m.get("role") == "subscription_response" and _req_key(m) == k,
+                     sub_req["index"])
+        if resp:
+            sub_resps.append(resp)
+    if not sub_resps:
         return roles
+    # Com várias xApps assinando o mesmo nó, a cadeia é a da xApp que mandou o Control: pela regra do
+    # docs/17 §6.1, o Control usa o ricInstanceID da subscrição da própria xApp. Sem par, vale a primeira.
+    sub_resp = sub_resps[0]
+    first_ctrl = first(lambda m: m.get("role") == "control_request" and m["direction"] == "RIC->E2_NODE"
+                       and kinds.get((_req_key(m) or (0, 0, -1))[2]) in (None, "RC"), sub_resp["index"])
+    if first_ctrl and _req_key(first_ctrl):
+        inst = _req_key(first_ctrl)[1]
+        sub_resp = next((r for r in sub_resps if _req_key(r)[1] == inst), sub_resp)
+    roles["subscription"] = sub_resp["index"]
     sub_key = _req_key(sub_resp)
 
     def kpm_indication(m: Dict[str, Any]) -> bool:
@@ -590,7 +598,7 @@ def xapp_crosscheck(messages: List[Dict[str, Any]], roles: Dict[str, Optional[in
     raw = events_path.read_bytes()
     received: Dict[str, int] = {}
     subscriptions = []
-    controls, outcomes = [], []
+    controls, outcomes, foreign = [], [], []
     for line in raw.decode("utf-8").splitlines():
         try:
             ev = json.loads(line)
@@ -604,6 +612,8 @@ def xapp_crosscheck(messages: List[Dict[str, Any]], roles: Dict[str, Optional[in
             controls.append(ev)
         elif ev.get("event") == "control_outcome":
             outcomes.append(ev)
+        elif ev.get("event") == "control_outcome_foreign":
+            foreign.append(ev)
     decision = _decision_crosscheck(messages, roles, controls, outcomes)
     pcap_ind = [m for m in messages if m.get("role") == "indication" and m.get("direction") == "E2_NODE->RIC"]
     remaining = dict(received)
@@ -627,6 +637,32 @@ def xapp_crosscheck(messages: List[Dict[str, Any]], roles: Dict[str, Optional[in
                                          if i and r in ("kpm_t0", "kpm_t1")},
         "subscription_events": subscriptions[:10],
         "decision": decision,
+        "ack_routing": ack_routing(outcomes, foreign),
+    }
+
+
+def ack_routing(outcomes: List[Dict[str, Any]], foreign: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Alarme de ACK desviado (docs/17 §6.1).
+
+    Cada ACK/Failure de Control da xApp deve chegar direto, pela rota da subscrição dela (subid RMR igual
+    ao da própria subscrição). O alarme dispara com ACK entregue com outro subid, ACK que só chegou por
+    repasse de outra xApp, ou ACK de Control alheio recebido pela xApp (``control_outcome_foreign``).
+    Execuções gravadas antes de 27/11 não têm o campo ``sub_id_matches_own``: contam como não verificadas.
+    """
+    own = sum(1 for o in outcomes if o.get("sub_id_matches_own") is True)
+    other = sum(1 for o in outcomes if o.get("sub_id_matches_own") is False)
+    relayed = sum(1 for o in outcomes if o.get("relayed_by"))
+    unchecked = sum(1 for o in outcomes if o.get("sub_id_matches_own") is None and not o.get("relayed_by"))
+    return {
+        "outcomes": len(outcomes),
+        "with_own_subid": own,
+        "with_other_subid": other,
+        "relayed": relayed,
+        "unchecked": unchecked,
+        "foreign_received": len(foreign),
+        "foreign_ric_instance_ids": sorted({f.get("ric_instance_id") for f in foreign
+                                            if f.get("ric_instance_id") is not None}),
+        "alarm": bool(other or relayed or foreign),
     }
 
 
@@ -813,6 +849,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                   f"disparado pelo KPM_t0={d['trigger_is_kpm_t0']}; ACK recebido pela xApp={d['ack_received_by_xapp']} "
                   f"({d['xapp_outcome']}, correlacionado={d['xapp_correlated_with_request']}, "
                   f"{d['xapp_ack_latency_ms']} ms); cotas={d['quotas']}")
+        r = x.get("ack_routing")
+        if r and (r["outcomes"] or r["foreign_received"]):
+            print(f"Rotas de ACK: {r['outcomes']} ACK/Failure da xApp ({r['with_own_subid']} pela própria subscrição, "
+                  f"{r['with_other_subid']} com outro subid, {r['relayed']} por repasse, {r['unchecked']} sem verificação); "
+                  f"{r['foreign_received']} de Control alheio; alarme={'SIM' if r['alarm'] else 'não'}")
     for e in s["errors"]:
         print(f"ERRO: {e}")
     print(f"Saída: {out_dir}")
