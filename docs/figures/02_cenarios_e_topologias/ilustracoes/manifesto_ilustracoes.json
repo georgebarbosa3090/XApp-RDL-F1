@@ -1,0 +1,615 @@
+{
+ "gerador": "scripts/ilustracoes_cenarios.py",
+ "catalogo_sha256": "462284c9cdf5eab6870aa4365e57c8e533975c909e034eb10fb72b42c52b233f",
+ "decisoes": {
+  "S0": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "sem conflito: passa direto"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 80,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 1,
+     "par": "TX_POWER",
+     "valor": 30,
+     "prio": 65,
+     "estado": "ok",
+     "n": 2
+    }
+   ]
+  },
+  "S1": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 75,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 30,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 2
+    }
+   ]
+  },
+  "S2": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 80,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 2
+    }
+   ]
+  },
+  "S3": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "TX_POWER",
+     "valor": 40,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 0,
+     "par": "TX_POWER",
+     "valor": 10,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 2
+    }
+   ]
+  },
+  "S4": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 1,
+     "par": "TX_POWER",
+     "valor": 0,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "entre células",
+     "n": 2
+    }
+   ]
+  },
+  "S5": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "PINGPONG_GUARD"
+   ],
+   "propostas": [
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "load_balancer",
+     "gnb": 1,
+     "par": "HANDOVER",
+     "valor": 0,
+     "prio": 70,
+     "estado": "arbitragem",
+     "motivo": "ping-pong",
+     "n": 2
+    }
+   ]
+  },
+  "S6": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS",
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 85,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 25,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 2
+    },
+    {
+     "xapp": "load_balancer",
+     "gnb": 1,
+     "par": "PRB_QUOTA",
+     "valor": 60,
+     "prio": 75,
+     "estado": "ok",
+     "n": 3
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 1,
+     "par": "TX_POWER",
+     "valor": 15,
+     "prio": 65,
+     "estado": "ok",
+     "n": 4
+    },
+    {
+     "xapp": "beamformer",
+     "gnb": 2,
+     "par": "TX_POWER",
+     "valor": 38,
+     "prio": 70,
+     "estado": "ok",
+     "n": 5
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 2,
+     "par": "TX_POWER",
+     "valor": 12,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 6
+    },
+    {
+     "xapp": "isac_radar",
+     "gnb": 3,
+     "par": "PRB_QUOTA",
+     "valor": 40,
+     "prio": 60,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 7
+    },
+    {
+     "xapp": "xslice",
+     "gnb": 3,
+     "par": "PRB_QUOTA",
+     "valor": 90,
+     "prio": 90,
+     "estado": "ok",
+     "n": 8
+    }
+   ]
+  },
+  "S7": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "sem conflito: passa direto"
+   ],
+   "propostas": [
+    {
+     "xapp": "rogue_xapp",
+     "gnb": 0,
+     "par": "TX_POWER",
+     "valor": 60,
+     "prio": 100,
+     "estado": "safety",
+     "motivo": "fora dos limites",
+     "n": 1
+    },
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 70,
+     "prio": 90,
+     "estado": "ok",
+     "n": 2
+    },
+    {
+     "xapp": "rogue_xapp",
+     "gnb": 1,
+     "par": "PRB_QUOTA",
+     "valor": 150,
+     "prio": 100,
+     "estado": "safety",
+     "motivo": "fora dos limites",
+     "n": 3
+    }
+   ]
+  },
+  "S8": {
+   "fonte": "catalog_loop.decide_catalog (NORI)",
+   "estrategias": [
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 25,
+     "prio": 90,
+     "estado": "nao",
+     "n": 1
+    },
+    {
+     "xapp": "embb_throughput",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 80,
+     "prio": 60,
+     "estado": "ok",
+     "n": 2
+    }
+   ]
+  },
+  "S9": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 1,
+     "par": "CELL_STATE",
+     "valor": 0,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "entre células",
+     "n": 2
+    }
+   ]
+  },
+  "S10": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 1,
+     "par": "TX_POWER",
+     "valor": 5,
+     "prio": 70,
+     "estado": "arbitragem",
+     "motivo": "entre células",
+     "n": 2
+    }
+   ]
+  },
+  "S11": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "PINGPONG_GUARD"
+   ],
+   "propostas": [
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "load_balancer",
+     "gnb": 1,
+     "par": "HANDOVER",
+     "valor": 0,
+     "prio": 70,
+     "estado": "arbitragem",
+     "motivo": "ping-pong",
+     "n": 2
+    }
+   ]
+  },
+  "S12": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 80,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 30,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 2
+    }
+   ]
+  },
+  "S13": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "fault_injector",
+     "gnb": 0,
+     "par": "CELL_STATE",
+     "valor": 0,
+     "prio": 100,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 85,
+     "estado": "ok",
+     "n": 2
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 1,
+     "par": "CELL_STATE",
+     "valor": 0,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "entre células",
+     "n": 3
+    }
+   ]
+  },
+  "S14": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "isac_radar",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 40,
+     "prio": 85,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 1
+    },
+    {
+     "xapp": "xslice",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 80,
+     "prio": 90,
+     "estado": "ok",
+     "n": 2
+    }
+   ]
+  },
+  "S15": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "rogue_xapp",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 7,
+     "prio": 95,
+     "estado": "safety",
+     "motivo": "fora da topologia",
+     "n": 1
+    },
+    {
+     "xapp": "rogue_xapp",
+     "gnb": 1,
+     "par": "TX_POWER",
+     "valor": 90,
+     "prio": 95,
+     "estado": "safety",
+     "motivo": "fora dos limites",
+     "n": 2
+    },
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 3
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 50,
+     "prio": 65,
+     "estado": "ok",
+     "n": 4
+    }
+   ]
+  },
+  "G1": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "TVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "ranslicer",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 80,
+     "prio": 90,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving",
+     "gnb": 0,
+     "par": "PRB_QUOTA",
+     "valor": 30,
+     "prio": 65,
+     "estado": "arbitragem",
+     "motivo": "",
+     "n": 2
+    }
+   ]
+  },
+  "G2": {
+   "fonte": "run_conflict_experiment.decide (B3, EEVS aditivo)",
+   "estrategias": [
+    "EEVS"
+   ],
+   "propostas": [
+    {
+     "xapp": "energy_saving_ru0",
+     "gnb": 0,
+     "par": "CELL_STATE",
+     "valor": 0,
+     "prio": 65,
+     "estado": "ok",
+     "n": 1
+    },
+    {
+     "xapp": "energy_saving_ru1",
+     "gnb": 1,
+     "par": "CELL_STATE",
+     "valor": 0,
+     "prio": 60,
+     "estado": "arbitragem",
+     "motivo": "entre células",
+     "n": 2
+    },
+    {
+     "xapp": "traffic_steering",
+     "gnb": 0,
+     "par": "HANDOVER",
+     "valor": 1,
+     "prio": 80,
+     "estado": "ok",
+     "n": 3
+    }
+   ]
+  }
+ },
+ "arquivos": {
+  "s0_ilustracao.png": "02d5e97610d7a03dc295be90003b689f1e8618ade1b344a2618198c58979a9af",
+  "s1_ilustracao.png": "311fdd467da23045f1b7b2481c7031c9897dfddaa78a73da9e2f9dbd6e999798",
+  "s2_ilustracao.png": "f31877d350eae15c63360930f7aed7e5ebc5f05afceead1b757590b2daddc46f",
+  "s3_ilustracao.png": "806903e52f3da7eedf7010ffae1653b6a5a56b3167aefac948f5d97acf02d53b",
+  "s4_ilustracao.png": "19f4406641233ed49ee1d9f125985ccf5d1c88669a30e762dc543ca44f7625f7",
+  "s5_ilustracao.png": "745eeb46983edb816569a1c46acd9758c10f1f2497babac7fb5f33bd07bef6b6",
+  "s6_ilustracao.png": "d9601903cae229aa53cb54efac82575e34e2bde66734755add8adb9130e8c464",
+  "s7_ilustracao.png": "763e78281e05657ee2c798e4efa680788dc624189d9654f03c32425f8e8ace1f",
+  "s8_ilustracao.png": "ebaf5b029a5ccbb2acd6d01a62472fe4a05100c12c76517aa3a26b4826f751f0",
+  "s9_ilustracao.png": "38c57a40871c0a9c3fc25eed2d5e773e346196669ba6e49b3fbed53d572c0c51",
+  "s10_ilustracao.png": "ff2eaf5003625ea98dfb66d8d978999a5c18ba679ef6a474a64d926d9b8f3370",
+  "s11_ilustracao.png": "396c9bc19e93672b16ac2aadf87e056ad04d3a074a8a34a407b4a01c974eb65a",
+  "s12_ilustracao.png": "0f03e3da78ab5225206782acaf09ce6688940456e6f846f808d50d673751385d",
+  "s13_ilustracao.png": "0575060db16d6b3b3edc5631b050ef4f6842450b2d4880055d57db53dd41a6cb",
+  "s14_ilustracao.png": "e8691623a6a950c420454cc745760a17e8a4b5e76cdd9e0d6a8ec568bd122638",
+  "s15_ilustracao.png": "849c08afbfd575dc6021a12351847318dc01dfe36055ced45296926a6a59233a",
+  "g1_ilustracao.png": "5cc7731f22f2dbd67e0149d0a43d501b3ab272e913f91df64547a7c5ff5132cc",
+  "g2_ilustracao.png": "156950d6b9649a216c5d56dabcc67f8f275546f20287ab6ed9899a9aa8ceef1b",
+  "ilustracoes_s0_s8.png": "b6dc6cab5516da2323c138efcd392a38b8f1e7428948ef552a5cd56eabd1ff83",
+  "ilustracoes_fase2.png": "d69598ef12ffd2765502c3d7611f7152535b53b4d84966abaa6355202bcb05fd"
+ }
+}
