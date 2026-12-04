@@ -39,6 +39,7 @@ Descritas no [doc 10](../10_governanca_hierarquica_xapps.md) e alinhadas ao cód
 | [`topologias_fase2_s9_s15_g1_g2_claro.png`](02_cenarios_e_topologias/topologias_fase2_s9_s15_g1_g2_claro.png) | S9–S15, G1 e G2: cenários de generalização para a Fase 2 (CA-RDL, hoje RDL-N2), fora da campanha S0–S8 |
 | `s9_topologia_fase2_claro.png` … `s15_…`, `g1_…`, `g2_topologia_fase2_claro.png` | um cenário da Fase 2 por figura |
 | [`manifesto_proveniencia.json`](02_cenarios_e_topologias/manifesto_proveniencia.json) | fontes e SHA-256 das figuras acima |
+| [`descricoes_para_ilustracao.md`](02_cenarios_e_topologias/descricoes_para_ilustracao.md) | descrição e prompt de cada cenário para gerar ilustrações fiéis à configuração (as ilustrações não substituem as topologias) |
 
 Em S0–S7 a topologia é a da pilha nativa (ns-3.48 + 5G-LENA). No NORI, todos os cenários rodam sobre o mesmo programa de 1 gNB e 2 UEs; o que muda é a origem das propostas ([doc 03, seção 4](../03_cenarios_e_conflitos.md#4-cenários-na-bancada-nori-porte-de-s0s8-com-e2-real)).
 
