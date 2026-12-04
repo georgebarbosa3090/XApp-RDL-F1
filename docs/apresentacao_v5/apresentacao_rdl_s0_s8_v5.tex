@@ -295,6 +295,12 @@
   \fonte{Tempos do PCAP do E2 (Indication recebida pela kpm-probe, Control e ACK no fio) e dos eventos da xApp, no mesmo nó (mesmo relógio). Os eventos da xApp têm resolução de 1 ms: etapas curtas podem sair ligeiramente negativas e são contadas como 0 no gráfico. A ação na RAN é a chegada do Control ao NORI, que o aplica no tempo simulado corrente (patch 0004).}
 \end{frame}
 
+\begin{frame}{\novo Linha do tempo da cadeia: KPM $\rightarrow$ decisão $\rightarrow$ Control $\rightarrow$ ACK}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/linha_tempo_cadeia.pdf}
+  \fonte{Mediana e faixa p10--p90 das 228 cadeias da malha fechada, mediana das 30 do catálogo e o Control 1 da 9601 (cota 90/10, 3 propostas, 1 conflito): 23,2 ms até o ACK, dos quais 17 ms na xApp. Fonte: dados/tempos\_cadeia.json.}
+\end{frame}
+
 \begin{frame}{\novo Correlação: o que puxa o tempo de decisão e o tempo até a RAN}
   \begin{columns}[T]
     \column{0.5\textwidth}
@@ -306,6 +312,12 @@
   \fonte{Pearson por Control (n = 258). O tempo até a RAN acompanha o tempo dentro da xApp (r = 0,85) e a decisão da RDL (0,81); despacho e NORI são quase constantes (r $\approx$ 0).}
 \end{frame}
 
+\begin{frame}{\novo O que puxa o tempo do KPM à ação na RAN (258 cadeias)}
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figuras/kpm_ran_fatores.pdf}
+  \fonte{Percepção ($\rho$ = 0,72) e decisão da RDL (0,66) puxam o tempo; com conflito na janela a mediana sobe de 7,7 para 9,3--16,5 ms. NORI + ACK acontece depois do Control no fio, fora deste intervalo. $\rho$ de Spearman; densidades por KDE.}
+\end{frame}
+
 \begin{frame}{\novo Malha fechada: tempos estáveis ao longo da execução}
   \centering
   \includegraphics[width=0.86\linewidth]{figuras/linha_decisao_malha_fechada.pdf}
@@ -313,6 +325,22 @@
 \end{frame}
 
 % E2 real: v4 + campanha nova
+\begin{frame}{\novo S8 em malha fechada: o efeito de cada Control na RAN (9601)}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/series_malha_fechada.pdf}
+  \fonte{O Control 1 (t = 6,6 s) aplica 90/10 e a URLLC cai de 151 para 37 Mb/s, com atraso de 2,94 para 4,72 ms; o Control 2 (40/60) a recupera em t = 8,5 s. 21 dos 23 Controls repetem a cota em vigor. Fonte: slice\_series do NORI e cotas do PCAP E2.}
+\end{frame}
+\begin{frame}{\novo Propostas e ações por cenário}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/propostas_acoes.pdf}
+  \fonte{Catálogo: 10 propostas por cenário (S6: 40; S7: 15); S3--S5 sem Control (potência e handover não atuáveis no NORI); as 10 da xApp rogue barradas pelo Safety Guard. Malha fechada S8: 279 propostas, 228 selecionadas, 228 Controls, 228 ACKs.}
+\end{frame}
+\begin{frame}{\novo Da proposta à RAN: decisão, falhas e intervenção}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/rdl_ran.pdf}
+  \fonte{Nenhuma falha de protocolo (0 NACK, 0 execução com falha); as lacunas estão na atuação: 198 Controls redundantes e 23 a $\leq$ 1 s simulado do anterior. Na RAN, a vazão da URLLC segue 3,8 Mb/s por ponto de cota até a oferta de 151 Mb/s.}
+\end{frame}
+
 \vquatro{24}
 \input{gerado/campanha_01.tex}
 \input{gerado/campanha_02.tex}
