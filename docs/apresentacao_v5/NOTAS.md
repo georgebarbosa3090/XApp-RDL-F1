@@ -7,6 +7,8 @@ Pedidos do autor (2026-12-02), na ordem em que vieram. Tudo aqui entra na v5 e n
 - Só os cenários **S0–S8**. Nada de G1, G2, S9–S15 (sai, por exemplo, o slide 26 da v4).
 - Remover dados desnecessários (receitas de instalação dos slides 34–38 da v4 e o que não for resultado de S0–S8).
 - Prioridade à **malha fechada** para validar a cadeia E2.
+- Exceção (pedido de 2026-12-04): um slide com as topologias de S9–S15, G1 e G2, em tema claro, marcado como
+  generalização para a Fase 2 (CA-RDL), fora dos resultados. As topologias de S0–S8 entram na seção de cenários.
 
 ## Didática
 

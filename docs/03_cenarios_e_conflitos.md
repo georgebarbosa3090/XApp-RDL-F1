@@ -15,6 +15,14 @@
 
 Os cenários estão em [`simulations/ns3/`](../simulations/ns3/README.md). Todos usam 5G-LENA na banda de 3,5 GHz e tráfego UDP downlink de um host remoto para os UEs.
 
+Topologias (tema claro, geradas da configuração por [`scripts/figuras_topologia_cenarios.py`](../scripts/figuras_topologia_cenarios.py); detalhes em [`figures/README.md`](figures/README.md#topologias-de-cenários)):
+
+![Topologias S0–S8](figures/02_cenarios_e_topologias/topologias_s0_s8_claro.png)
+
+S9–S15, G1 e G2 ficam fora da campanha S0–S8. São os cenários de generalização para a Fase 2 (CA-RDL, hoje RDL-N2), seção 2.3:
+
+![Topologias da Fase 2](figures/02_cenarios_e_topologias/topologias_fase2_s9_s15_g1_g2_claro.png)
+
 ### 2.1 Cenários de conflito com atuação na RAN (S0–S7)
 
 Desde 2026-11-08 estes cenários aplicam, durante a simulação, as ações decididas pelo baseline (cota de PRB, potência do gNB e handover X2) por meio de [`rdl-nr-common.h`](../simulations/ns3/rdl-nr-common.h). As propostas das xApps de cada cenário estão em [`conflicts/catalog.json`](../simulations/ns3/conflicts/catalog.json).

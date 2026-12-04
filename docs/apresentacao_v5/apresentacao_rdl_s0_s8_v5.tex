@@ -211,6 +211,23 @@
 \vquatro{13}
 \vquatro{14}
 
+\begin{frame}{\novo Topologias S0–S8: a configuração de cada cenário}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[height=0.8\textheight]{figuras/topologias_s0_s8_claro.png}
+    \column{0.42\textwidth}
+    \small
+    \begin{itemize}
+      \item gNBs nas \textbf{coordenadas do código} ns-3; UEs como a \textbf{região} onde o ns-3 os posiciona (nada sorteado).
+      \item Setas: handover proposto; propostas e prioridades do \texttt{catalog.json}.
+      \item Rodapé de cada painel: o Control que o NORI aplicou na campanha de 2/12. S3–S5 não têm Control (potência e handover não são atuáveis no NORI).
+      \item S0–S7 mostram a pilha nativa. No NORI, todos rodam sobre \textbf{1 gNB e 2 UEs} (o S8).
+    \end{itemize}
+  \end{columns}
+  \fonte{\texttt{scripts/figuras\_topologia\_cenarios.py}; uma figura por cenário em \texttt{docs/figures/02\_cenarios\_e\_topologias/}.}
+\end{frame}
+
 \begin{frame}{\novo Como cada cenário roda no NORI}
   \small
   No NORI o "cenário" não muda a rede simulada: o programa é sempre o mesmo, \textbf{1 gNB, 2 UEs} (eMBB e URLLC) e a \textbf{cota de PRB} como único controle atuável. O que muda é de onde vêm as propostas.
@@ -623,6 +640,23 @@ python gerar_tex.py ...
     \textbf{Por que é gate}: com o laço aberto, a RDL decide só com a configuração de base. As políticas de energia, SLA e governança, que são a razão do GreenRAN, não chegam, e nada avisa.
   \end{columns}
   \fonte{GA1 é um gate operacional da bancada, não um gate do certificador (G0–G6). docs/07, achado 82; docs/23 §6.}
+\end{frame}
+
+\begin{frame}{\novo Fase 2 (CA-RDL): cenários de generalização fora da campanha S0–S8}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[height=0.8\textheight]{figuras/topologias_fase2_s9_s15_g1_g2_claro.png}
+    \column{0.42\textwidth}
+    \small
+    \begin{itemize}
+      \item S9–S15, G1 e G2 \textbf{não estão nos resultados} desta apresentação.
+      \item Já existem no \texttt{scenario\_rdl\_multicell} (NR, EPC, X2, handover), com canais 3GPP: NTN-Rural a 600 km, UAV, rodovia a 120 km/h, fábrica, desastre rural, ISAC e GreenRAN.
+      \item Conflitos novos para a RDL: desligar célula (\texttt{CELL\_STATE}), handover para célula desligada ou inexistente, ping-pong entre células.
+      \item Estado: compilados e com teste curto exploratório (seed 9101). Falta a campanha pareada, que será o teste de generalização da Fase 2 (CA-RDL, hoje RDL-N2).
+    \end{itemize}
+  \end{columns}
+  \fonte{Coordenadas de \texttt{-{}-gnbs} e \texttt{-{}-ueGroups} em \texttt{simulations/ns3/conflicts/catalog.json}; docs/03 §2.3–2.4.}
 \end{frame}
 
 \begin{frame}{\novo Limites e próximos passos (atualizados em 3/12)}
