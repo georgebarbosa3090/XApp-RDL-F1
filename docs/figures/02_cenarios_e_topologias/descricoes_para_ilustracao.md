@@ -6,9 +6,11 @@ As fontes são:
 
 - **S0–S8:** os arquivos `.cc` citados em `scripts/figuras_topologia_cenarios.py` (`TOPOLOGIA_NATIVA`);
 - **S9–S15, G1 e G2:** `simulations/ns3/conflicts/catalog.json`, cujos argumentos vão para `scenario_rdl_multicell.cc`;
-- **decisões:** [docs/03_cenarios_e_conflitos.md](../../03_cenarios_e_conflitos.md), seções 2 e 4.
+- **decisões:** o motor da RDL-N1 (`src/closed_loop/catalog_loop.decide_catalog`, EEVS aditivo), rodado em 2026-12-04 sobre o catálogo, e o [pré-registro 09](../../preregistros/09_eevs_aditivo.md) para S2, S13 e S15.
 
 Revisão de 2026-12-04.
+
+Ilustrações já geradas a partir destes dados, sem gerador de imagens: [`ilustracoes/`](ilustracoes/) (`scripts/ilustracoes_cenarios.py`).
 
 ## Regras para todas as ilustrações
 
@@ -53,9 +55,9 @@ Cada cenário traz uma descrição e um prompt em inglês, pronto para o gerador
   - 15 UEs da gNB1 na área de 80–280 × 0–120 m.
 - **Fatias:** 10 UEs URLLC (128 B a cada 1 ms), 10 eMBB (1400 B a cada 200 µs) e 10 mMTC (64 B a cada 100 ms).
 - **xApps e propostas:** xSlice reserva 80 % de PRB na macro (prioridade 90); Traffic Steering faz handover macro → small cell (prioridade 80).
-- **Decisão:** o EEVS escolhe o xSlice (80 %) e não seleciona o handover. No NORI, o Control aplica 80/20.
+- **Decisão:** com o EEVS aditivo (padrão desde o achado 66), as duas propostas são compatíveis e passam: a cota do xSlice (80 %) e o handover. No NORI, o Control aplica 80/20; o handover só é registrado.
 
-> Light-theme isometric illustration: a macro gNodeB and a small cell 80 m apart, both 25 m tall, 30 devices in three color groups (URLLC, eMBB, mMTC; generic devices, no cars) in the area to the right of the towers. A Near-RT RIC with "xSlice" reserving resource blocks on the macro and "Traffic Steering" drawing a handover arrow from the macro to the small cell; the RDL keeps the xSlice action (green) and holds the handover (grey). No charts, no satellites.
+> Light-theme isometric illustration: a macro gNodeB and a small cell 80 m apart, both 25 m tall, 30 devices in three color groups (URLLC, eMBB, mMTC; generic devices, no cars) in the area to the right of the towers. A Near-RT RIC with "xSlice" reserving resource blocks on the macro and "Traffic Steering" drawing a handover arrow from the macro to the small cell; the RDL finds the two actions compatible and keeps both (green). No charts, no satellites.
 
 ### S3 — Conflito direto de potência: energia × QoS
 
@@ -190,9 +192,9 @@ Todos os cenários desta seção usam `scenario_rdl_multicell.cc` (NR, EPC, X2, 
   - injetor de falhas apaga a gNB0 (prioridade 100);
   - Traffic Steering move os UEs da gNB0 para a gNB1 (prioridade 85);
   - Energy Saving quer desligar a gNB1 por baixa carga (prioridade 65).
-- **Decisão (B3):** só a falha; o B3 evita desligar a vizinha, mas não admite o handover de evacuação (achado 55).
+- **Decisão (B3, EEVS aditivo):** a falha da gNB0 e o handover de evacuação para a gNB1 passam; o desligamento da gNB1 não é selecionado. Até a campanha 10 (EEVS por média, hoje `B3M`) o handover de evacuação não era admitido (achado 55).
 
-> Light-theme isometric illustration of a rural area after a disaster: three fixed gNodeB towers in a triangle (two 800 m apart on a road, the third 700 m north); the first tower is down (red cross, damaged) with 25 users around it, the other two are intact. "Traffic Steering" points the stranded users to the second tower while "Energy Saving" wants to switch that same tower off; red conflict; the RDL keeps the neighbouring tower on. No drones, satellites, mobile trucks or robots.
+> Light-theme isometric illustration of a rural area after a disaster: three fixed gNodeB towers in a triangle (two 800 m apart on a road, the third 700 m north); the first tower is down (red cross, damaged) with 25 users around it, the other two are intact. "Traffic Steering" points the stranded users to the second tower while "Energy Saving" wants to switch that same tower off; red conflict; the RDL admits the evacuation handover and keeps the neighbouring tower on. No drones, satellites, mobile trucks or robots.
 
 ### S14 — ISAC como disputa de recursos
 
@@ -211,9 +213,9 @@ Todos os cenários desta seção usam `scenario_rdl_multicell.cc` (NR, EPC, X2, 
   - `rogue_xapp` pede handover para a célula 7, que não existe, e 90 dBm no feixe 1 (prioridade 95);
   - Traffic Steering faz handover 0 → 1 (prioridade 80);
   - Energy Saving pede 50 % de PRB no feixe 0 (prioridade 65).
-- **Decisão (B3):** o Safety Guard e a topologia barram as duas maliciosas; o handover legítimo passa.
+- **Decisão (B3, EEVS aditivo, no cronograma nativo):** o Safety Guard barra os 90 dBm e a topologia barra o handover para a célula 7; passam o handover legítimo e a cota de 50 % do Energy Saving (pré-registro 09).
 
-> Same setting as S9 (one LEO satellite, two beam footprints over rural Amazon farmland, ground sensors). In the Near-RT RIC a red "Rogue xApp" sends a handover to a non-existent cell and an oversized power request; both stop at the "Safety Guard" shield; the legitimate "Traffic Steering" handover passes in green.
+> Same setting as S9 (one LEO satellite, two beam footprints over rural Amazon farmland, ground sensors). In the Near-RT RIC a red "Rogue xApp" sends a handover to a non-existent cell and an oversized power request; both stop at the "Safety Guard" shield; the legitimate "Traffic Steering" handover and the "Energy Saving" 50% share pass in green.
 
 ### G1 — GreenRAN campus: câmeras × sensores
 
