@@ -2,11 +2,11 @@ import time
 
 import pytest
 from src.core.refinement import Refinement
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.conflict_types import XAppAction
 
 def test_safety_guard_power_bounds():
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     
     # Ação dentro dos limites (-10 a 43 dBm)
@@ -23,7 +23,7 @@ def test_safety_guard_power_bounds():
 
 
 def test_safety_guard_prb_bounds():
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     
     # Ação violando cota de PRB (> 100%)
@@ -33,7 +33,7 @@ def test_safety_guard_prb_bounds():
 
 
 def test_safety_guard_default_deny():
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
 
     # Parâmetro desconhecido/não suportado deve ser rejeitado imediatamente (Default-Deny)
@@ -43,7 +43,7 @@ def test_safety_guard_default_deny():
     assert "default-deny" in reason.lower() or "unsupported" in reason.lower()
 
 def test_safety_guard_uses_encoder_parameter_bounds_and_rejects_non_finite_values():
-    refinement = Refinement(MemoryModule())
+    refinement = Refinement(novo_sdl())
 
     handover = XAppAction("mobility", "gnb_handover", "HANDOVER", 2048.0, 50)
     is_safe, _, reason = refinement.validate_single_action(handover)
@@ -62,7 +62,7 @@ def test_safety_guard_uses_encoder_parameter_bounds_and_rejects_non_finite_value
 
 def test_safety_guard_transactional_atomic_rollback():
     from src.conflict_types import ConflictEvent, ConflictType, ConflictSeverity, ResolutionAction, ResolutionStrategy
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
 
     # Batch onde a primeira ação é válida e a segunda viola os limites
@@ -87,7 +87,7 @@ def test_safety_guard_transactional_atomic_rollback():
 
 
 def test_safety_guard_dynamic_power_ceiling():
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     # Define limite específico para pico-célula gnb_pico
     refinement.node_capabilities = {"gnb_pico": {"max_tx_power_dbm": 15.0}}
@@ -113,7 +113,7 @@ def test_strict_safety_guard_rejects_undiscovered_tx_power_capability():
         max_val=100,
         strict_mode=False,
     )
-    refinement = Refinement(MemoryModule(), strict_capabilities=True)
+    refinement = Refinement(novo_sdl(), strict_capabilities=True)
     action = XAppAction("energy_saving", node_id, "TX_POWER", 15.0, 50)
 
     is_safe, _, reason = refinement.validate_single_action(action)
@@ -137,7 +137,7 @@ def test_strict_safety_guard_uses_discovered_tx_power_limit():
         unit="dBm",
         strict_mode=True,
     )
-    refinement = Refinement(MemoryModule(), strict_capabilities=True)
+    refinement = Refinement(novo_sdl(), strict_capabilities=True)
     action = XAppAction("energy_saving", node_id, "TX_POWER", 18.0, 50)
 
     is_safe, _, reason = refinement.validate_single_action(action)
@@ -169,7 +169,7 @@ def test_resolution_rejects_action_inside_control_cooldown():
         confidence=1.0,
         validation_level=0,
     )
-    refinement = Refinement(MemoryModule())
+    refinement = Refinement(novo_sdl())
     refinement.last_control_time["gnb_cooldown_PRB_QUOTA"] = time.time() * 1000
 
     is_safe, _, reason = refinement.validate(resolution, conflict)

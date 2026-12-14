@@ -6,7 +6,7 @@ from src.rdl_xapp import RDLxApp
 from src.conflict_types import XAppAction, KPMReport, ConflictType
 from src.core.perception import Perception
 from src.core.reasoning import Reasoning
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.infrastructure.ric_request_id_allocator import RicRequestIdAllocator
 
 
@@ -147,7 +147,7 @@ def test_kpm_ttl_expiration_in_perception():
 
 
 def test_earth_power_model_macro_cell_energy_score():
-    mem = MemoryModule()
+    mem = novo_sdl()
     r = Reasoning(mem, config={})
     act_low = XAppAction(xapp_id="es_xapp", node_id="gnb_macro", parameter="TX_POWER", value=23.0, priority=50)
     act_max = XAppAction(xapp_id="es_xapp", node_id="gnb_macro", parameter="TX_POWER", value=43.0, priority=50)

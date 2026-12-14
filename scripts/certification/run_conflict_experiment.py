@@ -150,8 +150,7 @@ class HrdlStream:
         """``reasoning_factory(app, clock)``: troca o raciocínio da xApp (ex.: RDL hierárquica N1 + N2 da Fase 2,
         ``cardl.hierarchy.attach_hierarchical``) antes da captura das resoluções; ``clock`` é o relógio simulado."""
         os.environ.setdefault("RDL_MODE", "OFFLINE_SIMULATION")
-        os.environ.setdefault("USE_FAKE_SDL", "True")
-        os.environ.setdefault("RAN_BACKEND", "NORI_NS3")
+        os.environ.setdefault("RAN_BACKEND", "NORI_NS3")   # o SDL vem do DBaaS (DBAAS_SERVICE_HOST), como no RIC
         from src.conflict_types import XAppAction
         from src.rdl_xapp import RDLxApp
 
