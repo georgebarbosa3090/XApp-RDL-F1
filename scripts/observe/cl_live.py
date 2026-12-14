@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from collections import Counter
@@ -251,11 +252,22 @@ def aba_grafo(seg: Seguidor, _cada: float):
                 if nivel:
                     c[f"nível {nivel}"] += 1
             partes = [f"consultas {q}, escritas {w} (acumulado {c['consultas']}/{c['escritas']})"]
+            # agrupa por nível, tipo e critério da rota (complexidade; complexidade + grafo, com o máximo de conflitos
+            # recentes no alvo que o grafo contou)
+            grupos: Counter = Counter()
+            maximo: dict = {}
             for x in res:
-                det = ", ".join(f"{k} {x[k]}" for k in ("conflict_type", "strategy", "level", "family", "complexity",
-                                                        "route_reason") if x.get(k) is not None)
-                if det:
-                    partes.append(det)
+                rota = str(x.get("route_reason") or "")
+                kg = [int(m) for m in re.findall(r"grafo: (\d+) conflito", rota)]
+                criterio = ("complexidade + grafo" if kg else "complexidade") if rota else ""
+                chave = (x.get("level") or "N1", x.get("conflict_type") or "?", criterio)
+                grupos[chave] += 1
+                if kg:
+                    maximo[chave] = max(maximo.get(chave, 0), *kg)
+            for (nivel, tipo, criterio), n in grupos.most_common():
+                extra = f", até {maximo[(nivel, tipo, criterio)]} conflitos no alvo em 5 s" \
+                    if (nivel, tipo, criterio) in maximo else ""
+                partes.append(f"{nivel}×{n} {tipo}" + (f" ({criterio}{extra})" if criterio else ""))
             niveis = " ".join(f"{k}={v}" for k, v in c.items() if k.startswith("nível"))
             print(f"{rotulo(d):<16} t={float(r['t']):6.1f}s  " + " | ".join(partes)
                   + (f"  [{niveis}]" if niveis else ""), flush=True)
