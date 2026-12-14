@@ -75,6 +75,29 @@ Comparação pareada por semente, na janela de conflito do catálogo. "Confirmad
 - Quando sementes diferentes dão resultados idênticos, a contagem é de repetições, não de réplicas independentes, e o relato diz isso.
 - Nada fixado aqui é alterado depois de ver os dados.
 
-## 6. Resultados
+## 6. Emenda antes da primeira execução da campanha (2026-12-14)
+
+Registrada depois das execuções de fumaça (excluídas, §5) e antes de qualquer execução `cl_pr11_*`. Nada de §3 a §5
+muda.
+
+- **Commit da Fase 1 usado na campanha:** o desta emenda, em vez de `a4615cc0`. Entre os dois só entraram:
+  - o namespace do SDL por execução exigido em §2, que o orquestrador ainda não aplicava: `cl-<run_id>`, limpo na partida e gravado no cabeçalho do log (`sdl_namespace`);
+  - o lançador `scripts/closed_loop/campanha_pr11.sh` (compilação única, port-forward ao DBaaS do RIC, as duas filas em primeiro plano) e `RDL_SEM_COMPILAR` no executor;
+  - as abas de observação da malha nativa (`scripts/observe/cl_live.py`, docs/05 §1.3), que só leem.
+  
+  Nenhuma dessas mudanças altera a decisão da RDL, as xApps ou o ns-3.
+- **Ambiente refeito no WSL** (o anterior foi apagado):
+  - ns-3.48 `d2add90` + 5G-LENA v5.1 `cedcead`, compilados com `./ns3 configure -d optimized`, sem exemplos e testes (que não entram nos programas dos cenários);
+  - fontes do ric-app-ad `350a975` e do ric-app-qp `9c6dfa7`, com o sha256 dos 7 arquivos originais conferido contra `experiments/training/ad_qp/manifest.json`;
+  - venv do AD/QP com Python 3.11.18, pandas 1.5.3, scikit-learn 1.3.2 e statsmodels 0.14.0, as versões do manifesto; numpy 1.26.4 e mdclogpy 1.1.1, que o manifesto não registra.
+- **Verificado na fumaça** (semente 17901):
+  - S0 em B0, B3, N12 e N12G e S15 em B3, N12 e N12G: todas com `SUCCESS` e cadeia completa;
+  - o S0 não tem propostas, por ser o cenário sem conflito;
+  - no S15, o AD/QP original rodou (63 anomalias, 1638 predições);
+  - a N12 e a N12G carregaram o checkpoint `bbbef58d…`, e o critério do grafo aparece na rota da N12 e não na da N12G;
+  - cada execução gravou no próprio namespace no DBaaS do RIC.
+- **Observado na fumaça, sem efeito no desenho:** no S15, todos os conflitos envolvem a Rogue. A N12 os roteia à RDL-N2, que os devolve à RDL-N1 pela regra de xApp de teste. Por isso B3, N12 e N12G aplicaram as mesmas ações. É o comportamento esperado, e a H12.1 continua como está.
+
+## 7. Resultados
 
 (anexados depois das execuções)
