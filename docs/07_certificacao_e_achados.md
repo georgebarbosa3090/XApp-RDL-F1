@@ -163,7 +163,7 @@ As auditorias anteriores e os relatórios com números não verificados foram re
 4. Medir o efeito do closed loop no próprio KPM (o G4 está certificado com o efeito medido no FlowMonitor, porque o KPM do NORI não mede vazão por UE; achado 30).
 5. Autenticar a identidade das xApps no transporte de propostas e o receptor A1.
 6. Testbed UFPA (GreenRAN): gates TB0–TB10 e GR1–GR4 de [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md); nenhum executado.
-7. A xApp com E2 real (kpm-probe) trata o RMR 20010/20011/20012 no código desde `4924e7e4`, mas a imagem nova não foi implantada: a política continua `NOT_ENFORCED` na bancada até lá (gate GR1).
+7. ~~A xApp com E2 real (kpm-probe) não trata o RMR 20010 na bancada~~: implantada e verificada em 27/11 na Release J. A política 20001 publicada no A1-PMS fica `ENFORCED` no A1 Mediator e é aplicada pela kpm-probe (evento `a1_policy`, `applied: true`; [docs/17 §3](17_ric_real_em_todas_simulacoes.md)). Falta o gate GR1 no testbed UFPA (item 6).
 8. ~~EEVS com utilidade por média (achado 55)~~: resolvido pelo achado 66 (padrão `additive`; `B3M` reproduz a média).
 9. Governança (achado 62): verificar a interceptação com RMR real e rota de remetente no RtMgr, o E2 Setup do NORI com a NetworkPolicy ativa e exportar as recusas ao SMO por O1/VES ou R1 (hoje o rApp lê `GET /governance`).
 10. ~~Campanha pré-registrada 10~~: concluída em 2026-11-13 (160 execuções, H11.1–H11.5 confirmadas; [pré-registro 10 §6](preregistros/10_campanha_s9_s15_g1_g2.md)).
