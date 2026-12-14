@@ -60,6 +60,20 @@ KG_ABLATION = {"N12G"}
 KG_DISABLED_THRESHOLD = 10 ** 9
 
 
+def registrar_hash(run_dir: Path, arquivo: Path) -> None:
+    """Acrescenta ao ``hashes.sha256`` da execução o sha256 de um arquivo gravado depois que o executor do ns-3 o
+    fechou (o log das xApps originais, copiado no fim). Sem isso o arquivo fica fora dos hashes e a auditoria de
+    proveniência (scripts/validate_provenance.py) reprova a execução."""
+    import hashlib
+    hashes = run_dir / "hashes.sha256"
+    if not hashes.exists():
+        return
+    rel = arquivo.relative_to(run_dir).as_posix()
+    linhas = [l for l in hashes.read_text(encoding="utf-8").splitlines() if not l.endswith(f"  {rel}")]
+    linhas.append(f"{hashlib.sha256(arquivo.read_bytes()).hexdigest()}  {rel}")
+    hashes.write_text("\n".join(linhas) + "\n", encoding="utf-8")
+
+
 def sdl_namespace_for(run_id: str) -> str:
     """Namespace do SDL de uma execução em malha fechada: ``cl-<run_id>`` (um por execução, pré-registro 11)."""
     return f"cl-{run_id}"
@@ -611,7 +625,9 @@ def run(args) -> int:
             out = getattr(d, "stdout_log", None)   # log do processo da xApp original, guardado na execução
             if out is not None and Path(out).exists():
                 run_dir.joinpath("logs").mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(out, run_dir / "logs" / f"xapp_{d.name.split(':')[-1]}.log")
+                destino = run_dir / "logs" / f"xapp_{d.name.split(':')[-1]}.log"
+                shutil.copyfile(out, destino)
+                registrar_hash(run_dir, destino)
         server.close()
         if os.path.exists(sock_path):
             os.remove(sock_path)
