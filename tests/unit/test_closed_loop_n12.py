@@ -158,3 +158,19 @@ def test_sdl_namespace_is_per_run():
     src = Path(orc.__file__).read_text(encoding="utf-8")
     assert 'os.environ["RDL_SDL_NAMESPACE"] = sdl_namespace' in src and "sdl.clear()" in src
     assert '"sdl_namespace": sdl_namespace' in src
+
+
+def test_log_da_xapp_entra_nos_hashes(tmp_path):
+    """O log da xApp original, copiado depois que o executor fechou hashes.sha256, ganha a sua linha de hash."""
+    import hashlib
+    (tmp_path / "logs").mkdir()
+    (tmp_path / "logs" / "stdout.log").write_text("ns-3\n", encoding="utf-8")
+    (tmp_path / "hashes.sha256").write_text(
+        hashlib.sha256(b"ns-3\n").hexdigest() + "  logs/stdout.log\n", encoding="utf-8")
+    log = tmp_path / "logs" / "xapp_traffic_steering.log"
+    log.write_text("ts\n", encoding="utf-8")
+    orc.registrar_hash(tmp_path, log)
+    orc.registrar_hash(tmp_path, log)          # idempotente: uma linha por arquivo
+    linhas = (tmp_path / "hashes.sha256").read_text(encoding="utf-8").splitlines()
+    assert linhas == [hashlib.sha256(b"ns-3\n").hexdigest() + "  logs/stdout.log",
+                      hashlib.sha256(b"ts\n").hexdigest() + "  logs/xapp_traffic_steering.log"]
