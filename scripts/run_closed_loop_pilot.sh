@@ -32,7 +32,10 @@ say "malha fechada ($PREFIX): cenários [$SCENARIOS] × baselines [$BASELINES], 
 # compila uma vez, em sequência (memória do WSL), o programa ns-3 de cada cenário
 NS3_DIR="${NS3_DIR:-$HOME/ns3-oran-workspace/ns-3-oran}"
 progs=$(python -c "import json,sys; c=json.load(open('simulations/ns3/conflicts/catalog.json',encoding='utf-8'))['scenarios']; print(' '.join(sorted({c[s]['ns3'] for s in sys.argv[1:]})))" $SCENARIOS) || exit 3
-cp -f simulations/ns3/*.h "$NS3_DIR/scratch/"
+# RDL_SEM_COMPILAR=1: os programas já foram compilados antes (filas paralelas da campanha, pré-registro 11);
+# compilar de duas filas ao mesmo tempo no mesmo NS3_DIR colidiria
+[ "${RDL_SEM_COMPILAR:-0}" = 1 ] && { say "programas já compilados: $progs"; progs=""; }
+[ -n "$progs" ] && cp -f simulations/ns3/*.h "$NS3_DIR/scratch/"
 for prog in $progs; do
   cp -f "simulations/ns3/${prog}.cc" "$NS3_DIR/scratch/"
   say "compila $prog"
