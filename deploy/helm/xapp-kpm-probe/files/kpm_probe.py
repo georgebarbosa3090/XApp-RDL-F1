@@ -315,6 +315,10 @@ PLMN = {}            # meid -> PLMN Identity (bytes) lido do E2Mgr
 CONTROL = {}         # meid -> estado do último Control enviado neste ciclo de conexão
 PENDING = {}         # meid -> Controls enviados e ainda sem ACK/Failure, na ordem de envio (o B0 envia mais de um)
 LAST_KPM = {}        # meid -> {"node": ..., "node_sha256": ..., "ues": ..., "ues_sha256": ...}
+# Tempo da RAN em períodos de reporte do KPM: relógio do refinamento da RDL do pod (antes, o relógio de parede
+# deixava 23 de 213 intervalos entre Controls com até 1 s de tempo simulado; src/closed_loop/ran_clock.py)
+from src.closed_loop.ran_clock import RanClock  # noqa: E402
+RAN_CLOCK = RanClock(REPORTING_PERIOD_MS)
 # RICrequestID do Control (docs/17 §6): o SubMgr do O-RAN SC usa o ricInstanceID como identificador da
 # subscrição, e o E2Term devolve o ACK/Failure com o subid RMR igual ao ricInstanceID do pedido. Um
 # ricInstanceID que coincida com a subscrição de outra xApp leva o ACK para ela. Por isso o Control usa o
@@ -341,7 +345,8 @@ def track_kpm(meid: str, payload: bytes, sha: str) -> None:
         return
     entry = LAST_KPM.setdefault(meid, {})
     if kpm["format"] == 1:
-        entry.update(node=kpm["node"], node_sha256=sha, node_at=time.monotonic())
+        # um período de reporte da RAN: avança o relógio do refinamento (trava entre Controls no tempo da RAN)
+        entry.update(node=kpm["node"], node_sha256=sha, node_at=time.monotonic(), ran_time_s=RAN_CLOCK.tick(meid))
         # Todas as medidas decodificadas (antes, 6 fixas): as do patch 0005 do NORI (PEE.AvgPower, RRU.PrbTotDl,
         # DRB.BufferSize.Qos) entram no registro e nos painéis (docs/23 §5)
         event("kpm", meid=meid, format=1, sha256=sha, node=dict(kpm["node"]))
@@ -385,7 +390,7 @@ def rdl_decider():
     if rdl_pod.decider() is None:
         started = time.monotonic()
         try:
-            rdl_pod.build()
+            rdl_pod.build(clock=RAN_CLOCK)
         except Exception as exc:  # noqa: BLE001 - sem a RDL pedida (N1 ou N12) a xApp não serve
             event("rdl_error", level=rdl_pod.LEVEL, detail=f"{type(exc).__name__}: {exc}")
             STOP.set()
@@ -428,7 +433,8 @@ def decide(meid: str):
         record = decide_slice_quotas(meid, kpm.get("node") or {}, kpm.get("ues") or [])
     gap = pair_gap_s(kpm)
     record.update(src_commit=SRC_COMMIT, kpm_node_sha256=kpm.get("node_sha256"), kpm_ues_sha256=kpm.get("ues_sha256"),
-                  kpm_pair_gap_ms=round(gap * 1000, 3) if gap is not None else None, kpm_pair_window_s=RC_PAIR_WINDOW_S)
+                  kpm_pair_gap_ms=round(gap * 1000, 3) if gap is not None else None, kpm_pair_window_s=RC_PAIR_WINDOW_S,
+                  ran_time_s=kpm.get("ran_time_s"), ran_periods=RAN_CLOCK.periods(meid))
     sequence = record.get("control_sequence") or ([record["quotas"]] if record.get("quotas") else [])
     return [_quota_objs(q) for q in sequence], record
 
@@ -874,6 +880,7 @@ def main() -> int:
                 if WINDOW is not None:
                     WINDOW.drain()        # propostas da execução anterior não decidem a próxima
                 LAST_KPM.pop(meid, None)
+                RAN_CLOCK.reset(meid)     # a próxima execução continua o relógio, sem voltar no tempo
                 if meid in subs:
                     indications = {str(k[1]): v for k, v in COUNTS.items() if k[0] == 12050}
                     event("e2_node_disconnected", meid=meid, subscription_id=subs[meid],

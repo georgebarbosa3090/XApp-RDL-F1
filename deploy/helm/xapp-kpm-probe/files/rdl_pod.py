@@ -21,7 +21,7 @@ import os
 import sys
 import threading
 import time
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 LEVEL = os.environ.get("RDL_LEVEL", "N1").upper()
 F2_DIR = os.environ.get("RDL_F2_DIR", "")
@@ -32,7 +32,7 @@ _decider = None
 _info: Dict[str, Any] = {"level": LEVEL}
 
 
-def _attach_n2(app) -> Dict[str, Any]:
+def _attach_n2(app, clock) -> Dict[str, Any]:
     """Troca o raciocínio da RDLxApp pelo hierárquico (N1 + N2) da Fase 2; devolve a proveniência."""
     if not F2_DIR or not os.path.isdir(os.path.join(F2_DIR, "cardl")):
         raise RuntimeError(f"RDL_LEVEL=N12 sem o pacote da Fase 2 (RDL_F2_DIR={F2_DIR!r})")
@@ -42,7 +42,8 @@ def _attach_n2(app) -> Dict[str, Any]:
     from cardl.engine import selected_checkpoint
     from cardl.hierarchy import attach_hierarchical
     checkpoint, sha256 = selected_checkpoint()
-    reasoning = attach_hierarchical(app, clock=time.monotonic)
+    # mesmo relógio do refinamento: a janela do grafo (RDL_KG_LOOKBACK_S) conta tempo da RAN
+    reasoning = attach_hierarchical(app, clock=clock)
     return {"f2_commit": F2_COMMIT,
             "checkpoint": os.path.relpath(checkpoint, F2_DIR) if checkpoint else None,
             "checkpoint_sha256": sha256,
@@ -55,10 +56,14 @@ def _attach_n2(app) -> Dict[str, Any]:
             "time_budget_ms": float(os.getenv("CARDL_TIME_BUDGET_MS", "20"))}
 
 
-def build():
+def build(clock: Optional[Callable[[], float]] = None):
     """Cria o decisor persistente (uma vez por pod). Levanta exceção se o N12 não puder ser montado: a RDL não cai
-    em silêncio para a N1."""
+    em silêncio para a N1.
+
+    ``clock`` (segundos) é o relógio do refinamento (intervalo mínimo entre Controls) e da janela do grafo na N2.
+    A kpm-probe passa o tempo da RAN (``src/closed_loop/ran_clock.py``); sem ele, vale o relógio monotônico."""
     global _decider
+    clock = clock or time.monotonic
     with _lock:
         if _decider is not None:
             return _decider
@@ -75,8 +80,10 @@ def build():
                 return super().decide(actions)
 
         decider = PodDecider()
+        decider.app.refinement.clock = clock
+        _info["refinement_clock"] = getattr(clock, "__qualname__", type(clock).__name__)
         if LEVEL == "N12":
-            _info["n2"] = _attach_n2(decider.app)
+            _info["n2"] = _attach_n2(decider.app, clock)
             # a captura das resoluções do HrdlDecider envolvia o raciocínio da N1: envolve o hierárquico
             reasoning = decider.app.reasoning
             original = reasoning.resolve
