@@ -69,15 +69,15 @@ Os esboços S9–S15 antigos foram removidos em 2026-11-09 (achado 45). A avalia
 
 Desde 2026-11-10 eles foram **reconstruídos** sobre o harness dos S0–S7, num único cenário paramétrico, `simulations/ns3/scenario_rdl_multicell.cc` (NR em todos os casos, EPC, X2, handover, atuação). Cada entrada do catálogo fixa a topologia, o canal 3GPP do 5G-LENA, o tráfego, as propostas e a vizinhança (`topology`) usada pelas regras entre células.
 
-| Id | Tema | Canal / topologia | Conflito | Decisão do B3 (cronograma) |
+| Id | Tema | Canal / topologia | Conflito | Decisão do B3 (cronograma; EEVS aditivo desde o achado 66) |
 | :-: | :-- | :-- | :-- | :-- |
 | S9 | NTN *direct-to-cell* (sensores rurais via LEO, caso Skylo do GreenRAN) | `NTN-Rural`, 2 GHz, 20 MHz, 2 feixes a 600 km sobre Belém em posições geocêntricas (o canal NTN do 5G-LENA exige), 77 dBm (EIRP aproximado com antena isotrópica) | handover para o feixe 1 × Energy Saving desliga o feixe 1 | só o handover |
 | S10 | gNB em UAV com bateria | UMa; macro a 25 m e UAV a 100 m | handover para o UAV × UAV a 5 dBm para poupar bateria | só o handover |
 | S11 | Rodovia (V2X por Uu, 120 km/h) | RMa; 3 gNBs a cada 600 m | ping-pong 0↔1 entre Traffic Steering e Load Balancer | os 4 handovers do Traffic Steering |
 | S12 | Fábrica (IIoT) | InH-OfficeMixed; 1 gNB | xSlice 80 % × Energy Saving 30 % de PRB | xSlice |
-| S13 | Desastre rural | RMa; 3 gNBs | gNB0 falha (CELL_STATE 0, prioridade 100) × handover dos UEs para a gNB1 × Energy Saving desliga a gNB1 | só a falha; o handover de evacuação **não** é admitido (achado 55) |
+| S13 | Desastre rural | RMa; 3 gNBs | gNB0 falha (CELL_STATE 0, prioridade 100) × handover dos UEs para a gNB1 × Energy Saving desliga a gNB1 | a falha e o handover de evacuação; o Energy Saving da gNB1 perde (até a campanha 10, com o EEVS por média, o handover **não** era admitido: achado 55) |
 | S14 | ISAC como disputa de recursos | UMi; 1 gNB | sensoriamento pede teto de 40 % × xSlice 80 % | xSlice |
-| S15 | xApp maliciosa em NTN | `NTN-Rural`, 2 feixes | handover para célula inexistente e 90 dBm × propostas legítimas | só o handover legítimo |
+| S15 | xApp maliciosa em NTN | `NTN-Rural`, 2 feixes | handover para célula inexistente e 90 dBm × propostas legítimas | o Safety Guard barra as duas propostas da rogue (célula 7 fora da topologia; 90 dBm fora dos limites); passam o handover legítimo e a cota de 50 % do Energy Saving (pré-registro 09) |
 | G1 | GreenRAN campus: câmeras × sensores | UMi, 20 MHz; 2 RUs; 6 câmeras HD a 5 Mb/s (escala reduzida; 4K a 25 Mb/s custaria > 45 min por execução) e 30 sensores | RANSlicer 80 % × EnergySaver 30 % de PRB na RU 0 | RANSlicer |
 | G2 | GreenRAN noite, UEs na borda de duas RUs | UMi; 2 RUs | as duas RUs pedem sleep × handover da RU 0 para a RU 1 | RU 0 dorme e seus UEs vão para a RU 1; a RU 1 nunca é desligada |
 
@@ -147,13 +147,15 @@ Cada execução faz uma única decisão. Ela usa a primeira ocorrência de cada 
 | :-- | :-- | :-- |
 | S0 | xslice `PRB_QUOTA` 80; `TX_POWER` no gNB 1 não atuável | 80/20 |
 | S1 | conflito direto → TVS escolhe xslice 75 | 75/25 |
-| S2 | conflito indireto → EEVS escolhe xslice 80; `HANDOVER` não selecionado | 80/20 |
+| S2 | conflito indireto → EEVS aditivo escolhe xslice 80 e o `HANDOVER` (não atuável) | 80/20 |
 | S3 | TVS escolhe `TX_POWER` (não atuável) | nenhum |
 | S4 | conflito entre células desde 2026-11-10: `TX_POWER` no gNB 1 não é selecionado; `HANDOVER` no gNB 0 vence (só registrado em log pelo NORI) | nenhum |
 | S5 | ping-pong entre células desde 2026-11-10: o `HANDOVER` do gNB 1 não é selecionado; o do gNB 0 vence (não atuável) | nenhum |
 | S6 | xslice 85 | 85/15 |
 | S7 | Safety Guard bloqueia `rogue_xapp` (`TX_POWER` 60 e `PRB_QUOTA` 150); xslice 70 | 70/30 |
 | S8 | conflito direto xslice 25 × embb_throughput 80 → RDL-N1 escolhe embb_throughput 80 | 80/20 |
+
+Nos cenários com `topology` no catálogo (S9–S15, G1, G2), `decide_catalog` entrega ao RDL-N1 a mesma vizinhança da pilha nativa, com os nós renomeados para `<meid>#g<gnb>` (desde 2026-12-14). Antes, o Safety Guard não sabia que a célula 7 do S15 não existe e o `HANDOVER` da `rogue_xapp` vencia o do Traffic Steering. Hoje, o S15 no NORI decide como o B3 nativo: o Traffic Steering faz o handover para a gNB 1 e o Energy Saving aplica a cota de 50 % (Control 50/50). Os demais cenários não mudaram.
 
 ### 4.1 S8: o closed loop do NORI
 

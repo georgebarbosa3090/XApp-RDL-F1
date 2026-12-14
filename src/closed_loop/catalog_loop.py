@@ -22,10 +22,12 @@ Mapeamento para o NORI (um gNB, duas fatias: eMBB SST 1 e URLLC SST 2):
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
 from src.core import baselines as bl
+from src.core.inter_cell import InterCellRules
 from src.closed_loop.hrdl_slice_loop import ENGINE, HrdlDecider, quotas_for, slice_state
 
 ACTUABLE_PARAMETER = "PRB_QUOTA"
@@ -65,14 +67,58 @@ def actuation_of(action: Any) -> Dict[str, Any]:
     return {"actuable": False, "reason": NOT_ACTUABLE_REASON.get(action.parameter, "parâmetro sem atuação no NORI")}
 
 
+def catalog_topology(catalog: Dict[str, Any], scenario: str, node_id: str) -> Optional[Dict[str, Any]]:
+    """Topologia do cenário (``topology`` do catálogo) com os nós no formato do NORI (``<nó>#g<gNB>``).
+
+    A pilha nativa entrega a mesma topologia ao RDL-N1 por ``RDL_TOPOLOGY_FILE`` com nós ``gnb_<i>``
+    (``run_conflict_experiment.decide``); aqui só muda o nome do nó."""
+    topology = catalog["scenarios"][scenario].get("topology")
+    if not topology:
+        return None
+
+    def rename(name: str) -> str:
+        prefix, _, index = str(name).rpartition("_")
+        return f"{node_id}#g{int(index)}" if prefix == "gnb" and index.isdigit() else str(name)
+
+    out = dict(topology)
+    out["neighbors"] = {rename(k): [rename(v) for v in vs] for k, vs in (topology.get("neighbors") or {}).items()}
+    return out
+
+
+@contextmanager
+def _scenario_topology(decider: HrdlDecider, topology: Optional[Dict[str, Any]]):
+    """Aplica a topologia do cenário às regras entre células da RDLxApp e restaura as anteriores ao sair.
+
+    As regras são um objeto único, compartilhado por percepção, raciocínio e Safety Guard (destino do
+    HANDOVER fora da topologia); por isso os campos são trocados no próprio objeto."""
+    if topology is None:
+        yield
+        return
+    rules = decider.app.inter_cell_rules
+    previous = dict(vars(rules))
+    fresh = InterCellRules.from_config(topology)
+    for name, value in vars(fresh).items():
+        if name != "handover_target":
+            setattr(rules, name, value)
+    try:
+        yield
+    finally:
+        for name, value in previous.items():
+            setattr(rules, name, value)
+
+
 def decide_catalog(scenario: str, node_id: str, node: Dict[str, Any], ues: Sequence[Dict[str, Any]],
                    catalog: Dict[str, Any], decider: Optional[HrdlDecider] = None,
                    a1_policies: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
     """Decisão do RDL-N1 sobre as propostas do cenário; ``quotas`` vazio se nada for atuável.
 
+    Com ``topology`` no catálogo (S9–S15, G1, G2), a RDLxApp recebe a mesma vizinhança da pilha nativa:
+    sem ela, o Safety Guard não reconhece um HANDOVER para célula inexistente (S15, célula 7).
+
     ``a1_policies``: instâncias A1 ativas (``"tipo:id" -> corpo``), aplicadas à RDLxApp antes da decisão;
     a política efetiva fica registrada em ``a1_policy``."""
     proposals = catalog_actions(catalog, scenario, node_id)
+    topology = catalog_topology(catalog, scenario, node_id)
     record: Dict[str, Any] = {
         "decision_source": "H_RDL", "engine": ENGINE, "mode": "catalog", "scenario": scenario,
         "scenario_summary": catalog["scenarios"][scenario].get("summary"),
@@ -82,6 +128,8 @@ def decide_catalog(scenario: str, node_id: str, node: Dict[str, Any], ues: Seque
         "resolutions": [], "selected": [], "actuated": None, "not_actuated": [], "quotas": [],
         "decision_wall_ms": None,
     }
+    if topology is not None:
+        record["topology"] = topology
     own = decider is None
     decider = decider or HrdlDecider()
     try:
@@ -91,7 +139,8 @@ def decide_catalog(scenario: str, node_id: str, node: Dict[str, Any], ues: Seque
                 type_id, _, instance_id = key.partition(":")
                 manager.put_policy(type_id, instance_id, body)
             record["a1_policy"] = manager.effective_policy()
-        out = decider.decide(proposals)
+        with _scenario_topology(decider, topology):
+            out = decider.decide(proposals)
     finally:
         if own:
             decider.close()
