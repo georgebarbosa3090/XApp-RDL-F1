@@ -84,6 +84,33 @@ bash scripts/observe/abas.sh abrir-wt k8s ric_nodes   # abas avulsas, cada uma n
 `deploy_observability.sh` e `deploy_rancher.sh` não são abas: instalam o InfluxDB e o Grafana (seção 2.7) e o
 Rancher (seção 2.8).
 
+### 1.3 Painel da malha fechada nativa (8 abas)
+
+As 6 abas do painel padrão olham a bancada NORI (pod do NORI, stdout da kpm-probe, pods do RIC e do Non-RT RIC). Na
+malha fechada nativa (ns-3 com o orquestrador por socket, docs/12; pré-registro 11), nada disso entra no laço e
+elas ficam mudas. Este painel mostra os mesmos papéis a partir do que o orquestrador grava a cada janela
+(`raw/closed_loop_log.jsonl` e `raw/e2_chain.jsonl` das execuções em curso), mais o grafo de conhecimento e o RIC,
+cujo DBaaS é o SDL das execuções. As abas de visão só leem.
+
+| Aba | Comando | O que mostra |
+| :-- | :-- | :-- |
+| `fila_impar` | `campanha_pr11.sh fila impar` | a fila de sementes ímpares da campanha, em primeiro plano (Ctrl-C para; a campanha é retomável) |
+| `fila_par` | `campanha_pr11.sh fila par` | a fila de sementes pares, em primeiro plano |
+| `cl_ran` | `cl_live.py ran` | por célula: potência ou dormindo, cota de PRB, ocupação, UEs e vazão; UEs sem conexão |
+| `cl_rdl` | `cl_live.py rdl` | propostas por xApp, regra, selecionadas, recusas por motivo, resoluções (tipo, estratégia, nível N1/N2, motivo da rota), tempo de decisão e ações na RAN |
+| `cl_grafo` | `cl_live.py grafo` | consultas e escritas no grafo por decisão, acumulado, contagem N1/N2 e motivo da rota (o N12G aparece com o critério do grafo desligado) |
+| `cl_ric` | `cl_live.py ric` | pods do RIC (a cada mudança) e, no DBaaS do RIC, as chaves de cada execução no seu namespace do SDL (`cl-<run_id>`), por tipo |
+| `cl_e2` | `cl_live.py e2` | E2 Setup, Subscription, Indications, Control, ACK ou Failure e o efeito da ação no KPM seguinte |
+| `cl_a1` | `cl_live.py a1` | políticas A1 iniciais, mudanças de política, entregas da rApp e governança |
+
+```bash
+bash scripts/closed_loop/campanha_pr11.sh preparar     # proveniência, compilação única e port-forward ao DBaaS do RIC
+bash scripts/observe/abas.sh fila_impar                # em um terminal; fila_par em outro
+bash scripts/observe/abas.sh cl_rdl                    # cada visão em um terminal (cl_ran, cl_grafo, cl_ric, cl_e2, cl_a1)
+bash scripts/observe/abas.sh abrir-wt $(bash scripts/observe/abas.sh malha)   # as 8 no Windows Terminal
+bash scripts/closed_loop/campanha_pr11.sh estado       # execuções concluídas e em curso
+```
+
 ## 2. Comandos de cada aba (para subir manualmente)
 
 Abra um terminal Ubuntu por aba, entre na raiz do repositório e exporte o `KUBECONFIG` em cada um.
