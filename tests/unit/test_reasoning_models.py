@@ -1,10 +1,10 @@
 import pytest
 from src.core.reasoning import Reasoning
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.conflict_types import ConflictEvent, ConflictType, ConflictSeverity, XAppAction, ResolutionStrategy, KPMReport
 
 def test_reasoning_shannon_and_tvs_resolution():
-    memory = MemoryModule()
+    memory = novo_sdl()
     reasoning = Reasoning(memory)
     
     act_urllc = XAppAction(xapp_id="xslice", node_id="gnb_01", parameter="PRB_QUOTA", value=80.0, priority=90)
@@ -25,7 +25,7 @@ def test_reasoning_shannon_and_tvs_resolution():
 
 
 def test_large_indirect_conflict_uses_bounded_strategy():
-    reasoning = Reasoning(MemoryModule(), config={"max_exact_actions": 4})
+    reasoning = Reasoning(novo_sdl(), config={"max_exact_actions": 4})
     actions = [
         XAppAction(f"xapp_{index}", "gnb_01", f"PARAM_{index}", float(index), 50)
         for index in range(12)
@@ -47,7 +47,7 @@ def test_large_indirect_conflict_uses_bounded_strategy():
 
 
 def test_observed_latency_blocks_energy_policy_score():
-    reasoning = Reasoning(MemoryModule())
+    reasoning = Reasoning(novo_sdl())
     action = XAppAction(
         xapp_id="energy_saver",
         node_id="gnb_01",

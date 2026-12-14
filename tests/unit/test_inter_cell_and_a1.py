@@ -14,7 +14,7 @@ from src.core.inter_cell import (
 from src.core.perception import Perception
 from src.core.reasoning import Reasoning
 from src.core.refinement import Refinement
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 from src.interfaces.a1_policy_receiver import A1PolicyManager
 
 
@@ -126,12 +126,12 @@ def test_eevs_never_admits_both_sides_of_inter_cell_conflict():
     ho = act("traffic_steering", "gnb_0", "HANDOVER", 1, 80)
     sleep = act("energy_saving", "gnb_1", "CELL_STATE", 0, 65)
     conflict = ConflictEvent(ConflictType.INTER_CELL, ConflictSeverity.HIGH, [ho, sleep])
-    resolution = Reasoning(MemoryModule()).resolve(conflict)
+    resolution = Reasoning(novo_sdl()).resolve(conflict)
     assert resolution.winning_actions == [ho]
 
 
 def test_cell_state_scores():
-    r = Reasoning(MemoryModule())
+    r = Reasoning(novo_sdl())
     off = r._calculate_action_scores(act("energy_saving", "gnb_1", "CELL_STATE", 0, 65))
     on = r._calculate_action_scores(act("xslice", "gnb_1", "CELL_STATE", 1, 90))
     assert off["energy"] > on["energy"] and off["throughput"] < on["throughput"]
@@ -140,7 +140,7 @@ def test_cell_state_scores():
 # --- Safety Guard -------------------------------------------------------------------
 
 def test_cell_state_bounds_and_policy():
-    ref = Refinement(MemoryModule())
+    ref = Refinement(novo_sdl())
     assert ref.check_bounds(act("es", "gnb_1", "CELL_STATE", 0, 60))[0]
     assert not ref.check_bounds(act("es", "gnb_1", "CELL_STATE", 2, 60))[0]
     assert not ref.check_bounds(act("es", "gnb_1", "CELL_STATE", 0.5, 60))[0]
@@ -151,7 +151,7 @@ def test_cell_state_bounds_and_policy():
 
 
 def test_a1_prb_limit_only_tightens():
-    ref = Refinement(MemoryModule())
+    ref = Refinement(novo_sdl())
     ref.apply_policy(max_prb_quota=60)
     assert ref.check_bounds(act("xslice", "gnb_0", "PRB_QUOTA", 60, 90))[0]
     ok, reason = ref.check_bounds(act("xslice", "gnb_0", "PRB_QUOTA", 70, 90))

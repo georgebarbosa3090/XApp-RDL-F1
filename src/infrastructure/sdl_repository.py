@@ -1,72 +1,101 @@
-from typing import Dict, Any, Optional
+"""SDL (Shared Data Layer) do RIC sobre o DBaaS, pelo ``ricsdl``.
+
+É o armazenamento da RDL em todos os modos: não há armazenamento local de reserva. O DBaaS é achado pelas
+variáveis do próprio ``ricsdl`` (``DBAAS_SERVICE_HOST`` e ``DBAAS_SERVICE_PORT``); no cluster, o serviço
+``service-ricplt-dbaas-tcp.ricplt:6379``. Sem DBaaS acessível, a criação do repositório falha.
+"""
+from typing import Any, List, Optional
 import json
+import os
 import time
+
 from src.observability.logging import setup_logger
 
 logger = setup_logger("SdlRepository")
 
+DEFAULT_NAMESPACE = "iqos-xapp-rdl"
+
+
+class SdlIndisponivel(RuntimeError):
+    """DBaaS ausente ou inacessível: a RDL não roda sem o SDL."""
+
+
+def conectar_dbaas() -> Any:
+    """Cliente ``ricsdl.SyncStorage`` ligado ao DBaaS; levanta ``SdlIndisponivel`` se não houver conexão."""
+    host = os.getenv("DBAAS_SERVICE_HOST", "")
+    port = os.getenv("DBAAS_SERVICE_PORT", "")
+    if not host:
+        raise SdlIndisponivel(
+            "DBAAS_SERVICE_HOST não definido: a RDL usa o SDL do RIC (DBaaS) em todos os modos. "
+            "No cluster, service-ricplt-dbaas-tcp.ricplt e porta 6379.")
+    try:
+        from ricsdl.syncstorage import SyncStorage
+    except ImportError as exc:
+        raise SdlIndisponivel("biblioteca ricsdl ausente: instale ricsdl==3.1.3 (extra 'oran').") from exc
+    try:
+        storage = SyncStorage()
+        ativo = storage.is_active()
+    except Exception as exc:
+        raise SdlIndisponivel(f"DBaaS inacessível em {host}:{port or '6379'}: {exc}") from exc
+    if not ativo:
+        raise SdlIndisponivel(f"DBaaS inacessível em {host}:{port or '6379'}.")
+    return storage
+
+
+def _encode(value: Any) -> bytes:
+    if isinstance(value, bytes):
+        return value
+    if isinstance(value, str):
+        return value.encode("utf-8")
+    return json.dumps(value).encode("utf-8")
+
+
+def _decode(data: Optional[bytes]) -> Optional[Any]:
+    if data is None:
+        return None
+    text = data.decode("utf-8")
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return text
+
+
 class SdlRepository:
-    def __init__(self, xapp_instance=None, host: str = "localhost", port: int = 6379):
-        """
-        Wrapper para o SDL (Shared Data Layer) do RIC.
-        xapp_instance: instância da RDLxApp contendo a conexão sdl.
-        """
-        self.xapp = xapp_instance
-        self.host = host
-        self.port = port
-        self.namespace = "iqos-xapp-rdl"
-        self._local_cache = []
-        self._required = False
+    """Repositório da RDL no SDL do RIC. ``storage``: cliente ``SyncStorage`` já aberto (padrão: conecta ao
+    DBaaS do ambiente); ``namespace``: namespace do SDL (padrão ``RDL_SDL_NAMESPACE`` ou ``iqos-xapp-rdl``)."""
 
-    def bind_xapp(self, xapp_instance: Any, required: bool = False) -> None:
-        """Attach the initialized xApp SDL client, rejecting missing APIs in strict mode."""
-        self.xapp = xapp_instance
-        self._required = required
-        if not callable(getattr(xapp_instance, "sdl_set", None)) or not callable(
-            getattr(xapp_instance, "sdl_get", None)
-        ):
-            self.xapp = None
-            raise RuntimeError("SDL client must provide callable sdl_set and sdl_get methods.")
+    MAX_RECENT_ACTIONS = 5000
 
-    def _set(self, key: str, value: Any):
+    def __init__(self, storage: Any = None, namespace: Optional[str] = None):
+        self.namespace = namespace or os.getenv("RDL_SDL_NAMESPACE", "") or DEFAULT_NAMESPACE
+        self._storage = storage if storage is not None else conectar_dbaas()
+        # Ações recentes como objetos, para quem consulta o histórico curto; cada uma também vai ao SDL
+        self._recent_actions: List[Any] = []
+
+    def _set(self, key: str, value: Any) -> None:
         try:
-            # Serializa para JSON se for dict/list
-            if isinstance(value, (dict, list)):
-                value = json.dumps(value).encode('utf-8')
-            elif isinstance(value, str):
-                value = value.encode('utf-8')
-            
-            if self.xapp is not None:
-                self.xapp.sdl_set(self.namespace, key, value)
-            elif self._required:
-                raise RuntimeError("SDL is required but no SDL client is bound.")
-            else:
-                logger.debug(f"[MOCK SDL] Set {key} = {value}")
-        except Exception as e:
-            logger.error(f"Falha ao persistir {key} no SDL: {e}")
-            if self._required:
-                raise RuntimeError(f"Falha ao persistir {key} no SDL.") from e
+            self._storage.set(self.namespace, {key: _encode(value)})
+        except Exception as exc:
+            raise SdlIndisponivel(f"falha ao gravar {key} no SDL ({self.namespace}): {exc}") from exc
 
     def _get(self, key: str) -> Optional[Any]:
         try:
-            if self.xapp is None:
-                if self._required:
-                    raise RuntimeError("SDL is required but no SDL client is bound.")
-                return None
-            data = self.xapp.sdl_get(self.namespace, key)
-            if data:
-                if isinstance(data, str):
-                    data = data.encode("utf-8")
-                try:
-                    return json.loads(data.decode('utf-8'))
-                except json.JSONDecodeError:
-                    return data.decode('utf-8')
-            return None
-        except Exception as e:
-            logger.error(f"Falha ao ler {key} do SDL: {e}")
-            if self._required:
-                raise RuntimeError(f"Falha ao ler {key} do SDL.") from e
-            return None
+            return _decode(self._storage.get(self.namespace, {key}).get(key))
+        except Exception as exc:
+            raise SdlIndisponivel(f"falha ao ler {key} do SDL ({self.namespace}): {exc}") from exc
+
+    def keys(self, pattern: str = "*") -> List[str]:
+        """Chaves deste namespace que casam com ``pattern`` (glob do Redis)."""
+        return sorted(self._storage.find_keys(self.namespace, pattern))
+
+    def clear(self) -> None:
+        """Apaga todas as chaves deste namespace."""
+        chaves = set(self._storage.find_keys(self.namespace, "*"))
+        if chaves:
+            self._storage.remove(self.namespace, chaves)
+
+    def close(self) -> None:
+        self._storage.close()
 
     # Implementações RF-19
     def save_subscription(self, sub_id: str, data: dict):
@@ -84,17 +113,27 @@ class SdlRepository:
     def save_rejection(self, rejection_id: str, data: dict):
         self._set(f"rejection:{rejection_id}", data)
 
+    def get_rejection(self, rejection_id: str) -> Optional[dict]:
+        return self._get(f"rejection:{rejection_id}")
+
     def save_decision(self, decision_id: str, data: dict):
         self._set(f"decisions:{decision_id}", data)
 
     def save_control_request(self, control_id: str, data: dict):
-        self._set(f"control_requests:{control_id}", data)
+        self._set(f"control_requests:{control_id}", data if isinstance(data, dict) else {"raw": data})
+
+    def get_control_request(self, control_id: str) -> Optional[dict]:
+        return self._get(f"control_requests:{control_id}")
 
     def update_control_result(self, control_id: str, result: str):
         data = self._get(f"control_requests:{control_id}")
         if data and isinstance(data, dict):
             data["result"] = result
+            data["updated_at"] = time.time()
             self._set(f"control_results:{control_id}", data)
+
+    def get_control_result(self, control_id: str) -> Optional[dict]:
+        return self._get(f"control_results:{control_id}")
 
     def record_rollback(
         self,
@@ -107,30 +146,24 @@ class SdlRepository:
             {"timestamp": time.time(), "status": status, "details": details or {}},
         )
 
+    def get_rollback(self, control_id: str) -> Optional[dict]:
+        return self._get(f"control_rollbacks:{control_id}")
 
-    MAX_LOCAL_CACHE = 5000
-
-    def _cache(self, item: Any) -> None:
-        self._local_cache.append(item)
-        if len(self._local_cache) > self.MAX_LOCAL_CACHE:
-            del self._local_cache[:-self.MAX_LOCAL_CACHE]
-
-    # Alias para compatibilidade com o MemoryModule legado
     def add_action(self, action):
-        self._cache(action)
+        self._recent_actions.append(action)
+        if len(self._recent_actions) > self.MAX_RECENT_ACTIONS:
+            del self._recent_actions[:-self.MAX_RECENT_ACTIONS]
         self.save_action_proposal(f"act_{time.time()}", {"parameter": action.parameter, "value": action.value})
 
     def add_conflict(self, conflict):
-        self._cache(conflict)
         self._set(f"conflict_{conflict.conflict_id}", {"type": conflict.conflict_type.name})
 
     def add_resolution(self, resolution):
-        self._cache(resolution)
         self.save_decision(f"res_{resolution.conflict_id}", {"strategy": resolution.strategy_used.name})
 
     def get_similar_resolutions(self, conflict) -> list:
-        # Mock para busca histórica
+        # Sem busca histórica por similaridade: lista vazia, para o Reasoning aplicar as regras TVS/EEVS
         return []
 
     def get_recent_actions(self, n=50) -> list:
-        return self._local_cache[-n:]
+        return self._recent_actions[-n:]
