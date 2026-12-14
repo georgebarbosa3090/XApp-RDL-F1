@@ -46,12 +46,18 @@ from src.core import baselines as bl  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
-EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive"}
+EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
+        "N12G": "additive"}
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12", "N12X"}
+HIERARCHICAL = {"N12", "N12X", "N12G"}
+# N12G: ablação do grafo de conhecimento (2026-12-14). Igual ao N12, mas o roteador não usa o critério do grafo
+# (conflito recorrente no mesmo alvo dentro de RDL_KG_LOOKBACK_S): só C(c, s) >= RDL_COMPLEXITY_THRESHOLD leva à
+# RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
+KG_ABLATION = {"N12G"}
+KG_DISABLED_THRESHOLD = 10 ** 9
 # N12X: rodada de exploração (docs/12 §10.23; docs/17 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
 # B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
 # probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
@@ -102,6 +108,9 @@ class WindowBaseline:
         self.stream = None
         self.n2_info = None
         self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
+        self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
+        if baseline in KG_ABLATION:            # lido pelo roteador da Fase 2 ao montar o raciocínio (abaixo)
+            os.environ["RDL_KG_RECENT_THRESHOLD"] = str(KG_DISABLED_THRESHOLD)
         if baseline in EEVS:
             os.environ["RDL_EEVS_AGGREGATION"] = EEVS[baseline]
             factory = None
@@ -141,10 +150,12 @@ class WindowBaseline:
     def close(self) -> None:
         if self.stream is not None:
             self.stream.close()
-        if self._previous_eevs is None:
-            os.environ.pop("RDL_EEVS_AGGREGATION", None)
-        else:
-            os.environ["RDL_EEVS_AGGREGATION"] = self._previous_eevs
+        for name, previous in (("RDL_EEVS_AGGREGATION", self._previous_eevs),
+                               ("RDL_KG_RECENT_THRESHOLD", self._previous_kg)):
+            if previous is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = previous
 
 
 # --------------------------------------------------------------------------- socket com o ns-3
@@ -600,7 +611,8 @@ def run(args) -> int:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario", required=True)
-    ap.add_argument("--baseline", required=True, choices=["B0", "B1", "B2", "B3", "B3A", "B3M", "B3S", "N12", "N12X"],
+    ap.add_argument("--baseline", required=True,
+                    choices=["B0", "B1", "B2", "B3", "B3A", "B3M", "B3S", "N12", "N12X", "N12G"],
                     help="N12: RDL hierárquica (RDL-N1 + RDL-N2 da Fase 2; ver HIERARCHICAL)")
     ap.add_argument("--sem-governanca", action="store_true",
                     help="desliga o rApp de governança (A1 20000) e a A1 20002 no Non-RT RIC simulado "

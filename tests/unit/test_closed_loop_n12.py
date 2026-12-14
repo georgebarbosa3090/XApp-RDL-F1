@@ -105,3 +105,46 @@ def test_governance_can_be_disabled_and_b0_has_none():
     finally:
         b3.close()
         b0.close()
+
+
+def _route_two_recurrent_windows(arm, monkeypatch):
+    """Dois conflitos diretos de PRB no mesmo alvo, 1 s simulado um do outro: o segundo é recorrente no grafo."""
+    import os
+    seen = {}
+
+    def factory():
+        attach, info = _factory_without_model()
+
+        def attach_reading_env(app, clock):
+            # como attach_hierarchical da Fase 2: o limiar do grafo vem do ambiente na hora da montagem
+            seen["threshold"] = int(os.environ.get("RDL_KG_RECENT_THRESHOLD", "1"))
+            reasoning = attach(app, clock)
+            reasoning.kg_recent_threshold = seen["threshold"]
+            return reasoning
+        return attach_reading_env, info
+
+    monkeypatch.setattr(orc, "hierarchical_factory", factory)
+    baseline = orc.WindowBaseline(arm)
+    try:
+        traces = []
+        for k, t in enumerate((1.0, 2.0)):
+            group = [_proposal(t, "xslice", 0, "PRB_QUOTA", 30.0 + k, 80, 2 * k + 1),
+                     _proposal(t, "ran_slicing", 0, "PRB_QUOTA", 70.0 - k, 70, 2 * k + 2)]
+            _, entry = baseline.decide(group, t)
+            traces.append([r for r in entry["resolutions"] if "level" in r][0])
+        return traces, seen["threshold"]
+    finally:
+        baseline.close()
+
+
+def test_n12g_ablates_the_knowledge_graph_in_routing(monkeypatch):
+    monkeypatch.delenv("RDL_KG_RECENT_THRESHOLD", raising=False)
+    n12, threshold_n12 = _route_two_recurrent_windows("N12", monkeypatch)
+    n12g, threshold_n12g = _route_two_recurrent_windows("N12G", monkeypatch)
+    assert threshold_n12 == 1 and threshold_n12g == orc.KG_DISABLED_THRESHOLD
+    # o primeiro conflito é simples nos dois braços; o segundo, recorrente, só vai à RDL-N2 quando o grafo pesa
+    assert n12[0]["level"] == "N1" and n12g[0]["level"] == "N1"
+    assert n12[1]["level"] == "N2" and n12[1]["kg_recent_conflicts"] >= 1
+    assert n12g[1]["level"] == "N1" and n12g[1]["kg_recent_conflicts"] >= 1   # o grafo registra, mas não roteia
+    import os
+    assert "RDL_KG_RECENT_THRESHOLD" not in os.environ                           # close() desfaz a ablação
