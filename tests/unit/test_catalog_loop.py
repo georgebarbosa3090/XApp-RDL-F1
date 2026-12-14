@@ -82,6 +82,32 @@ def test_safety_guard_blocks_rogue_xapp_in_s7():
     assert set(r["not_selected"]) == {"S7-rogue_xapp-g0-TX_POWER", "S7-rogue_xapp-g1-PRB_QUOTA"}
 
 
+def test_s15_topology_blocks_handover_to_unknown_cell_as_in_the_native_stack():
+    # Sem a topologia do catálogo, o Safety Guard não sabe que a célula 7 não existe e o HANDOVER
+    # da rogue_xapp vencia o do Traffic Steering. Com ela, vale a decisão da pilha nativa (B3).
+    r = decide("S15")
+    assert r["topology"]["neighbors"] == {"gnb_268_341_00000001#g0": ["gnb_268_341_00000001#g1"]}
+    assert {s["action_id"] for s in r["selected"]} == {"S15-traffic_steering-g0-HANDOVER",
+                                                        "S15-energy_saving-g0-PRB_QUOTA"}
+    assert set(r["not_selected"]) == {"S15-rogue_xapp-g0-HANDOVER", "S15-rogue_xapp-g1-TX_POWER"}
+    assert r["actuated"] == {"action_id": "S15-energy_saving-g0-PRB_QUOTA", "xapp_id": "energy_saving", "value": 50.0}
+
+
+def test_scenario_topology_is_restored_after_the_decision():
+    decider = cl.HrdlDecider()
+    try:
+        before = dict(decider.app.inter_cell_rules.neighbors)
+        cl.decide_catalog("S15", "gnb", NODE, UES, CATALOG, decider=decider)
+        assert decider.app.inter_cell_rules.neighbors == before
+    finally:
+        decider.close()
+
+
+def test_scenarios_without_topology_are_unchanged():
+    assert cl.catalog_topology(CATALOG, "S7", "gnb") is None
+    assert "topology" not in decide("S7")
+
+
 def _load(name, rel):
     spec = importlib.util.spec_from_file_location(name, ROOT / rel)
     mod = importlib.util.module_from_spec(spec)
