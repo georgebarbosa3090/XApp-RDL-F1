@@ -148,3 +148,13 @@ def test_n12g_ablates_the_knowledge_graph_in_routing(monkeypatch):
     assert n12g[1]["level"] == "N1" and n12g[1]["kg_recent_conflicts"] >= 1   # o grafo registra, mas não roteia
     import os
     assert "RDL_KG_RECENT_THRESHOLD" not in os.environ                           # close() desfaz a ablação
+
+
+def test_sdl_namespace_is_per_run():
+    """Pré-registro 11: cada execução em malha fechada grava num namespace próprio do SDL."""
+    a = orc.sdl_namespace_for("cl_pr11_S5_N12_completo_seed17001")
+    b = orc.sdl_namespace_for("cl_pr11_S5_N12_completo_seed17002")
+    assert a == "cl-cl_pr11_S5_N12_completo_seed17001" and a != b
+    src = Path(orc.__file__).read_text(encoding="utf-8")
+    assert 'os.environ["RDL_SDL_NAMESPACE"] = sdl_namespace' in src and "sdl.clear()" in src
+    assert '"sdl_namespace": sdl_namespace' in src

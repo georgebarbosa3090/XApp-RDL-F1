@@ -58,6 +58,11 @@ HIERARCHICAL = {"N12", "N12X", "N12G"}
 # RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
 KG_ABLATION = {"N12G"}
 KG_DISABLED_THRESHOLD = 10 ** 9
+
+
+def sdl_namespace_for(run_id: str) -> str:
+    """Namespace do SDL de uma execução em malha fechada: ``cl-<run_id>`` (um por execução, pré-registro 11)."""
+    return f"cl-{run_id}"
 # N12X: rodada de exploração (docs/12 §10.23; docs/17 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
 # B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
 # probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
@@ -478,6 +483,15 @@ def run(args) -> int:
             json.dump(spec["topology"], fh)
         os.environ["RDL_TOPOLOGY_FILE"] = topo_file
 
+    # SDL do RIC (pré-registro 11): cada execução grava num namespace próprio, limpo na partida, para que o
+    # estado de uma execução (grafo, travas, decisões) não vaze para outra nem entre filas paralelas
+    sdl_namespace = sdl_namespace_for(run_id)
+    os.environ["RDL_SDL_NAMESPACE"] = sdl_namespace
+    from src.infrastructure.sdl_repository import SdlRepository
+    sdl = SdlRepository(namespace=sdl_namespace)
+    sdl.clear()
+    sdl.close()
+
     sock_path = os.path.join(tempfile.gettempdir(), f"rdl_ctl_{os.getpid()}.sock")
     if os.path.exists(sock_path):
         os.remove(sock_path)
@@ -533,6 +547,7 @@ def run(args) -> int:
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
                                  "xapps": args.xapps, "drivers": [d.name for d in drivers], "seed": args.seed,
                                  "window_s": window, "hello": hello, "rdl_n2": baseline.n2_info,
+                                 "sdl_namespace": sdl_namespace,
                                  "driver_provenance": {d.name: d.provenance for d in drivers
                                                        if getattr(d, "provenance", None)},
                                  "xapp_args_override": xapp_args or None,
