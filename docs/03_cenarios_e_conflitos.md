@@ -1,5 +1,7 @@
 # 03 — Cenários e conflitos
 
+> Texto resumido em 2026-12-15; a versão completa está no histórico do git (commit `9b153425`).
+
 ## 1. Tipos de conflito
 
 | Tipo | Definição | Exemplo | Tratamento na RDL-N1 |
@@ -42,7 +44,7 @@ Desde 2026-11-08 estes cenários aplicam, durante a simulação, as ações deci
 Observações dos experimentos:
 
 - S2, S4 e S5 rodam com `--disableSrs=true`: o 5G-LENA v5.1 aborta em handover em massa por SRS sobrepostos no gNB de destino.
-- **Como o S6 injeta a tempestade (malha aberta):** o catálogo tem oito fluxos de proposta, defasados em 20 ms e repetidos a cada 0,5 s de 10 s a 15 s; `expand_proposals` (`scripts/certification/run_conflict_experiment.py`) desdobra cada fluxo em 10 eventos, num total de 80 propostas. As oito de cada rodada cabem em 0,14 s e caem na mesma janela de decisão de 200 ms, com quatro conflitos simultâneos:
+- **Como o S6 injeta a tempestade (malha aberta):** oito fluxos de proposta, defasados em 20 ms e repetidos a cada 0,5 s de 10 s a 15 s, somam 80 propostas. As oito de cada rodada caem na mesma janela de 200 ms, com quatro conflitos simultâneos:
 
   | Início | xApp | gNB | Parâmetro | Valor | Prioridade | Conflito |
   | :-: | :-- | :-: | :-- | :-: | :-: | :-- |
@@ -55,10 +57,10 @@ Observações dos experimentos:
   | 10,12 s | isac_radar | 3 | PRB_QUOTA | 40 | 60 | direto de PRB na gNB3 |
   | 10,14 s | xslice | 3 | PRB_QUOTA | 90 | 90 | (mesmo alvo) |
 
-  O baseline decide janela a janela e o resultado vira `raw/action_schedule.csv`, aplicado pelo ns-3: no B0 as 80 propostas chegam à RAN (57 oscilações por execução); no B3 a RDL escolhe um vencedor por alvo e o intervalo mínimo de 1000 ms barra a repetição seguinte (25 ações, nenhuma oscilação). No NORI (modo catalog) a `kpm-probe` usa só a primeira ocorrência de cada xApp/gNB/parâmetro numa única decisão.
-- **S6 só com xApps (malha fechada, decisão do autor de 2026-11-18):** daqui em diante o S6 de referência é o da malha fechada, sem nenhuma proposta do catálogo: qSlice (papel `xslice`; até 2026-11-21, a derivada do xSlice), EnergySaver-GreenRAN, Load Balancer, Beamformer e ISAC Radar leem o KPM do ns-3 e propõem por conta própria (`scripts/closed_loop/orchestrator.py --scenario S6 --xapps completo`); do catálogo ficam só a topologia, o tráfego e quais xApps participam. A tempestade passa a ser a que as xApps de fato geram, e, se não ocorrer, isso é o resultado. A versão por catálogo fica como evidência histórica da malha aberta.
+  No B0, as 80 propostas chegam à RAN (57 oscilações por execução). No B3, a RDL escolhe um vencedor por alvo, e o intervalo mínimo de 1000 ms barra a repetição seguinte (25 ações, nenhuma oscilação).
+- **S6 de referência (decisão do autor de 2026-11-18):** o da malha fechada, sem nenhuma proposta do catálogo. qSlice, EnergySaver-GreenRAN, Load Balancer, Beamformer e ISAC Radar leem o KPM do ns-3 e propõem por conta própria; se a tempestade não ocorrer, isso é o resultado.
 - A rede de base do S7 é limitada por interferência entre as duas células (atraso de 75–150 ms antes do conflito); restringir PRB numa célula reduz o atraso das duas.
-- No S4 e no S5 os conflitos ocorrem entre células. Até 2026-11-10 a RDL-N1 não os detectava, e as campanhas registradas até essa data (nativa de 2026-11-08 e NORI de 2026-11-09) refletem isso. Desde então o B3 detecta os dois: no S4 a redução de potência da gNB1 perde para o handover (`HANDOVER_INTO_REDUCED_CELL`, prioridade 80 > 65); no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`, 80 > 70). Execuções novas desses cenários não são comparáveis às anteriores sem declarar a mudança.
+- Até 2026-11-10, a RDL-N1 não detectava os conflitos entre células do S4 e do S5, e as campanhas até essa data refletem isso. Hoje, no S4 a redução de potência perde para o handover (`HANDOVER_INTO_REDUCED_CELL`), e no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`). Execuções novas não são comparáveis às anteriores sem declarar a mudança.
 
 ### 2.2 Cenário S8 e o porte para a bancada NORI
 
@@ -66,9 +68,7 @@ O S8 é o closed loop da bancada NORI: xslice pede cota de PRB 25 % (prioridade 
 
 ### 2.3 Cenários S9–S15 e GreenRAN (G1, G2)
 
-Os esboços S9–S15 antigos foram removidos em 2026-11-09 (achado 45). A avaliação de 2026-11-10, no repositório da Fase 2, mostrou que eles ligavam satélites, UAVs e veículos aos UEs por cabo ponto a ponto, sem rádio NR nem handover ([relatório de adequação, seção 7.2](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md)).
-
-Desde 2026-11-10 eles foram **reconstruídos** sobre o harness dos S0–S7, num único cenário paramétrico, `simulations/ns3/scenario_rdl_multicell.cc` (NR em todos os casos, EPC, X2, handover, atuação). Cada entrada do catálogo fixa a topologia, o canal 3GPP do 5G-LENA, o tráfego, as propostas e a vizinhança (`topology`) usada pelas regras entre células.
+Reconstruídos em 2026-11-10 sobre o harness dos S0–S7, num único cenário paramétrico, `simulations/ns3/scenario_rdl_multicell.cc` (NR em todos os casos, EPC, X2, handover e atuação). Cada entrada do catálogo fixa a topologia, o canal 3GPP, o tráfego, as propostas e a vizinhança (`topology`) usada pelas regras entre células.
 
 | Id | Tema | Canal / topologia | Conflito | Decisão do B3 (cronograma; EEVS aditivo desde o achado 66) |
 | :-: | :-- | :-- | :-- | :-- |
@@ -116,17 +116,17 @@ Vazão em Mb/s (maior é melhor) e atraso em ms (menor é melhor), ambos na jane
 
 Em negrito: o melhor dos dois em cada medida, quando a diferença passa de 10 %.
 
-
 **Desde 2026-11-11:**
 
 - **S12 e S14:** portadora reduzida (S12 10 MHz, S14 50 MHz; `load_note` no catálogo), para o teto de PRB restringir. Validação por rodada curta com a semente 9102 antes da campanha pareada ([pré-registro 10](preregistros/10_campanha_s9_s15_g1_g2.md)).
-- **Baselines depois da troca do EEVS (achado 66):** `B3` = RDL-N1 atual (EEVS aditivo); `B3A` = apelido do B3, nome das execuções do pré-registro 09; `B3M` = RDL-N1 com EEVS por média, para reproduzir as campanhas até a 10. As execuções `B3` gravadas até a campanha 10 usaram média; o campo `eevs_aggregation` do `decision_log.json` registra a agregação de cada execução.
-- **Baseline `B3A` (histórico):** o mesmo RDL-N1 do B3 com o EEVS aditivo ([pré-registro 09](preregistros/09_eevs_aditivo.md)). Muda a decisão só em S2, S13 (admite o handover de evacuação, achado 55) e S15.
-- **Análise:** o analisador passou a incluir G1, G2 e o B3A. Antes, o padrão de nome de execução os descartava (achado 61); por isso o relatório de análise de 2026-11-11 não tem G1 nem G2.
+**Desde 2026-11-11:**
+
+- **S12 e S14:** portadora reduzida (S12 10 MHz, S14 50 MHz), para o teto de PRB restringir ([pré-registro 10](preregistros/10_campanha_s9_s15_g1_g2.md)).
+- **Baselines depois da troca do EEVS (achado 66):** `B3` = RDL-N1 atual (EEVS aditivo); `B3A` = nome das execuções do [pré-registro 09](preregistros/09_eevs_aditivo.md); `B3M` = EEVS por média, para reproduzir as campanhas até a 10. O campo `eevs_aggregation` do `decision_log.json` registra a agregação de cada execução.
 
 ## 3. xApps que geram as propostas
 
-As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, Energy Saving, Traffic Steering, Load Balancer, ISAC, injetor de falhas e uma xApp maliciosa de teste). Em [`reference-xapps/`](../reference-xapps/README.md) restam qSlice (papel do xSlice; até 2026-11-21, `qos-xslice`), Energy Saving, Traffic Steering e Rogue; Beamformer, ISAC Radar, Load Balancer e Bouncer saíram em 2026-11-10 (achado 58). Em malha aberta, as propostas vêm do catálogo, não dos processos das xApps; isso torna a carga de conflito idêntica entre baselines e sementes. Em malha fechada (desde 2026-11-18), as propostas vêm das xApps em execução, que leem o KPM do ns-3; as xApps usadas e a sua origem estão no [docs/08](08_malha_fechada.md). A avaliação das xApps (origem, parâmetros aceitos pela RDL, entrega das propostas) está na [seção 7.1 do relatório de adequação](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md): as xApps próprias propõem parâmetros fora do catálogo da RDL e nenhuma xApp de referência entrega propostas à RDL implantada.
+Em malha aberta, as propostas vêm do catálogo, não dos processos das xApps; isso torna a carga de conflito idêntica entre baselines e sementes. Em malha fechada (desde 2026-11-18), vêm das xApps em execução, que leem o KPM do ns-3 ([08](08_malha_fechada.md)). Em [`reference-xapps/`](../reference-xapps/README.md) restam qSlice, Energy Saving, Traffic Steering e Rogue.
 
 ## 4. Cenários na bancada NORI (porte de S0–S8 com E2 real)
 
@@ -135,16 +135,9 @@ As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, En
 | Nativa (ns-3.48 + 5G-LENA v5.1) | S0–S7 (`simulations/ns3/scenario_s*.cc`) | não | G0 |
 | NORI (ns-3.42 + 5G-LENA + E2 real) | S0–S8 (variante `nori-rc-slicing-flowmon`) | sim | G0–G4 |
 
-A pilha nativa aplica um cronograma de ações dentro do ns-3, sem E2. Por isso a cadeia KPM_t0 → RDL-N1 → E2SM-RC → ACK → KPM_t1 só pode ser certificada na bancada NORI, o único lugar onde o nó E2 fala com o RIC.
+A pilha nativa aplica um cronograma de ações dentro do ns-3, sem E2. Por isso, a cadeia KPM_t0 → RDL-N1 → E2SM-RC → ACK → KPM_t1 só pode ser certificada na bancada NORI.
 
-Na bancada NORI, cada cenário do catálogo (`simulations/ns3/conflicts/catalog.json`) roda assim:
-
-1. O cenário é escrito em `/data/rdl_scenario`, no volume da xApp kpm-probe.
-2. A xApp, em modo `catalog`, assina o KPM do nó.
-3. Na 12.ª Indication, o RDL-N1 real (`src/closed_loop/catalog_loop.py`) arbitra as propostas das xApps do cenário. O estado de entrada é o KPM decodificado: PRBs do nó, UEs e fatias.
-4. Se houver o que atuar, a xApp envia o RIC Control E2SM-RC (função 300). O ACK e o efeito na vazão por fatia são medidos.
-
-O que o NORI consegue atuar:
+Lá, o cenário é escrito em `/data/rdl_scenario`, e a kpm-probe, em modo `catalog`, assina o KPM. Na 12.ª Indication, o RDL-N1 real (`src/closed_loop/catalog_loop.py`) arbitra as propostas do catálogo com o estado do KPM decodificado. Se houver o que atuar, sai o RIC Control E2SM-RC (função 300).
 
 | Proposta do catálogo | Atuação no NORI |
 | :-- | :-- |
@@ -152,9 +145,7 @@ O que o NORI consegue atuar:
 | `TX_POWER`, `HANDOVER` | Decidida e registrada como **não atuável**: potência de transmissão não existe no E2SM-RC do NORI, e o handover ele só registra em log (há um único gNB) |
 | Qualquer proposta nos gNBs 1–3 | Não atuável: o NORI tem um único gNB |
 
-As propostas não atuáveis aparecem na decisão (`not_actuated`, com o motivo). Nenhum Control é enviado por elas.
-
-Cada execução faz uma única decisão. Ela usa a primeira ocorrência de cada proposta (xApp, gNB, parâmetro) e mantém o gNB de origem no alvo (`<meid>#g<gnb>`). Assim, propostas para gNBs diferentes não viram conflito falso.
+As propostas não atuáveis aparecem na decisão (`not_actuated`, com o motivo). Cada execução faz uma única decisão, com a primeira ocorrência de cada proposta, e mantém o gNB de origem no alvo (`<meid>#g<gnb>`), para que propostas a gNBs diferentes não virem conflito falso.
 
 | Cenário | Decisão do RDL-N1 (verificada em `tests/unit/test_catalog_loop.py`) | Control no NORI |
 | :-- | :-- | :-- |
@@ -168,26 +159,12 @@ Cada execução faz uma única decisão. Ela usa a primeira ocorrência de cada 
 | S7 | Safety Guard bloqueia `rogue_xapp` (`TX_POWER` 60 e `PRB_QUOTA` 150); xslice 70 | 70/30 |
 | S8 | conflito direto xslice 25 × embb_throughput 80 → RDL-N1 escolhe embb_throughput 80 | 80/20 |
 
-Nos cenários com `topology` no catálogo (S9–S15, G1, G2), `decide_catalog` entrega ao RDL-N1 a mesma vizinhança da pilha nativa, com os nós renomeados para `<meid>#g<gnb>` (desde 2026-12-14). Antes, o Safety Guard não sabia que a célula 7 do S15 não existe e o `HANDOVER` da `rogue_xapp` vencia o do Traffic Steering. Hoje, o S15 no NORI decide como o B3 nativo: o Traffic Steering faz o handover para a gNB 1 e o Energy Saving aplica a cota de 50 % (Control 50/50). Os demais cenários não mudaram.
+Nos cenários com `topology` no catálogo (S9–S15, G1, G2), o RDL-N1 recebe a mesma vizinhança da pilha nativa desde 2026-12-14. Antes, o Safety Guard não sabia que a célula 7 do S15 não existe. Hoje, o S15 no NORI decide como o B3 nativo (Control 50/50).
 
 ### 4.1 S8: o closed loop do NORI
 
-O S8 antigo (`scenario_rdl_closed_loop_nori.cc`) não alterava a RAN e só imprimia um handshake E2 fixo (achados 14 e 15 da auditoria). Ele foi removido.
-
-No catálogo, o S8 passou a ser o cenário de closed loop da bancada NORI:
-
-- `"ns3": null`;
-- `"backend": "NORI_NS3"`;
-- `"nori_scenario": "nori-rc-slicing-flowmon"`.
-
-Com isso, o S8 só roda pelo `scripts/run_nori_scenario.sh`. A campanha nativa recusa o S8 com a mensagem "cenário(s) só da bancada NORI".
+O S8 antigo só imprimia um handshake E2 fixo e foi removido (achados 14 e 15). No catálogo, o S8 é o cenário de closed loop da bancada NORI (`"backend": "NORI_NS3"`) e só roda pelo `scripts/run_nori_scenario.sh`; a campanha nativa o recusa.
 
 ### 4.2 Critério "disparado pelo KPM_t0"
 
-O NORI envia o KPM de cada período em par: formato 1 (nó) e formato 3 (UEs), com menos de 1 ms entre os dois. O E2Term pode entregar esse par à xApp em ordem trocada.
-
-A decisão usa as duas mensagens do par. Os sha256 de ambas ficam registrados em `decision.kpm_node_sha256` e `decision.kpm_ues_sha256`. Por isso, o dissector considera o Control disparado pelo KPM_t0 (o último KPM antes do Control, no PCAP) quando esse KPM é uma das entradas da decisão.
-
-Na execução `nori_S1_B3_seed1001`, o gatilho registrado era a mensagem de formato 1 do par. No fio, porém, a última mensagem antes do Control era a de formato 3, que também entrou na decisão.
-
-A xApp também só decide quando a Indication recebida completa o par do período (nó e UEs chegados a no máximo 0,5 s um do outro), em qualquer ordem de entrega, para que uma decisão rápida não use os UEs do período anterior (achado 48). Além disso, a xApp aquece o RDL-N1 antes do primeiro KPM (evento `decision_warm_up`). Isso evita que a importação das bibliotecas atrase o Control na hora da decisão.
+O KPM de cada período sai em par (formato 1, nó; formato 3, UEs), e o E2Term pode entregá-lo em ordem trocada. A decisão usa as duas mensagens, com os sha256 em `decision.kpm_node_sha256` e `decision.kpm_ues_sha256`. O Control conta como disparado pelo KPM_t0 (o último KPM antes dele no PCAP) quando esse KPM é uma das entradas da decisão (achado 38). A xApp só decide com o par completo, com no máximo 0,5 s entre as duas mensagens (achado 48).
