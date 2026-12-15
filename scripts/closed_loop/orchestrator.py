@@ -47,7 +47,7 @@ from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
-        "N12G": "additive"}
+        "N12G": "additive", **{b: "additive" for b in rce.KNOWLEDGE_ABLATION}}
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
@@ -157,7 +157,8 @@ class WindowBaseline:
             factory = None
             if baseline in HIERARCHICAL:
                 factory, self.n2_info = hierarchical_factory()
-            self.stream = rce.HrdlStream(reasoning_factory=factory)
+            self.stream = rce.HrdlStream(reasoning_factory=factory,
+                                         knowledge_ablation=rce.KNOWLEDGE_ABLATION.get(baseline, ()))
             if self.n2_info is not None:
                 reasoning = self.stream.app.reasoning
                 self.n2_info["policy_loaded_sha256"] = getattr(reasoning, "policy_sha256", None)
@@ -587,6 +588,7 @@ def run(args) -> int:
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
                                  "xapps": args.xapps, "drivers": [d.name for d in drivers], "seed": args.seed,
                                  "window_s": window, "hello": hello, "rdl_n2": baseline.n2_info,
+                                 "knowledge_ablation": list(rce.KNOWLEDGE_ABLATION.get(args.baseline, ())),
                                  "sdl_namespace": sdl_namespace,
                                  "driver_provenance": {d.name: d.provenance for d in drivers
                                                        if getattr(d, "provenance", None)},
@@ -669,7 +671,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scenario", required=True)
     ap.add_argument("--baseline", required=True,
-                    choices=["B0", "B1", "B2", "B3", "B3A", "B3M", "B3S", "N12", "N12X", "N12G"],
+                    choices=["B0", "B1", "B2", "B3", "B3A", "B3M", "B3S", "N12", "N12X", "N12G",
+                             *rce.KNOWLEDGE_ABLATION],
                     help="N12: RDL hierárquica (RDL-N1 + RDL-N2 da Fase 2; ver HIERARCHICAL)")
     ap.add_argument("--sem-governanca", action="store_true",
                     help="desliga o rApp de governança (A1 20000) e a A1 20002 no Non-RT RIC simulado "

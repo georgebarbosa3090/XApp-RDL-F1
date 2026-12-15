@@ -49,7 +49,10 @@ CATALOG = ROOT / "simulations" / "ns3" / "conflicts" / "catalog.json"
 RUNNER = ROOT / "scripts" / "certification" / "run_ns3_certified.sh"
 # B3: RDL-N1 atual (EEVS aditivo, padrão desde o pré-registro 09). B3A: apelido do B3, nome usado nas
 # execuções do pré-registro 09. B3M: RDL-N1 com o EEVS por média, para reproduzir as campanhas até a 10.
-BASELINES = ("B0", "B1", "B2", "B3", "B3A", "B3M")
+# B3I, B3C e B3K: ablações do conhecimento da RDL-N1 (pré-registro 13); o resto do pipeline é o do B3.
+BASELINES = ("B0", "B1", "B2", "B3", "B3A", "B3M", "B3I", "B3C", "B3K")
+# O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
+KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 SCHEDULE_FIELDS = ["time_s", "gnb", "parameter", "value", "ue", "xapp_id", "action_id"]
 
 
@@ -131,6 +134,24 @@ def baseline_b2(events, window):
     return _per_window(events, window, "B2")
 
 
+def ablate_knowledge(app, parts) -> None:
+    """Desliga partes do conhecimento da RDL-N1 nesta instância da xApp. Só existe no executor de experimentos:
+    a xApp em produção não tem essa opção, porque ela remove uma proteção.
+
+    - ``indirect``: sem a tabela parâmetro -> KPIs, a percepção não detecta conflito indireto;
+    - ``inter_cell``: nenhum par de ações viola regra entre células, nem na percepção nem no EEVS.
+
+    Continuam ativos o conflito direto (TVS), o Safety Guard (inclusive o destino conhecido do handover), o
+    Refinement e o registro das decisões."""
+    unknown = set(parts) - {"indirect", "inter_cell"}
+    if unknown:
+        raise ValueError(f"ablação desconhecida: {sorted(unknown)}")
+    if "indirect" in parts:
+        app.perception.kpi_dependency_graph = {}
+    if "inter_cell" in parts:
+        app.inter_cell_rules.pair_conflict = lambda a, b, check_time=False: None
+
+
 class _SimClock:
     def __init__(self):
         self.now = 0.0
@@ -146,9 +167,10 @@ class HrdlStream:
     malha fechada (scripts/closed_loop/orchestrator.py, uma janela a cada KPM do ns-3).
     """
 
-    def __init__(self, reasoning_factory=None):
+    def __init__(self, reasoning_factory=None, knowledge_ablation=()):
         """``reasoning_factory(app, clock)``: troca o raciocínio da xApp (ex.: RDL hierárquica N1 + N2 da Fase 2,
-        ``cardl.hierarchy.attach_hierarchical``) antes da captura das resoluções; ``clock`` é o relógio simulado."""
+        ``cardl.hierarchy.attach_hierarchical``) antes da captura das resoluções; ``clock`` é o relógio simulado.
+        ``knowledge_ablation``: partes do conhecimento desligadas (``ablate_knowledge``)."""
         os.environ.setdefault("RDL_MODE", "OFFLINE_SIMULATION")
         os.environ.setdefault("RAN_BACKEND", "NORI_NS3")   # o SDL vem do DBaaS (DBAAS_SERVICE_HOST), como no RIC
         from src.conflict_types import XAppAction
@@ -159,6 +181,7 @@ class HrdlStream:
         logging.disable(logging.INFO)  # mantém a saída ao vivo legível; avisos continuam visíveis
         # Sem servidores HTTP (8080/8081): o executor só chama o pipeline de decisão
         self.app = RDLxApp(serve_http=False)
+        ablate_knowledge(self.app, knowledge_ablation)
         # Histerese (Refinement) e janela de ping-pong entre células (Perception) no relógio simulado:
         # as janelas são decididas em sequência, em milissegundos de tempo real. O relógio é
         # injetado nos dois componentes; o módulo time não é mais trocado.
@@ -245,9 +268,9 @@ class HrdlStream:
         self.app.stop()
 
 
-def baseline_b3(events, window):
+def baseline_b3(events, window, knowledge_ablation=()):
     """RDL-N1: pipeline real da xApp RDL por janela de decisão, no relógio simulado."""
-    stream = HrdlStream()
+    stream = HrdlStream(knowledge_ablation=knowledge_ablation)
     by_id = {e["id"]: e for e in events}
     schedule, log = [], []
     try:
@@ -261,13 +284,13 @@ def baseline_b3(events, window):
     return schedule, log
 
 
-def _with_eevs(mode: str):
+def _with_eevs(mode: str, knowledge_ablation=()):
     """RDL-N1 com a agregação do EEVS fixada (independe do ambiente)."""
     def decider(events, window):
         previous = os.environ.get("RDL_EEVS_AGGREGATION")
         os.environ["RDL_EEVS_AGGREGATION"] = mode
         try:
-            return baseline_b3(events, window)
+            return baseline_b3(events, window, knowledge_ablation)
         finally:
             if previous is None:
                 os.environ.pop("RDL_EEVS_AGGREGATION", None)
@@ -277,9 +300,11 @@ def _with_eevs(mode: str):
     return decider
 
 
-EEVS_BY_BASELINE = {"B3": "additive", "B3A": "additive", "B3M": "mean"}
+EEVS_BY_BASELINE = {"B3": "additive", "B3A": "additive", "B3M": "mean",
+                    **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 DECIDERS = {"B0": baseline_b0, "B1": baseline_b1, "B2": baseline_b2,
-            "B3": _with_eevs("additive"), "B3A": _with_eevs("additive"), "B3M": _with_eevs("mean")}
+            "B3": _with_eevs("additive"), "B3A": _with_eevs("additive"), "B3M": _with_eevs("mean"),
+            **{b: _with_eevs("additive", parts) for b, parts in KNOWLEDGE_ABLATION.items()}}
 
 
 def decide(scenario_id: str, baseline: str, catalog: Dict[str, Any]):
@@ -352,6 +377,7 @@ def write_outputs(directory: Path, scenario_id, baseline, spec, events, schedule
         "summary": spec.get("summary"), "conflict_window_s": spec.get("conflict_window_s"),
         "engine": "src/rdl_xapp.py RDLxApp.process_actions" if baseline in EEVS_BY_BASELINE else DECIDERS[baseline].__doc__,
         "eevs_aggregation": EEVS_BY_BASELINE.get(baseline),
+        "knowledge_ablation": list(KNOWLEDGE_ABLATION.get(baseline, ())),
         "repo_git_sha": git_sha, "repo_dirty": repo_dirty(), "proposals": events, "windows": log, "schedule": schedule,
     }
     decision_path = directory / "decision_log.json"
