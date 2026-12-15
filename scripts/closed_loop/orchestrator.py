@@ -92,6 +92,27 @@ def _git(repo: Path, *args: str) -> str | None:
         return None
 
 
+def f2_published() -> bool | None:
+    """O commit da Fase 2 em uso está num ramo remoto (publicado)? ``None`` se o git não respondeu.
+
+    As 34 execuções N12X de 2026-11-30 gravaram um commit da Fase 2 (``ab1eaedf``) que não existe em nenhum
+    repositório: o código da coleta não pode ser auditado. Por isso o N12X exige commit publicado e árvore limpa."""
+    out = _git(F2_ROOT, "branch", "-r", "--contains", "HEAD")
+    return None if out is None else bool(out.strip())
+
+
+def f2_collection_problem() -> str | None:
+    """Motivo para recusar uma coleta N12X (árvore da Fase 2 com alterações ou commit não publicado), ou ``None``."""
+    status = _git(F2_ROOT, "status", "--porcelain")
+    if status is None:
+        return "não foi possível ler o git da Fase 2"
+    if status:
+        return "a árvore da Fase 2 tem alterações não commitadas"
+    if not f2_published():
+        return "o commit da Fase 2 não está em nenhum ramo remoto (faça o push antes da coleta)"
+    return None
+
+
 def hierarchical_factory():
     """Fábrica do raciocínio N1 + N2 da Fase 2 e a proveniência dela (commit, checkpoint, limiares)."""
     if str(F2_ROOT) not in sys.path:
@@ -105,6 +126,7 @@ def hierarchical_factory():
     info = {"f2_root_name": F2_ROOT.name, "f2_git_sha": _git(F2_ROOT, "rev-parse", "HEAD"),
             "f2_git_dirty": None if status is None else bool(status),
             "f2_dirty_paths": None if status is None else status.splitlines()[:50],
+            "f2_git_published": f2_published(),
             "checkpoint": Path(checkpoint).relative_to(F2_ROOT).as_posix() if checkpoint else None,
             "checkpoint_sha256": sha256,
             "complexity_threshold": float(os.getenv("RDL_COMPLEXITY_THRESHOLD", "1.8")),
@@ -521,6 +543,10 @@ def run(args) -> int:
     if args.no_build:
         cmd += ["--no-build"]
     cmd += ["--", *spec.get("args", []), *cl_args, *args.sim_arg]
+    if args.baseline == "N12X":
+        problema = f2_collection_problem()
+        if problema:
+            sys.exit(f"N12X recusado: {problema}. A coleta precisa de código auditável (commit publicado).")
     print("$ " + " ".join(cmd), flush=True)
     proc = subprocess.Popen(cmd, env=env)
 
