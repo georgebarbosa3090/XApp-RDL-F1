@@ -1,6 +1,13 @@
 # 12 — xApps originais em malha fechada nas simulações de cenário
 
-Status (2026-11-13): **em implementação.** Desenho escrito em 2026-11-12, durante a campanha 10, e commitado depois dela. Implementado: co-simulação em passo travado e orquestrador (E0–E1, `13a68e44`), shim `libe42_shim` e driver das xApps originais do FlexRIC (E2, `cb770c8a`). Pendente: TS, pré-registro 11 e a cadeia pelo RMR (critério 2 abaixo): hoje o orquestrador decide o B3 no próprio processo (`RDLxApp.process_actions`), sem o RMR 30000, o registro de xApps e a janela.
+> **Situação em 2026-12-15.**
+>
+> - **Em uso:** a malha fechada roda pelo orquestrador (`scripts/closed_loop/orchestrator.py --xapps completo`) nos cenários nativos, com o SDL do RIC real. A campanha confirmatória é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), em execução, com os braços B0, B3, N12 e N12G; o S8 roda na bancada NORI com E2 real.
+> - **xApps:** uma só xApp original de terceiros, o Traffic Steering do O-RAN SC (`ric-app-ts`), com o AD e o QP originais treinados no aquecimento do ns-3 (§10.18 e §10.24). As demais são próprias ou derivadas (qSlice no papel do xSlice, EnergySaver-GreenRAN, Load Balancer, ISAC Radar, Beamformer, CCO, MRO, escalonador por UE).
+> - **Pendente:** trocar o orquestrador por um nó E2 por gNB no NORI ([17 §4](17_ric_real_em_todas_simulacoes.md)).
+> - **Como ler o resto:** este documento é o diário do desenho, em ordem cronológica. As seções 1 a 9 são o plano de 2026-11-12 e 13. A §9 é o rascunho do pré-registro, que não foi registrado nessa forma: o pré-registro 11 em vigor é o de 2026-12-14. A §10 registra cada mudança, com data; a §10.24 vem antes da §10.23 por ordem de escrita.
+
+Status original (2026-11-13): **em implementação.** Desenho escrito em 2026-11-12, durante a campanha 10, e commitado depois dela. Implementado: co-simulação em passo travado e orquestrador (E0–E1, `13a68e44`), shim `libe42_shim` e driver das xApps originais do FlexRIC (E2, `cb770c8a`). Pendente: TS, pré-registro 11 e a cadeia pelo RMR (critério 2 abaixo): hoje o orquestrador decide o B3 no próprio processo (`RDLxApp.process_actions`), sem o RMR 30000, o registro de xApps e a janela.
 
 ## 1. Decisão
 
