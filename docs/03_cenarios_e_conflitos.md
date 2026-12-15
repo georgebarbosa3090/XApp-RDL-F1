@@ -94,16 +94,28 @@ Situação: teste curto de cada cenário em 2026-11-10 (seção 2.4); campanha p
 
 Uma semente (9101), B0 e B3, 18 execuções em `experiments/runs/nr_{S9..S15,G1,G2}_{B0,B3}_seed9101`, commit `48fab8eb`. Não há pré-registro nem réplicas: os números servem para verificar que os cenários rodam e indicar onde vale uma campanha.
 
-| Cenário | B0: vazão / atraso na janela de conflito | B3: vazão / atraso | Observação |
-| :-: | :-- | :-- | :-- |
-| G2 | 0,04 Mb/s / 14 ms | 1,80 Mb/s / 5,1 ms | o B0 desliga as duas RUs vizinhas e derruba o serviço; o B3 mantém a RU 1 |
-| G1 | 23,3 Mb/s / 22,8 ms | 30,3 Mb/s / 5,5 ms | o B3 protege a fatia de câmeras (teto de 80 %) |
-| S13 | 23,7 / 7,8 | 26,0 / 6,3 | o B3 não evacua os UEs da célula em falha (achado 55), mas evita desligar a vizinha |
-| S11 | 19,6 / 22,4 | 20,0 / 11,1 | ping-pong suprimido; 2 dos 4 handovers do B3 sem efeito (UEs já movidos) |
-| S9 | 0,51 / 6,2 | 0,61 / 15,5 | no B0, os sensores do feixe desligado entram em RLF e se reconectam ao outro feixe |
-| S10 | 31,0 / 7,9 | 31,5 / 36,7 | o B3 mantém o UAV em potência plena com os UEs recebidos e ele congestiona |
-| S15 | 0,64 / 6,9 | 0,61 / 15,5 | o B0 aplica 90 dBm no satélite e tenta handover para a célula 7 (rejeitado pela RAN); o B3 barra os dois |
-| S12, S14 | 20,5 / 5,4 e 49,2 / 5,4 | iguais | a carga oferecida não chega ao teto de PRB: o conflito não restringe (achado 57) |
+Vazão em Mb/s (maior é melhor) e atraso em ms (menor é melhor), ambos na janela de conflito.
+
+<table>
+<thead>
+<tr><th rowspan="2">Cenário</th><th colspan="2">B0 (sem coordenação)</th><th colspan="2">B3 (RDL-N1)</th><th rowspan="2">Observação</th></tr>
+<tr><th>vazão</th><th>atraso</th><th>vazão</th><th>atraso</th></tr>
+</thead>
+<tbody>
+<tr><td>G2</td><td align="right">0,04</td><td align="right">14</td><td align="right"><b>1,80</b></td><td align="right"><b>5,1</b></td><td>o B0 desliga as duas RUs vizinhas e derruba o serviço; o B3 mantém a RU 1</td></tr>
+<tr><td>G1</td><td align="right">23,3</td><td align="right">22,8</td><td align="right"><b>30,3</b></td><td align="right"><b>5,5</b></td><td>o B3 protege a fatia de câmeras (teto de 80 %)</td></tr>
+<tr><td>S13</td><td align="right">23,7</td><td align="right">7,8</td><td align="right">26,0</td><td align="right"><b>6,3</b></td><td>o B3 não evacua os UEs da célula em falha (achado 55), mas evita desligar a vizinha</td></tr>
+<tr><td>S11</td><td align="right">19,6</td><td align="right">22,4</td><td align="right">20,0</td><td align="right"><b>11,1</b></td><td>ping-pong suprimido; 2 dos 4 handovers do B3 sem efeito (UEs já movidos)</td></tr>
+<tr><td>S9</td><td align="right">0,51</td><td align="right"><b>6,2</b></td><td align="right"><b>0,61</b></td><td align="right">15,5</td><td>no B0, os sensores do feixe desligado entram em RLF e se reconectam ao outro feixe</td></tr>
+<tr><td>S10</td><td align="right">31,0</td><td align="right"><b>7,9</b></td><td align="right">31,5</td><td align="right">36,7</td><td>o B3 mantém o UAV em potência plena com os UEs recebidos e ele congestiona</td></tr>
+<tr><td>S15</td><td align="right">0,64</td><td align="right"><b>6,9</b></td><td align="right">0,61</td><td align="right">15,5</td><td>o B0 aplica 90 dBm no satélite e tenta handover para a célula 7 (rejeitado pela RAN); o B3 barra os dois</td></tr>
+<tr><td>S12</td><td align="right">20,5</td><td align="right">5,4</td><td colspan="2" align="center">iguais ao B0</td><td rowspan="2">a carga oferecida não chega ao teto de PRB: o conflito não restringe (achado 57)</td></tr>
+<tr><td>S14</td><td align="right">49,2</td><td align="right">5,4</td><td colspan="2" align="center">iguais ao B0</td></tr>
+</tbody>
+</table>
+
+Em negrito: o melhor dos dois em cada medida, quando a diferença passa de 10 %.
+
 
 **Desde 2026-11-11:**
 

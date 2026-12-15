@@ -305,11 +305,17 @@ Dois ajustes saíram dessa execução:
   - As duas fatias terminaram em 151,5 Mb/s, sem cota.
   - O ACK sai na recepção (patch `0001-rc-control-ack`), por isso a cadeia E2 parecia completa.
 
-| Execução | xApps assinando | Atraso no fim | Controls aplicados / enviados | Vazão SST 2 no fim | Efeito |
-| :-- | --: | --: | :-- | --: | :-- |
-| `nori_S8_B0_relj_ack_seed9303` | 2 | 186 s | 1 / 1 (t = 35,0 s) | 76,4 Mb/s | `CONSISTENT` |
-| `nori_S8_B3_demo_seed9304` | 2 | 175 s | 1 / 1 (t = 26,9 s) | 76,4 Mb/s | `CONSISTENT` |
-| `nori_S8_B3_rtmgrpatch_seed9305` | 13 | 281 s | 0 / 27 | 151,5 Mb/s | `NOT_TESTABLE` |
+<table>
+<thead>
+<tr><th rowspan="2">Execução</th><th rowspan="2">xApps assinando</th><th rowspan="2">Atraso no fim</th><th colspan="3">Controls</th><th rowspan="2">Vazão SST 2 no fim</th><th rowspan="2">Efeito</th></tr>
+<tr><th>enviados</th><th>aplicados</th><th>instante da aplicação</th></tr>
+</thead>
+<tbody>
+<tr><td><code>nori_S8_B0_relj_ack_seed9303</code></td><td align="right">2</td><td align="right">186 s</td><td align="right">1</td><td align="right">1</td><td align="right">35,0 s</td><td align="right">76,4 Mb/s</td><td><code>CONSISTENT</code></td></tr>
+<tr><td><code>nori_S8_B3_demo_seed9304</code></td><td align="right">2</td><td align="right">175 s</td><td align="right">1</td><td align="right">1</td><td align="right">26,9 s</td><td align="right">76,4 Mb/s</td><td><code>CONSISTENT</code></td></tr>
+<tr><td><code>nori_S8_B3_rtmgrpatch_seed9305</code></td><td align="right">13</td><td align="right">281 s</td><td align="right">27</td><td align="right">0</td><td align="center">—</td><td align="right">151,5 Mb/s</td><td><code>NOT_TESTABLE</code></td></tr>
+</tbody>
+</table>
 
 Descrição: cada linha é uma execução do S8. O atraso é o tempo de parede decorrido menos o tempo simulado no fim da série. O instante de aplicação segue a âncora `apply`, e o efeito é a regra v5 (a v6 dá o mesmo).
 

@@ -72,11 +72,17 @@ Por cenário, comparação pareada por semente, na janela de conflito do catálo
 
 Descritivo (S9, S10 e S13 não têm hipótese de direção). As faixas abaixo vão da menor à maior semente.
 
-| Cenário | B0: vazão (Mb/s) / atraso (ms) | B3: vazão (Mb/s) / atraso (ms) | Leitura |
-| :-- | :-- | :-- | :-- |
-| S9 | 0,52 / 5,97–6,14 | 0,58–0,64 / 15,4–23,2 | O B3 aplica 1 ação (o handover do TS), contra 11 no B0. A vazão sobe um pouco, mas o atraso piora cerca de 3×. |
-| S10 | 31,3 / 8,9–9,7 | 31,9 / 30,3–34,6 | O atraso piora cerca de 3,5× no B3, como na rodada curta (achado 55). |
-| S13 | 22,7–24,3 / 6,6–17,8 | 25,5–25,9 / 5,8–7,7 | O B3 tem vazão maior e atraso menor e mais estável. Ele não evacua a célula (0 handovers), como no achado 55. |
+<table>
+<thead>
+<tr><th rowspan="2">Cenário</th><th colspan="2">B0 (sem coordenação)</th><th colspan="2">B3 (RDL-N1)</th><th rowspan="2">Leitura</th></tr>
+<tr><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>vazão (Mb/s)</th><th>atraso (ms)</th></tr>
+</thead>
+<tbody>
+<tr><td>S9</td><td align="right">0,52</td><td align="right">5,97–6,14</td><td align="right">0,58–0,64</td><td align="right">15,4–23,2</td><td>O B3 aplica 1 ação (o handover do TS), contra 11 no B0. A vazão sobe um pouco, mas o atraso piora cerca de 3×.</td></tr>
+<tr><td>S10</td><td align="right">31,3</td><td align="right">8,9–9,7</td><td align="right">31,9</td><td align="right">30,3–34,6</td><td>O atraso piora cerca de 3,5× no B3, como na rodada curta (achado 55).</td></tr>
+<tr><td>S13</td><td align="right">22,7–24,3</td><td align="right">6,6–17,8</td><td align="right">25,5–25,9</td><td align="right">5,8–7,7</td><td>O B3 tem vazão maior e atraso menor e mais estável. Ele não evacua a célula (0 handovers), como no achado 55.</td></tr>
+</tbody>
+</table>
 
 **Observações:**
 
