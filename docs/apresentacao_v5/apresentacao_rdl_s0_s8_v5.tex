@@ -118,7 +118,7 @@
     Bancada em pods & 12 xApps com subscrição própria, TS original com AD/QP, rApps no Non-RT RIC, grafo da RDL no Neo4j \\
     RDL e xApps & proteção do handover recém-confirmado; Load Balancer parcial com filtro de RSRP; MRO, CCO e escalonador por UE; qSlice; RANSlicer sem proposta quando falta medida \\
     NORI 0005 (3/12) & medidas KPM reais para as xApps: RSRP/RSRQ pelo modelo de propagação, fila, atraso e descarte do RLC, vazão entregue ao UE, PEE \\
-    Laço Non-RT (3/12) & fechado de ponta a ponta: DBaaS persistente (AOF + volume), tipos A1 conferidos pela bancada, rApps resilientes, rApp do GreenRAN renomeado \textbf{Resource\_Optimizer\_GR} \\
+    Laço Non-RT (3/12) & fechado de ponta a ponta: DBaaS persistente (AOF + volume), tipos A1 conferidos pela bancada, rApps resilientes, rApp do GreenRAN renomeado \textbf{RO} \\
     \bottomrule
   \end{tabularx}
 \end{frame}
@@ -145,7 +145,7 @@
     \textbf{Componente} & \textbf{Papel na simulação} & \textbf{Por que importa} & \textbf{No testbed real} \\ \midrule
     A1 Mediator & recebe as políticas A1 e as entrega à RDL por RMR & é a porta Non-RT → Near-RT; sem os tipos registrados, recusa tudo (503) & mesmo; tipos e políticas no DBaaS persistente \\
     A1-PMS (Non-RT RIC) & guarda as políticas dos rApps e as sincroniza com o RIC & se marca o RIC como UNAVAILABLE, nenhum rApp publica (423) & mesmo, dentro do SMO (ONAP/OSC) \\
-    Resource\_Optimizer\_GR & traduz intenção, SLA e período do dia em 3 políticas: pesos da RDL (20001), RANSlicer (21000), EnergySaver (21001) & coordena energia × QoS na escala de minutos; a RDL arbitra na escala de milissegundos & implementação de referência do rApp-ResourceOptimizer do GreenRAN (UFRGS) \\
+    RO & traduz intenção, SLA e período do dia em 3 políticas: pesos da RDL (20001), RANSlicer (21000), EnergySaver (21001) & coordena energia × QoS na escala de minutos; a RDL arbitra na escala de milissegundos & implementação de referência do rApp-ResourceOptimizer do GreenRAN (UFRGS) \\
     rApp de governança & lê o relatório da RDL e decide quarentena e tetos de prioridade (20000) & fiscaliza as xApps (Safety, origem, abuso de ações críticas) & mesmo, com autorização via R1/CAPIF \\
     Bancada e observação & \texttt{bancada\_ordem.sh} (passos 1–6); painel de 6 abas (\texttt{scripts/observe}) & mostra a cadeia inteira ao vivo e impede rodar com a bancada fora de ordem & mesmos scripts, apontados para o cluster do testbed \\
     Certificação & dissecação do PCAP E2, gates G0–G6 & nenhum número sem execução identificada e evidência bruta & mesma regra; muda a origem (\texttt{SRSRAN\_E2}, \texttt{OPENRANBR\_TESTBED}) \\
@@ -416,7 +416,7 @@
                  align=center, font=\scriptsize, inner sep=2pt},
       seta/.style={-{Stealth[length=2mm]}, thick, vazul},
       rot/.style={font=\tiny, text=tinta2, align=center, inner sep=1pt}]
-    \node[no, text width=2.9cm] (rapp) {\textbf{rApps}\\Resource\_Optimizer\_GR\\governança};
+    \node[no, text width=2.9cm] (rapp) {\textbf{rApps}\\RO\\governança};
     \node[no, right=0.95cm of rapp] (pms) {\textbf{A1-PMS}\\Non-RT RIC};
     \node[no, right=0.95cm of pms] (med) {\textbf{A1 Mediator}\\Near-RT RIC};
     \node[no, right=0.95cm of med] (rdl) {\textbf{RDL}\\kpm-probe};
@@ -431,7 +431,7 @@
     \column{0.49\textwidth}
     \textbf{Ponta a ponta}
     \begin{itemize}
-      \item Resource\_Optimizer\_GR publica 20001, 21000 e 21001 (HTTP 201); a governança, 20000 (HTTP 200).
+      \item RO publica 20001, 21000 e 21001 (HTTP 201); a governança, 20000 (HTTP 200).
       \item A1-PMS com o \texttt{ric1} AVAILABLE: 6 tipos e 5 políticas.
       \item RDL: \texttt{a1\_policy} com \texttt{applied: true}; mudam \texttt{sla\_weight}, \texttt{energy\_weight} e \texttt{allow\_neighbor\_sleep}.
     \end{itemize}
@@ -669,7 +669,7 @@ python gerar_tex.py ...
     Decisão da RDL & 17–20 ms da percepção à ação; ACK entre 1,7 e 6,5 ms & o tempo de decisão não depende da RAN; o do Control depende do agente E2 e da rede SCTP \\
     Ação na RAN (RC/CCC) & cotas de PRB aplicadas com ACK; efeito medido pela FlowMonitor & só o que o gNB implementar do E2SM-RC/CCC é atuável; o efeito vem de medidas de UE reais, com ruído e mobilidade \\
     Laço Non-RT (A1) & fechado de ponta a ponta em 3/12 (gate GA1), resistente ao reinício do DBaaS & mesmo caminho e mesmo DBaaS persistente; falta levar os rApps ao SMO com autorização (R1/CAPIF) \\
-    Energia (PEE) & modelo EARTH, sem sensibilidade à carga com TxPower de 4 dBm & medida real de potência (PDU ou RU); a EnergySaver-GreenRAN e o Resource\_Optimizer\_GR passam a ter efeito mensurável \\
+    Energia (PEE) & modelo EARTH, sem sensibilidade à carga com TxPower de 4 dBm & medida real de potência (PDU ou RU); a EnergySaver-GreenRAN e o RO passam a ter efeito mensurável \\
     Certificação & PCAP E2 dissecado por ferramenta independente & mesma regra, origem \texttt{SRSRAN\_E2} ou \texttt{OPENRANBR\_TESTBED}; G6 pede a reprodução independente \\
     \bottomrule
   \end{tabularx}
