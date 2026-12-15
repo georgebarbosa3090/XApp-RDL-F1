@@ -57,11 +57,17 @@ O pré-registro foi publicado no commit `3962e97`; a xApp rodou o `src/` desse c
 
 **O que os dados sugerem, como hipótese para um próximo desenho (não como conclusão).** As três execuções com cotas, todas a 300 Mb/s por UE:
 
-| Cotas eMBB / URLLC | Soma | Efeito observado |
-| :-- | --: | :-- |
-| 80 / 20 (exploratória) | 100 % | URLLC 151 → ~76 Mb/s; eMBB inalterada |
-| 40 / 60 (v1, decidida pelo H-RDL) | 100 % | nenhuma fatia muda |
-| 30 / 30 (calibração v2) | 60 % | nenhuma fatia muda |
+<table>
+<thead>
+<tr><th colspan="2">Cotas (%)</th><th rowspan="2">Soma</th><th rowspan="2">Origem</th><th rowspan="2">Efeito observado</th></tr>
+<tr><th>eMBB</th><th>URLLC</th></tr>
+</thead>
+<tbody>
+<tr><td align="right">80</td><td align="right">20</td><td align="right">100 %</td><td>exploratória</td><td>URLLC 151 → ~76 Mb/s; eMBB inalterada</td></tr>
+<tr><td align="right">40</td><td align="right">60</td><td align="right">100 %</td><td>v1, decidida pelo H-RDL</td><td>nenhuma fatia muda</td></tr>
+<tr><td align="right">30</td><td align="right">30</td><td align="right">60 %</td><td>calibração v2</td><td>nenhuma fatia muda</td></tr>
+</tbody>
+</table>
 
 Um modelo linear calibrado no ponto 80/20 (~3,8 Mb/s por ponto percentual de PRB) previa ~115 Mb/s com teto de 30 %. O 30/30 contradiz isso. Os dados combinam com um escalonador que reaproveita os PRBs não usados: o teto só limita quando as cotas somam 100 % e não sobra capacidade para redistribuir. Testar isso exige calibração com cotas complementares (por exemplo, 20/80 e 80/20) e um novo pré-registro.
 

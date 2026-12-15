@@ -41,7 +41,7 @@ Descrição: o que é novo para a RDL é só o atuador do núcleo e o parâmetro
 | Parâmetro | `SLICE_ASSIGN` (param_id 7): fatia (índice na lista de S-NSSAI do perfil do testbed) de um UE; e `SLICE_AMBR` (param_id 8), limite por fatia em Mb/s. Sem capacidade padrão: só despachados quando o perfil do testbed declara o atuador do núcleo (fail-closed, como `CELL_STATE` e `A3_OFFSET`). |
 | Safety Guard | faixa e frequência por UE: no máximo uma troca de fatia por UE a cada `T_troca` (a medir, provavelmente segundos), porque a troca reanexa a sessão |
 | Percepção | conflitos novos: `SLICE_ASSIGN` × `HANDOVER` do mesmo UE (indireto) e `SLICE_AMBR` × `PRB_QUOTA` ou `TX_POWER` na mesma célula (indireto); disputa de `SLICE_AMBR` entre o RANSlicer e outra xApp (direto) |
-| RDL-N2 | entram nas famílias do docs/17 da Fase 2 (§8): `SLICE_AMBR` direto na família E e os pares na família B; `SLICE_ASSIGN` × `HANDOVER` numa família nova, só depois de haver conflitos reais |
+| RDL-N2 | entram nas famílias do docs/07 da Fase 2 (§8): `SLICE_AMBR` direto na família E e os pares na família B; `SLICE_ASSIGN` × `HANDOVER` numa família nova, só depois de haver conflitos reais |
 | Laço | a troca de fatia fica fora da janela de 200 ms: a RDL arbitra na janela, mas a ação só é confirmada quando o núcleo responde. A histerese do Refinement cobre o tempo de reanexação. |
 | Despacho | o `control_dispatcher` ganha o backend do núcleo ao lado do E2; o registro da decisão e o ACK seguem o formato da cadeia E2, marcados como `canal: núcleo` |
 | KPM e fatia do UE | a fatia de cada UE vem do núcleo (SST da sessão), como fez o GT IQoS, enquanto a RAN não reportar `DRB.NetworkSlicing.SST` no KPM |

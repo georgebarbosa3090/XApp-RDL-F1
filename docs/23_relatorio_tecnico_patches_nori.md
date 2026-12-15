@@ -48,14 +48,20 @@ Nesta primeira versão:
 - o atraso vinha da média de `RxPDU` do `NrBearerStatsCalculator`;
 - a fila era estimada pela diferença de volume entre o PDCP do gNB e o RLC do UE.
 
-| Medida | UE 1 (mín / mediana / máx) | UE 2 (mín / mediana / máx) | Leitura |
-|---|---|---|---|
-| `RF.serving.RSRP` (dBm) | −250,27 / −246,91 / −88,89 | −286,60 / −282,75 / −101,69 | **impossível** (§5.3.1) |
-| `RF.serving.RSSINR` (dB, SINR L3) | 0,00 / 51,68 / 51,68 | 0,00 / 37,05 / 37,05 | plausível (UE perto do gNB) |
-| `DRB.RlcSduDelayDl` (0,1 ms) | 15,63 / 15,63 / 15,64 | 15,63 / 15,63 / 15,64 | **constante**, só MAC+ar (§5.3.2) |
-| `DRB.BufferSize.Qos` (bytes) | 0 / 3,7·10⁸ / 7,6·10⁸ | 0 / 3,9·10⁸ / 7,8·10⁸ | **impossível** com buffer de 10 KB (§5.3.3) |
-| `DRB.UEThpDl` (kbit/s) | 0 / 14 207,92 / 77 506,94 | 0 / 14 207,92 / 77 506,94 | ~14 Mb/s servidos contra 300 Mb/s oferecidos |
-| `RRU.PrbUsedDl` por UE | 0 / 228 / 228 | 0 / 228 / 228 | célula saturada |
+<table>
+<thead>
+<tr><th rowspan="2">Medida</th><th colspan="3">UE 1</th><th colspan="3">UE 2</th><th rowspan="2">Leitura</th></tr>
+<tr><th>mín.</th><th>mediana</th><th>máx.</th><th>mín.</th><th>mediana</th><th>máx.</th></tr>
+</thead>
+<tbody>
+<tr><td><code>RF.serving.RSRP</code> (dBm)</td><td align="right">−250,27</td><td align="right">−246,91</td><td align="right">−88,89</td><td align="right">−286,60</td><td align="right">−282,75</td><td align="right">−101,69</td><td><b>impossível</b> (§5.3.1)</td></tr>
+<tr><td><code>RF.serving.RSSINR</code> (dB, SINR L3)</td><td align="right">0,00</td><td align="right">51,68</td><td align="right">51,68</td><td align="right">0,00</td><td align="right">37,05</td><td align="right">37,05</td><td>plausível (UE perto do gNB)</td></tr>
+<tr><td><code>DRB.RlcSduDelayDl</code> (0,1 ms)</td><td align="right">15,63</td><td align="right">15,63</td><td align="right">15,64</td><td align="right">15,63</td><td align="right">15,63</td><td align="right">15,64</td><td><b>constante</b>, só MAC+ar (§5.3.2)</td></tr>
+<tr><td><code>DRB.BufferSize.Qos</code> (bytes)</td><td align="right">0</td><td align="right">3,7·10⁸</td><td align="right">7,6·10⁸</td><td align="right">0</td><td align="right">3,9·10⁸</td><td align="right">7,8·10⁸</td><td><b>impossível</b> com buffer de 10 KB (§5.3.3)</td></tr>
+<tr><td><code>DRB.UEThpDl</code> (kbit/s)</td><td align="right">0</td><td align="right">14 207,92</td><td align="right">77 506,94</td><td align="right">0</td><td align="right">14 207,92</td><td align="right">77 506,94</td><td>~14 Mb/s servidos contra 300 Mb/s oferecidos</td></tr>
+<tr><td><code>RRU.PrbUsedDl</code> por UE</td><td align="right">0</td><td align="right">228</td><td align="right">228</td><td align="right">0</td><td align="right">228</td><td align="right">228</td><td>célula saturada</td></tr>
+</tbody>
+</table>
 
 No nó, as medidas foram estas:
 
@@ -185,16 +191,24 @@ execução, 0 falhas de decodificação), e não de amostras.
 - ACK correlacionado na xApp em 6,5 ms;
 - 78 Indications recebidas pela xApp por RMR, todas casadas por sha256 com o PCAP.
 
-| Medida (mediana por UE) | 9701 (1ª versão) | 9706 | 9707 (final) | Referência independente |
-| :-- | :-- | :-- | :-- | :-- |
-| `RF.serving.RSRP` UE1 / UE2 | −247 dBm | −100,47 / −111,03 dBm | −102,95 / −107,55 dBm | UMi-LOS (TR 38.901) sem ganho de feixe: ≈ −102 (20 m) / −108 dBm (40 m) |
-| `RF.serving.RSRQ` UE1 / UE2 | 0 | −10,81 / −11,00 dB | −10,82 / −10,88 dB | carga plena: 10·log10(1/12) ≈ −10,79 dB |
-| `RF.serving.RSSINR` (L3) UE1 / UE2 | 51,7 / 37,0 dB | 49,36 / 36,68 dB | 44,64 / 39,94 dB | SINR do 5G-LENA, com ganho dos arranjos |
-| `DRB.BufferSize.Qos` (fila do RLC) | centenas de MB | 9486 B (máx 10 034) | 9486 B (máx 9780) | `MaxTxBufferSize` = 10 KB |
-| `DRB.RlcSduDelayDl` (×0,1 ms) | 15,6 (constante) | 19,4 | 19,4 (1,94 ms) | espera na fila (Little) + atraso de ar |
-| `DRB.RlcPacketDropRateDl` | — | 50,85 % | 50,85 % | perda da FlowMonitor: 50,85 % |
-| `DRB.UEThpDl` | 12× menor que a FlowMonitor | 308,8 Mb/s (carga oferecida) | **152,0 Mb/s** | FlowMonitor: **151,49 Mb/s** por fluxo |
-| `PEE.AvgPower` (nó) | 520 W | 520,05 W | 520,05 W | EARTH com TxPower de 4 dBm (§5.7) |
+Medianas por UE. Nas medidas de rádio, cada execução tem uma subcoluna por UE; nas demais, um valor por execução. Na 9701, o RSRP e o RSRQ deram um só valor para os dois UEs.
+
+<table>
+<thead>
+<tr><th rowspan="2">Medida</th><th colspan="2">9701 (1ª versão)</th><th colspan="2">9706</th><th colspan="2">9707 (final)</th><th rowspan="2">Referência independente</th></tr>
+<tr><th>UE1</th><th>UE2</th><th>UE1</th><th>UE2</th><th>UE1</th><th>UE2</th></tr>
+</thead>
+<tbody>
+<tr><td><code>RF.serving.RSRP</code> (dBm)</td><td colspan="2" align="center">−247</td><td align="right">−100,47</td><td align="right">−111,03</td><td align="right">−102,95</td><td align="right">−107,55</td><td>UMi-LOS (TR 38.901) sem ganho de feixe: ≈ −102 (20 m) e −108 dBm (40 m)</td></tr>
+<tr><td><code>RF.serving.RSRQ</code> (dB)</td><td colspan="2" align="center">0</td><td align="right">−10,81</td><td align="right">−11,00</td><td align="right">−10,82</td><td align="right">−10,88</td><td>carga plena: 10·log10(1/12) ≈ −10,79 dB</td></tr>
+<tr><td><code>RF.serving.RSSINR</code> (L3, dB)</td><td align="right">51,7</td><td align="right">37,0</td><td align="right">49,36</td><td align="right">36,68</td><td align="right">44,64</td><td align="right">39,94</td><td>SINR do 5G-LENA, com ganho dos arranjos</td></tr>
+<tr><td><code>DRB.BufferSize.Qos</code> (fila do RLC)</td><td colspan="2" align="center">centenas de MB</td><td colspan="2" align="center">9486 B (máx. 10 034)</td><td colspan="2" align="center">9486 B (máx. 9780)</td><td><code>MaxTxBufferSize</code> = 10 KB</td></tr>
+<tr><td><code>DRB.RlcSduDelayDl</code> (×0,1 ms)</td><td colspan="2" align="center">15,6 (constante)</td><td colspan="2" align="center">19,4</td><td colspan="2" align="center">19,4 (1,94 ms)</td><td>espera na fila (Little) + atraso de ar</td></tr>
+<tr><td><code>DRB.RlcPacketDropRateDl</code></td><td colspan="2" align="center">—</td><td colspan="2" align="center">50,85 %</td><td colspan="2" align="center">50,85 %</td><td>perda da FlowMonitor: 50,85 %</td></tr>
+<tr><td><code>DRB.UEThpDl</code></td><td colspan="2" align="center">12× menor que a FlowMonitor</td><td colspan="2" align="center">308,8 Mb/s (carga oferecida)</td><td colspan="2" align="center"><b>152,0 Mb/s</b></td><td>FlowMonitor: <b>151,49 Mb/s</b> por fluxo</td></tr>
+<tr><td><code>PEE.AvgPower</code> (nó)</td><td colspan="2" align="center">520 W</td><td colspan="2" align="center">520,05 W</td><td colspan="2" align="center">520,05 W</td><td>EARTH com TxPower de 4 dBm (§5.7)</td></tr>
+</tbody>
+</table>
 
 **Leitura dos resultados:**
 

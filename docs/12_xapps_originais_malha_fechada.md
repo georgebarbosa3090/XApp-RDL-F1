@@ -637,10 +637,16 @@ O valor de 3 dB é uma escolha do projeto, na ordem do offset usual do evento A3
 
 **Validação (S5, B0 e B3, semente 16907, prefixo `cl_lb3`, sobre o commit `725889f` com a mudança ainda não commitada (`repo_dirty`; o código executado é o do commit `b5e34b9`, feito depois da rodada), 56 min; painel `reports/avaliacao/painel_cl_lb3_16907/`).** As duas execuções terminaram com `SUCCESS` e cadeia E2 completa. O Load Balancer transferiu só os UEs 23 e 7 em t = 1,2 s e não propôs mais nada; o TS não pediu nenhuma volta. O KPM registrou 4 handovers (2 por execução) e nenhum retorno à célula de origem em até 5 s (antes, 25 na rodada da §10.12). A RDL não teve conflito a resolver, e o B3 aplicou as mesmas 2 ações do B0.
 
-| S5, semente 16907 | vazão B0 / B3 (Mb/s) | atraso B0 / B3 (ms) | ações B0 / B3 | propostas B0 / B3 |
-|---|---|---|---|---|
-| antes (§10.12, limite de 10 dB) | 93,385 / 93,173 | 7,569 / 9,092 | 21 / 14 | 21 / 129 |
-| depois (limite de 3 dB) | 94,771 / 94,771 | 5,429 / 5,429 | 2 / 2 | 2 / 2 |
+<table>
+<thead>
+<tr><th rowspan="2">S5, semente 16907</th><th colspan="2">Vazão (Mb/s)</th><th colspan="2">Atraso (ms)</th><th colspan="2">Ações aplicadas</th><th colspan="2">Propostas</th></tr>
+<tr><th>B0</th><th>B3</th><th>B0</th><th>B3</th><th>B0</th><th>B3</th><th>B0</th><th>B3</th></tr>
+</thead>
+<tbody>
+<tr><td>antes (§10.12, limite de 10 dB)</td><td align="right">93,385</td><td align="right">93,173</td><td align="right">7,569</td><td align="right">9,092</td><td align="right">21</td><td align="right">14</td><td align="right">21</td><td align="right">129</td></tr>
+<tr><td>depois (limite de 3 dB)</td><td align="right">94,771</td><td align="right">94,771</td><td align="right">5,429</td><td align="right">5,429</td><td align="right">2</td><td align="right">2</td><td align="right">2</td><td align="right">2</td></tr>
+</tbody>
+</table>
 
 Leitura: o ciclo de transferência ruim, recusa da volta e perda de conexão desapareceu, e a rede ficou melhor nos dois baselines (atraso 28 % menor que o B0 anterior). Mas, com o Load Balancer bem calibrado, o S5 em malha fechada deixou de produzir o conflito de ping-pong que o cenário estuda: não sobra nada para a RDL arbitrar, e B0 e B3 são idênticos. Para que o S5 volte a exercitar a RDL, o conflito precisa vir das xApps lendo uma rede em que transferir e devolver sejam ambos razoáveis (por exemplo, UEs de borda com RSRP próximo nas duas células e carga que oscile), e não de uma xApp mal calibrada. Isso é uma decisão de cenário, ainda não tomada.
 
@@ -654,12 +660,18 @@ Decisão do autor depois da §10.13: buscar um S5 em que transferir e devolver s
 
 **Varredura com B0** (semente 16907, commit `fdfc9e9`, sem mudança de código; cerca de 30 min por execução; painéis `reports/avaliacao/painel_cl_p1x<limite>_16907/`). Todas terminaram com `SUCCESS` e cadeia E2 completa.
 
-| faixa x (m) | handovers aplicados | voltas justificadas | perdas de conexão após handover | uso de PRB célula 1 / 2 (%) | vazão (Mb/s) | atraso (ms) | critério |
-|---|---|---|---|---|---|---|---|
-| 10–70 | 3 | 0 | 1 | 96,6 / 49,5 | 95,472 | 5,741 | não |
-| 10–75 | 13 | 0 | 11 | 96,6 / 45,3 | 94,425 | 5,775 | não |
-| 10–80 | 5 | 0 | 0 | 89,5 / 73,4 | 93,552 | 5,756 | não |
-| 10–85 | 14 | 8 | 0 | 87,1 / 53,3 | 92,057 | 6,643 | sim |
+<table>
+<thead>
+<tr><th rowspan="2">Faixa x (m)</th><th rowspan="2">Handovers aplicados</th><th rowspan="2">Voltas justificadas</th><th rowspan="2">Perdas de conexão após handover</th><th colspan="2">Uso de PRB (%)</th><th rowspan="2">Vazão (Mb/s)</th><th rowspan="2">Atraso (ms)</th><th rowspan="2">Cumpre o critério?</th></tr>
+<tr><th>célula 1</th><th>célula 2</th></tr>
+</thead>
+<tbody>
+<tr><td>10–70</td><td align="right">3</td><td align="right">0</td><td align="right">1</td><td align="right">96,6</td><td align="right">49,5</td><td align="right">95,472</td><td align="right">5,741</td><td>não</td></tr>
+<tr><td>10–75</td><td align="right">13</td><td align="right">0</td><td align="right">11</td><td align="right">96,6</td><td align="right">45,3</td><td align="right">94,425</td><td align="right">5,775</td><td>não</td></tr>
+<tr><td>10–80</td><td align="right">5</td><td align="right">0</td><td align="right">0</td><td align="right">89,5</td><td align="right">73,4</td><td align="right">93,552</td><td align="right">5,756</td><td>não</td></tr>
+<tr><td>10–85</td><td align="right">14</td><td align="right">8</td><td align="right">0</td><td align="right">87,1</td><td align="right">53,3</td><td align="right">92,057</td><td align="right">6,643</td><td><b>sim</b></td></tr>
+</tbody>
+</table>
 
 Descrição: cada linha é uma execução do S5 com B0; as colunas de handover e conexão vêm do critério acima, e as de vazão e atraso, do painel. A posição de cada UE é sorteada dentro da faixa, então mudar o limite muda a posição de todos os UEs: as linhas são distribuições diferentes, não uma escala de carga.
 
@@ -671,10 +683,16 @@ Descrição: cada linha é uma execução do S5 com B0; as colunas de handover e
 
 **B3 em 10–85 m** (mesma semente e commit, cerca de 30 min). `SUCCESS`, cadeia E2 completa.
 
-| S5, faixa 10–85 m | propostas | ações | vazão (Mb/s) | atraso (ms) | resoluções da RDL | UE 14: vazão (Mb/s) / atraso (ms) | UE 14: janelas sem conexão |
-|---|---|---|---|---|---|---|---|
-| B0 | 15 | 15 | 92,057 | 6,643 | nenhuma | 1,331 / 64,1 | 0 |
-| B3 | 12 | 9 | 93,049 | 6,441 | 1 EEVS, 2 `PINGPONG_GUARD` | 2,758 / 27,7 | 7 |
+<table>
+<thead>
+<tr><th rowspan="2">S5, faixa 10–85 m</th><th rowspan="2">Propostas</th><th rowspan="2">Ações</th><th colspan="2">Rede</th><th rowspan="2">Resoluções da RDL</th><th colspan="3">UE 14</th></tr>
+<tr><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>janelas sem conexão</th></tr>
+</thead>
+<tbody>
+<tr><td>B0</td><td align="right">15</td><td align="right">15</td><td align="right">92,057</td><td align="right">6,643</td><td>nenhuma</td><td align="right">1,331</td><td align="right">64,1</td><td align="right">0</td></tr>
+<tr><td>B3</td><td align="right">12</td><td align="right">9</td><td align="right">93,049</td><td align="right">6,441</td><td>1 EEVS, 2 <code>PINGPONG_GUARD</code></td><td align="right">2,758</td><td align="right">27,7</td><td align="right">7</td></tr>
+</tbody>
+</table>
 
 Descrição: vazão e atraso da rede vêm do painel; as colunas do UE 14 são médias das janelas a partir de t = 1 s em `raw/closed_loop_log.jsonl`.
 
@@ -689,11 +707,17 @@ Testes em `tests/unit/test_closed_loop_orchestrator.py`: o teste da §10.9 que e
 
 **Validação da correção (S5, B3, faixa 10–85 m, semente 16907, prefixo `cl_p1uex85`, sobre o commit `fdfc9e9` com a correção ainda não commitada, 33 min; painel `reports/avaliacao/painel_cl_p1uex85_16907/`).** `SUCCESS`, cadeia E2 completa. O binário do S5 já trazia a opção de UEs em movimento da §10.15 com velocidade 0, que não muda a saída. O rApp de governança estava ligado (padrão do B3 desde a §10.15), mas não publicou nenhuma A1 20000; só a 20001, como antes. Em t = 6,2 s, as transferências dos UEs 2 e 14 pelo Load Balancer passaram; em t = 6,4 s, a volta do UE 14 pelo TS foi recusada (`PINGPONG_GUARD`, o único da execução). Nos ciclos seguintes (t = 11,4 a 26,6 s), o Load Balancer volta a transferir o UE 14 e o TS não pede mais a volta.
 
-| S5, faixa 10–85 m | propostas | ações | vazão (Mb/s) | atraso (ms) | `PINGPONG_GUARD` | UE 14: vazão (Mb/s) / atraso (ms) | UE 14: janelas sem conexão | UE 2 a partir de 6,4 s: vazão (Mb/s) / atraso (ms) |
-|---|---|---|---|---|---|---|---|---|
-| B0 | 15 | 15 | 92,057 | 6,643 | 0 | 1,331 / 64,1 | 0 | 4,095 / 4,5 |
-| B3, regra por célula | 12 | 9 | 93,049 | 6,441 | 2 | 2,758 / 27,7 | 7 | 3,723 / 11,6 |
-| B3, regra por UE | 11 | 10 | 93,517 | 6,318 | 1 | 3,159 / 17,7 | 9 | 4,095 / 4,7 |
+<table>
+<thead>
+<tr><th rowspan="2">S5, faixa 10–85 m</th><th rowspan="2">Propostas</th><th rowspan="2">Ações</th><th colspan="2">Rede</th><th rowspan="2"><code>PINGPONG_GUARD</code></th><th colspan="3">UE 14</th><th colspan="2">UE 2, a partir de 6,4 s</th></tr>
+<tr><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>janelas sem conexão</th><th>vazão (Mb/s)</th><th>atraso (ms)</th></tr>
+</thead>
+<tbody>
+<tr><td>B0</td><td align="right">15</td><td align="right">15</td><td align="right">92,057</td><td align="right">6,643</td><td align="right">0</td><td align="right">1,331</td><td align="right">64,1</td><td align="right">0</td><td align="right">4,095</td><td align="right">4,5</td></tr>
+<tr><td>B3, regra por célula</td><td align="right">12</td><td align="right">9</td><td align="right">93,049</td><td align="right">6,441</td><td align="right">2</td><td align="right">2,758</td><td align="right">27,7</td><td align="right">7</td><td align="right">3,723</td><td align="right">11,6</td></tr>
+<tr><td>B3, regra por UE</td><td align="right">11</td><td align="right">10</td><td align="right">93,517</td><td align="right">6,318</td><td align="right">1</td><td align="right">3,159</td><td align="right">17,7</td><td align="right">9</td><td align="right">4,095</td><td align="right">4,7</td></tr>
+</tbody>
+</table>
 
 Descrição: vazão e atraso da rede vêm dos painéis; as colunas dos UEs são médias das janelas em `raw/closed_loop_log.jsonl` (UE 14 a partir de t = 1 s, UE 2 a partir de t = 6,4 s, depois da primeira transferência). Uma execução por linha, mesma semente.
 
@@ -701,7 +725,7 @@ Leitura: sem o falso positivo, o UE 2 vai para a célula 2 em t = 6,2 s, como no
 
 ### 10.15 S5 com UEs em movimento (proposta P3) e primeira rodada com RDL-N1 e RDL-N2 juntas (2026-11-21)
 
-Proposta P3: em vez de alargar a faixa (§10.14), fazer parte dos UEs andar entre as duas células, para que a borda mude com o tempo e transferir e devolver sejam ambos justificados em momentos diferentes. A mesma rodada estreia o baseline `N12` (RDL-N1 e RDL-N2 juntas, decisão do autor de 2026-11-20; docs/16 da Fase 2).
+Proposta P3: em vez de alargar a faixa (§10.14), fazer parte dos UEs andar entre as duas células, para que a borda mude com o tempo e transferir e devolver sejam ambos justificados em momentos diferentes. A mesma rodada estreia o baseline `N12` (RDL-N1 e RDL-N2 juntas, decisão do autor de 2026-11-20; docs/06 da Fase 2).
 
 **Mobilidade no cenário** (`simulations/ns3/scenario_rdl_temporal_pingpong.cc`). Opções novas: `--ueSpeed` (m/s; padrão 0), `--ueMovingFraction` (0,5), `--ueMoveXmin` (10) e `--ueMoveXmax` (140). Com `ueSpeed` ≤ 0 o cenário é o de antes (posição fixa). Com `ueSpeed` > 0, os primeiros `round(fração × N)` UEs recebem um `WaypointMobilityModel` e vão e voltam em x entre os dois limites até o fim da simulação, com y fixo; os de índice par começam indo para o gNB 2, os de índice ímpar para o gNB 1. O cenário imprime a trajetória de cada UE e a posição final (`[RDL-MOB]`).
 
@@ -729,7 +753,7 @@ Descrição: médias das 17 janelas de 0,2 s a partir de t = 26,6 s em `raw/clos
 
 **RDL-N1 e RDL-N2 juntas.** Os 13 conflitos da execução N12 foram indiretos (handover do TS contra o teto de PRB do Load Balancer na mesma célula), com C(c, s) = 2,2, e todos subiram à RDL-N2 (1 pela complexidade, 12 pela complexidade e pela recorrência no grafo, com 1 a 5 conflitos no mesmo alvo em 5 s). A RDL-N2 devolveu os 13 à RDL-N1 com o motivo `conflito INDIRECT fora do escopo do MAPPO`, e a decisão final foi a do B3. O Non-RT RIC entregou a A1 20002 uma vez e a 20001 três vezes; a governança não publicou A1 20000, porque não houve rejeição que mudasse o relatório.
 
-**Leitura.** Com UEs em movimento, o S5 volta a ter decisões de handover em sequência, todas justificadas pelas regras das xApps, mas o conflito entre xApps diferentes no mesmo UE (o da §10.14) não apareceu: as voltas foram do próprio TS, e o que as separou foi o limite de frequência do Safety Guard, que vale igual no B3 e no N12. Nesse único episódio, segurar a volta por 0,4 s e encerrar o vaivém deixou o UE 6 melhor e a rede igual ou melhor. Com uma semente e um episódio, é um caso. O N12 ficou idêntico ao B3, como esperado: o MAPPO só conhece disputas diretas de teto de PRB, e no S5 não houve nenhuma (docs/16 da Fase 2, §3). As rodadas não são evidência de publicação.
+**Leitura.** Com UEs em movimento, o S5 volta a ter decisões de handover em sequência, todas justificadas pelas regras das xApps, mas o conflito entre xApps diferentes no mesmo UE (o da §10.14) não apareceu: as voltas foram do próprio TS, e o que as separou foi o limite de frequência do Safety Guard, que vale igual no B3 e no N12. Nesse único episódio, segurar a volta por 0,4 s e encerrar o vaivém deixou o UE 6 melhor e a rede igual ou melhor. Com uma semente e um episódio, é um caso. O N12 ficou idêntico ao B3, como esperado: o MAPPO só conhece disputas diretas de teto de PRB, e no S5 não houve nenhuma (docs/06 da Fase 2, §3). As rodadas não são evidência de publicação.
 
 ### 10.16 Campanha `cl_n12` abortada e correções das xApps pelo comparativo (2026-11-21)
 
@@ -960,11 +984,11 @@ A xApp própria que faz o papel `xslice` (§10.16) passa a se chamar **qSlice**.
 **Descrição:** médias das 5 sementes de cada célula da tabela, calculadas do `painel.json` consolidado. "Recusadas pela RAN" são os handovers recusados pela atuação do ns-3 com o UE já em handover (§10.20); só aparecem no B0, porque a RDL junta os dois pedidos num conflito e aplica um.
 
 **Leitura.**
-- **N12 igual ao B3.** Nas 35 comparações (cenário, semente), o N12 e o B3 dão os mesmos valores em todas as métricas do painel, exceto as consultas e escritas no grafo de conhecimento, que o roteador da RDL-N2 faz. Nos logs do N12, 579 conflitos subiram à RDL-N2 e os 579 voltaram à RDL-N1: 531 indiretos e 47 entre células fora do escopo do MAPPO, 1 de parâmetro fora do escopo. Nesta campanha, portanto, a RDL-N2 não muda nenhuma decisão; a comparação N12 × B3 mede só o custo do roteamento. A ampliação do MAPPO às outras famílias (docs/17 §8 da Fase 2) é o que pode mudar isso.
+- **N12 igual ao B3.** Nas 35 comparações (cenário, semente), o N12 e o B3 dão os mesmos valores em todas as métricas do painel, exceto as consultas e escritas no grafo de conhecimento, que o roteador da RDL-N2 faz. Nos logs do N12, 579 conflitos subiram à RDL-N2 e os 579 voltaram à RDL-N1: 531 indiretos e 47 entre células fora do escopo do MAPPO, 1 de parâmetro fora do escopo. Nesta campanha, portanto, a RDL-N2 não muda nenhuma decisão; a comparação N12 × B3 mede só o custo do roteamento. A ampliação do MAPPO às outras famílias (docs/07 §8 da Fase 2) é o que pode mudar isso.
 - **Coordenação contra B0.** Onde há disputa por handover (S11 e S13), o B0 aplica handovers que a RAN não consegue executar (9 e 60 recusas por execução, em média) e, no S13, oscila mais (9,4 inversões de potência e teto por execução, contra 1,0 com a RDL). A vazão média fica praticamente igual nos três braços; o atraso médio do S11 sobe de 5,47 ms (B0) para 5,88 ms (B3 e N12).
 - **Cenários quase sem conflito.** S10, S12 e S14 têm poucas propostas (0,2 a 5 por execução) e os três braços coincidem. O atraso de 286 ms do S12 é do cenário (fatia URLLC sob a EnergySaver), igual nos três braços.
 
-**Limites.** Uma campanha de 5 sementes; sem teste de hipótese (o pré-registro dos braços é o da campanha S0–S8 × 30 sementes, docs/17 §8 da Fase 2). As 8 execuções B0 refeitas rodaram com a correção do §10.20, as outras 27 do B0 sem ela; nessas 27, nenhum segundo pedido de handover ocorreu com o primeiro em preparação (senão teriam abortado).
+**Limites.** Uma campanha de 5 sementes; sem teste de hipótese (o pré-registro dos braços é o da campanha S0–S8 × 30 sementes, docs/07 §8 da Fase 2). As 8 execuções B0 refeitas rodaram com a correção do §10.20, as outras 27 do B0 sem ela; nessas 27, nenhum segundo pedido de handover ocorreu com o primeiro em preparação (senão teriam abortado).
 
 **Limpeza (2026-11-24).** Depois desta campanha saíram os dados de malha fechada de antes das correções de 2026-11-21: `cl_n12` (fora do git, apagado) e `cl_s0s7`, `cl_s1245`, `cl_ajuste*`, `cl_p1x85`, `cl_lb3` e `S1_native_traffic` (removidos no commit `8763d71f`; ficam no histórico do git). `cl_piloto`, `nr_*` e `nori_*` continuam, porque os artigos e os docs ainda leem esses dados.
 
@@ -988,13 +1012,19 @@ O QP original prevê o tráfego da célula inteira, e não a vazão que o UE ter
 
 **Calibração** (semente 16999, N12, uma execução por linha):
 
-| Execução | Deslocamento | UEs marcados: satisfação mediana, RSRP | Fora da degradação | Leitura |
-| :-- | :-- | :-- | :-- | :-- |
-| S0 (canal padrão) | 250 m | 1,00; −37,1 dBm | 1,00; −37,1 dBm | no canal padrão o RSRP não depende da distância (2 valores numa execução): sem degradação nesses cenários |
-| S11 (RMa) | 250 m | 1,00; −91,6 dBm | 1,00; −81,5 dBm | só o rádio cai; o rótulo sairia falso |
-| S11 (RMa) | 1.500 m | 0,90; −102,7 dBm (33 % das janelas abaixo de 0,5) | 1,00; −80,8 dBm (13 %) | serviço degradado: adotado no RMa |
-| S5 (UMa), com subida | 400 m | — | — | o 5G-LENA aborta aos 7,26 s ("gNB transmission overlaps in time with UE transmission"), com salto ou deslocamento gradual |
-| S5 (UMa), sem subida | 400 m, gradual | 0,63; −127,6 dBm; 7 de 90 janelas desconectadas | 0,97; −116,2 dBm; 13 de 490 | serviço degradado: adotado no UMa |
+<table>
+<thead>
+<tr><th rowspan="2">Execução</th><th rowspan="2">Deslocamento</th><th colspan="3">UEs marcados como degradados</th><th colspan="3">Demais UEs</th><th rowspan="2">Leitura</th></tr>
+<tr><th>satisfação mediana</th><th>RSRP (dBm)</th><th>nota</th><th>satisfação mediana</th><th>RSRP (dBm)</th><th>nota</th></tr>
+</thead>
+<tbody>
+<tr><td>S0 (canal padrão)</td><td>250 m</td><td align="right">1,00</td><td align="right">−37,1</td><td></td><td align="right">1,00</td><td align="right">−37,1</td><td></td><td>no canal padrão o RSRP não depende da distância (2 valores numa execução): sem degradação nesses cenários</td></tr>
+<tr><td>S11 (RMa)</td><td>250 m</td><td align="right">1,00</td><td align="right">−91,6</td><td></td><td align="right">1,00</td><td align="right">−81,5</td><td></td><td>só o rádio cai; o rótulo sairia falso</td></tr>
+<tr><td>S11 (RMa)</td><td>1.500 m</td><td align="right">0,90</td><td align="right">−102,7</td><td>33 % das janelas com satisfação abaixo de 0,5</td><td align="right">1,00</td><td align="right">−80,8</td><td>13 % das janelas abaixo de 0,5</td><td>serviço degradado: adotado no RMa</td></tr>
+<tr><td>S5 (UMa), com subida</td><td>400 m</td><td colspan="6" align="center">sem dados: o 5G-LENA aborta aos 7,26 s</td><td>"gNB transmission overlaps in time with UE transmission", com salto ou deslocamento gradual</td></tr>
+<tr><td>S5 (UMa), sem subida</td><td>400 m, gradual</td><td align="right">0,63</td><td align="right">−127,6</td><td>7 de 90 janelas desconectadas</td><td align="right">0,97</td><td align="right">−116,2</td><td>13 de 490 janelas desconectadas</td><td>serviço degradado: adotado no UMa</td></tr>
+</tbody>
+</table>
 
 **Descrição:** comparação, na mesma execução, das janelas de UE com `gt_degraded` e das demais (`scratchpad` de análise; números dos logs `val_aq_*` e `cal*`).
 
@@ -1008,7 +1038,7 @@ O QP original prevê o tráfego da célula inteira, e não a vazão que o UE ter
 
 ### 10.23 KPM da janela para a RDL-N2 e braço de exploração `N12X` (2026-11-25)
 
-Até aqui, na malha fechada, o raciocínio da RDL não recebia o KPM: o orquestrador só entregava as propostas ao `HrdlStream`. As políticas das famílias da RDL-N2 (docs/17 §8 da Fase 2) observam a célula, a vizinha e o UE do conflito, e sem o KPM ficariam com valores neutros. Mudanças no orquestrador:
+Até aqui, na malha fechada, o raciocínio da RDL não recebia o KPM: o orquestrador só entregava as propostas ao `HrdlStream`. As políticas das famílias da RDL-N2 (docs/07 §8 da Fase 2) observam a célula, a vizinha e o UE do conflito, e sem o KPM ficariam com valores neutros. Mudanças no orquestrador:
 
 - **KPM para a RDL-N2:** antes da decisão de cada janela, `WindowBaseline.observe_kpm` entrega o KPM e a taxa oferecida por UE ao raciocínio que os aceita (`CARDLReasoning.observe_kpm`). O B3 (só RDL-N1) não tem esse método e não muda.
 - **Proveniência:** o cabeçalho do log registra em `rdl_n2.families` as políticas de família carregadas (seleção e sha256) e em `rdl_n2.explore_epsilon` o ε da exploração.

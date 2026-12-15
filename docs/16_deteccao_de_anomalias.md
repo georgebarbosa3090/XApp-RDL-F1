@@ -27,11 +27,13 @@ A única xApp de detecção de anomalias com machine learning é o **AD original
 
 | Item | Valor |
 | :-- | :-- |
-| Linhas de treino / validação | 62.630 / 15.741 |
+| Linhas de treino | 62.630 |
+| Linhas de validação | 15.741 |
 | Variáveis mantidas pelo pré-processamento | `du-id`, uso de PRB, vazão, posição x e y, RSRP, RSRQ e SINR da célula servidora |
 | Modelo escolhido | contaminação 0,27, 700 árvores, `max_samples` 0,005 |
 | F1 macro na validação | 0,569 |
-| Linhas anômalas pela regra D3 / marcadas pelo modelo | 12,4 % / 20,7 % |
+| Linhas anômalas pela regra D3 | 12,4 % |
+| Linhas marcadas como anômalas pelo modelo | 20,7 % |
 
 **Descrição:** valores do `manifest.json` do treino (`experiments/training/ad_qp/`). O modelo marca mais linhas do que a regra D3, e é com ele, sem ajuste, que o TS roda.
 
@@ -107,7 +109,7 @@ Isso indica alguém agindo por fora da RDL, como a xApp maliciosa (Rogue) dos ce
 **O MAPPO no lugar do AD: não.** Detecção de anomalia é classificação (o AD separa UE normal de UE degradado); o MAPPO com restrição resolve decisões sequenciais com recompensa e custo. Trocar o Isolation Forest por um agente de RL mudaria o problema e deixaria de ser o AD original.
 
 **O MAPPO usando o AD: sim, na RDL-N2.**
-- **Observação:** a marca do AD e o tipo de degradação (vazão, RSRP, RSRQ) do UE do handover podem entrar na observação das famílias com `HANDOVER` (C, D e M; docs/17 §8 da Fase 2). A política aprende a segurar o handover que o AD pediu quando o contexto indica risco, por exemplo destino com RSRP pior.
+- **Observação:** a marca do AD e o tipo de degradação (vazão, RSRP, RSRQ) do UE do handover podem entrar na observação das famílias com `HANDOVER` (C, D e M; docs/07 §8 da Fase 2). A política aprende a segurar o handover que o AD pediu quando o contexto indica risco, por exemplo destino com RSRP pior.
 - **Dados:** a rodada de exploração (`N12X`) mede o que acontece quando um handover do TS é segurado, que é o contrafactual que falta hoje.
 - **Limite:** a RDL-N2 só vê o handover do TS quando ele entra num conflito de alta complexidade. Um handover sem conflito vai direto pela RDL-N1 (Safety Guard e Refinement) e o MAPPO não o revisa. Fazer a RDL-N2 revisar toda ação de handover mudaria o papel da RDL, de árbitro de conflitos para revisor de ações; fica como decisão do autor.
 

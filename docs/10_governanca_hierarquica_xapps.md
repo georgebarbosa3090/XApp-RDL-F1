@@ -226,7 +226,8 @@ helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --set testSourc
 | `RDL_XAPP_REGISTRY` | — | arquivo JSON do registro |
 | `RDL_ADAPTIVE_WINDOW` | `true` (desde 2026-11-11) | janela adaptativa; `false` volta à janela fixa de 200 ms |
 | `RDL_ON_DEMAND_LOOKBACK_S` | 2,0 | quanto tempo uma disputa mantém a xApp `ON_DEMAND` na janela |
-| `RDL_IMPLICIT_GRACE_S` / `RDL_IMPLICIT_PERSISTENCE` | 2,0 / 3 | período de graça e persistência do conflito implícito |
+| `RDL_IMPLICIT_GRACE_S` | 2,0 | período de graça do conflito implícito |
+| `RDL_IMPLICIT_PERSISTENCE` | 3 | persistência do conflito implícito |
 | `RDL_A1_FIELD_OWNERS` | — | mapa de donos e precedência por campo da A1 (seção 5.1) |
 
 Na política A1 20000, os campos `xapp_modes` (lista `xapp:MODO`) e `xapp_priority_caps` (lista `xapp:N`) sobrepõem o registro enquanto a política vale.

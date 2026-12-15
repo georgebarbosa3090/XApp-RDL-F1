@@ -77,7 +77,7 @@ def registrar_hash(run_dir: Path, arquivo: Path) -> None:
 def sdl_namespace_for(run_id: str) -> str:
     """Namespace do SDL de uma execução em malha fechada: ``cl-<run_id>`` (um por execução, pré-registro 11)."""
     return f"cl-{run_id}"
-# N12X: rodada de exploração (docs/12 §10.23; docs/17 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
+# N12X: rodada de exploração (docs/12 §10.23; docs/07 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
 # B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
 # probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
 EXPLORE_EPSILON = 0.5
@@ -139,7 +139,7 @@ class WindowBaseline:
             if self.n2_info is not None:
                 reasoning = self.stream.app.reasoning
                 self.n2_info["policy_loaded_sha256"] = getattr(reasoning, "policy_sha256", None)
-                # políticas das famílias B, D, E e M da RDL-N2 (docs/17 §8 da Fase 2): seleção e sha256 carregados
+                # políticas das famílias B, D, E e M da RDL-N2 (docs/07 §8 da Fase 2): seleção e sha256 carregados
                 self.n2_info["families"] = getattr(reasoning, "families_info", None) or None
                 # N12X: ε da exploração (0 nos demais braços); a probabilidade de cada ação vai no traço da resolução
                 self.n2_info["explore_epsilon"] = float(getattr(reasoning, "explore_epsilon", 0.0) or 0.0)

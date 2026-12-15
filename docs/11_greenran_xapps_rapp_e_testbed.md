@@ -55,9 +55,11 @@ Campos da política A1 21001 (valores padrão):
 
 | Campo | Padrão | Função |
 | :-- | :-- | :-- |
-| `es_sleep_threshold_pct` / `es_wake_threshold_pct` | 15 / 60 | limiar de sono e de despertar (carga em %) |
+| `es_sleep_threshold_pct` | 15 | limiar de sono (carga em %) |
+| `es_wake_threshold_pct` | 60 | limiar de despertar (carga em %) |
 | `es_min_active_cells` | 1 | mínimo de células ativas |
-| `es_sleep_start_hour` / `es_sleep_end_hour` | 22 / 6 | janela de economia |
+| `es_sleep_start_hour` | 22 | início da janela de economia (hora) |
+| `es_sleep_end_hour` | 6 | fim da janela de economia (hora) |
 | `es_tx_power_reduction` / `es_reduced_tx_power_dbm` | true / 30 | redução de potência com carga moderada |
 | `es_min_target_rsrp_dbm` | −110 | cobertura mínima de cada UE na vizinha de destino |
 | `es_evacuation_timeout_s` | 5 | prazo para a célula esvaziar antes de abortar |
