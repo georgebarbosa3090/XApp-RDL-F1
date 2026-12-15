@@ -12,6 +12,7 @@
 | usar Kubernetes (kubeadm) em vez do k3s, alternar entre os dois, manter o cluster e diagnosticar erros | [20 — Clusters k3s e k8s](20_clusters_k3s_e_k8s.md) |
 | acompanhar uma execução ao vivo ou rodar uma campanha | [05 — Observabilidade e campanhas](05_observabilidade_e_campanhas.md) |
 | ver os resultados | [06 — Metodologia e resultados](06_metodologia_e_resultados.md) |
+| entender a malha fechada (xApps em execução, RDL-N1 e RDL-N2 no laço) | [12 — xApps originais em malha fechada](12_xapps_originais_malha_fechada.md) e [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) |
 | saber o que está certificado e o que foi corrigido | [07 — Certificação, conformidade e achados](07_certificacao_e_achados.md) |
 | conferir o que foi fixado antes de cada avaliação | [Pré-registros](preregistros/README.md) |
 
@@ -21,7 +22,7 @@
 | :-: | :-- | :-- |
 | 01 | [Componentes e fluxos](01_componentes_e_fluxos.md) | O que é simulado, emulado ou real. Quem se registra em quem. Protocolos, portas, tipos de mensagem RMR e identificadores E2. O que cada ação faz em cada pilha. Componentes do NORI. PCAP e tshark. Diagramas de cada fluxo: registro, subscrição, KPM, decisão e Control, efeito, certificação, observabilidade e pilha nativa |
 | 02 | [Modelo de decisão da RDL-N1](02_modelo_de_decisao_h_rdl.md) | Modos de operação, entrada de propostas, Safety Guard, percepção, TVS/EEVS, Refinement, parâmetros controláveis, integração E2 da `RDLxApp`, limitações |
-| 03 | [Cenários e conflitos](03_cenarios_e_conflitos.md) | Tipos de conflito, cenários S0–S8 e o que cada um atua na bancada NORI |
+| 03 | [Cenários e conflitos](03_cenarios_e_conflitos.md) | Tipos de conflito, cenários S0–S15, G1 e G2, e o que cada um atua na bancada NORI |
 | 04 | [Instalação e operação](04_instalacao_e_operacao.md) | Ambiente, pilha nativa, execução com proveniência, campanhas, certificação, k3s (k8s em [20](20_clusters_k3s_e_k8s.md)), Near-RT RIC, NORI, xApp `kpm-probe`, dissecação do PCAP, Helm, solução de problemas |
 | 05 | [Observabilidade e campanhas](05_observabilidade_e_campanhas.md) | Painel tmux, comandos de cada aba ao vivo (NORI, E2AP, xApp, RIC, Kubernetes, UEs), InfluxDB e Grafana, campanhas NORI e nativa |
 | 06 | [Metodologia e resultados](06_metodologia_e_resultados.md) | Pergunta, desenho, métricas, proveniência, resultados da pilha nativa e da bancada com E2 real (fases 1–4, campanha S0–S8, v6, v7, G5), ameaças à validade |
@@ -40,7 +41,11 @@
 | 19 | [Comandos no servidor](19_comandos_no_servidor.md) | Sequência pronta para copiar e colar: pacotes e SCTP, k3s, Helm 4, repositórios e venv, pacote do TS e RtMgr corrigido, implantação, NORI, cenário e certificação |
 | 20 | [Clusters k3s e k8s](20_clusters_k3s_e_k8s.md) | As duas modalidades de cluster (k3s e Kubernetes/kubeadm) e como alternar; instalação do k8s no WSL2; implantação da bancada em cada uma; manutenção do Kubernetes e diagnóstico de erros por sintoma; ordem de subida com comando, tempo de espera e erros por item (§9) |
 | 21 | [Demonstração: S8 com a RDL no SDL real](21_demo_s8_validacao_sdl.md) | Execução de 2026-12-02 pelo RIC real, com roteiro em um script (`demo_s8_validacao_sdl.sh`), tempos de cada passo, cadeia E2, decisão da RDL, Control/ACK, chaves da RDL no DBaaS (1 → 26), certificação (G0, G1, G3) e limites (G4); segunda execução com o Control na 12.ª Indication (9403: série cobre as janelas, vazão inalterada, v5 `INCONSISTENT`) |
-| — | [Pré-registros](preregistros/README.md) | Desenhos v2–v7 da fase 4, campanha do G5 e conflitos entre células (08), cada um com o resultado registrado depois |
+| 22 | [Avaliação do NORI para S0–S15 e do O-RAN SC](22_avaliacao_nori_s0_s15_oran.md) | O que o NORI cobre de S0–S15 (um gNB; o exemplo multicélula nunca rodou pelo RIC); compatibilidade de E2SM-KPM, E2SM-RC e E2SM-CCC, das xApps e dos rApps com o O-RAN SC |
+| 23 | [Relatório técnico dos patches do NORI](23_relatorio_tecnico_patches_nori.md) | Cada patch do NORI: problema, justificativa, método, decisões e resultado medido, com a execução de origem |
+| 24 | [Conferência do mapa de artigos para o SBRC 2027](24_conferencia_mapa_sbrc2027.md) | Correções de estado do projeto e de atribuição de artigos numa conversa externa; datas e regras do SBRC 2027 |
+| — | [Apresentação v5](apresentacao_v5/NOTAS.md) | Notas, dados, gráficos e fonte LaTeX da apresentação da campanha S0–S8 com o SDL |
+| — | [Pré-registros](preregistros/README.md) | 01 a 11: desenhos v2–v7 da fase 4, campanha do G5, conflitos entre células, EEVS aditivo, S9–S15 com G1 e G2, e a campanha em malha fechada S0–S15 (em execução); cada um com o resultado registrado depois |
 
 ### Numeração anterior (até 2026-11-30)
 
@@ -68,10 +73,13 @@ Os documentos de 01 a 07 não mudaram de número. A Fase 2 ([XApp-RDL-F2](https:
 
 | Termo | Significado |
 | :-- | :-- |
-| RDL-N1 | a camada de decisão da Fase 1: Safety Guard, TVS/EEVS e Refinement |
+| RDL-N1 | o nível de regras e políticas da Fase 1: Safety Guard, TVS/EEVS e Refinement |
 | NORI | módulo E2 para o ns-3 + 5G-LENA (`lasseufpa/nori`); na bancada, o gNB simulado fala E2 real com o RIC |
 | KPM_t0 / KPM_t1 | o relatório KPM antes do Control (que dispara a decisão) e o primeiro depois dele |
 | B0–B3 | baselines: sem coordenação, FIFO, prioridade estática e RDL-N1 |
+| N12, N12G | malha fechada: RDL-N1 com a RDL-N2 (conflitos de alta complexidade vão ao MAPPO da Fase 2); N12G é a mesma sem o critério do grafo de conhecimento no roteamento |
+| RDL-N2 | o nível aprendido da Fase 2 (MAPPO com restrição), com a RDL-N1 como reserva |
+| Malha aberta / fechada | propostas de um catálogo fixo / propostas das xApps em execução lendo o KPM |
 | G0–G6 | gates de evidência avaliados pelo certificador |
 | MEID | identificador do nó E2 usado pelo RMR para rotear o Control (`gnb_268_341_00000001` na bancada) |
 | RMR | o roteador de mensagens interno do Near-RT RIC |

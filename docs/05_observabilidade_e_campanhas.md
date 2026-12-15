@@ -21,7 +21,7 @@ export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
 Pré-requisitos:
 
-- RIC O-RAN SC Release I nos namespaces `ricplt`/`ricxapp`;
+- RIC O-RAN SC Release J (Release I com `RIC_RELEASE=i`) nos namespaces `ricplt`/`ricxapp`;
 - bancada NORI em `ricsim` (chart `deploy/helm/nori-ns3`);
 - tshark 4.2.2 local (ver docs/04);
 - `tmux`, só para o painel.

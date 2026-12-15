@@ -1,6 +1,8 @@
 # 14 — Calibração dos pesos da arbitragem (TVS/EEVS) com dados
 
-Status: **desenho**, escrito em 2026-11-12 durante a campanha 10. Nada aqui está implementado. Este arquivo só entra no git depois da campanha 10, porque o executor grava o HEAD em cada execução.
+> **Situação (2026-12-15): desenho.** A Parte A (campos `scope`, `slice_sst` e `ratio_kind`, guarda de SLA e motivo `SLA_PROTECTION`) foi implementada no ramo `campos-escopo-sla-protection` (`723b2120`, 2026-11-13), que não foi integrado ao `main`. A Parte B não foi executada (§5). O EEVS aditivo, que o desenho punha antes da calibração, é o padrão desde a campanha 10 (achado 66).
+
+Status original: **desenho**, escrito em 2026-11-12 durante a campanha 10.
 
 **Decisões do autor (2026-11-12):**
 - Aprovados, para depois da campanha 10:
