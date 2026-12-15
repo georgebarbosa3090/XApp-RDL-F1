@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Implanta os rApps da RDL no nonrtric (chart rapps, docs/17 §5): rApp Resource_Optimizer_GR e rApp de
+# Implanta os rApps da RDL no nonrtric (chart rapps, docs/01 §B.5): rApp Resource_Optimizer_GR e rApp de
 # governança, com o código de rapps/ num commit exato. Recusa rapps/ com alterações não commitadas.
 # Uso (Ubuntu do WSL): bash scripts/deploy_rapps.sh [args extras do helm]
 set -euo pipefail

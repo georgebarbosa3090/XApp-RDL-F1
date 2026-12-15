@@ -110,7 +110,7 @@ int main (int argc, char *argv[])
     cmd.AddValue ("nrTraces", "Ativar traces completos do 5G-LENA (arquivos de varios GB)", nrTraces);
     bool disableSrs = false;
     cmd.AddValue ("disableSrs", "Desativar SRS (contorno de falha do 5G-LENA em handover)", disableSrs);
-    // Malha fechada (docs/16 §10.8): opções com padrão igual ao comportamento anterior.
+    // Malha fechada (docs/08 §10.8): opções com padrão igual ao comportamento anterior.
     std::string channel = "";
     cmd.AddValue ("channel", "Canal 3GPP (UMa, UMi-StreetCanyon...); vazio = fábricas padrão", channel);
     cmd.Parse (argc, argv);

@@ -20,7 +20,7 @@
  *      avaliado (B0..B3). Cada ação aplicada é registrada em rdl_actuation_log.csv.
  *   3. RdlKpiSampler: série temporal de vazão e atraso por célula, medida nos UdpServer
  *      dos UEs (rdl_kpi_timeseries.csv), com progresso impresso ao vivo.
- *   4. Malha fechada (docs/16 §3.1): com a variável de ambiente RDL_CONTROL_SOCKET apontando
+ *   4. Malha fechada (docs/08 §3.1): com a variável de ambiente RDL_CONTROL_SOCKET apontando
  *      para um socket Unix aberto pelo orquestrador (scripts/closed_loop/orchestrator.py),
  *      RdlActuation não lê cronograma. A cada janela de decisão (RDL_DECISION_WINDOW, padrão
  *      0,2 s simulados) o ns-3 envia o KPM da janela em uma linha JSON, bloqueia até receber
@@ -66,7 +66,7 @@ namespace ns3
 {
 
 // ---------------------------------------------------------------------------------------
-// Aquecimento do AD e do QP originais (docs/16 §10.24): tráfego de subida e degradações controladas
+// Aquecimento do AD e do QP originais (docs/08 §10.24): tráfego de subida e degradações controladas
 // ---------------------------------------------------------------------------------------
 // Opcionais e desligados por padrão (0): só as execuções de aquecimento os ligam, pela linha de comando
 // (--RdlUlIntervalMs=..., --RdlDegradeEvents=...), que fica no manifesto da execução.
@@ -102,7 +102,7 @@ RdlWarmup()
 }
 
 // ---------------------------------------------------------------------------------------
-// Escalonador PF com peso ajustável em execução (SCHEDULER_WEIGHT; docs/16 §10.17)
+// Escalonador PF com peso ajustável em execução (SCHEDULER_WEIGHT; docs/08 §10.17)
 // ---------------------------------------------------------------------------------------
 /**
  * OFDMA-PF do 5G-LENA cujo índice de justiça (FairnessIndex, alfa da métrica PF: potencial^alfa / vazão média;
@@ -153,7 +153,7 @@ class RdlSchedulerOfdmaPF : public NrMacSchedulerOfdmaPF
 NS_OBJECT_ENSURE_REGISTERED(RdlSchedulerOfdmaPF);
 
 // ---------------------------------------------------------------------------------------
-// Handover automático com margem ajustável em execução (A3_OFFSET; MRO, docs/16 §10.17)
+// Handover automático com margem ajustável em execução (A3_OFFSET; MRO, docs/08 §10.17)
 // ---------------------------------------------------------------------------------------
 /**
  * Evento A3 com a margem decidida na gNB. O NrA3RsrpHandoverAlgorithm do 5G-LENA põe a histerese na configuração
@@ -298,7 +298,7 @@ RdlBuildNrNetwork(NodeContainer gnbNodes,
     net.nrHelper->SetEpcHelper(net.epcHelper);
     if (handoverAlgo == "mro")
     {
-        // docs/16 §10.17: handover automático A3 com margem ajustável pela RDL (A3_OFFSET)
+        // docs/08 §10.17: handover automático A3 com margem ajustável pela RDL (A3_OFFSET)
         net.nrHelper->SetHandoverAlgorithmType("ns3::RdlMroHandoverAlgorithm");
     }
     else if (!handoverAlgo.empty() && handoverAlgo != "none")
@@ -367,7 +367,7 @@ RdlBuildNrNetwork(NodeContainer gnbNodes,
 }
 
 /**
- * Aquecimento (docs/16 §10.24), chamado pela instalação do tráfego de descida:
+ * Aquecimento (docs/08 §10.24), chamado pela instalação do tráfego de descida:
  * - subida: com RdlUlIntervalMs > 0, um UdpClient em cada UE e um UdpServer no host remoto; o KPM reporta a vazão de
  *   subida por UE e por célula (thp_ul_mbps), a série que o QP original precisa;
  * - degradação controlada: RdlDegradeEvents episódios, cada um com UE, início (2 s a RdlDegradeSpanS) e duração
@@ -442,7 +442,7 @@ RdlInstallWarmup(const RdlNrNetwork& net, NodeContainer ueNodes, ApplicationCont
             });
             // Deslocamento gradual (kDegradeSteps passos de kDegradeStep, ida e volta): um salto de centenas de metros
             // num instante muda o atraso de propagação de uma vez, e o 5G-LENA aborta com "gNB transmission overlaps
-            // in time with UE transmission" (S5, 400 m; docs/16 §10.24)
+            // in time with UE transmission" (S5, 400 m; docs/08 §10.24)
             const uint32_t kDegradeSteps = 25;
             const Time kDegradeStep = MilliSeconds(20);
             for (uint32_t s = 1; s <= kDegradeSteps; ++s)
@@ -534,7 +534,7 @@ class RdlActuation
 
     /**
      * Fim do handover do UE u (traces HandoverEndOk/HandoverEndError do NrUeRrc): o UE volta a aceitar pedido de
-     * handover (docs/16 §10.20).
+     * handover (docs/08 §10.20).
      */
     static void HandoverEnded(RdlActuation* self, uint32_t u, uint64_t /*imsi*/, uint16_t /*cellId*/, uint16_t /*rnti*/)
     {
@@ -785,7 +785,7 @@ class RdlActuation
         }
         else if (a.parameter == "SCHEDULER_WEIGHT")
         {
-            // Peso 1..100 -> índice de justiça do PF 0,01..1 (docs/16 §10.17); só com o RdlSchedulerOfdmaPF
+            // Peso 1..100 -> índice de justiça do PF 0,01..1 (docs/08 §10.17); só com o RdlSchedulerOfdmaPF
             double weight = std::min(100.0, std::max(1.0, a.value));
             double alpha = weight / 100.0;
             for (uint32_t b = 0; b < nBwp; ++b)
@@ -913,7 +913,7 @@ class RdlActuation
               << ",\"rbs\":" << NrHelper::GetGnbPhy(gnb, 0)->GetRbNum() << "}";
         }
         // Taxa oferecida por UE (Mb/s): soma dos UdpClient cujo destino é o IP do UE (PacketSize × 8 ÷ Interval).
-        // O AD emulado do Traffic Steering original compara a vazão entregue com essa taxa (docs/16 §4.3);
+        // O AD emulado do Traffic Steering original compara a vazão entregue com essa taxa (docs/08 §4.3);
         // vale para qualquer cenário, inclusive os que instalam o tráfego sem RdlInstallDownlinkUdp.
         std::map<uint32_t, uint32_t> ueOfIp;
         for (uint32_t u = 0; u < m_ueDevs.GetN(); ++u)
@@ -1073,7 +1073,7 @@ class RdlActuation
                 ues << (first ? "" : ",") << "\"" << c << "\":" << Num(r, 2);
                 first = false;
             }
-            // RSRQ por célula medida e posição (x, y) do UE: entradas do AD original do O-RAN SC (docs/16 §10.18)
+            // RSRQ por célula medida e posição (x, y) do UE: entradas do AD original do O-RAN SC (docs/08 §10.18)
             ues << "},\"rsrq_db\":{";
             first = true;
             for (const auto& [c, q] : m_lastRsrq[u])
@@ -1084,7 +1084,7 @@ class RdlActuation
             Ptr<MobilityModel> mob = m_ueDevs.Get(u)->GetNode()->GetObject<MobilityModel>();
             Vector pos = mob ? mob->GetPosition() : Vector(NAN, NAN, NAN);
             ues << "},\"pos\":[" << Num(pos.x, 2) << "," << Num(pos.y, 2) << "]";
-            // aquecimento (docs/16 §10.24): vazão de subida e rótulo real de degradação, quando ligados
+            // aquecimento (docs/08 §10.24): vazão de subida e rótulo real de degradação, quando ligados
             RdlWarmupRegistry& reg = RdlWarmup();
             uint32_t nodeId = m_ueDevs.Get(u)->GetNode()->GetId();
             auto ul = reg.ulServer.find(nodeId);
@@ -1222,13 +1222,13 @@ class RdlActuation
     std::map<uint32_t, uint32_t> m_ueSst;            // índice do UE -> SST (SetUeSst)
     std::map<uint32_t, double> m_schedWeight;         // gNB -> SCHEDULER_WEIGHT aplicado
     std::map<uint32_t, double> m_a3Offset;            // gNB -> A3_OFFSET aplicado (dB)
-    // ciclo E2 da malha fechada (docs/16 §10.1): resultado de cada controle, devolvido na Indication seguinte
+    // ciclo E2 da malha fechada (docs/08 §10.1): resultado de cada controle, devolvido na Indication seguinte
     // (ACK/Failure no orquestrador), e a cota de PRB em vigor por gNB (estado aplicado para o KPM_t1)
     std::vector<std::string> m_outcomes;
     std::map<uint32_t, double> m_prbQuota;
-    std::map<uint32_t, uint64_t> m_ulPrev; // pacotes de subida já contados por nó de UE (docs/16 §10.24)
+    std::map<uint32_t, uint64_t> m_ulPrev; // pacotes de subida já contados por nó de UE (docs/08 §10.24)
     const Time kHandoverSpacing = MilliSeconds(10);
-    // Handover pendente por UE (docs/16 §10.20): até o HandoverEndOk/EndError do UE, ou este prazo
+    // Handover pendente por UE (docs/08 §10.20): até o HandoverEndOk/EndError do UE, ou este prazo
     const Time kHandoverPendingTimeout = Seconds(2);
     std::map<uint32_t, Time> m_hoPending;
     std::set<uint32_t> m_hoTraced;

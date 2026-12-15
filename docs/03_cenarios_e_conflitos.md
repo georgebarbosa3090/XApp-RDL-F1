@@ -10,7 +10,7 @@
 | Entre células | Ações em nós diferentes que interferem entre si | handover para uma célula que outra xApp desliga | detectado desde 2026-11-10 (`INTER_CELL`: handover × célula desligada/reduzida, ping-pong, vizinhas dormindo); EEVS escolhe o subconjunto compatível ([02 §4.1](02_modelo_de_decisao_h_rdl.md#41-percepção-conflitos-agrupados-por-alvo)) |
 | Ação insegura | Valor fora dos limites físicos ou inválido | 60 dBm, PRB 150 % | descartada pelo Safety Guard antes da arbitragem |
 | Tempestade | Muitas propostas concorrentes na mesma janela | várias xApps em vários nós | eventos agrupados por alvo (custo limitado por O(P²) por nó) |
-| Implícito | O KPM contradiz uma ação já confirmada pelo nó | célula desligada (`CELL_STATE = 0`) ainda com vazão, ou fatia usando mais PRBs que o teto confirmado + 10 % | detectado pela governança (nível 3), não pela arbitragem ([10 §4](10_governanca_hierarquica_xapps.md)) |
+| Implícito | O KPM contradiz uma ação já confirmada pelo nó | célula desligada (`CELL_STATE = 0`) ainda com vazão, ou fatia usando mais PRBs que o teto confirmado + 10 % | detectado pela governança (nível 3), não pela arbitragem ([02 §B.4](02_modelo_de_decisao_h_rdl.md)) |
 
 ## 2. Cenários
 
@@ -126,7 +126,7 @@ Em negrito: o melhor dos dois em cada medida, quando a diferença passa de 10 %.
 
 ## 3. xApps que geram as propostas
 
-As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, Energy Saving, Traffic Steering, Load Balancer, ISAC, injetor de falhas e uma xApp maliciosa de teste). Em [`reference-xapps/`](../reference-xapps/README.md) restam qSlice (papel do xSlice; até 2026-11-21, `qos-xslice`), Energy Saving, Traffic Steering e Rogue; Beamformer, ISAC Radar, Load Balancer e Bouncer saíram em 2026-11-10 (achado 58). Em malha aberta, as propostas vêm do catálogo, não dos processos das xApps; isso torna a carga de conflito idêntica entre baselines e sementes. Em malha fechada (desde 2026-11-18), as propostas vêm das xApps em execução, que leem o KPM do ns-3; as xApps usadas e a sua origem estão no [docs/12](12_xapps_originais_malha_fechada.md). A avaliação das xApps (origem, parâmetros aceitos pela RDL, entrega das propostas) está na [seção 7.1 do relatório de adequação](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md): as xApps próprias propõem parâmetros fora do catálogo da RDL e nenhuma xApp de referência entrega propostas à RDL implantada.
+As propostas do catálogo representam os papéis das xApps (xSlice/RANSlicer, Energy Saving, Traffic Steering, Load Balancer, ISAC, injetor de falhas e uma xApp maliciosa de teste). Em [`reference-xapps/`](../reference-xapps/README.md) restam qSlice (papel do xSlice; até 2026-11-21, `qos-xslice`), Energy Saving, Traffic Steering e Rogue; Beamformer, ISAC Radar, Load Balancer e Bouncer saíram em 2026-11-10 (achado 58). Em malha aberta, as propostas vêm do catálogo, não dos processos das xApps; isso torna a carga de conflito idêntica entre baselines e sementes. Em malha fechada (desde 2026-11-18), as propostas vêm das xApps em execução, que leem o KPM do ns-3; as xApps usadas e a sua origem estão no [docs/08](08_malha_fechada.md). A avaliação das xApps (origem, parâmetros aceitos pela RDL, entrega das propostas) está na [seção 7.1 do relatório de adequação](../reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md): as xApps próprias propõem parâmetros fora do catálogo da RDL e nenhuma xApp de referência entrega propostas à RDL implantada.
 
 ## 4. Cenários na bancada NORI (porte de S0–S8 com E2 real)
 

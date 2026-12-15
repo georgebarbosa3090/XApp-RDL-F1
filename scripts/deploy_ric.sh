@@ -20,11 +20,11 @@
 #      que não é implantado);
 #   4. espera os pods ficarem prontos e lista os serviços (E2Term SCTP: service-ricplt-e2term-sctp-alpha).
 #
-# RtMgr com patch (docs/17 §6.1): por padrão o pod oficial do RtMgr 0.9.6 roda o binário compilado por
+# RtMgr com patch (docs/01 §B.6.1): por padrão o pod oficial do RtMgr 0.9.6 roda o binário compilado por
 # deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh (rotas de ACK sem subscrição só para quem as declara),
 # montado pelo pós-renderizador. RTMGR_PATCHED=0 volta ao binário da imagem.
 #
-# DBaaS persistente (gate GA1, docs/07 e docs/23 §6.5): por padrão o pós-renderizador dá ao DBaaS um PVC em
+# DBaaS persistente (gate GA1, docs/07 e docs/09 §A.6.5): por padrão o pós-renderizador dá ao DBaaS um PVC em
 # /data (StorageClass padrão do cluster) e liga o AOF do Redis; os tipos e as políticas A1, o RNIB e o estado
 # da RDL sobrevivem ao reinício do pod. O volumeClaimTemplates de um StatefulSet não muda por upgrade: na
 # primeira vez (ou ao desligar) o StatefulSet do DBaaS é apagado e recriado, o que reinicia o DBaaS; depois,
@@ -122,7 +122,7 @@ if [ "$RTMGR_PATCHED" = 1 ]; then
     exit 1
   fi
   export RIC_RTMGR_BINARY="$RTMGR_RDL_DIR/rtmgr"
-  say "RtMgr: binário com patch $(sha256sum "$RIC_RTMGR_BINARY" | cut -c1-12) (docs/17 §6.1)"
+  say "RtMgr: binário com patch $(sha256sum "$RIC_RTMGR_BINARY" | cut -c1-12) (docs/01 §B.6.1)"
 else
   unset RIC_RTMGR_BINARY
   say "RtMgr: binário da imagem oficial (RTMGR_PATCHED=0)"

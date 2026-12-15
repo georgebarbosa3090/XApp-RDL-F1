@@ -75,7 +75,7 @@ int main (int argc, char *argv[])
     cmd.AddValue ("kpiPeriod", "Periodo da serie temporal de KPIs por celula (s)", kpiPeriod);
     bool disableSrs = false;
     cmd.AddValue ("disableSrs", "Desativar SRS (contorno de falha do 5G-LENA em handover)", disableSrs);
-    // Malha fechada (docs/16 §10.8): opções com padrão igual ao comportamento anterior.
+    // Malha fechada (docs/08 §10.8): opções com padrão igual ao comportamento anterior.
     std::string channel = "";
     double heavyIntervalMs = 8.0;
     double ueRhoMax = 80.0;

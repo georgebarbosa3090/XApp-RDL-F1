@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Memória ocupada por pod (memory.current do cgroup v2 do pod, em MB) e o limite de cada um, mais o disponível no
-# WSL (docs/17 §7). Lê /sys/fs/cgroup/kubepods.slice; não usa o metrics-server.
+# WSL (docs/01 §B.7). Lê /sys/fs/cgroup/kubepods.slice; não usa o metrics-server.
 # Uso (Ubuntu do WSL): bash scripts/observe/pods_memory.sh [--json] [namespace ...]
 #   sem namespace: todos menos kube-system
 set -euo pipefail

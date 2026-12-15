@@ -11,7 +11,7 @@ O código vem do repositório: [`scripts/deploy_kpm_probe.sh`](../../../scripts/
 
 O *Event Trigger* (Format 1, `reportingPeriod` 1000 ms) e a *Action Definition* (estilo 1, Format 1, `granulPeriod` 1000 ms, métricas do estilo 1 anunciadas pelo NORI) são codificados em APER com `asn1tools`. A fonte é o ASN.1 do próprio NORI (`e2sm-v03.01.asn`, `e2sm-kpm-v03.00.asn`), baixado no commit fixado e conferido por sha256.
 
-## RDL completa no pod (docs/17 §5.4)
+## RDL completa no pod (docs/01 §B.5.4)
 
 Com `-f values-rdl-pods.yaml` (modo `xapps`, sem o pod `nori-proponentes`), a `kpm-probe` é a RDL do RIC: recebe as propostas das xApps em pods (chart `xapps-proponentes`, TS original) pelo RMR 30000 e é a única que envia o 12040.
 - `rdl.persistent: true` (padrão): um decisor `RDLxApp` que vive o tempo do pod (`files/rdl_pod.py`), com `GET /governance`, `/rejections` e `/rdl` na porta 8080.
@@ -45,7 +45,7 @@ Eventos registrados: `start`, `kpm_encoded` (bytes hex do trigger e da action de
 
 - Os serviços `service-ricxapp-kpm-probe-http` e `-rmr` expõem as portas 8080 (HTTP), 4560 (RMR dados) e 4561 (rotas). Eles usam `publishNotReadyAddresses`: o pod só fica pronto quando o RMR recebe a tabela de rotas, e o RtMgr só a entrega pelo serviço.
 - `rmr_torcv_msg` precisa de um buffer alocado: com `None`, devolve ponteiro nulo.
-- A RtMgr da Release I exige o A1 Mediator implantado. Sem ele, a criação da rota da subscrição estoura o prazo do SubMgr ([guia, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-i)).
+- A RtMgr da Release I exige o A1 Mediator implantado. Sem ele, a criação da rota da subscrição estoura o prazo do SubMgr ([guia, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-j)).
 
 ## Resultado (2026-11-08)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Abas da malha fechada nativa (ns-3 + orquestrador, docs/12): seguem ao vivo as execuções em curso em
+Abas da malha fechada nativa (ns-3 + orquestrador, docs/08): seguem ao vivo as execuções em curso em
 ``experiments/runs/<prefixo>*`` (uma por fila da campanha), lendo o que o orquestrador grava a cada janela.
 Só leem: não alteram as execuções.
 

@@ -6,12 +6,12 @@
 #   bash scripts/bancada_ordem.sh verificar   # só lê; código 0 = pronta, 1 = algo fora de ordem
 #   bash scripts/bancada_ordem.sh reparar     # reinicia, na ordem, só o que estiver fora de ordem
 #
-# Dependências que a ordem precisa respeitar (achados de 27 e 29/11, docs/17 §6.4):
+# Dependências que a ordem precisa respeitar (achados de 27 e 29/11, docs/01 §B.6.4):
 #   1. DBaaS antes de tudo (estado do RNIB e das subscrições).
 #   2. AppMgr antes das xApps (registro), RtMgr antes do E2Term e das xApps: o E2Term se registra no
 #      E2Mgr ao subir, e o E2Mgr repassa ao RtMgr (POST /ric/v1/handles/e2t). Um RtMgr reiniciado depois
 #      do E2Term não conhece o E2T e recusa a associação do nó ("E2TAddress doesn't exist"): E2 Setup
-#      Failure. As xApps também devem subir depois do RtMgr (tabela de rotas limpa, docs/12 §10.6).
+#      Failure. As xApps também devem subir depois do RtMgr (tabela de rotas limpa, docs/08 §10.6).
 #   2b. O E2Mgr precisa ter a instância do E2Term registrada (/v1/e2t/list não vazio, achado 49); se a
 #      perder, ignora o E2 Setup sem log de erro no E2Term (visto de novo em 3/12, execuções 9702-9704).
 #   3. A tabela do RtMgr precisa chegar ao E2Term (rota 12001 E2 Setup -> E2Mgr) antes de o NORI

@@ -16,9 +16,9 @@ Mestrado PPGCOMP/UFPA. Autor: George Alexandro Ferreira Barbosa. Orientador: Pro
 | Campanha em malha fechada S0–S15, G1 e G2 (B0, B3, N12, N12G; 340 execuções) | **em execução** ([pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md)) |
 | Pipeline da RDL-N1 | implementado; 620 testes no CI, contra o SDL real do RIC |
 | RDL-N2 no laço (braço N12) | integrada; hoje decide só disputa direta de teto de PRB ([Fase 2](https://github.com/georgebarbosa3090/XApp-RDL-F2)) |
-| E2 real com NORI (KPM, RIC Control E2SM-RC com ACK) | verificado; Near-RT RIC O-RAN SC Release J ([docs/17](docs/17_ric_real_em_todas_simulacoes.md), [docs/23](docs/23_relatorio_tecnico_patches_nori.md)) |
+| E2 real com NORI (KPM, RIC Control E2SM-RC com ACK) | verificado; Near-RT RIC O-RAN SC Release J ([docs/01, Parte B](docs/01_componentes_e_fluxos.md#parte-b--ric-real-em-todas-as-simulações-e-demonstrações), [docs/09, Parte A](docs/09_bancada_nori.md#parte-a--relatório-técnico-dos-patches-do-nori-ns-342--5g-lena--e2sim)) |
 | Avaliação em malha aberta (S0–S7 × B0–B3, 160 execuções) | concluída ([docs/06](docs/06_metodologia_e_resultados.md)) |
-| GreenRAN e modelo de energia | implementados em testes ou em ramo separado; sem RAN real ([docs/11](docs/11_greenran_xapps_rapp_e_testbed.md), [docs/13](docs/13_modelo_de_energia.md)) |
+| GreenRAN e modelo de energia | implementados em testes ou em ramo separado; sem RAN real ([docs/10](docs/10_testbed_greenran_energia_fatiamento.md), [docs/10, Parte A](docs/10_testbed_greenran_energia_fatiamento.md#parte-a--modelo-de-energia-instrumentação-no-ns-3-modelo-de-potência-da-estação-base-e-métrica-por-cenário)) |
 | Afirmações científicas C1–C6 | `NOT_VERIFIED` ([`specs/claims.yaml`](specs/claims.yaml)) |
 
 Gates de evidência ([docs/07](docs/07_certificacao_e_achados.md)): **G0, G1, G3, G4 e G5 certificados**; G2 só em testes locais; G6 (reprodução por terceiros) não certificado.

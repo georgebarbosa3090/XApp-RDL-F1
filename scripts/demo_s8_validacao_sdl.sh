@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Demonstração "S8 validação SDL" (docs/21): a S8 pelo RIC real com a RDL gravando no SDL do RIC (DBaaS).
-# Passos: reparo pós-reinício (docs/20 §9.2), espera do NORI, verificação/reparo da ordem da bancada,
+# Demonstração "S8 validação SDL" (docs/06, Parte A): a S8 pelo RIC real com a RDL gravando no SDL do RIC (DBaaS).
+# Passos: reparo pós-reinício (docs/04 §C.9.2), espera do NORI, verificação/reparo da ordem da bancada,
 # execução RC_MODE=xapps, chaves da RDL no DBaaS antes e depois e certificação da execução.
 # Uso (no host do cluster, na raiz do repositório):
 #   bash scripts/demo_s8_validacao_sdl.sh [semente] 2>&1 | tee /tmp/s8_validacao.log
