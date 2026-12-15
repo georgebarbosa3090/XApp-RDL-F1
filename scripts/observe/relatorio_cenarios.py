@@ -405,6 +405,30 @@ q.textContent='t = '+t+' s  |  '+Object.keys(s).map(b=>{const p=s[b].find(a=>a[0
 q.style.left=Math.min(v.clientX-r.left+12,r.width-330)+'px';q.style.top=(v.clientY-r.top+34)+'px'});function sair(){c.setAttribute('visibility','hidden');q.hidden=true}g.addEventListener('pointerleave',sair)}"""
 
 
+def grupos_iguais(dados: Dict[str, Any]) -> List[List[str]]:
+    """Braços com as mesmas medições da rede em todas as janelas."""
+    grupos: List[List[str]] = []
+    for b, x in dados.items():
+        kpm = [w["kpm"] for w in x["janelas"]]
+        g = next((g for g in grupos if [w["kpm"] for w in dados[g[0]]["janelas"]] == kpm), None)
+        g.append(b) if g else grupos.append([b])
+    return [g for g in grupos if len(g) > 1]
+
+
+def texto_iguais(dados: Dict[str, Any], total: Dict[str, Dict[str, Any]]) -> str:
+    out = []
+    for g in grupos_iguais(dados):
+        if not any(total[b]["props"] for b in g):
+            motivo = "nenhuma xApp pediu mudança, então não havia o que decidir"
+        elif not any(total[b]["recusas"] for b in g):
+            motivo = "todos os pedidos foram aceitos, então a rede recebeu as mesmas ações"
+        else:
+            motivo = "as decisões diferentes não chegaram a mudar o que a rede mediu"
+        out.append(f"<li><b>{lista(g)} tiveram medições idênticas</b> em todas as janelas: {motivo}. Com a mesma semente e as "
+                   "mesmas ações, a simulação se repete. Entre eles, este cenário não mostra efeito da RDL.</li>")
+    return "".join(out)
+
+
 def resumo(dados: Dict[str, Any], total: Dict[str, Dict[str, Any]], c0: float, c1: float) -> str:
     it = []
     if not any(m["props"] for m in total.values()):
@@ -426,7 +450,7 @@ def resumo(dados: Dict[str, Any], total: Dict[str, Dict[str, Any]], c0: float, c
         it.append("Ações que chegaram à rede: " + "; ".join(f"{b}, {m['acoes']}" for b, m in total.items()) + ".")
     for nome, campo, u in (("Vazão total média", "vazao", " Mb/s"), ("Atraso médio", "atraso", " ms")):
         it.append(f"{nome} na execução inteira: " + "; ".join(f"{b}, {num(m[campo], 1, u)}" for b, m in total.items()) + ".")
-    return "<ul>" + "".join(f"<li>{x}</li>" for x in it) + "</ul>"
+    return "<ul>" + texto_iguais(dados, total) + "".join(f"<li>{x}</li>" for x in it) + "</ul>"
 
 
 def relatorio(cen: str, spec: Dict[str, Any], dados: Dict[str, Any], pasta: Path) -> str:
