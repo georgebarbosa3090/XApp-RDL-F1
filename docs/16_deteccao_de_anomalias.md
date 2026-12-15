@@ -27,11 +27,13 @@ A única xApp de detecção de anomalias com machine learning é o **AD original
 
 | Item | Valor |
 | :-- | :-- |
-| Linhas de treino / validação | 62.630 / 15.741 |
+| Linhas de treino | 62.630 |
+| Linhas de validação | 15.741 |
 | Variáveis mantidas pelo pré-processamento | `du-id`, uso de PRB, vazão, posição x e y, RSRP, RSRQ e SINR da célula servidora |
 | Modelo escolhido | contaminação 0,27, 700 árvores, `max_samples` 0,005 |
 | F1 macro na validação | 0,569 |
-| Linhas anômalas pela regra D3 / marcadas pelo modelo | 12,4 % / 20,7 % |
+| Linhas anômalas pela regra D3 | 12,4 % |
+| Linhas marcadas como anômalas pelo modelo | 20,7 % |
 
 **Descrição:** valores do `manifest.json` do treino (`experiments/training/ad_qp/`). O modelo marca mais linhas do que a regra D3, e é com ele, sem ajuste, que o TS roda.
 
