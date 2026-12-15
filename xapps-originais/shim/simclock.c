@@ -1,6 +1,6 @@
 /*
  * Autor: George Barbosa
- * Relógio simulado do libe42_shim (docs/16, E2).
+ * Relógio simulado do libe42_shim (docs/08, E2).
  *
  * As xApps originais do FlexRIC esperam com sleep()/usleep() e medem prazos com time(). Para que
  * rodem sem alteração em passo travado com o ns-3, esta unidade sobrepõe essas funções da libc

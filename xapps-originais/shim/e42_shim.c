@@ -1,6 +1,6 @@
 /*
  * Autor: George Barbosa
- * libe42_shim, backend ns-3 (docs/16 §7.1 e etapa E2).
+ * libe42_shim, backend ns-3 (docs/08 §7.1 e etapa E2).
  *
  * Implementa a API E42 do FlexRIC (src/xApp/e42_xapp_api.h) para que as xApps originais do FlexRIC
  * (xSlice, ES Orange) rodem sem alteração dentro da malha fechada: em vez de um Near-RT RIC, a API
@@ -353,7 +353,7 @@ static void fill_es(meas_report_per_ue_t* r, ue_kpm_t const* u, int local_id)
   f->meas_data_lst[0].meas_record_lst[0] = rec_real(u->sinr_db);
   snprintf(name, sizeof(name), "L3neighSINRListOf_UEID_%d_of_Cell_%d", local_id, u->cell);
   f->meas_info_lst[1] = info_named(name);
-  /* SINR da vizinha ~ SINR servidor + (RSRP vizinha - RSRP servidora): mesma interferência + ruído (docs/16) */
+  /* SINR da vizinha ~ SINR servidor + (RSRP vizinha - RSRP servidora): mesma interferência + ruído (docs/08) */
   double rsrp_serv = NAN;
   for (int k = 0; k < u->n_neigh; ++k)
     if (u->neigh_cell[k] == u->cell) rsrp_serv = u->neigh_rsrp[k];
@@ -400,7 +400,7 @@ static void deliver_kpm(sub_t const* s, ue_kpm_t const* ues, int n_ues, double t
   int idx[MAX_UES], m = 0;
   for (int i = 0; i < n_ues; ++i)
     if (ues[i].cell == cell && ues[i].connected) idx[m++] = i;
-  if (es && m > 20) m = 20; /* limite do ES Orange: 20 UEs por célula (docs/16) */
+  if (es && m > 20) m = 20; /* limite do ES Orange: 20 UEs por célula (docs/08) */
   if (m == 0) return;
   sm_ag_if_rd_t rd = {0};
   rd.type = INDICATION_MSG_AGENT_IF_ANS_V0;
@@ -526,7 +526,7 @@ void init_xapp_api(fr_args_t const* args)
   if (strcmp(g_profile, "es") == 0)
     for (int g = 0; g < g_n_gnbs; ++g)
       if (g_cell_of_gnb[g] < 1 || g_cell_of_gnb[g] > 9) {
-        /* o ES Orange envia a célula como um caractere '1'..'9' (docs/16) */
+        /* o ES Orange envia a célula como um caractere '1'..'9' (docs/08) */
         fprintf(stderr, "shim: perfil es aceita células 1..9; célula %d\n", g_cell_of_gnb[g]);
         exit(70);
       }

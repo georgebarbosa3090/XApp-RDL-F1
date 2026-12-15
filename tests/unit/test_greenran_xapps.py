@@ -1,4 +1,4 @@
-"""RANSlicer-GreenRAN, EnergySaver-GreenRAN e rApp Resource_Optimizer_GR (doc 11)."""
+"""RANSlicer-GreenRAN, EnergySaver-GreenRAN e rApp Resource_Optimizer_GR (doc 10)."""
 import importlib.util
 import json
 import sys
