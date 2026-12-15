@@ -54,6 +54,7 @@
 \newcommand{\fonte}[1]{\par\vfill{\scriptsize\color{tinta2}#1}}
 \newcommand{\novo}{}
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\input{diagramas_rdl_n1_n2.tex}
 
 \title[RDL-N1: S0–S8, Fase 1]{RDL: coordenação hierárquica de xApps no Near-RT RIC}
 \subtitle{Fase 1 (RDL-N1, regras e políticas): cenários S0–S8, malha aberta, E2 real e malha fechada \\ v5: campanha pelo RIC Release J com a RDL no SDL do RIC}
@@ -150,6 +151,34 @@
     Certificação & dissecação do PCAP E2, gates G0–G6 & nenhum número sem execução identificada e evidência bruta & mesma regra; muda a origem (\texttt{SRSRAN\_E2}, \texttt{OPENRANBR\_TESTBED}) \\
     \bottomrule
   \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Arquitetura geral: RDL-N1 e RDL-N2 do Non-RT RIC à RAN}
+  \centering
+  \resizebox{!}{5.7cm}{\diagramaArquitetura}
+  \fonte{Vai à RDL-N2 o conflito com $C \geq 1{,}8$ ou com outro conflito no mesmo alvo nos últimos 5 s; a RDL-N1 é a reserva, e toda decisão passa pelo Safety Guard. Na pilha nativa, A1 simulada e SDL do RIC real. As proponentes têm subscrição KPM própria e não falam com o E2Term (NetworkPolicy). Fonte: XApp-RDL-F2, docs/01 §1.1.}
+\end{frame}
+
+\begin{frame}{\novo RDL-N2 (MAPPO): sequência de uma decisão}
+  \centering
+  \resizebox{!}{5.9cm}{\diagramaDecisao}
+  \fonte{Observação de 19 valores: agente (crítico se prioridade $\geq 90$), demanda do KPM, teto vigente e até 3 candidatas $\times$ 4 atributos; ações: 3 candidatas ou no-op. Em laranja, a reserva para a RDL-N1. Código: \texttt{cardl/hierarchy.py}, \texttt{cardl/engine.py} (F2) e \texttt{src/rdl\_xapp.py} (F1).}
+\end{frame}
+
+\begin{frame}{\novo RDL-N2 (MAPPO): sequência do treino com restrição}
+  \begin{columns}[T]
+    \column{0.74\textwidth}
+    \resizebox{\linewidth}{!}{\diagramaTreino}
+    \column{0.24\textwidth}
+    \scriptsize
+    \textbf{Recompensa por passo}\par
+    $R = 0{,}6\,(0{,}6\,\sigma_{crit} + 0{,}4\,\sigma_{eMBB}) + 0{,}3\,(1-\rho_{PRB}) - 0{,}1\,\tfrac{n_{mud}}{2}$\par\medskip
+    \textbf{Custo}\par
+    $c = 1$ se a fatia crítica recebe menos de 95 \% da demanda; limite de 5 \%.\par\medskip
+    \textbf{Ambiente}\par
+    substituto calibrado com curvas medidas no NORI (\texttt{publication\_eligible: false}): serve para treinar e escolher a política, não como evidência de RAN.
+  \end{columns}
+  \fonte{Código: \texttt{cardl/marl/train.py} (\texttt{train\_seed}) e \texttt{cardl/marl/mappo.py} (\texttt{update}). Resultados e seleção: XApp-RDL-F2, docs/15.}
 \end{frame}
 
 \vquatro{6}

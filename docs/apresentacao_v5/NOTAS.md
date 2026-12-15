@@ -149,3 +149,11 @@ cadeia completa, tshark de acordo. Teto URLLC 15 % → 56,25 Mb/s; v5 CONSISTENT
 - A decisão registra `a1_policy` (SLA 0,6; energia 0,1: a política foi aplicada) e `decision_wall_ms`.
 - Chaves de recusa no DBaaS usam o `action_id`: a mesma proposta do catálogo recusada em execuções seguidas
   sobrescreve a chave (contagem de recusas distintas, não de ocorrências).
+
+## Diagramas da RDL em dois níveis (pedido de 2026-12-15)
+
+Três slides depois de "Arquitetura da simulação (2/2)": a arquitetura geral (Non-RT RIC, Near-RT RIC Release J,
+RDL-N1 e RDL-N2, bancada NORI e pilha nativa), a sequência de uma decisão da RDL-N2 e a sequência do treino do
+MAPPO. São desenhados em TikZ em `diagramas_rdl_n1_n2.tex`, tirados do código (`cardl/hierarchy.py`,
+`cardl/engine.py`, `cardl/marl/train.py` e `cardl/marl/mappo.py` da Fase 2; `src/rdl_xapp.py` da Fase 1), com o
+mesmo conteúdo dos diagramas mermaid do docs/01 da Fase 2 (§1.1, §5.1 e §5.2).
