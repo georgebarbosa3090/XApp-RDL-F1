@@ -1,4 +1,156 @@
-# 23 — Relatório técnico dos patches do NORI (ns-3.42 + 5G-LENA + e2sim)
+# 09 — Bancada NORI: cobertura de S0–S15, O-RAN SC e patches
+
+Este documento reúne: [Parte A — Relatório técnico dos patches do NORI (ns-3.42 + 5G-LENA + e2sim)](#parte-a--relatório-técnico-dos-patches-do-nori-ns-342--5g-lena--e2sim).
+
+Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a30867` com os patches 0001–0004, árvore conferida por `scripts/conferir_patches_nori.sh`), o catálogo `simulations/ns3/conflicts/catalog.json`, o código das xApps, dos rApps e da RDL (`bancada/sdl`, `cd7dbbe`) e a evidência da campanha de 2026-12-02. Não houve execução nova: o cluster estava parado (o WSL reiniciou durante a noite).
+
+**Fase 2 da campanha de 2026-12-02: concluída.** As 45 execuções `nori_S{0..8}_B3_seed950{1..5}` e as 10 `nori_S8_B3_xapps_seed96{01..10}` estão na bancada, certificadas em `reports/certification/certificate_20261202T194028Z.md`. O fim foi às 16:40 (`fim da campanha` no log). Os monitores e o processo que mantinha o WSL aberto foram encerrados com a sessão, depois do fim.
+
+## 1. Veredito
+
+| Pergunta | Resposta curta |
+| :-- | :-- |
+| O NORI atual cobre S0–S15? | **Não por inteiro.** O programa em uso (`nori-rc-slicing-flowmon`, 1 gNB, 2 UEs) só serve o S8 em malha fechada e a cadeia E2 de S0–S8 com propostas do catálogo. O exemplo multicélula do patch 0003 (`nori-rdl-multicell`) tem os controles de todos os cenários, mas nunca rodou pelo RIC, e o KPM não traz as medidas de que várias xApps dependem (atraso, RSRP e vizinhas, energia). |
+| É compatível com o O-RAN SC? | **No transporte, sim; nos modelos de serviço, em parte.** E2AP v03.01 com o E2Term do Release J funciona (certificado, tshark de acordo). O E2SM-KPM v03.00 usa nomes 3GPP e estilos padrão, mas faltam medidas e há uma medida própria. O E2SM-RC tem dois desvios que impedem uma xApp do O-RAN SC de controlar o NORI sem adaptação (§4.3). |
+| As métricas de operação das xApps seguem o O-RAN SC? | **Não.** A bancada mede a cadeia pelo PCAP e pelos eventos (melhor que o O-RAN SC para auditoria), mas não expõe as métricas do xApp framework (Prometheus em `/ric/v1/metrics`), e a kpm-probe nem carrega o `prometheus_client`. |
+| E os rApps? | A1 pelo A1-PMS v2 do O-RAN SC: **conforme**. Dados: **fora do padrão** (leem a RDL por REST, sem O1/VES nem DME/R1) e o GreenRAN está implantado **sem fonte de KPI**, então o modo "SLA em risco" nunca é ativado. |
+
+## 2. O que o NORI entrega hoje
+
+### 2.1 E2SM-KPM v03.00 (OID `1.3.6.1.4.1.53148.1.3.2.2`, o mesmo do O-RAN SC)
+
+- **Gatilho:** estilo 1, periódico (`E2Periodicity`, 1 s na bancada).
+- **Estilo 1, formato 1 (nó):** `DRB.PdcpSduVolumeDL`, `RRU.PrbUsedDl`, `RRU.PrbAvailDl/Ul`, `TB.TotNbrDlInitial` (+ Qpsk, 16Qam, 64Qam), `TB.ErrTotalNbrDl.1`, `QosFlow.PdcpPduVolumeDL_Filter`, `DRB.MeanActiveUeDl`, `RRC.ConnMean`, `CARR.PDSCHMCSDist.Bin1–6`, `L1M.RS-SINR.Bin34–127`, `DRB.BufferSize.Qos`.
+- **Estilo 4, formato 3 (por UE):** `DRB.UEThpDl` (corrigido pelo patch 0002: antes saía sempre 0), `QosFlow.PdcpPduVolumeDL_Filter`, `TB.*`, `RRU.PrbUsedDl`, `CARR.PDSCHMCSDist.*`, `L1M.RS-SINR.Bin*`, `DRB.BufferSize.Qos`, `DRB.NetworkSlicing.SST`, `HO.SrcCellQual.RS-SINR`, `DRB.EstabSucc.5QI`.
+
+Problemas no KPM:
+
+| Problema | Onde | Efeito |
+| :-- | :-- | :-- |
+| sem atraso (`DRB.RlcSduDelayDl`, `DRB.PdcpSduDelayDl`, `DRB.AirIfDelayDl`) | não implementado | xSlice, qSlice e RANSlicer não disparam pela regra de atraso; URLLC sem medida de SLA |
+| sem RSRP/RSRQ da servidora e das vizinhas (`RF.serving.*`, medidas L3 de vizinhança) | só `HO.SrcCellQual.RS-SINR`, da servidora, em índice 3GPP | Load Balancer, Traffic Steering (próprio e o do O-RAN SC via QP), MRO, CCO e o AD/QP originais ficam sem entrada |
+| `RRU.PrbAvailDl/Ul` fixo em 139 (`// TODO: make configurable`) | `E2-interface.cc` | errado para 10 e 50 MHz (S12, S14) e numerologias diferentes: carga e cota mal calculadas |
+| `DRB.BufferSize.Qos` por UE sempre 0 (`// TODO: implement RLC buffer`) | `E2-interface.cc` | sem indicador de fila por UE |
+| sem energia (`PEE.AvgPower`, `PEE.Energy`) | não implementado | EnergySaver e rApp GreenRAN sem consumo medido |
+| fatia por medida própria `DRB.NetworkSlicing.SST` | `kpm-function-description.cc` | não é 3GPP TS 28.552; o KPM v3 prevê rótulo `sNSSAI` na medida (`RRU.PrbUsedDl.SNSSAI`, `DRB.UEThpDl.SNSSAI`) |
+| sem posição do UE | — | o AD original usa x, y |
+| só gatilho periódico | estilo 1 | sem relatórios por evento ou condição (estilos 2, 3 e 5) |
+
+### 2.2 E2SM-RC v03.01 (OID `1.3.6.1.4.1.53148.1.3.2.3`)
+
+| Controle | Estilo e ação anunciados | Situação |
+| :-- | :-- | :-- |
+| Cota de PRB por fatia | estilo **1** ("Radio Bearer Control"), ação 6 "Slice-level PRB quota" | **desvio:** na especificação E2SM-RC a ação 6 "Slice-level PRB quota" pertence ao estilo **2** ("Radio Resource Allocation Control") |
+| Handover | estilo 3, ação 1 "Handover Control" | conforme |
+| Offset A3 | estilo 3, ação 65001 | extensão própria |
+| Peso do escalonador | estilo 2, ação 65002 | extensão própria |
+
+**Desvio principal:** o NORI escolhe o tipo de controle pelo `ricRequestorID` (`RAN_SLICING = 1003`, `RDL_HANDOVER = 1004`, `RDL_A3_OFFSET = 1005`, `RDL_SCHEDULER_WEIGHT = 1006`, além dos 1001 e 1002 herdados) e só depois confere o estilo e a ação do cabeçalho E2SM-RC. Pela O-RAN, o `ricRequestorID` identifica quem pede, e o tipo de controle vem do estilo e da ação. Uma xApp do O-RAN SC que mande "estilo 2, ação 6" com outro requestor não tem a cota aplicada.
+
+Além disso, a cota de PRB (`--scheduler=rl`) e o peso do escalonador (`--scheduler=pf`) exigem escalonadores diferentes e não convivem na mesma execução.
+
+### 2.3 E2SM-CCC (JSON, OID `1.3.6.1.4.1.53148.1.6.2.4`)
+
+- **Controles:** potência (`O-NrCellDu`) e estado administrativo (LOCKED/UNLOCKED). O "desligamento" é emulado com a potência a −30 dBm, porque o 5G-LENA não desliga a célula.
+- **Desvio:** a indicação reporta sempre `operationalState: ENABLED` e `cellState: ACTIVE`, mesmo com a célula em LOCKED. Um consumidor que leia o estado pelo CCC não vê a célula dormindo.
+
+### 2.4 Topologia
+
+- **Programa em uso:** 1 gNB, 2 UEs (eMBB e URLLC), sem mobilidade, só a cota de PRB atuável.
+- **`nori-rdl-multicell` (patch 0003):** porte do `scenario_rdl_multicell` do ns-3.48 para o ns-3.42 com os mesmos argumentos do catálogo (`--gnbs`, `--ueGroups` com mobilidade, `--channel`, `--bandwidth`, `--txPowerDbm`, `--scheduler`, `--handoverAlgo`). Cada gNB vira um nó E2. **Compilado, nunca executado pelo RIC.**
+
+## 3. Cenários S0–S15 × NORI
+
+Legenda: **pronto** = roda hoje pelo RIC com a cadeia validada; **multicélula** = os controles existem no `nori-rdl-multicell`, falta portar e validar; **bloqueado** = falta medida no KPM ou recurso no NORI para o cenário ter sentido em malha fechada.
+
+| Cenário | Requisitos (catálogo) | Controles | Situação no NORI | O que falta |
+| :-- | :-- | :-- | :-- | :-- |
+| S0 | 2 gNBs, 30 UEs; PRB + potência em células diferentes | PRB, TX_POWER | catálogo: **pronto** (5/5, 1 gNB); topologia real: multicélula | descrever a topologia nos argumentos do multicélula |
+| S1 | 1 gNB, 20 UEs; conflito direto de PRB | PRB | **pronto** (catálogo 5/5) | malha fechada: o gatilho de atraso da xSlice exige `DRB.RlcSduDelayDl` |
+| S2 | macro + small cell; reserva de PRB × handover | PRB, HANDOVER | catálogo: decisão completa, só a cota chega; handover: multicélula | atraso (xSlice) e RSRP de vizinhas (TS) para a malha fechada |
+| S3 | 2 gNBs, 50 MHz; potência × potência | TX_POWER (CCC) | catálogo: decidido, **não atuável** no programa atual | multicélula com CCC; `PrbAvail` correto a 50 MHz |
+| S4 | 2 gNBs, 40 UEs; handover para célula em economia | HANDOVER, TX_POWER | multicélula | RSRP de vizinhas (TS); estado CCC real |
+| S5 | 2 gNBs, 24 UEs; ping-pong TS × LB | HANDOVER | multicélula; **bloqueado** em malha fechada | RSRP de vizinhas (o LB decide pela diferença de RSRP) |
+| S6 | 4 gNBs; 8 propostas de 5 xApps | PRB, TX_POWER | catálogo: **pronto** (5/5, só PRB); completo: multicélula | RSRP e SINR em dB para LB e Beamformer |
+| S7 | xApp rogue fora dos limites | PRB, TX_POWER | **pronto** (Safety Guard: 10/10 recusadas) | nada para a barreira; potência atuável só no multicélula |
+| S8 | NORI, 300 Mb/s, teto eMBB × URLLC | PRB | **pronto** (catálogo 5/5 e malha fechada 12/12) | atraso para a xSlice e o qSlice protegerem a URLLC pelo SLA |
+| S9 | NTN rural, LEO a 600 km; estado de célula + handover | CELL_STATE, HANDOVER | multicélula, **a verificar** | canal NTN-Rural no ns-3.42/5G-LENA do NORI (não testado); estado CCC real; RSRP |
+| S10 | gNB em UAV a 100 m; potência + handover | TX_POWER, HANDOVER | multicélula | RSRP de vizinhas |
+| S11 | V2X a 120 km/h; ping-pong | HANDOVER (A3/MRO) | multicélula | RSRP de vizinhas; estatísticas de handover para o MRO (`HO.ExeAtt`, `HO.ExeSucc`, falhas) |
+| S12 | fábrica IIoT, InH, 10 MHz; PRB direto | PRB | multicélula; **bloqueado** pela medida | `PrbAvail` fixo em 139 (errado a 10 MHz); atraso para a xSlice |
+| S13 | desastre: gNB falha + handover + economia | CELL_STATE, HANDOVER | multicélula | estado CCC real; RSRP |
+| S14 | ISAC, UMi, 50 MHz; PRB direto | PRB | multicélula; **bloqueado** pela medida | `PrbAvail` correto a 50 MHz |
+| S15 | NTN com xApp rogue (handover para célula inexistente, 90 dBm) | HANDOVER, PRB, TX_POWER | multicélula, **a verificar** (NTN) | canal NTN; a barreira já recusa o destino inexistente e a potência |
+
+**Resumo:** prontos pelo RIC hoje: S1, S7 e S8 por inteiro; S0, S2, S6 com a cota de PRB (catálogo). Com o multicélula e as correções de medida, todos têm os controles necessários. O que trava a malha fechada na maioria é o KPM, não o RC.
+
+## 4. Compatibilidade com o O-RAN SC
+
+### 4.1 E2AP
+
+Conforme. E2 Setup, subscrição pelo SubMgr, Indication, RIC Control, ACK e Failure pelo E2Term do Release J. Na campanha: 1026–1034 mensagens por execução com o tshark de acordo em todas; 258 Controls e 258 ACKs, todos pela subscrição da própria xApp, depois da correção do `ricInstanceID` e do patch do RtMgr.
+
+### 4.2 E2SM-KPM
+
+OID, estilos 1 e 4, formatos 1 e 3 e nomes 3GPP: compatíveis com o KPIMON-go e com as xApps do O-RAN SC no transporte. Para o conteúdo, faltam as medidas de §2.1. O conjunto que AD, QP e TS do O-RAN SC esperam (o do conjunto de dados Viavi: `RF.serving.RSRP/RSRQ/RSSINR`, vizinhas, posição) não existe no NORI. Por isso a bancada emula o AD e o QP no adaptador (docs/08, decisão D3).
+
+### 4.3 E2SM-RC
+
+- **Cota de PRB no estilo 1, ação 6:** deve ir para o estilo 2, ação 6, mantendo o estilo 1 como compatibilidade enquanto a RDL migra.
+- **Despacho pelo `ricRequestorID`:** deve passar a usar estilo e ação, com o requestor só para correlação. É o que permite a uma xApp do O-RAN SC, ou à RC xApp (`ric-app-rc`, que manda o handover em estilo 3, ação 1), controlar o NORI.
+- **Ações 65001 e 65002:** extensões legítimas, mas proprietárias. Para interoperar, o offset A3 cabe na ação de parâmetros de mobilidade do estilo 3, e o peso do escalonador num parâmetro do estilo 2, se houver equivalente na versão do E2SM-RC usada.
+- **RAN Function Description:** já lista os estilos 1, 2 e 3 com as ações. Uma xApp que leia a descrição no E2 Setup acha o que existe.
+
+### 4.4 E2SM-CCC
+
+Formato JSON e objeto `O-NrCellDu` alinhados. O estado reportado precisa refletir o LOCKED, e o desligamento real (ou um estado "sleep" explícito) precisa ser distinguido da potência baixa.
+
+## 5. Métricas de operação das xApps
+
+| Métrica | O-RAN SC | Bancada |
+| :-- | :-- | :-- |
+| Contadores da xApp (mensagens RMR, erros, decisões) | xApp framework exporta Prometheus em `/ric/v1/metrics`, coletado pela plataforma | **ausente**: a kpm-probe registra "prometheus_client indisponível"; os eventos ficam em JSONL |
+| Saúde e prontidão | `/ric/v1/health/alive` e `/ready` | presente na kpm-probe |
+| Sucesso do RIC Control | contagem de ACK/Failure | medido por Control, correlacionado (258/258 ACK, 0 Failure) |
+| Latência Control → ACK | não padronizada | medida: mediana 1,73 ms |
+| Percepção → ação na RAN | não padronizada | medida no PCAP: mediana 8,6 ms |
+| Tempo de decisão | não padronizado | medido: mediana 0,93 ms |
+| Efeito na RAN | não padronizado | regras v5/v6 e leitura por Control |
+
+A bancada mede mais e melhor que o O-RAN SC para auditoria da cadeia, mas não expõe as métricas no formato que a plataforma do O-RAN SC coleta (Prometheus/VES). Para interoperar com ferramentas do SMO, a kpm-probe, as proponentes e a RDL devem exportar os contadores do xApp framework e as métricas próprias em Prometheus.
+
+## 6. rApps
+
+| Item | O-RAN SC | Bancada | Situação |
+| :-- | :-- | :-- | :-- |
+| Políticas | A1-PMS (`/a1-policy/v2`) → A1 Mediator → xApp | igual | **conforme** |
+| Dados de entrada | O1 (PM/VES) e DME/ICS (R1) | REST da RDL (`/governance`, `/kg`) e, no GreenRAN, um `--kpi-url` ou `--kpi-file` | **fora do padrão** |
+| Fonte de KPI do GreenRAN | — | **nenhuma configurada** (os charts e scripts não passam `--kpi-url`) | o modo "SLA em risco" (SLA 0,75, que protegeria a URLLC no S8) nunca é ativado |
+| Resiliência | — | sem tratamento do 503: caem em CrashLoopBackOff no modo catálogo | corrigir |
+| Ciclo de vida | rApp Manager | Deployments do Helm | aceitável para a bancada |
+
+## 7. Plano de atualização priorizado
+
+| Prioridade | Mudança | Onde | Desbloqueia |
+| :-- | :-- | :-- | :-- |
+| P0 | KPM: atraso por UE e por fatia (`DRB.RlcSduDelayDl`, ou `DRB.PdcpSduDelayDl`) a partir do RLC/PDCP do 5G-LENA | patch 0005 no NORI | malha fechada de S1, S2, S8 e S12 (xSlice, qSlice, RANSlicer) |
+| P0 | KPM: RSRP/RSRQ/SINR da servidora e das vizinhas por UE (medidas L3 que o 5G-LENA já calcula para o handover) | patch 0005 | TS, LB, MRO, CCO, AD/QP originais; S2, S4, S5, S9–S11, S13 |
+| P0 | `RRU.PrbAvail*` pelo número real de RBs da portadora | patch 0005 | S12, S14 e qualquer largura diferente de 20 MHz |
+| P0 | Fonte de KPI do rApp GreenRAN (`--kpi-url` apontando para um resumo do KPM) | chart dos rApps | modo "SLA em risco" e proteção da URLLC pela política |
+| P1 | RC: despacho por estilo e ação; cota de PRB no estilo 2, ação 6 | patch 0006 no NORI + codec da RDL | interoperar com xApps e RC xApp do O-RAN SC |
+| P1 | CCC: estado reportado real (LOCKED/sono) | patch 0006 | S9, S13, G2; leitura de estado por rApps |
+| P1 | Rodar o `nori-rdl-multicell` pelo RIC (script de execução, várias subscrições, `bancada_ordem`) e portar S0–S7 para os argumentos dele | scripts + catálogo | malha fechada em S0–S15 |
+| P1 | rApps tolerantes a 503; governança exposta também no modo catálogo | rApps + kpm-probe | campanhas em catálogo sem rApps caídos |
+| P2 | Métricas Prometheus nas xApps (`prometheus_client` na kpm-probe e proponentes) | charts | coleta pela plataforma do O-RAN SC |
+| P2 | Energia (`PEE.AvgPower`) pelo modelo de consumo; fatia por rótulo `sNSSAI` no lugar de `DRB.NetworkSlicing.SST` | patch 0005 | EnergySaver e conformidade 3GPP |
+| P2 | Verificar o canal NTN-Rural no ns-3.42/5G-LENA do NORI | teste curto | S9, S15 |
+| P2 | Medidas de handover (`HO.ExeAtt`, `HO.ExeSucc`, falhas) | patch 0005 | MRO (S11) |
+
+Cada patch novo entra no chart `nori-ns3`, com o sha256 no `versions.lock`, e é detectado pelo entrypoint (achado 82). O R6 do certificador recusa patch fora do lock.
+
+---
+
+## Parte A — Relatório técnico dos patches do NORI (ns-3.42 + 5G-LENA + e2sim)
 
 > Documento vivo. Registra, patch a patch, **o problema, a justificativa, o método, as decisões (inclusive o que foi
 > descartado) e os resultados medidos**, para servir de base a pesquisas futuras e ao desenvolvimento de xApps (Near-RT
@@ -16,15 +168,15 @@ patches em ordem, com detecção cumulativa; um patch fora do lock reprova a reg
 | 0002 `rdl-controles-e2` | handover, A3, peso do escalonador (RC) e estado/potência da célula (CCC), com ACK ou Failure | aplicado |
 | 0003 `rdl-cenarios-multicelula` | exemplo `nori-rdl-multicell` (um nó E2 por gNB) | aplicado |
 | 0004 `rdl-control-no-tempo-simulado` | trabalho da thread do E2 executado no tempo simulado (achado 73) | aplicado |
-| 0005 `rdl-medidas-kpm` | medidas do KPM para as xApps em malha fechada (este documento, §5) | validado na área de desenvolvimento (9707, §5.5); S8 oficial depende do `helm upgrade` do chart |
+| 0005 `rdl-medidas-kpm` | medidas do KPM para as xApps em malha fechada (este documento, §A.5) | validado na área de desenvolvimento (9707, §A.5.5); S8 oficial depende do `helm upgrade` do chart |
 
 ---
 
-## 5. Patch 0005 — medidas do KPM para as xApps em malha fechada
+### A.5 Patch 0005 — medidas do KPM para as xApps em malha fechada
 
-### 5.1 Problema
+#### A.5.1 Problema
 
-A avaliação do [doc 22](22_avaliacao_nori_s0_s15_oran.md) §2.1 mostrou que o relatório KPM do NORI não sustentava as
+A avaliação do [doc 09](09_bancada_nori.md) §2.1 mostrou que o relatório KPM do NORI não sustentava as
 xApps em malha fechada:
 
 - o atraso por UE não era reportado;
@@ -33,7 +185,7 @@ xApps em malha fechada:
 - o número de PRBs da portadora estava fixo em 139, sem relação com a BWP;
 - não havia medida de potência para as xApps e o rApp de energia.
 
-### 5.2 Linha de base: primeira versão do 0005 (execução `nori_S8_B3_p5_seed9701`)
+#### A.5.2 Linha de base: primeira versão do 0005 (execução `nori_S8_B3_p5_seed9701`)
 
 Configuração da execução:
 
@@ -54,10 +206,10 @@ Nesta primeira versão:
 <tr><th>mín.</th><th>mediana</th><th>máx.</th><th>mín.</th><th>mediana</th><th>máx.</th></tr>
 </thead>
 <tbody>
-<tr><td><code>RF.serving.RSRP</code> (dBm)</td><td align="right">−250,27</td><td align="right">−246,91</td><td align="right">−88,89</td><td align="right">−286,60</td><td align="right">−282,75</td><td align="right">−101,69</td><td><b>impossível</b> (§5.3.1)</td></tr>
+<tr><td><code>RF.serving.RSRP</code> (dBm)</td><td align="right">−250,27</td><td align="right">−246,91</td><td align="right">−88,89</td><td align="right">−286,60</td><td align="right">−282,75</td><td align="right">−101,69</td><td><b>impossível</b> (§A.5.3.1)</td></tr>
 <tr><td><code>RF.serving.RSSINR</code> (dB, SINR L3)</td><td align="right">0,00</td><td align="right">51,68</td><td align="right">51,68</td><td align="right">0,00</td><td align="right">37,05</td><td align="right">37,05</td><td>plausível (UE perto do gNB)</td></tr>
-<tr><td><code>DRB.RlcSduDelayDl</code> (0,1 ms)</td><td align="right">15,63</td><td align="right">15,63</td><td align="right">15,64</td><td align="right">15,63</td><td align="right">15,63</td><td align="right">15,64</td><td><b>constante</b>, só MAC+ar (§5.3.2)</td></tr>
-<tr><td><code>DRB.BufferSize.Qos</code> (bytes)</td><td align="right">0</td><td align="right">3,7·10⁸</td><td align="right">7,6·10⁸</td><td align="right">0</td><td align="right">3,9·10⁸</td><td align="right">7,8·10⁸</td><td><b>impossível</b> com buffer de 10 KB (§5.3.3)</td></tr>
+<tr><td><code>DRB.RlcSduDelayDl</code> (0,1 ms)</td><td align="right">15,63</td><td align="right">15,63</td><td align="right">15,64</td><td align="right">15,63</td><td align="right">15,63</td><td align="right">15,64</td><td><b>constante</b>, só MAC+ar (§A.5.3.2)</td></tr>
+<tr><td><code>DRB.BufferSize.Qos</code> (bytes)</td><td align="right">0</td><td align="right">3,7·10⁸</td><td align="right">7,6·10⁸</td><td align="right">0</td><td align="right">3,9·10⁸</td><td align="right">7,8·10⁸</td><td><b>impossível</b> com buffer de 10 KB (§A.5.3.3)</td></tr>
 <tr><td><code>DRB.UEThpDl</code> (kbit/s)</td><td align="right">0</td><td align="right">14 207,92</td><td align="right">77 506,94</td><td align="right">0</td><td align="right">14 207,92</td><td align="right">77 506,94</td><td>~14 Mb/s servidos contra 300 Mb/s oferecidos</td></tr>
 <tr><td><code>RRU.PrbUsedDl</code> por UE</td><td align="right">0</td><td align="right">228</td><td align="right">228</td><td align="right">0</td><td align="right">228</td><td align="right">228</td><td>célula saturada</td></tr>
 </tbody>
@@ -74,11 +226,11 @@ O PEE confere com o modelo EARTH implementado, P = N_TRX·(P0 + Δp·P_tx·carga
 O exemplo `nori-rc-slicing-flowmon` não define `TxPower`, então o gNB fica no padrão do 5G-LENA, 4 dBm (≈ 2,5 mW).
 Com carga 1, P = 4 × (130 + 4,7 × 0,0025) = 520,047 W, exatamente o máximo medido. Com P_tx de 4 dBm, a carga quase
 não move a potência: para estudos de energia, o cenário precisa de uma potência de macro/micro célula realista (por
-exemplo, 40 a 46 dBm; §5.7).
+exemplo, 40 a 46 dBm; §A.5.7).
 
-### 5.3 Diagnóstico (lido no código do 5G-LENA, `contrib/nr/model`)
+#### A.5.3 Diagnóstico (lido no código do 5G-LENA, `contrib/nr/model`)
 
-#### 5.3.1 RSRP de −247 dBm
+##### A.5.3.1 RSRP de −247 dBm
 
 O mapa de RSRP que o `NrUePhy` entrega no trace `ReportUeMeasurements` sai da PSD do PSS de controle. Essa PSD não
 passa pelo modelo de propagação do canal, portanto não reflete o canal real. O ruído térmico por elemento de recurso
@@ -105,25 +257,25 @@ do próprio canal (`SpectrumChannel::GetPropagationLossModel()->CalcRxPower`):
 **Limitação assumida:** o RSRP calculado não inclui o ganho de beamforming nem o desvanecimento rápido. Ele equivale a
 um RSRP filtrado em L3, que é justamente o que as xApps de handover e de mobilidade consomem.
 
-#### 5.3.2 Atraso constante de 1,56 ms
+##### A.5.3.2 Atraso constante de 1,56 ms
 
 No RLC UM do 5G-LENA, o carimbo de tempo (`NrRlcTag`) é colocado ao montar a PDU para o MAC (linha 415 de
 `nr-rlc-um.cc`), e não na chegada do SDU (`DoTransmitPdcpPdu`). Por isso, o atraso do trace `RxPDU` mede só MAC, HARQ
 e ar, deixando de fora a espera na fila de transmissão, que é a parte que muda com a carga e com as cotas de PRB. Daí
 o valor praticamente fixo (15,63 a 15,64 × 0,1 ms) durante toda a execução, com a célula saturada.
 
-#### 5.3.3 "Backlog" de centenas de MB
+##### A.5.3.3 "Backlog" de centenas de MB
 
 O RLC UM tem `MaxTxBufferSize` = 10 KB (padrão, linha 24 de `nr-rlc-um.cc`). Com 300 Mb/s oferecidos e cerca de
 14 Mb/s servidos, quase todo SDU que chega com o buffer cheio é descartado (`TxDrop`, linhas 136–147). A estimativa
 "volume enviado pelo PDCP − volume recebido pelo RLC do UE" soma esses descartes como se fossem fila, e por isso
 cresce sem limite (7,6·10⁸ bytes ao fim). A fila real nunca passa de 10 KB por DRB.
 
-#### 5.3.4 Vazão do KPM 12 vezes menor que a do FlowMonitor
+##### A.5.3.4 Vazão do KPM 12 vezes menor que a do FlowMonitor
 
 O `DRB.UEThpDl` da linha de base teve mediana de 14,2 Mb/s, enquanto o FlowMonitor da mesma simulação mede
 151,49 Mb/s por UE: 300 Mb/s oferecidos, 50,85 % de perda e 2,94 ms de atraso fim a fim. Esses números saem da
-execução `nori_S8_B3_p5b_seed9702`, cuja simulação rodou até o fim (§5.5).
+execução `nori_S8_B3_p5b_seed9702`, cuja simulação rodou até o fim (§A.5.5).
 
 A causa está no patch 0002. Ali, a vazão por UE é o volume do PDCP desde o último relatório por UE, dividido pela
 periodicidade nominal (1 s). A referência ("último relatório") é única por UE, mas há uma subscrição por xApp. Na
@@ -143,7 +295,7 @@ de fila, mas o pacote continua sendo armazenado (linhas 103–131). O trace, nes
 de fato. Esse modo não é usado nas execuções do projeto, mas qualquer contagem de perdas que o ative precisa levar isso
 em conta.
 
-### 5.4 Método adotado na segunda versão do 0005
+#### A.5.4 Método adotado na segunda versão do 0005
 
 A fila de transmissão do RLC de cada DRB do gNB é reconstruída pelos traces, sem mexer em `contrib/nr`:
 
@@ -171,9 +323,9 @@ A cada evento, a área ∫Q dt é acumulada. Em cada janela de relatório (entre
 cada transmissão; o erro fica abaixo de 0,2 % para PDUs de 1 KB. Em RLC AM (sem limite de buffer), retransmissões e
 PDUs de status entram como saída, e a fila fica subestimada; as execuções do projeto usam UM.
 
-### 5.5 Resultados da segunda versão
+#### A.5.5 Resultados da segunda versão
 
-Duas execuções da S8 em malha fechada pelo RIC real (Release J), com o mesmo exemplo da §5.2 (300 Mb/s oferecidos
+Duas execuções da S8 em malha fechada pelo RIC real (Release J), com o mesmo exemplo da §A.5.2 (300 Mb/s oferecidos
 por UE, 40 s simulados, E2Periodicity de 1 s):
 
 - **`nori_S8_B3_p5f_seed9706`:** segunda versão do 0005, ainda com a vazão pelo PDCP.
@@ -206,7 +358,7 @@ Medianas por UE. Nas medidas de rádio, cada execução tem uma subcoluna por UE
 <tr><td><code>DRB.RlcSduDelayDl</code> (×0,1 ms)</td><td colspan="2" align="center">15,6 (constante)</td><td colspan="2" align="center">19,4</td><td colspan="2" align="center">19,4 (1,94 ms)</td><td>espera na fila (Little) + atraso de ar</td></tr>
 <tr><td><code>DRB.RlcPacketDropRateDl</code></td><td colspan="2" align="center">—</td><td colspan="2" align="center">50,85 %</td><td colspan="2" align="center">50,85 %</td><td>perda da FlowMonitor: 50,85 %</td></tr>
 <tr><td><code>DRB.UEThpDl</code></td><td colspan="2" align="center">12× menor que a FlowMonitor</td><td colspan="2" align="center">308,8 Mb/s (carga oferecida)</td><td colspan="2" align="center"><b>152,0 Mb/s</b></td><td>FlowMonitor: <b>151,49 Mb/s</b> por fluxo</td></tr>
-<tr><td><code>PEE.AvgPower</code> (nó)</td><td colspan="2" align="center">520 W</td><td colspan="2" align="center">520,05 W</td><td colspan="2" align="center">520,05 W</td><td>EARTH com TxPower de 4 dBm (§5.7)</td></tr>
+<tr><td><code>PEE.AvgPower</code> (nó)</td><td colspan="2" align="center">520 W</td><td colspan="2" align="center">520,05 W</td><td colspan="2" align="center">520,05 W</td><td>EARTH com TxPower de 4 dBm (§A.5.7)</td></tr>
 </tbody>
 </table>
 
@@ -221,7 +373,7 @@ Medianas por UE. Nas medidas de rádio, cada execução tem uma subcoluna por UE
   e descarte igual à perda medida de forma independente pela FlowMonitor.
 - **RSRP e SINR mudam entre as execuções 9706 e 9707,** embora a configuração de rádio seja a mesma. Medido, não
   investigado: a causa provável é a posição dos UEs ou o sombreamento, que dependem da semente.
-- **PEE.** Continua sem sensibilidade à carga com o TxPower padrão; ver §5.7.
+- **PEE.** Continua sem sensibilidade à carga com o TxPower padrão; ver §A.5.7.
 
 **Efeito do RIC Control nas duas execuções.** As regras v5 e v6 deram INCONSISTENT e NOT_TESTABLE: os tetos
 decididos (SST1 ≤ 40 %, SST2 ≤ 60 %) não restringem com dois UEs saturados, e a vazão por fatia ficou em 151,49 Mb/s
@@ -232,7 +384,7 @@ antes e depois. Isso não está ligado ao 0005: é a calibração do cenário S8
 registrada lista os patches do chart (0001–0004), então elas validam a técnica, mas não entram em campanha
 certificada. A S8 oficial com o 0005 depende do `helm upgrade` do chart `nori-ns3`, que já leva o patch e o sha256.
 
-### 5.6 Falha de E2 Setup durante a validação: plataforma, não patch
+#### A.5.6 Falha de E2 Setup durante a validação: plataforma, não patch
 
 Nas execuções 9702, 9703 e 9704 o NORI enviou o E2 Setup Request e não recebeu resposta: a cadeia ficou vazia e
 houve 0 Indications, embora a simulação tenha rodado até o fim. Como o tamanho do E2 Setup crescia a cada versão do
@@ -279,7 +431,7 @@ A verificação de ordem antiga aprovava a bancada nos dois estados, e por isso 
 - Uma xApp que não recebe Indications pode estar diante de um RIC que nunca aceitou o nó E2, e nenhum componente
   avisa isso em log de erro.
 
-### 5.7 Pontos em aberto e ideias para pesquisas futuras
+#### A.5.7 Pontos em aberto e ideias para pesquisas futuras
 
 - **PEE.AvgPower:** o modelo EARTH (P = N_TRX·(P0 + Δp·P_tx·carga) ativo; 4,3 W em sono) já pondera a potência de
   RF pela carga. Com o `TxPower` padrão do 5G-LENA (4 dBm), o termo de carga vale no máximo 0,05 W, e o PEE só
@@ -290,19 +442,19 @@ A verificação de ordem antiga aprovava a bancada nos dois estados, e por isso 
   canal UMi-LOS a 3,5 GHz, 100 MHz e numerologia 1 (30 kHz, 266 PRBs úteis). Pelo modelo UMi-LOS do TR 38.901,
   PL = 32,4 + 21·log10(d₃D) + 20·log10(f_GHz), o RSRP esperado sem ganho de feixe e sem sombreamento fica perto de
   −102 dBm (UE a 20 m) e de −108 dBm (UE a 40 m). O SINR L3 reportado (51,7 e 37,0 dB) inclui o ganho dos arranjos
-  de antena, que o RSRP calculado não inclui (§5.3.1). Essa diferença deve ser levada em conta ao comparar limiares
+  de antena, que o RSRP calculado não inclui (§A.5.3.1). Essa diferença deve ser levada em conta ao comparar limiares
   de handover em RSRP e em SINR.
 - O RSRP calculado é determinístico para a geometria. Para estudos de handover baseados em medidas ruidosas, convém
   acrescentar o filtro L3 (TS 38.331, coeficiente k) sobre um RSRP com desvanecimento rápido, quando o 5G-LENA o expuser.
 - `DRB.RlcPacketDropRateDl` é a medida mais sensível para a xApp de fatiamento: com 300 Mb/s oferecidos, a fração de
   descarte expõe diretamente quanto cada fatia perde, o que a vazão sozinha não mostra.
 
-## 6. Plataforma: laço Non-RT fechado (rApps, A1-PMS, A1 Mediator e RDL)
+### A.6 Plataforma: laço Non-RT fechado (rApps, A1-PMS, A1 Mediator e RDL)
 
 Não é patch do NORI, mas fecha a malha que o NORI alimenta. Registrado aqui porque condiciona qualquer xApp ou rApp
 que dependa de política A1.
 
-### 6.1 Sintoma
+#### A.6.1 Sintoma
 
 Em 3/12/2026 o laço Non-RT estava aberto:
 
@@ -311,7 +463,7 @@ Em 3/12/2026 o laço Non-RT estava aberto:
 
 A RDL decidia só com a configuração de base, sem as políticas de energia, SLA e governança.
 
-### 6.2 Causa (achado 82 do docs/07)
+#### A.6.2 Causa (achado 82 do docs/07)
 
 1. O DBaaS (Redis do SDL do RIC) roda sem persistência (`appendonly no`, `save ""`). Os tipos de política A1 ficam
    nele.
@@ -322,7 +474,7 @@ A RDL decidia só com a configuração de base, sem as políticas de energia, SL
 4. Com o RIC indisponível, o A1-PMS respondeu 423 aos rApps. Os rApps tratavam qualquer resposta diferente de
    200/201 como fatal e saíam com código 1, e o Kubernetes os reiniciava sem fim.
 
-### 6.3 Correção
+#### A.6.3 Correção
 
 - **Bancada** (`scripts/bancada_ordem.sh`, passo 6): verifica os 6 tipos A1 (20000 governança, 20001 intenção
   GreenRAN, 20002 modelo CARDL, 21000 RANSlicer-GreenRAN, 21001 EnergySaver-GreenRAN, 20008 TS), o `ric1`
@@ -342,7 +494,7 @@ A RDL decidia só com a configuração de base, sem as políticas de energia, SL
   As instâncias (`greenran-*`) não mudaram, porque o mapa de donos dos campos A1 (`RDL_A1_FIELD_OWNERS`) usa o ID
   da instância.
 
-### 6.4 Verificação de ponta a ponta (3/12/2026, commit `e04c4b18`)
+#### A.6.4 Verificação de ponta a ponta (3/12/2026, commit `e04c4b18`)
 
 | Elo | Evidência |
 | :-- | :-- |
@@ -354,17 +506,17 @@ Ao trocar o serviço antigo pelo novo, a RDL registrou `DELETED` para `greenran-
 de novo. É o comportamento esperado: remover todas as políticas restaura a configuração de base, e a nova
 publicação a substitui.
 
-### 6.5 O que levar para o testbed
+#### A.6.5 O que levar para o testbed
 
 - O DBaaS sem persistência é uma escolha do chart do RIC. Desde 3/12 o `deploy_ric.sh` dá persistência ao DBaaS
-  por padrão (§6.6); no testbed, o mesmo script sobe o mesmo DBaaS. Sem isso, qualquer reinício do Redis abre o laço
+  por padrão (§A.6.6); no testbed, o mesmo script sobe o mesmo DBaaS. Sem isso, qualquer reinício do Redis abre o laço
   Non-RT, sem aviso nos rApps.
 - Um rApp de produção deve tratar 423 e 503 como transitórios e expor seu estado (política pendente ou publicada)
   ao SMO, em vez de sair.
 - O `bancada_ordem.sh verificar` (passos 1–6) é o critério de "bancada em ordem" para a malha completa: E2 (passos
   1–5) e A1 (passo 6).
 
-### 6.6 DBaaS persistente (achado 85; critério 5 do gate GA1)
+#### A.6.6 DBaaS persistente (achado 85; critério 5 do gate GA1)
 
 O chart `dbaas` do ric-dep não tem opção de persistência no modo autônomo. Ele monta o ConfigMap, só leitura, no
 próprio `/data`, que é o `dir` do Redis. O chart oficial não foi alterado. O pós-renderizador do Helm

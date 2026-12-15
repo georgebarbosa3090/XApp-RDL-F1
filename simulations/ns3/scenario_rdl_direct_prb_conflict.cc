@@ -77,7 +77,7 @@ int main (int argc, char *argv[])
     cmd.AddValue ("udpIntervalUs", "Intervalo entre pacotes UDP por UE (us)", udpIntervalUs);
     bool disableSrs = false;
     cmd.AddValue ("disableSrs", "Desativar SRS (contorno de falha do 5G-LENA em handover)", disableSrs);
-    // Malha fechada (docs/16 §10.8): opções com padrão igual ao comportamento anterior.
+    // Malha fechada (docs/08 §10.8): opções com padrão igual ao comportamento anterior.
     std::string channel = "";
     uint32_t urllcUes = 0;
     cmd.AddValue ("channel", "Canal 3GPP (UMa, UMi-StreetCanyon...); vazio = fábricas padrão", channel);
@@ -184,7 +184,7 @@ int main (int argc, char *argv[])
     nrHelper->SetEpcHelper (epcHelper);
     if (scheduler == "pf")
     {
-        // docs/16 §10.17: PF com índice de justiça ajustável pela RDL (SCHEDULER_WEIGHT)
+        // docs/08 §10.17: PF com índice de justiça ajustável pela RDL (SCHEDULER_WEIGHT)
         nrHelper->SetSchedulerTypeId (RdlSchedulerOfdmaPF::GetTypeId ());
     }
     else if (scheduler != "rr")

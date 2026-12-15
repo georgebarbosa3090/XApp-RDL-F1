@@ -1,4 +1,4 @@
-"""Ciclo da cadeia E2 na malha fechada (docs/12 §10.1): etapas, desfechos, KPM_t1 e verificador."""
+"""Ciclo da cadeia E2 na malha fechada (docs/08 §10.1): etapas, desfechos, KPM_t1 e verificador."""
 import io
 import json
 import sys
