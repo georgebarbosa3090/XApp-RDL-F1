@@ -1,4 +1,4 @@
-{{- define "nori-ns3.name" -}}nori-ns3{{- end -}}
+{{- define "nori-ns3.name" -}}{{ .Values.nameOverride | default "nori-ns3" }}{{- end -}}
 
 {{- define "nori-ns3.labels" -}}
 app.kubernetes.io/name: {{ include "nori-ns3.name" . }}

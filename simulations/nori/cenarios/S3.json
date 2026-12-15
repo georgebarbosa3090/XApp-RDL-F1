@@ -1,0 +1,14 @@
+{
+  "nome": "S3", "descricao": "Economia de energia e qualidade: rajada URLLC a partir de 10 s.",
+  "_origem": "simulations/ns3/scenario_rdl_energy_vs_qos.cc",
+  "simTime": 20, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 50e6, "elementoIsotropico": false},
+  "atributos": {"ns3::ThreeGppChannelModel::UpdatePeriod": "100ms",
+                "ns3::ThreeGppChannelConditionModel::UpdatePeriod": "100ms",
+                "ns3::ThreeGppPropagationLossModel::ShadowingEnabled": "true"},
+  "gnbs": [{"posicao": [0, 0, 15]}, {"posicao": [50, 0, 15]}],
+  "ues": [{"quantidade": 20,
+           "posicao": {"tipo": "caixa", "x": [0, 100], "y": [0, 80], "z": 1.5, "relativaAoGnb": true},
+           "perfis": [{"quantidade": 10, "sst": 2, "trafego": [{"bytes": 256, "intervaloUs": 2000, "inicio": 10, "fim": 19}]},
+                      {"quantidade": 10, "sst": 1, "trafego": [{"bytes": 512, "intervaloUs": 20000, "fim": 19}]}]}]
+}

@@ -1,0 +1,11 @@
+{
+  "nome": "S5", "descricao": "Vai e vem de UEs entre duas células, com handover automático A3 de margem ajustável.",
+  "_origem": "simulations/ns3/scenario_rdl_temporal_pingpong.cc com closed_loop.json (UMa, 1 ms, x de 10 a 60, 5 m/s, mro)",
+  "simTime": 30, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMa", "srs": false, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "handover": {"tipo": "ns3::NoriRdlMroHandoverAlgorithm"},
+  "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [150, 0, 25]}],
+  "ues": [{"quantidade": 24, "posicao": {"tipo": "caixa", "x": [10, 60], "y": [-30, 30], "z": 1.5},
+           "mobilidade": {"fracao": 0.5, "velocidade": 5, "x": [10, 140]},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 512, "intervaloUs": 1000}]}]}]
+}

@@ -230,6 +230,8 @@ bash scripts/deploy_ric.sh --status           # pods, serviços e releases
 
 ### 7.3 Bancada NORI
 
+> A bancada nova usa o NORI v3.00. Instalação pelo Helm, pelo Kubernetes sem Helm ou toda à mão: [09 — Como instalar a bancada](09_bancada_nori.md#como-instalar-a-bancada). O texto abaixo é da bancada anterior (ns-3.42).
+
 O NORI oficial exige ns-3.42, 5G-LENA `78b7179`, e2sim `da6f82f` e E2AP/E2SM v3.01. O chart [`deploy/helm/nori-ns3`](../deploy/helm/nori-ns3/README.md) compila tudo dentro de um pod, sem Docker, reproduzindo o Dockerfile oficial do NORI com versões fixadas:
 
 ```bash

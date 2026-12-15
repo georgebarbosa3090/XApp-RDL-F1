@@ -127,3 +127,37 @@ def test_full_control_request_carries_decodable_e2sm(e2sm):
     d = c.decode_e2ap_pdu(pdu)
     assert e2sm.rc_decode_slice_quotas(d["control_message"]) == [c.SlicePrbQuota(1, 70, 10, 5)]
     assert d["ack_request"] is True
+
+
+def test_rc_slice_quota_v3_tree(e2sm):
+    """Árvore 1 > 2 > {3 > 5 > 6 > {7, 8 > 9}, 11, 12, 13} do E2SM-RC, lida pelo NORI v3.00."""
+    plmn = bytes.fromhex("623814")
+    data = e2sm.rc_slice_quota_message_v3([c.SlicePrbQuota(1, 70, 10, 5), c.SlicePrbQuota(2, 30, 10, 5)], plmn)
+    _, body = e2sm.rc.decode("E2SM-RC-ControlMessage", data)["ric-controlMessage-formats"]
+
+    def by_id(items):
+        return {i["ranParameter-ID"]: i["ranParameter-valueType"][1] for i in items}
+
+    def struct(v):
+        return by_id(v["ranParameter-Structure"]["sequence-of-ranParameters"])
+
+    def rows(v):
+        return [by_id(r["sequence-of-ranParameters"]) for r in v["ranParameter-List"]["list-of-ranParameter"]]
+
+    def value(v):
+        return v["ranParameter-value"][1]
+
+    read = []
+    for group in rows(by_id(body["ranP-List"])[1]):
+        (member,) = rows(struct(group[3])[5])
+        assert value(member[7]) == plmn
+        read.append((value(struct(member[8])[9])[0], value(group[12]), value(group[11]), value(group[13])))
+    assert read == [(1, 70, 10, 5), (2, 30, 10, 5)]
+
+
+def test_decision_end(e2sm):
+    b = c.build_decision_end(e2sm, 400, bytes.fromhex("623814"))
+    _, header = e2sm.rc_decode_header(b["header"])["ric-controlHeader-formats"]
+    assert (header["ric-Style-Type"], header["ric-ControlAction-ID"]) == (2, 65003)
+    with pytest.raises(c.CodecError):
+        c.build_decision_end(e2sm, -1, bytes.fromhex("623814"))

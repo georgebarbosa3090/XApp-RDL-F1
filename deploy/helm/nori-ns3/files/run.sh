@@ -34,6 +34,8 @@ echo "E2Term: ${E2TERM_ADDRESS} -> ${E2TERM_IP}:${E2TERM_PORT}"
 # Só o IP: nem todo exemplo aceita --ipE2TermRicPort (a porta padrão dos exemplos já é 36422) e o
 # ns-3 aborta com opção desconhecida.
 ARGS="--RngRun=${SEED} --ipE2TermRic=${E2TERM_IP}"
+# A Network Layout Interface (patch 0003) tem nomes próprios para os mesmos argumentos
+[ "$EXAMPLE" = "nori-nli" ] && ARGS="--execucao=${SEED} --ricIp=${E2TERM_IP} --ricPorta=${E2TERM_PORT}"
 for a in "$@"; do ARGS+=" $(printf '%q' "$a")"; done
 # --no-build: a execução nunca compila (a compilação é feita pelo entrypoint com BUILD_JOBS
 # processos; ./ns3 run compilaria com todos os núcleos e estouraria a memória do pod).

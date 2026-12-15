@@ -3,6 +3,10 @@
 # o build falha se algum commit não existir (sem fallback silencioso).
 
 
+# Nome dos recursos no cluster e pasta dos patches: permitem duas bancadas NORI lado a lado
+nameOverride: ""             # vazio: nori-ns3
+patchesDir: files/patches
+
 image: ubuntu:20.04          # mesma base do Dockerfile oficial do NORI
 
 # Origem do gcc-11 exigido pelo NORI:
@@ -37,6 +41,7 @@ build:
   jobs: 2                    # WSL com 5 GB e o RIC ativo: mais que 2 processos estoura memória no 5G-LENA
   profile: optimized
   enableExamples: true       # os exemplos nori-* são os cenários E2 executáveis
+  varianteS8: true           # gera scratch/nori-rc-slicing-flowmon (só no NORI 8a30867)
 
 resources:
   requests:

@@ -70,6 +70,9 @@ apt_install build-essential cmake libsctp-dev autoconf automake libtool bison fl
   nlohmann-json3-dev software-properties-common wget tcpdump lksctp-tools
 # gcc-11: no ubuntu:20.04 (Dockerfile oficial) vem do PPA ubuntu-toolchain-r/test; no ubuntu:22.04+
 # vem do repositório da distribuição (GCC11_SOURCE=distro), para redes sem acesso ao Launchpad.
+if [ "${GCC11_SOURCE:-ppa}" = "imagem" ]; then
+  log "compilador da distribuição: $(gcc --version | head -1)"
+else
 if [ "${GCC11_SOURCE:-ppa}" = "ppa" ]; then
   add-apt-repository -y -n ppa:ubuntu-toolchain-r/test >/dev/null
   apt_update ppa
@@ -77,10 +80,20 @@ else
   log "gcc-11 do repositório da distribuição ($(. /etc/os-release && echo "$PRETTY_NAME"); sem PPA)"
 fi
 apt_install gcc-11 g++-11
-log "apt: pronto ($(du -sh "$APT_CACHE/archives" 2>/dev/null | cut -f1) em .deb no volume)"
 update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 20
 update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 20
-id developer >/dev/null 2>&1 || useradd -m -u 1000 -s /bin/bash developer
+fi
+log "apt: pronto ($(du -sh "$APT_CACHE/archives" 2>/dev/null | cut -f1) em .deb no volume)"
+# O Ubuntu 24.04 já traz um usuário com UID 1000 (ubuntu): passa a se chamar developer, com o mesmo UID do volume
+if ! id developer >/dev/null 2>&1; then
+  EXISTENTE="$(getent passwd 1000 | cut -d: -f1 || true)"
+  if [ -n "$EXISTENTE" ]; then
+    groupmod -n developer "$EXISTENTE" 2>/dev/null || true
+    usermod -l developer -d /home/developer -m -s /bin/bash "$EXISTENTE"
+  else
+    useradd -m -u 1000 -s /bin/bash developer
+  fi
+fi
 # Os checkouts em /workspace pertencem ao usuário developer (chown abaixo); sem isto o git do root
 # recusa ler os repositórios ("dubious ownership"): os commits sairiam vazios no BUILD_INFO.json
 # e, num reinício do pod, pin() acusaria commit inexistente.
@@ -172,6 +185,10 @@ patches_aplicados() {
   echo 0
 }
 PATCHED=0
+# Patches do projeto que esta versão do NORI tornou desnecessários (criação, desativação e motivo)
+if [ -s /scripts/DESATIVADOS.txt ]; then
+  while IFS= read -r l; do [ -n "$l" ] && log "patch DESATIVADO: $l"; done < /scripts/DESATIVADOS.txt
+fi
 N_APLICADOS="$(patches_aplicados)"
 for (( i=0; i<${#PATCHES[@]}; i++ )); do
   pf="${PATCHES[i]}"
@@ -203,6 +220,7 @@ fi
 #    com o tempo simulado e o relógio de parede, para alinhar ao PCAP E2 e medir o efeito do Control
 #    (o KPM do NORI não mede vazão por UE: DRB.UEThpDl sai sempre 0).
 # Os arquivos vão para o --cwd da execução (raw/). Só recompila quando a variante muda.
+if [ "${NORI_VARIANTE_S8:-true}" = "true" ]; then
 VAR_DST="$NS3/scratch/nori-rc-slicing-flowmon.cc"
 VAR_TMP="$(mktemp)"
 python3 - "$NS3/contrib/nori/examples/nori-rc-slicing-demo.cc" "$VAR_TMP" <<'PY' || { log "ERRO: variante FlowMonitor não gerada"; exit 6; }
@@ -352,6 +370,7 @@ if ! cmp -s "$VAR_TMP" "$VAR_DST"; then
     2>&1 | tee "$W/logs/build_flowmon_$(date -u +%Y%m%dT%H%M%SZ).log"
 fi
 rm -f "$VAR_TMP"
+fi
 chown -R developer: "$W/runs" "$W/logs"
 
 python3 - <<PY

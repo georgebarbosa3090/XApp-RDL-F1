@@ -1,0 +1,571 @@
+diff --git a/examples/CMakeLists.txt b/examples/CMakeLists.txt
+index b484ac6..e05ec7c 100644
+--- a/examples/CMakeLists.txt
++++ b/examples/CMakeLists.txt
+@@ -10,6 +10,7 @@ set(base_examples
+     nori-mimo-demo
+     nori-handover-scenario
+     nori-print-attributes
++    nori-nli
+     #nori-simple-rl-sched
+     #nori-embb-urllc-scenario
+ )
+diff --git a/examples/nori-nli.cc b/examples/nori-nli.cc
+new file mode 100644
+index 0000000..ecd80ab
+--- /dev/null
++++ b/examples/nori-nli.cc
+@@ -0,0 +1,553 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0003).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++/**
++ * @file nori-nli.cc
++ * @brief Network Layout Interface (NLI): monta a rede 5G a partir de um arquivo JSON externo.
++ *
++ * Nenhum cenário está escrito aqui. Posições, UEs, fatias, tráfego, canal, antenas, escalonador, mobilidade,
++ * handover e duração vêm do arquivo (--arquivo). Um cenário novo é um arquivo novo: sem patch e sem recompilar.
++ * Os campos e os valores padrão estão em simulations/nori/cenarios/LEIAME.md. Campo desconhecido encerra a
++ * execução, para que um erro de digitação não passe despercebido.
++ *
++ *   nori-nli --arquivo=S0.json --semente=7 --execucao=1 --ricIp=10.0.0.1 --ricPorta=36422
++ *   nori-nli --arquivo=S4.json --ajustes='/simTime=60;/radio/canal="UMi"' --e2=false
++ */
++
++#include "ns3/E2-term-helper.h"
++#include "ns3/antenna-module.h"
++#include "ns3/applications-module.h"
++#include "ns3/core-module.h"
++#include "ns3/flow-monitor-module.h"
++#include "ns3/internet-apps-module.h"
++#include "ns3/internet-module.h"
++#include "ns3/mobility-module.h"
++#include "ns3/network-module.h"
++#include "ns3/nr-module.h"
++#include "ns3/point-to-point-module.h"
++#include "ns3/seq-ts-header.h"
++
++#include <cmath>
++#include <fstream>
++#include <iomanip>
++#include <iostream>
++#include <map>
++#include <set>
++#include <sstream>
++#include <nlohmann/json.hpp>
++
++using namespace ns3;
++using json = nlohmann::json;
++
++NS_LOG_COMPONENT_DEFINE("NoriNli");
++
++namespace
++{
++
++/** Encerra se o objeto tiver um campo que a interface não conhece (campos iniciados por "_" são comentários). */
++void
++Conferir(const json& j, const std::string& onde, const std::set<std::string>& conhecidos)
++{
++    NS_ABORT_MSG_UNLESS(j.is_object(), onde << ": esperado um objeto JSON");
++    for (auto it = j.begin(); it != j.end(); ++it)
++    {
++        NS_ABORT_MSG_IF(it.key()[0] != '_' && conhecidos.count(it.key()) == 0,
++                        onde << ": campo desconhecido \"" << it.key() << "\"");
++    }
++}
++
++/** Aplica "ponteiro=valor" (RFC 6901), separados por ponto e vírgula, sobre o documento lido do arquivo. */
++void
++Ajustar(json& doc, const std::string& ajustes)
++{
++    std::istringstream in(ajustes);
++    std::string item;
++    while (std::getline(in, item, ';'))
++    {
++        if (item.empty())
++        {
++            continue;
++        }
++        const auto igual = item.find('=');
++        NS_ABORT_MSG_IF(igual == std::string::npos, "ajuste sem '=': " << item);
++        doc[json::json_pointer(item.substr(0, igual))] = json::parse(item.substr(igual + 1));
++    }
++}
++
++Vector
++Ponto(const json& p)
++{
++    NS_ABORT_MSG_UNLESS(p.is_array() && p.size() == 3, "posição deve ser [x, y, z]");
++    return Vector(p[0].get<double>(), p[1].get<double>(), p[2].get<double>());
++}
++
++/** Um UE do cenário, já com fatia, tráfego e mobilidade definidos pelo arquivo. */
++struct Ue
++{
++    Vector posicao;
++    uint8_t sst{0};
++    json trafego;
++    json mobilidade;
++};
++
++/** Grupos de UEs do arquivo -> lista de UEs, na ordem. Os sorteios usam o gerador do ns-3 (semente e execução). */
++std::vector<Ue>
++ExpandirUes(const json& grupos, const std::vector<Vector>& gnbs)
++{
++    std::vector<Ue> ues;
++    auto u01 = CreateObject<UniformRandomVariable>();
++    for (size_t g = 0; g < grupos.size(); ++g)
++    {
++        const json& grupo = grupos[g];
++        const std::string onde = "ues[" + std::to_string(g) + "]";
++        Conferir(grupo, onde, {"quantidade", "posicao", "perfis", "mobilidade"});
++        const uint32_t n = grupo.at("quantidade").get<uint32_t>();
++        const json& pos = grupo.at("posicao");
++        Conferir(pos, onde + ".posicao", {"tipo", "x", "y", "z", "centro", "raio", "pontos", "relativaAoGnb"});
++        const std::string tipo = pos.at("tipo").get<std::string>();
++        const bool relativa = pos.value("relativaAoGnb", false);
++
++        // Perfis (fatia e tráfego): com "quantidade", em blocos na ordem; sem ela, em ciclo (0, 1, 2, 0, 1, ...)
++        const json& perfis = grupo.at("perfis");
++        std::vector<size_t> perfilDe;
++        for (size_t p = 0; p < perfis.size(); ++p)
++        {
++            Conferir(perfis[p], onde + ".perfis", {"quantidade", "sst", "trafego"});
++            perfilDe.insert(perfilDe.end(), perfis[p].value("quantidade", 0u), p);
++        }
++        const bool ciclo = perfilDe.empty();
++        NS_ABORT_MSG_IF(!ciclo && perfilDe.size() != n, onde << ": a soma dos perfis difere de quantidade");
++
++        for (uint32_t i = 0; i < n; ++i)
++        {
++            Ue ue;
++            if (tipo == "lista")
++            {
++                ue.posicao = Ponto(pos.at("pontos").at(i));
++            }
++            else if (tipo == "caixa")
++            {
++                const auto x = pos.at("x").get<std::vector<double>>();
++                const auto y = pos.at("y").get<std::vector<double>>();
++                ue.posicao.x = u01->GetValue(x.at(0), x.at(1));
++                ue.posicao.y = u01->GetValue(y.at(0), y.at(1));
++                ue.posicao.z = pos.value("z", 1.5);
++            }
++            else if (tipo == "disco")
++            {
++                // Como o RandomDiscPositionAllocator do ns-3: ângulo e raio uniformes
++                const auto r = pos.at("raio").get<std::vector<double>>();
++                const auto c = pos.value("centro", std::vector<double>{0.0, 0.0});
++                const double ang = u01->GetValue(0.0, 2 * M_PI);
++                const double rho = u01->GetValue(r.at(0), r.at(1));
++                ue.posicao = Vector(c.at(0) + rho * std::cos(ang), c.at(1) + rho * std::sin(ang), pos.value("z", 1.5));
++            }
++            else
++            {
++                NS_ABORT_MSG(onde << ".posicao.tipo deve ser lista, caixa ou disco");
++            }
++            if (relativa)
++            {
++                const Vector& b = gnbs.at(i % gnbs.size());
++                ue.posicao.x += b.x;
++                ue.posicao.y += b.y;
++            }
++            const json& perfil = perfis.at(ciclo ? i % perfis.size() : perfilDe[i]);
++            ue.sst = perfil.value("sst", 0);
++            ue.trafego = perfil.value("trafego", json::array());
++            if (grupo.contains("mobilidade"))
++            {
++                const json& m = grupo.at("mobilidade");
++                Conferir(m, onde + ".mobilidade", {"fracao", "velocidade", "x"});
++                if (i < static_cast<uint32_t>(std::lround(m.value("fracao", 1.0) * n)))
++                {
++                    ue.mobilidade = m;
++                    ue.mobilidade["sentido"] = (i % 2 == 0);
++                }
++            }
++            ues.push_back(ue);
++        }
++    }
++    return ues;
++}
++
++/** Vai e vem em x entre os dois limites, a velocidade constante. */
++void
++InstalarVaivem(Ptr<Node> no, const Ue& ue, double simTime)
++{
++    auto wp = CreateObject<WaypointMobilityModel>();
++    wp->SetAttribute("InitialPositionIsWaypoint", BooleanValue(false));
++    const auto limites = ue.mobilidade.at("x").get<std::vector<double>>();
++    const double v = ue.mobilidade.at("velocidade").get<double>();
++    NS_ABORT_MSG_IF(v <= 0 || limites.at(0) >= limites.at(1), "mobilidade: velocidade e limites inválidos");
++    bool ida = ue.mobilidade.at("sentido").get<bool>();
++    double t = 0.0;
++    double x = ue.posicao.x;
++    wp->AddWaypoint(Waypoint(Seconds(0), ue.posicao));
++    while (t <= simTime)
++    {
++        const double alvo = ida ? limites[1] : limites[0];
++        const double dt = std::fabs(alvo - x) / v;
++        if (dt > 0)
++        {
++            t += dt;
++            wp->AddWaypoint(Waypoint(Seconds(t), Vector(alvo, ue.posicao.y, ue.posicao.z)));
++        }
++        x = alvo;
++        ida = !ida;
++    }
++    no->AggregateObject(wp);
++}
++
++/** KPIs por célula servidora em intervalos fixos (o mesmo CSV da pilha nativa) e por UE. */
++class Amostrador
++{
++  public:
++    Amostrador(NetDeviceContainer ues, double periodo, double simTime)
++        : m_periodo(periodo),
++          m_simTime(simTime)
++    {
++        for (uint32_t u = 0; u < ues.GetN(); ++u)
++        {
++            m_ue[ues.Get(u)->GetNode()->GetId()] = DynamicCast<NrUeNetDevice>(ues.Get(u));
++        }
++        m_cel.open("rdl_kpi_timeseries.csv");
++        m_cel << "t_end_s,cell_id,rx_packets,rx_bytes,throughput_mbps,mean_delay_ms\n";
++        m_porUe.open("rdl_kpi_por_ue.csv");
++        m_porUe << "t_end_s,imsi,cell_id,rx_packets,rx_bytes,throughput_mbps,mean_delay_ms\n";
++        Config::Connect("/NodeList/*/ApplicationList/*/$ns3::UdpServer/RxWithoutAddress",
++                        MakeCallback(&Amostrador::Recebido, this));
++        Simulator::Schedule(Seconds(m_periodo), &Amostrador::Fechar, this);
++    }
++
++  private:
++    struct Acumulado
++    {
++        uint64_t pacotes{0};
++        uint64_t bytes{0};
++        double atrasoMs{0.0};
++    };
++
++    void Recebido(std::string contexto, Ptr<const Packet> pacote)
++    {
++        const uint32_t no = std::stoul(contexto.substr(10, contexto.find('/', 10) - 10));
++        auto it = m_ue.find(no);
++        if (it == m_ue.end())
++        {
++            return;
++        }
++        double atraso = 0.0;
++        SeqTsHeader h;
++        if (pacote->GetSize() >= h.GetSerializedSize() && pacote->PeekHeader(h))
++        {
++            atraso = (Simulator::Now() - h.GetTs()).GetSeconds() * 1e3;
++        }
++        for (auto* a : {&m_celAcc[it->second->GetRrc()->GetCellId()], &m_ueAcc[no]})
++        {
++            a->pacotes++;
++            a->bytes += pacote->GetSize();
++            a->atrasoMs += atraso;
++        }
++    }
++
++    void Linha(std::ofstream& f, const std::string& chave, const Acumulado& a) const
++    {
++        f << std::fixed << std::setprecision(3) << Simulator::Now().GetSeconds() << "," << chave << "," << a.pacotes
++          << "," << a.bytes << "," << a.bytes * 8.0 / (m_periodo * 1e6) << ","
++          << (a.pacotes ? a.atrasoMs / a.pacotes : 0.0) << "\n";
++    }
++
++    void Fechar()
++    {
++        for (const auto& [celula, a] : m_celAcc)
++        {
++            Linha(m_cel, std::to_string(celula), a);
++        }
++        for (const auto& [no, dev] : m_ue)
++        {
++            Linha(m_porUe,
++                  std::to_string(dev->GetImsi()) + "," + std::to_string(dev->GetRrc()->GetCellId()),
++                  m_ueAcc[no]);
++        }
++        m_cel.flush();
++        m_porUe.flush();
++        m_celAcc.clear();
++        m_ueAcc.clear();
++        if (Simulator::Now().GetSeconds() + m_periodo <= m_simTime + 1e-9)
++        {
++            Simulator::Schedule(Seconds(m_periodo), &Amostrador::Fechar, this);
++        }
++    }
++
++    double m_periodo;
++    double m_simTime;
++    std::map<uint32_t, Ptr<NrUeNetDevice>> m_ue;
++    std::map<uint16_t, Acumulado> m_celAcc;
++    std::map<uint32_t, Acumulado> m_ueAcc;
++    std::ofstream m_cel;
++    std::ofstream m_porUe;
++};
++
++} // namespace
++
++int
++main(int argc, char* argv[])
++{
++    std::string arquivo;
++    std::string ajustes;
++    uint32_t semente = 1;
++    uint32_t execucao = 1;
++    bool e2 = true;
++    std::string ricIp = "10.244.0.30";
++    uint16_t ricPorta = 36422;
++    uint16_t portaLocal = 38470;
++    bool validar = false;
++
++    CommandLine cmd(__FILE__);
++    cmd.AddValue("arquivo", "Arquivo JSON do cenário", arquivo);
++    cmd.AddValue("ajustes", "Ajustes sobre o arquivo: /caminho=valorJSON, separados por ;", ajustes);
++    cmd.AddValue("semente", "Semente do gerador do ns-3", semente);
++    cmd.AddValue("execucao", "Índice da repetição (RngRun)", execucao);
++    cmd.AddValue("e2", "Instala a terminação E2 em cada gNB", e2);
++    cmd.AddValue("ricIp", "Endereço IP do E2 termination do Near-RT RIC", ricIp);
++    cmd.AddValue("ricPorta", "Porta SCTP do E2 termination", ricPorta);
++    cmd.AddValue("portaLocal", "Primeira porta SCTP local (cada gNB usa esta mais o ID da célula)", portaLocal);
++    cmd.AddValue("validar", "Só lê e confere o arquivo, sem simular", validar);
++    cmd.Parse(argc, argv);
++
++    // 1. Arquivo do cenário
++    NS_ABORT_MSG_IF(arquivo.empty(), "informe --arquivo=<cenário>.json");
++    std::ifstream in(arquivo);
++    NS_ABORT_MSG_UNLESS(in.good(), "não foi possível abrir " << arquivo);
++    json c = json::parse(in);
++    Ajustar(c, ajustes);
++    Conferir(c,
++             "cenário",
++             {"nome", "descricao", "simTime", "periodoKpi", "radio", "escalonador", "handover", "gnbs", "ues",
++              "atributos"});
++    const double simTime = c.at("simTime").get<double>();
++    const json radio = c.value("radio", json::object());
++    Conferir(radio,
++             "radio",
++             {"frequenciaHz", "larguraHz", "numerologia", "canal", "condicao", "modeloCanal", "srs", "antenaGnb",
++              "antenaUe", "elementoIsotropico", "potenciaDbm"});
++    const json escalonador = c.value("escalonador", json::object());
++    Conferir(escalonador, "escalonador", {"tipo", "atributos"});
++    const json handover = c.value("handover", json::object());
++    Conferir(handover, "handover", {"tipo", "atributos"});
++
++    RngSeedManager::SetSeed(semente);
++    RngSeedManager::SetRun(execucao);
++
++    // Atributos de qualquer classe do ns-3 (texto), antes de criar os objetos
++    for (const auto& [nome, valor] : c.value("atributos", json::object()).items())
++    {
++        Config::SetDefault(nome, StringValue(valor.get<std::string>()));
++    }
++    if (!radio.value("srs", true))
++    {
++        Config::SetDefault("ns3::NrMacSchedulerNs3::EnableSrsInUlSlots", BooleanValue(false));
++        Config::SetDefault("ns3::NrMacSchedulerNs3::EnableSrsInFSlots", BooleanValue(false));
++    }
++
++    // 2. Nós e posições
++    std::vector<Vector> posGnb;
++    const json& jGnbs = c.at("gnbs");
++    for (const auto& g : jGnbs)
++    {
++        Conferir(g, "gnbs", {"posicao", "potenciaDbm"});
++        posGnb.push_back(Ponto(g.at("posicao")));
++    }
++    NS_ABORT_MSG_IF(posGnb.empty(), "o cenário precisa de ao menos um gNB");
++    const std::vector<Ue> ues = ExpandirUes(c.at("ues"), posGnb);
++    NS_ABORT_MSG_IF(ues.empty(), "o cenário precisa de ao menos um UE");
++
++    std::cout << "[NLI] " << c.value("nome", arquivo) << ": " << posGnb.size() << " gNB(s), " << ues.size()
++              << " UE(s), " << simTime << " s, semente " << semente << ", execução " << execucao << std::endl;
++    if (validar)
++    {
++        std::cout << "[NLI] arquivo válido" << std::endl;
++        return 0;
++    }
++
++    NodeContainer gnbNodes(posGnb.size());
++    NodeContainer ueNodes(ues.size());
++    MobilityHelper mob;
++    mob.SetMobilityModel("ns3::ConstantPositionMobilityModel");
++    mob.Install(gnbNodes);
++    for (uint32_t g = 0; g < gnbNodes.GetN(); ++g)
++    {
++        gnbNodes.Get(g)->GetObject<MobilityModel>()->SetPosition(posGnb[g]);
++    }
++    for (uint32_t u = 0; u < ueNodes.GetN(); ++u)
++    {
++        if (ues[u].mobilidade.is_null())
++        {
++            mob.Install(ueNodes.Get(u));
++            ueNodes.Get(u)->GetObject<MobilityModel>()->SetPosition(ues[u].posicao);
++        }
++        else
++        {
++            InstalarVaivem(ueNodes.Get(u), ues[u], simTime);
++        }
++    }
++
++    // 3. Rede NR
++    auto epc = CreateObject<NrPointToPointEpcHelper>();
++    auto feixe = CreateObject<IdealBeamformingHelper>();
++    feixe->SetAttribute("BeamformingMethod", TypeIdValue(DirectPathBeamforming::GetTypeId()));
++    auto nr = CreateObject<NrHelper>();
++    nr->SetBeamformingHelper(feixe);
++    nr->SetEpcHelper(epc);
++
++    if (escalonador.contains("tipo"))
++    {
++        nr->SetSchedulerTypeId(TypeId::LookupByName(escalonador.at("tipo").get<std::string>()));
++    }
++    for (const auto& [nome, valor] : escalonador.value("atributos", json::object()).items())
++    {
++        nr->SetSchedulerAttribute(nome, StringValue(valor.get<std::string>()));
++    }
++    if (handover.contains("tipo"))
++    {
++        nr->SetHandoverAlgorithmType(handover.at("tipo").get<std::string>());
++        for (const auto& [nome, valor] : handover.value("atributos", json::object()).items())
++        {
++            nr->SetHandoverAlgorithmAttribute(nome, StringValue(valor.get<std::string>()));
++        }
++    }
++
++    const bool isotropico = radio.value("elementoIsotropico", true);
++    if (radio.contains("antenaUe"))
++    {
++        nr->SetUeAntennaAttribute("NumRows", UintegerValue(radio.at("antenaUe").at(0).get<uint32_t>()));
++        nr->SetUeAntennaAttribute("NumColumns", UintegerValue(radio.at("antenaUe").at(1).get<uint32_t>()));
++    }
++    if (radio.contains("antenaGnb"))
++    {
++        nr->SetGnbAntennaAttribute("NumRows", UintegerValue(radio.at("antenaGnb").at(0).get<uint32_t>()));
++        nr->SetGnbAntennaAttribute("NumColumns", UintegerValue(radio.at("antenaGnb").at(1).get<uint32_t>()));
++    }
++    if (isotropico)
++    {
++        nr->SetUeAntennaAttribute("AntennaElement", PointerValue(CreateObject<IsotropicAntennaModel>()));
++        nr->SetGnbAntennaAttribute("AntennaElement", PointerValue(CreateObject<IsotropicAntennaModel>()));
++    }
++    if (radio.contains("numerologia"))
++    {
++        nr->SetGnbPhyAttribute("Numerology", UintegerValue(radio.at("numerologia").get<uint32_t>()));
++    }
++
++    CcBwpCreator criador;
++    CcBwpCreator::SimpleOperationBandConf conf(radio.value("frequenciaHz", 3.5e9), radio.value("larguraHz", 100e6), 1);
++    OperationBandInfo banda = criador.CreateOperationBandContiguousCc(conf);
++    auto canal = CreateObject<NrChannelHelper>();
++    if (radio.contains("canal"))
++    {
++        canal->ConfigureFactories(radio.at("canal").get<std::string>(),
++                                  radio.value("condicao", "Default"),
++                                  radio.value("modeloCanal", "ThreeGpp"));
++    }
++    canal->AssignChannelsToBands({banda});
++    BandwidthPartInfoPtrVector bwps = CcBwpCreator::GetAllBwps({banda});
++
++    NetDeviceContainer gnbDevs = nr->InstallGnbDevice(gnbNodes, bwps);
++    NetDeviceContainer ueDevs = nr->InstallUeDevice(ueNodes, bwps);
++    for (uint32_t g = 0; g < gnbDevs.GetN(); ++g)
++    {
++        if (jGnbs[g].contains("potenciaDbm") || radio.contains("potenciaDbm"))
++        {
++            const double p = jGnbs[g].contains("potenciaDbm") ? jGnbs[g].at("potenciaDbm").get<double>()
++                                                              : radio.at("potenciaDbm").get<double>();
++            NrHelper::GetGnbPhy(gnbDevs.Get(g), 0)->SetTxPower(p);
++        }
++        std::cout << "[NLI] gNB " << g << ": célula "
++                  << DynamicCast<NrGnbNetDevice>(gnbDevs.Get(g))->GetCellId() << " em " << posGnb[g] << ", "
++                  << NrHelper::GetGnbPhy(gnbDevs.Get(g), 0)->GetTxPower() << " dBm" << std::endl;
++    }
++
++    // 4. Núcleo, host remoto e rotas
++    InternetStackHelper internet;
++    internet.Install(ueNodes);
++    Ipv4InterfaceContainer ueIp = epc->AssignUeIpv4Address(ueDevs);
++    if (gnbNodes.GetN() > 1)
++    {
++        nr->AddX2Interface(gnbNodes);
++    }
++    nr->AttachToClosestGnb(ueDevs, gnbDevs);
++
++    Ptr<Node> remoto = CreateObject<Node>();
++    internet.Install(remoto);
++    PointToPointHelper p2p;
++    p2p.SetDeviceAttribute("DataRate", StringValue("100Gb/s"));
++    p2p.SetDeviceAttribute("Mtu", UintegerValue(2500));
++    p2p.SetChannelAttribute("Delay", TimeValue(MilliSeconds(1)));
++    NetDeviceContainer enlace = p2p.Install(epc->GetPgwNode(), remoto);
++    Ipv4AddressHelper ipv4;
++    ipv4.SetBase("1.0.0.0", "255.0.0.0");
++    ipv4.Assign(enlace);
++    Ipv4StaticRoutingHelper rotas;
++    rotas.GetStaticRouting(remoto->GetObject<Ipv4>())
++        ->AddNetworkRouteTo(Ipv4Address("7.0.0.0"), Ipv4Mask("255.0.0.0"), 1);
++    for (uint32_t u = 0; u < ueNodes.GetN(); ++u)
++    {
++        rotas.GetStaticRouting(ueNodes.Get(u)->GetObject<Ipv4>())
++            ->SetDefaultRoute(epc->GetUeDefaultGatewayAddress(), 1);
++    }
++
++    // 5. Tráfego UDP de descida: um servidor por fluxo no UE e um cliente no host remoto
++    uint16_t porta = 5001;
++    for (uint32_t u = 0; u < ueNodes.GetN(); ++u)
++    {
++        for (const auto& f : ues[u].trafego)
++        {
++            Conferir(f, "trafego", {"bytes", "intervaloUs", "inicio", "fim"});
++            const double fim = std::min(f.value("fim", simTime), simTime);
++            UdpServerHelper servidor(porta);
++            ApplicationContainer s = servidor.Install(ueNodes.Get(u));
++            s.Start(Seconds(0.5));
++            s.Stop(Seconds(simTime));
++            UdpClientHelper cliente(ueIp.GetAddress(u), porta);
++            cliente.SetAttribute("MaxPackets", UintegerValue(0xFFFFFFFF));
++            cliente.SetAttribute("Interval",
++                                 TimeValue(NanoSeconds(std::llround(f.at("intervaloUs").get<double>() * 1e3))));
++            cliente.SetAttribute("PacketSize", UintegerValue(f.at("bytes").get<uint32_t>()));
++            ApplicationContainer a = cliente.Install(remoto);
++            a.Start(Seconds(f.value("inicio", 1.0)));
++            a.Stop(Seconds(fim));
++            ++porta;
++        }
++        std::cout << "[NLI] UE " << u << ": IMSI " << DynamicCast<NrUeNetDevice>(ueDevs.Get(u))->GetImsi()
++                  << ", SST " << static_cast<uint32_t>(ues[u].sst) << ", em " << ues[u].posicao << std::endl;
++    }
++
++    // 6. E2: uma terminação por gNB. O auxiliar precisa existir até o fim da execução
++    Ptr<E2TermHelper> e2Helper;
++    if (e2)
++    {
++        e2Helper = CreateObject<E2TermHelper>();
++        e2Helper->SetAttribute("E2TermIp", StringValue(ricIp));
++        e2Helper->SetAttribute("E2Port", UintegerValue(ricPorta));
++        e2Helper->SetAttribute("E2LocalPort", UintegerValue(portaLocal));
++        e2Helper->InstallE2Term(gnbDevs);
++    }
++
++    // 7. Medidas e execução
++    Amostrador amostrador(ueDevs, c.value("periodoKpi", 0.1), simTime);
++    FlowMonitorHelper fluxo;
++    NodeContainer pontas(ueNodes);
++    pontas.Add(remoto);
++    Ptr<FlowMonitor> monitor = fluxo.Install(pontas);
++
++    std::ofstream("cenario_resolvido.json") << c.dump(2) << std::endl;
++    Simulator::Stop(Seconds(simTime));
++    Simulator::Run();
++    monitor->SerializeToXmlFile("flowmonitor.xml", true, true);
++    std::cout << "[NLI] fim: " << Simulator::Now().GetSeconds() << " s simulados" << std::endl;
++    Simulator::Destroy();
++    return 0;
++}
