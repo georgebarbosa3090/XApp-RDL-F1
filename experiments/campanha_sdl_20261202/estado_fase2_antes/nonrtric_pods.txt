@@ -1,0 +1,6 @@
+NAME                                       READY   STATUS      RESTARTS        AGE
+a1pms-76fb88dfbb-zqz9t                     1/1     Running     7 (5h38m ago)   2d
+kg-neo4j-dbbcdb6f4-nh7zl                   1/1     Running     8 (5h38m ago)   2d1h
+kg-neo4j-export-29937232-9w645             0/1     Completed   0               55s
+rapp-governance-88c9bb4c-xzhxz             0/1     Error       9 (19s ago)     128m
+rapp-greenran-optimizer-7ffd46b888-487bq   1/1     Running     8 (32m ago)     128m

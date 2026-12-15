@@ -1,0 +1,84 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_xapps_seed9604",
+  "generated_at_utc": "2026-12-02T17:34:11Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v5-curve-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.2
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "f2920cee52b6f4235be27229910adf263832adcc4605faad7e2841fdfa56701d",
+  "source_dissection_sha256": "9a10a782612383e3e35f59c1f0eb28f54c3e365a015b34f1d3391ea011587387",
+  "control_frame": 256,
+  "control_wall_epoch": 1796232726.785193,
+  "control_sim_time_s": 5.237342697205593,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 80,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 20,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "apply_model": "sim-time (patch 0004)",
+  "control_apply_time_s": 5.238342697205593,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 92.34,
+  "controls_in_pcap": 19,
+  "controls_applied_within_simulation": 19,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "INCONSISTENT",
+  "window_before": [
+    1.238342697205593,
+    5.238342697205593
+  ],
+  "window_after": [
+    7.238342697205593,
+    11.238342697205592
+  ],
+  "slices": {
+    "1": {
+      "cap_max_prb_pct": 80.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 144.395,
+      "relative_change": -0.0468,
+      "curve_prediction": {
+        "kind": "no_decrease",
+        "threshold_free_pct": 70.0
+      },
+      "expectation": "no_decrease",
+      "met": true
+    },
+    "2": {
+      "cap_max_prb_pct": 20.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "interpolated",
+        "predicted_after_mbps": 75.495,
+        "from_levels": [
+          15.0,
+          30.0
+        ]
+      },
+      "expectation": "decrease_to_prediction",
+      "predicted_after_mbps": 75.495,
+      "prediction_error": 1.0066,
+      "met": false
+    }
+  }
+}

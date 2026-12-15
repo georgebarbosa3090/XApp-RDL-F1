@@ -1,0 +1,62 @@
+[17:52:37] governance: rapps/ do commit a908fcfe8987ea323c35b57c2ea14763a6d2cab1; A1-PMS http://a1pms.nonrtric:8081; RDL http://service-ricxapp-kpm-probe-http.ricxapp:8080
+Traceback (most recent call last):
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+  File "/data/venv/lib/python3.10/site-packages/urllib3/util/connection.py", line 85, in create_connection
+    raise err
+  File "/data/venv/lib/python3.10/site-packages/urllib3/util/connection.py", line 73, in create_connection
+    sock.connect(sa)
+TimeoutError: timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 499, in _make_request
+    conn.request(
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connection.py", line 567, in request
+    self.endheaders()
+  File "/usr/local/lib/python3.10/http/client.py", line 1326, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+  File "/usr/local/lib/python3.10/http/client.py", line 1086, in _send_output
+    self.send(msg)
+  File "/usr/local/lib/python3.10/http/client.py", line 1024, in send
+    self.connect()
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connection.py", line 398, in connect
+    self.sock = self._new_conn()
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connection.py", line 248, in _new_conn
+    raise ConnectTimeoutError(
+urllib3.exceptions.ConnectTimeoutError: (<HTTPConnection(host='service-ricxapp-kpm-probe-http.ricxapp', port=8080) at 0x764a7443c1c0>, 'Connection to service-ricxapp-kpm-probe-http.ricxapp timed out. (connect timeout=10)')
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/data/venv/lib/python3.10/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+  File "/data/venv/lib/python3.10/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+  File "/data/venv/lib/python3.10/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+urllib3.exceptions.MaxRetryError: HTTPConnectionPool(host='service-ricxapp-kpm-probe-http.ricxapp', port=8080): Max retries exceeded with url: /governance (Caused by ConnectTimeoutError(<HTTPConnection(host='service-ricxapp-kpm-probe-http.ricxapp', port=8080) at 0x764a7443c1c0>, 'Connection to service-ricxapp-kpm-probe-http.ricxapp timed out. (connect timeout=10)'))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/data/app-governance/a908fcfe8987ea323c35b57c2ea14763a6d2cab1/rapps/governance_rapp.py", line 167, in <module>
+    raise SystemExit(main())
+  File "/data/app-governance/a908fcfe8987ea323c35b57c2ea14763a6d2cab1/rapps/governance_rapp.py", line 144, in main
+    report = fetch_report(args.rdl_url)
+  File "/data/app-governance/a908fcfe8987ea323c35b57c2ea14763a6d2cab1/rapps/governance_rapp.py", line 96, in fetch_report
+    resp = requests.get(f"{rdl_url.rstrip('/')}/governance", timeout=10)
+  File "/data/venv/lib/python3.10/site-packages/requests/api.py", line 87, in get
+    return request("get", url, params=params, **kwargs)
+  File "/data/venv/lib/python3.10/site-packages/requests/api.py", line 71, in request
+    return session.request(method=method, url=url, **kwargs)
+  File "/data/venv/lib/python3.10/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/data/venv/lib/python3.10/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/data/venv/lib/python3.10/site-packages/requests/adapters.py", line 717, in send
+    raise ConnectTimeout(e, request=request)
+requests.exceptions.ConnectTimeout: HTTPConnectionPool(host='service-ricxapp-kpm-probe-http.ricxapp', port=8080): Max retries exceeded with url: /governance (Caused by ConnectTimeoutError(<HTTPConnection(host='service-ricxapp-kpm-probe-http.ricxapp', port=8080) at 0x764a7443c1c0>, 'Connection to service-ricxapp-kpm-probe-http.ricxapp timed out. (connect timeout=10)'))

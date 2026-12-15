@@ -1,0 +1,78 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_xapps_seed9605",
+  "generated_at_utc": "2026-12-02T17:37:15Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v5-curve-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.2
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "5a72b9cefbef38c7ef083003a98d8226ae1e2531bb2c2913359910c30711238c",
+  "source_dissection_sha256": "871f17abeba90f0fa9163040114e8c5951e97a1c19cc7870f6ec725b97586508",
+  "control_frame": 330,
+  "control_wall_epoch": 1796232927.627421,
+  "control_sim_time_s": 6.590523613892505,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 90,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 10,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "apply_model": "sim-time (patch 0004)",
+  "control_apply_time_s": 6.591523613892505,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 76.834,
+  "controls_in_pcap": 18,
+  "controls_applied_within_simulation": 17,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "NOT_TESTABLE",
+  "window_before": [
+    2.5915236138925053,
+    6.591523613892505
+  ],
+  "window_after": [
+    8.591523613892505,
+    12.591523613892505
+  ],
+  "slices": {
+    "1": {
+      "cap_max_prb_pct": 90.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "no_decrease",
+        "threshold_free_pct": 70.0
+      },
+      "expectation": "no_decrease",
+      "met": true
+    },
+    "2": {
+      "cap_max_prb_pct": 10.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "not_testable",
+        "reason": "teto 10 % fora do intervalo medido (deixa-um-fora)"
+      },
+      "expectation": "not_testable",
+      "met": null
+    }
+  }
+}
