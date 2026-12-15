@@ -13,7 +13,7 @@ Mestrado PPGCOMP/UFPA. Autor: George Alexandro Ferreira Barbosa. Orientador: Pro
 
 | Item | Situação |
 | :-- | :-- |
-| Campanha em malha fechada S0–S15, G1 e G2 (B0, B3, N12, N12G; 340 execuções) | **em execução** ([pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md)) |
+| Campanha em malha fechada S0–S15, G1 e G2 (B0, B3, N12, N12G; 340 execuções) | **interrompida em 2026-12-15** por dois defeitos, já corrigidos; a próxima terá pré-registro próprio ([pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md)) |
 | Pipeline da RDL-N1 | implementado; 620 testes no CI, contra o SDL real do RIC |
 | RDL-N2 no laço (braço N12) | integrada; hoje decide só disputa direta de teto de PRB ([Fase 2](https://github.com/georgebarbosa3090/XApp-RDL-F2)) |
 | E2 real com NORI (KPM, RIC Control E2SM-RC com ACK) | verificado; Near-RT RIC O-RAN SC Release J ([docs/01, Parte B](docs/01_componentes_e_fluxos.md#parte-b--ric-real-em-todas-as-simulações-e-demonstrações), [docs/09, Parte A](docs/09_bancada_nori.md#parte-a--relatório-técnico-dos-patches-do-nori-ns-342--5g-lena--e2sim)) |
