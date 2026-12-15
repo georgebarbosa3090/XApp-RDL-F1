@@ -56,59 +56,71 @@ Mudanças de método durante a campanha, todas registradas:
 
 **Como ler.** Cada linha resume 5 execuções, uma por semente (1001–1005). B0 é a falta de coordenação: cada proposta é aplicada na chegada. B3 é a RDL-N1. B1 (FIFO) e B2 (prioridade estática) são as coordenações simples. Linhas como "B1 = B2 = B3" juntam baselines que geraram exatamente as mesmas ações (§4.1).
 
-**Tabela 4a — Vazão e atraso durante o conflito.** A coluna "margem" é a do intervalo de confiança de 95 % (t de Student). Com 95 % de confiança, a média verdadeira está entre a média menos a margem e a média mais a margem. Uma margem grande indica um resultado que muda muito de uma semente para outra.
+**Tabela 4a — Vazão e atraso durante o conflito.** A subcoluna "margem" é a do intervalo de confiança de 95 % (t de Student). Com 95 % de confiança, a média verdadeira está entre a média menos a margem e a média mais a margem. Uma margem grande indica um resultado que muda muito de uma semente para outra.
 
-| Cenário | Baseline | Vazão média (Mbps; maior é melhor) | Margem (Mbps) | Atraso médio (ms; menor é melhor) | Margem (ms) |
-| :-- | :-- | --: | --: | --: | --: |
-| S0 | B0 | 2,63 | 0,47 | 34,50 | 12,26 |
-| S0 | B1 = B2 = B3 | 2,68 | 0,49 | 29,45 | 10,93 |
-| S1 | B0 | 118,04 | 0,02 | 17,05 | 0,00 |
-| S1 | B1 = B2 = B3 | **278,97** | 0,02 | **9,14** | 0,00 |
-| S2 | B0 | 197,49 | 0,06 | 7,42 | 0,84 |
-| S2 | B1 = B2 | 197,56 | 0,09 | 7,48 | 0,90 |
-| S2 | B3 | 193,24 | **14,89** | 26,16 | **23,40** |
-| S3 | B0 | 12,20 | 0,09 | 14,13 | 12,72 |
-| S3 | B1 = B2 = B3 | 11,86 | 0,96 | 27,86 | **44,55** |
-| S4 | B0 | 23,87 | 0,19 | 152,90 | 0,79 |
-| S4 | B1 = B2 | 23,75 | 0,25 | 150,23 | 1,02 |
-| S4 | B3 | 23,75 | 0,25 | 150,23 | 1,02 |
-| S5 | B0 | 9,02 | 0,09 | 31,09 | 6,69 |
-| S5 | B1 = B2 = B3 | 9,01 | 0,11 | 30,68 | 6,89 |
-| S6 | B0 | 18,97 | 1,74 | 94,38 | 12,82 |
-| S6 | B1 | 20,65 | 2,14 | 63,10 | 14,90 |
-| S6 | B2 | 20,74 | 1,87 | 67,69 | 18,49 |
-| S6 | B3 | 21,19 | 1,41 | **51,33** | 6,67 |
-| S7 | B0 | 5,54 | 0,01 | 10,54 | 0,35 |
-| S7 | B1 = B2 | 5,49 | 0,01 | 13,24 | 0,77 |
-| S7 | B3 | 5,48 | 0,01 | 13,55 | 0,73 |
+<table>
+<thead>
+<tr><th rowspan="2">Cenário</th><th rowspan="2">Baseline</th><th colspan="2">Vazão no conflito (Mbps; maior é melhor)</th><th colspan="2">Atraso no conflito (ms; menor é melhor)</th></tr>
+<tr><th>média</th><th>margem</th><th>média</th><th>margem</th></tr>
+</thead>
+<tbody>
+<tr><td>S0</td><td>B0</td><td align="right">2,63</td><td align="right">0,47</td><td align="right">34,50</td><td align="right">12,26</td></tr>
+<tr><td>S0</td><td>B1 = B2 = B3</td><td align="right">2,68</td><td align="right">0,49</td><td align="right">29,45</td><td align="right">10,93</td></tr>
+<tr><td>S1</td><td>B0</td><td align="right">118,04</td><td align="right">0,02</td><td align="right">17,05</td><td align="right">0,00</td></tr>
+<tr><td>S1</td><td>B1 = B2 = B3</td><td align="right"><b>278,97</b></td><td align="right">0,02</td><td align="right"><b>9,14</b></td><td align="right">0,00</td></tr>
+<tr><td>S2</td><td>B0</td><td align="right">197,49</td><td align="right">0,06</td><td align="right">7,42</td><td align="right">0,84</td></tr>
+<tr><td>S2</td><td>B1 = B2</td><td align="right">197,56</td><td align="right">0,09</td><td align="right">7,48</td><td align="right">0,90</td></tr>
+<tr><td>S2</td><td>B3</td><td align="right">193,24</td><td align="right"><b>14,89</b></td><td align="right">26,16</td><td align="right"><b>23,40</b></td></tr>
+<tr><td>S3</td><td>B0</td><td align="right">12,20</td><td align="right">0,09</td><td align="right">14,13</td><td align="right">12,72</td></tr>
+<tr><td>S3</td><td>B1 = B2 = B3</td><td align="right">11,86</td><td align="right">0,96</td><td align="right">27,86</td><td align="right"><b>44,55</b></td></tr>
+<tr><td>S4</td><td>B0</td><td align="right">23,87</td><td align="right">0,19</td><td align="right">152,90</td><td align="right">0,79</td></tr>
+<tr><td>S4</td><td>B1 = B2</td><td align="right">23,75</td><td align="right">0,25</td><td align="right">150,23</td><td align="right">1,02</td></tr>
+<tr><td>S4</td><td>B3</td><td align="right">23,75</td><td align="right">0,25</td><td align="right">150,23</td><td align="right">1,02</td></tr>
+<tr><td>S5</td><td>B0</td><td align="right">9,02</td><td align="right">0,09</td><td align="right">31,09</td><td align="right">6,69</td></tr>
+<tr><td>S5</td><td>B1 = B2 = B3</td><td align="right">9,01</td><td align="right">0,11</td><td align="right">30,68</td><td align="right">6,89</td></tr>
+<tr><td>S6</td><td>B0</td><td align="right">18,97</td><td align="right">1,74</td><td align="right">94,38</td><td align="right">12,82</td></tr>
+<tr><td>S6</td><td>B1</td><td align="right">20,65</td><td align="right">2,14</td><td align="right">63,10</td><td align="right">14,90</td></tr>
+<tr><td>S6</td><td>B2</td><td align="right">20,74</td><td align="right">1,87</td><td align="right">67,69</td><td align="right">18,49</td></tr>
+<tr><td>S6</td><td>B3</td><td align="right">21,19</td><td align="right">1,41</td><td align="right"><b>51,33</b></td><td align="right">6,67</td></tr>
+<tr><td>S7</td><td>B0</td><td align="right">5,54</td><td align="right">0,01</td><td align="right">10,54</td><td align="right">0,35</td></tr>
+<tr><td>S7</td><td>B1 = B2</td><td align="right">5,49</td><td align="right">0,01</td><td align="right">13,24</td><td align="right">0,77</td></tr>
+<tr><td>S7</td><td>B3</td><td align="right">5,48</td><td align="right">0,01</td><td align="right">13,55</td><td align="right">0,73</td></tr>
+</tbody>
+</table>
 
 Em negrito: os ganhos que a §4.2 discute (S1 e S6) e as margens que tornam o resultado inconclusivo (S2 e S3).
 
 **Tabela 4b — O que cada baseline fez.** Fora do S2, cada contagem deu o mesmo valor nas cinco sementes, por isso não tem margem. No S2, B0, B1 e B2 fazem o handover em 4 das 5 sementes (todas menos a 1004), daí as médias 5,8 ações e 0,8 handover.
 
-| Cenário | Baseline | Ações aplicadas | Handovers | Ações inseguras aplicadas (menor é melhor) | Oscilações (menor é melhor) |
-| :-- | :-- | --: | --: | --: | --: |
-| S0 | B0 | 2 | 0 | 0 | 0 |
-| S0 | B1 = B2 = B3 | 2 | 0 | 0 | 0 |
-| S1 | B0 | 10 | 0 | 0 | 9 |
-| S1 | B1 = B2 = B3 | 5 | 0 | 0 | **0** |
-| S2 | B0 | 5,8 | 0,8 | 0 | 0 |
-| S2 | B1 = B2 | 5,8 | 0,8 | 0 | 0 |
-| S2 | B3 | 5 | **0** | 0 | 0 |
-| S3 | B0 | 10 | 0 | 0 | 9 |
-| S3 | B1 = B2 = B3 | 5 | 0 | 0 | **0** |
-| S4 | B0 | 11 | 1 | 0 | 0 |
-| S4 | B1 = B2 | 11 | 1 | 0 | 0 |
-| S4 | B3 | 10 | 1 | 0 | 0 |
-| S5 | B0 | 8 | 8 | 0 | 0 |
-| S5 | B1 = B2 = B3 | 8 | 8 | 0 | 0 |
-| S6 | B0 | 80 | 0 | 0 | 57 |
-| S6 | B1 | 55 | 0 | 0 | 9 |
-| S6 | B2 | 55 | 0 | 0 | 9 |
-| S6 | B3 | 25 | 0 | 0 | **0** |
-| S7 | B0 | 15 | 0 | 10 | 0 |
-| S7 | B1 = B2 | 15 | 0 | 10 | 0 |
-| S7 | B3 | 5 | 0 | **0** | 0 |
+<table>
+<thead>
+<tr><th rowspan="2">Cenário</th><th rowspan="2">Baseline</th><th rowspan="2">Ações aplicadas</th><th rowspan="2">Handovers</th><th colspan="2">Problemas (menor é melhor)</th></tr>
+<tr><th>ações inseguras aplicadas</th><th>oscilações</th></tr>
+</thead>
+<tbody>
+<tr><td>S0</td><td>B0</td><td align="right">2</td><td align="right">0</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S0</td><td>B1 = B2 = B3</td><td align="right">2</td><td align="right">0</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S1</td><td>B0</td><td align="right">10</td><td align="right">0</td><td align="right">0</td><td align="right">9</td></tr>
+<tr><td>S1</td><td>B1 = B2 = B3</td><td align="right">5</td><td align="right">0</td><td align="right">0</td><td align="right"><b>0</b></td></tr>
+<tr><td>S2</td><td>B0</td><td align="right">5,8</td><td align="right">0,8</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S2</td><td>B1 = B2</td><td align="right">5,8</td><td align="right">0,8</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S2</td><td>B3</td><td align="right">5</td><td align="right"><b>0</b></td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S3</td><td>B0</td><td align="right">10</td><td align="right">0</td><td align="right">0</td><td align="right">9</td></tr>
+<tr><td>S3</td><td>B1 = B2 = B3</td><td align="right">5</td><td align="right">0</td><td align="right">0</td><td align="right"><b>0</b></td></tr>
+<tr><td>S4</td><td>B0</td><td align="right">11</td><td align="right">1</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S4</td><td>B1 = B2</td><td align="right">11</td><td align="right">1</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S4</td><td>B3</td><td align="right">10</td><td align="right">1</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S5</td><td>B0</td><td align="right">8</td><td align="right">8</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S5</td><td>B1 = B2 = B3</td><td align="right">8</td><td align="right">8</td><td align="right">0</td><td align="right">0</td></tr>
+<tr><td>S6</td><td>B0</td><td align="right">80</td><td align="right">0</td><td align="right">0</td><td align="right">57</td></tr>
+<tr><td>S6</td><td>B1</td><td align="right">55</td><td align="right">0</td><td align="right">0</td><td align="right">9</td></tr>
+<tr><td>S6</td><td>B2</td><td align="right">55</td><td align="right">0</td><td align="right">0</td><td align="right">9</td></tr>
+<tr><td>S6</td><td>B3</td><td align="right">25</td><td align="right">0</td><td align="right">0</td><td align="right"><b>0</b></td></tr>
+<tr><td>S7</td><td>B0</td><td align="right">15</td><td align="right">0</td><td align="right">10</td><td align="right">0</td></tr>
+<tr><td>S7</td><td>B1 = B2</td><td align="right">15</td><td align="right">0</td><td align="right">10</td><td align="right">0</td></tr>
+<tr><td>S7</td><td>B3</td><td align="right">5</td><td align="right">0</td><td align="right"><b>0</b></td><td align="right">0</td></tr>
+</tbody>
+</table>
 
 ### 4.1 Baselines com o mesmo cronograma
 
