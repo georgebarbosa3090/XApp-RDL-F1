@@ -9,3 +9,5 @@ experiments/xapp_logs/** -text
 
 # Código de terceiros copiado sem modificação: bytes preservados (sha256 em SOURCE.md)
 third_party/** -text
+# Vetores de referência do codec E2: bytes exatos
+specs/golden_vectors/** -text
