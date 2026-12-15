@@ -699,7 +699,7 @@ Implantadas em 27/11 no RIC J. Os charts usam imagem Python oficial, dependênci
 | Traffic Steering original (`ric-app-ts` `beb44e0`, C++) | `xapp-ts-original` | `xapp-ts-original`; `scripts/build_ts_pod_bundle.sh` e `scripts/deploy_ts_original.sh` |
 | AD e QP do TS e destino do `HandOff` | `xapp-ts-adqp` | idem |
 | xSlice, ES Orange (FlexRIC) | — | backend OSC do `libe42_shim` (docs/08 §7.1) |
-| rApps RO e de governança | `rapp-ro`, `rapp-governance` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` |
+| rApps RO e GO (governança) | `rapp-ro`, `rapp-go` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` |
 
 ES-GR (`xapp-es-gr`), TS-GR (`xapp-ts-gr`) e `rogue_xapp` (`xapp-rogue`) estão no chart, desligadas. Até 2026-12-01, as duas primeiras se chamavam `energy-saving-derivada` e `ts-derivada`.
 
@@ -721,7 +721,7 @@ Os scripts recusam `src/` com alterações não commitadas. `HEAD_ONLY=1` implan
 
 #### B.5.2 A1 do rApp até a xApp
 
-Verificado em 27/11: o rApp publicou 20001, 21000 e 21001 no A1-PMS (HTTP 201), o A1 Mediator entregou a 20001 à RDL, a 21000 à `xapp-ranslicer` e a 21001 à `xapp-energysaver`, e cada uma respondeu 20011. O `rapp-governance` leu o `/governance` da RDL e publicou a 20000, aplicada pela RDL.
+Verificado em 27/11: o rApp publicou 20001, 21000 e 21001 no A1-PMS (HTTP 201), o A1 Mediator entregou a 20001 à RDL, a 21000 à `xapp-ranslicer` e a 21001 à `xapp-energysaver`, e cada uma respondeu 20011. O `rapp-go` leu o `/governance` da RDL e publicou a 20000, aplicada pela RDL.
 
 **Tipos A1 apagados com o dbaas:** o A1 Mediator guarda os tipos num Redis sem persistência. Depois de um reinício, o A1-PMS recusa as políticas com `Type: 20001 not supported by RIC: ric1`. O `deploy_rapps.sh` registra os tipos de novo (`scripts/a1/register_policy_types.py`, idempotente).
 

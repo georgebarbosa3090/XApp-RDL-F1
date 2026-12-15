@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Implanta os rApps da RDL no nonrtric (chart rapps, docs/01 §B.5): rApp RO e rApp de
+# Implanta os rApps da RDL no nonrtric (chart rapps, docs/01 §B.5): rApps RO e GO, de
 # governança, com o código de rapps/ num commit exato. Recusa rapps/ com alterações não commitadas.
 # Uso (Ubuntu do WSL): bash scripts/deploy_rapps.sh [args extras do helm]
 set -euo pipefail
@@ -18,11 +18,11 @@ A1_IP="$(kubectl -n ricplt get svc service-ricplt-a1mediator-http -o jsonpath='{
 COMMIT="$(git rev-parse HEAD)"
 BUNDLE="$(mktemp)"
 trap 'rm -f "$BUNDLE"' EXIT
-git archive "$COMMIT" rapps/ro.py rapps/governance_rapp.py | gzip -9 -n | base64 -w0 > "$BUNDLE"
+git archive "$COMMIT" rapps/ro.py rapps/go.py | gzip -9 -n | base64 -w0 > "$BUNDLE"
 echo "[$(date +%H:%M:%S)] rApps com rapps/ do commit ${COMMIT}"
-# Desde 15/12/2026 o rApp do GreenRAN se chama RO (antes, greenran-resource-optimizer e Resource_Optimizer_GR no
-# A1-PMS). Os serviços antigos saem com as políticas deles; o novo republica as mesmas instâncias (greenran-*)
-for antigo in greenran-resource-optimizer Resource_Optimizer_GR; do
+# Desde 15/12/2026 os rApps se chamam RO (antes, greenran-resource-optimizer e Resource_Optimizer_GR) e GO (antes,
+# rdl-governance-rapp). Os serviços antigos saem do A1-PMS com as políticas deles; os novos republicam as mesmas instâncias
+for antigo in greenran-resource-optimizer Resource_Optimizer_GR rdl-governance-rapp; do
   kubectl -n ricplt exec deploy/deployment-ricplt-e2mgr -- curl -s -o /dev/null -w "A1-PMS: serviço antigo $antigo: HTTP %{http_code}\n" \
     -X DELETE "http://a1pms.nonrtric:8081/a1-policy/v2/services/$antigo" || true
 done

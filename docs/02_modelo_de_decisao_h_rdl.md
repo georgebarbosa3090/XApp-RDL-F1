@@ -377,7 +377,7 @@ Implementado em 2026-11-11 (achado 62 de [`07`](07_certificacao_e_achados.md)). 
 | 1 | plataforma (Kubernetes + RMR) | registro de xApps, descritores, NetworkPolicy e tabela de rotas | implantação | `src/governance/xapp_registry.py`, `deploy/helm/ric-governance` |
 | 2 | Near-RT RIC (RMR) | interceptação por rota do RIC Control de xApps de terceiros | ms | `src/governance/interception.py` |
 | 3 | Near-RT RIC (KPM) | conflito implícito: KPM incoerente com a ação confirmada | segundos | `src/core/implicit_conflict.py` |
-| 4 | Non-RT RIC / SMO | rApp de governança: quarentena e teto de prioridade por A1, recomendação de retirada | segundos a minutos | `rapps/governance_rapp.py` |
+| 4 | Non-RT RIC / SMO | rApp GO (governança): quarentena e teto de prioridade por A1, recomendação de retirada | segundos a minutos | `rapps/go.py` |
 | 5.º aspecto | A1 (entre Non-RT e Near-RT) | dono e precedência por campo da política A1; conflito entre rApps detectado e reportado | a cada escrita A1 | `src/interfaces/a1_policy_receiver.py` |
 
 ![Arquitetura da governança em quatro níveis](figures/01_arquitetura_e_modelagem/governanca_4_niveis_arquitetura.svg)
@@ -483,7 +483,7 @@ O achado vira `ConflictType.IMPLICIT`. Ele fica no grafo de conhecimento, nas m�
 - interceptações pendentes;
 - o estado da janela.
 
-O [`rapps/governance_rapp.py`](../rapps/governance_rapp.py) lê esse relatório e aplica regras fixas:
+O [`rapps/go.py`](../rapps/go.py) lê esse relatório e aplica regras fixas:
 
 | Evidência | Ação |
 | :-- | :-- |
@@ -513,8 +513,8 @@ Dois rApps, ou um rApp e o operador, podem escrever o mesmo campo da política A
 | duas instâncias com valores diferentes no mesmo campo | **conflito entre rApps**: aparece em `GET /governance` (`rapp_conflicts`: campo, regra aplicada, vencedor, valor efetivo e escritores em ordem de precedência), no log e em `rdl_a1_field_conflicts` |
 | a instância vencedora é removida | a próxima na precedência passa a valer; o conflito some se sobrar um só valor |
 
-O rApp de governança transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. Ele não decide quem fica: a RDL já aplica a precedência, e mudar o mapa de donos é decisão de operação.
-O rApp de governança transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. **Limite:** a identidade é o ID da instância, que o próprio rApp escolhe; isso só se fecha no SMO, com a autorização da R1 (CAPIF).
+O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. Ele não decide quem fica: a RDL já aplica a precedência, e mudar o mapa de donos é decisão de operação.
+O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. **Limite:** a identidade é o ID da instância, que o próprio rApp escolhe; isso só se fecha no SMO, com a autorização da R1 (CAPIF).
 
 ### B.6 Onde ficam o estado e o grafo
 

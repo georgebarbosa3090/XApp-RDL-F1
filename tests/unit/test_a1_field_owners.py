@@ -91,8 +91,8 @@ def test_rdl_applies_precedence_and_reports_rapp_conflicts(monkeypatch, tmp_path
         app.stop()
 
 
-def test_governance_rapp_recommends_resolving_rapp_conflicts():
-    spec = importlib.util.spec_from_file_location("governance_rapp", ROOT / "rapps" / "governance_rapp.py")
+def test_go_rapp_recommends_resolving_rapp_conflicts():
+    spec = importlib.util.spec_from_file_location("go", ROOT / "rapps" / "go.py")
     rapp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rapp)
     report = {"rapp_conflicts": [{"field": "energy_weight", "rule": "owner_precedence", "winner": "20001:operator-day",

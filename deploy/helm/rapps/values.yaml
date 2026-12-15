@@ -34,7 +34,7 @@ rapps:
     args: ["--service-id", "RO", "--interval-s", "60"]
     enabled: true
   # Política 20000 (rdl-governance) a partir do relatório GET /governance da RDL
-  - name: governance
-    script: governance_rapp.py
-    args: ["--service-id", "rdl-governance-rapp", "--policy-id", "rdl-governance", "--interval-s", "30"]
+  - name: go
+    script: go.py
+    args: ["--service-id", "GO", "--policy-id", "rdl-governance", "--interval-s", "30"]
     enabled: true

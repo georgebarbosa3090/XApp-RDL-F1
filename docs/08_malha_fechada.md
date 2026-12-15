@@ -508,4 +508,4 @@ Os resultados do teste com dados gravados foram retirados; a decisão depende da
 
 **Execução pareada:** `orchestrator.py --arg-xapp PAPEL.CHAVE=VALOR` (ou `RDL_ARG_XAPP`) sobrepõe argumentos do driver e fica no cabeçalho do log.
 
-**Próximos passos:** um modelo de efeito do handover com correção pelas propensões do `N12X`, e a calibração do limiar da A1 20008 pelo rApp de governança.
+**Próximos passos:** um modelo de efeito do handover com correção pelas propensões do `N12X`, e a calibração do limiar da A1 20008 pelo rApp GO (governança).

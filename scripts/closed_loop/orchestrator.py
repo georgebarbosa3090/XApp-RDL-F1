@@ -286,8 +286,8 @@ class RAppStep:
                                                       ROOT / "rapps" / "ro.py")
         self.rapp = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.rapp)
-        # Governança no Non-RT RIC (desde 2026-11-20, pedido do autor): o rApp de governança da Fase 1
-        # (rapps/governance_rapp.py, nível 4) lê o relatório da RDL a cada período e publica a A1 20000
+        # Governança no Non-RT RIC (desde 2026-11-20, pedido do autor): o rApp GO (governança) da Fase 1
+        # (rapps/go.py, nível 4) lê o relatório da RDL a cada período e publica a A1 20000
         # (quarentena e teto de prioridade por xApp); com a RDL-N2, a A1 20002 liga o MARL. Só com RDL no laço.
         self.governance_enabled = bool(governance) and getattr(baseline, "stream", None) is not None
         self.gov = None
@@ -295,7 +295,7 @@ class RAppStep:
         self._gov_published: Dict[str, Any] | None = None
         self._model_policy_sent = False
         if self.governance_enabled:
-            gspec = importlib.util.spec_from_file_location("governance_rapp", ROOT / "rapps" / "governance_rapp.py")
+            gspec = importlib.util.spec_from_file_location("go", ROOT / "rapps" / "go.py")
             self.gov = importlib.util.module_from_spec(gspec)
             gspec.loader.exec_module(self.gov)
         self.apps = {getattr(d, "app", None).XAPP_ID: d.app for d in drivers if getattr(d, "app", None) is not None}
@@ -370,7 +370,7 @@ class RAppStep:
         return event
 
     def _governance(self, app: Any, delivered: List[str]) -> Dict[str, Any]:
-        """rApp de governança (A1 20000) e, com a RDL-N2, a política do modelo (A1 20002)."""
+        """rApp GO (governança, A1 20000) e, com a RDL-N2, a política do modelo (A1 20002)."""
         out: Dict[str, Any] = {}
         reasoning = getattr(app, "reasoning", None)
         if not self._model_policy_sent and hasattr(reasoning, "apply_model_policy"):
@@ -718,7 +718,7 @@ def main(argv=None) -> int:
                              *rce.KNOWLEDGE_ABLATION],
                     help="N12: RDL hierárquica (RDL-N1 + RDL-N2 da Fase 2; ver HIERARCHICAL)")
     ap.add_argument("--sem-governanca", action="store_true",
-                    help="desliga o rApp de governança (A1 20000) e a A1 20002 no Non-RT RIC simulado "
+                    help="desliga o rApp GO (governança, A1 20000) e a A1 20002 no Non-RT RIC simulado "
                          "(reproduz as rodadas anteriores a 2026-11-20)")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--xapps", default="replay", help="replay (gate E1) | originais (docs/08, E2–E4)")

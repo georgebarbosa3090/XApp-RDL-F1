@@ -407,7 +407,7 @@ bash scripts/implantar_servidor.sh xapps ts  # só as fases dadas
 | 5 | `rdl` | `kpm-probe` com a RDL-N1 e a RDL-N2 (`RDL_LEVEL=N12`, `values-rdl-pods.yaml`) | `scripts/deploy_kpm_probe.sh` | `ricxapp` |
 | 6 | `xapps` | as 10 xApps proponentes, uma por pod | `scripts/deploy_xapps.sh` | `ricxapp` |
 | 7 | `ts` | TS original, pod AD/QP e política A1 20008 | `scripts/deploy_ts_original.sh` | `ricxapp` |
-| 8 | `rapps` | rApp RO e rApp de governança | `scripts/deploy_rapps.sh` | `nonrtric` |
+| 8 | `rapps` | rApp RO e rApp GO (governança) | `scripts/deploy_rapps.sh` | `nonrtric` |
 | 9 | `governanca` | NetworkPolicies do `ric-governance` para a bancada de pods e teste da conectividade permitida e bloqueada (§A.6.2) | `helm upgrade --install ric-governance` | `ricplt`, `ricxapp` |
 | 10 | `observabilidade` | InfluxDB 2 e Grafana, com o dashboard das simulações | `scripts/observe/deploy_observability.sh` | `monitoring` |
 | 11 | `grafo` | Neo4j e o exportador, que lê `GET /kg` da RDL na `kpm-probe` (§A.6.1) | `helm upgrade --install kg-neo4j` | `nonrtric` |
@@ -816,7 +816,7 @@ Tempos medidos nesta estação em 2026-12-01, depois de um `wsl --shutdown`. Des
 | 12 | kpm-probe (RDL-N1 + RDL-N2) | `RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml` | 77 s | pod 1/1 e evento `rmr_ready` no `/data/logs/kpm_probe_events.jsonl` | **Sonda de prontidão com `503` no primeiro minuto** → normal (venv do volume e RMR subindo). **`run_nori_scenario.sh` para com código 3 ("não está pronta em modo catalog")** → rode com `RC_MODE=xapps` (§C.8.1). |
 | 13 | xApps proponentes (11 pods) | `bash scripts/deploy_xapps.sh` | 60 a 71 s cada | pods 1/1; `bancada_ordem.sh verificar`, passo 4 em `OK` | **`FALHA xapp-<nome> subiu antes do RtMgr`** (depois de um reinício do WSL, o kubelet sobe tudo de uma vez; em 2026-12-01 foi a `xapp-qslice`) → `bash scripts/bancada_ordem.sh reparar`, cerca de 25 s por xApp. |
 | 14 | TS original e pod AD/QP (tipo 20008) | `TS_BUNDLE_DIR=... bash scripts/deploy_ts_original.sh`; reinício do AD/QP: `kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp` | TS pronto ao iniciar; AD/QP 71 s | o tipo `20008` aparece no A1-PMS | **20008 ausente** (o AD/QP registra o tipo ao subir; se subiu antes do DBaaS, o registro se perde) → reiniciar o AD/QP. |
-| 15 | rApps (GreenRAN ResourceOptimizer e governança) | `bash scripts/deploy_rapps.sh`; reinício: `kubectl -n nonrtric rollout restart deploy/rapp-governance deploy/rapp-ro` | cerca de 20 s depois de o A1-PMS ver o `ric1` | pods 1/1; log com `A1-PMS ...: HTTP 200` | **`CrashLoopBackOff` com `HTTP 423 ... Near-RT RIC: is not operational, id: ric1, state: UNAVAILABLE`** → itens 10 e 14, depois `rollout restart`. Sem o restart, o backoff pode levar até 5 min para tentar de novo. |
+| 15 | rApps RO e GO (governança) | `bash scripts/deploy_rapps.sh`; reinício: `kubectl -n nonrtric rollout restart deploy/rapp-go deploy/rapp-ro` | cerca de 20 s depois de o A1-PMS ver o `ric1` | pods 1/1; log com `A1-PMS ...: HTTP 200` | **`CrashLoopBackOff` com `HTTP 423 ... Near-RT RIC: is not operational, id: ric1, state: UNAVAILABLE`** → itens 10 e 14, depois `rollout restart`. Sem o restart, o backoff pode levar até 5 min para tentar de novo. |
 | 16 | Neo4j e exportação do grafo (CronJob a cada minuto) | `bash scripts/implantar_servidor.sh grafo` | Neo4j 31 s | job `kg-neo4j-export-*` em `Completed`, com `"status": "OK"` no log | **`URLError: <urlopen error timed out>`** → a kpm-probe ainda não está pronta; passa sozinho no minuto seguinte. |
 | 17 | NORI (ns-3 + 5G-LENA + NORI) | primeira vez: `bash scripts/implantar_servidor.sh nori`; depois sobe sozinho | **a cada reinício do pod**, refaz `apt-get update` e `apt-get install`, porque o sistema de arquivos do contêiner não persiste. As compilações são puladas pelos *stamps* no volume. Em 2026-12-01, o `apt-get update` levou 20 min 15 s (49,8 MB a 41 kB/s, pelo espelho `br.archive.ubuntu.com`), e o `apt-get install` veio depois. Com o cache do apt no volume (PR #9, `/workspace/apt-cache`), só o primeiro início baixa tudo. | `kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto` | **Log parado em `Get:` por muitos minutos** → rede lenta até o espelho; ver §C.5 (espelho e tempo limite do apt). **Parado em `add-apt-repository`** → PPA inacessível; use `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro` (§C.7). |
 | 18 | Verificação final | `bash scripts/bancada_ordem.sh verificar` | 5 s | código 0 | **Código 1** → o próprio script diz qual passo falhou; `reparar` corrige o RIC e as xApps. O `run_nori_scenario.sh` para com código 5 se a bancada estiver fora de ordem. |
@@ -848,7 +848,7 @@ O kubelet sobe tudo de uma vez, sem ordem. Para voltar a uma bancada pronta:
    $VENV/bin/python scripts/a1/register_policy_types.py --a1-url http://$A1_IP:10000
    kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp
    kubectl -n ricxapp rollout status deploy/xapp-ts-adqp --timeout=600s
-   kubectl -n nonrtric rollout restart deploy/rapp-governance deploy/rapp-ro
+   kubectl -n nonrtric rollout restart deploy/rapp-go deploy/rapp-ro
    ```
 
 5. Espere o NORI (item 17). Ele é o último e o mais demorado:

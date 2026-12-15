@@ -22,7 +22,7 @@ text{font-family:"Segoe UI",Helvetica,Arial,sans-serif}
 </g>
 <g>
 <rect class="box" x="252" y="66" width="176" height="56" rx="8" stroke-width="0.5"/>
-<text class="th" x="340" y="86" text-anchor="middle" dominant-baseline="central">rApp de governança</text>
+<text class="th" x="340" y="86" text-anchor="middle" dominant-baseline="central">rApp GO (governança)</text>
 <text class="ts" x="340" y="106" text-anchor="middle" dominant-baseline="central">quarentena, teto</text>
 </g>
 <g>

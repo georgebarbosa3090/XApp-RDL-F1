@@ -35,7 +35,7 @@ def _sono_limitado(ciclos):
 
 @pytest.mark.parametrize("nome, args", [
     ("ro", ["--interval-s", "1", "--hour", "23"]),
-    ("governance_rapp", ["--interval-s", "1", "--rdl-url", "http://rdl"]),
+    ("go", ["--interval-s", "1", "--rdl-url", "http://rdl"]),
 ])
 def test_servico_republica_depois_de_423(monkeypatch, nome, args):
     mod = _load(nome)
@@ -59,7 +59,7 @@ def test_servico_republica_depois_de_423(monkeypatch, nome, args):
 
 @pytest.mark.parametrize("nome, args", [
     ("ro", ["--once", "--hour", "23"]),
-    ("governance_rapp", ["--once", "--rdl-url", "http://rdl"]),
+    ("go", ["--once", "--rdl-url", "http://rdl"]),
 ])
 def test_once_devolve_erro(monkeypatch, nome, args):
     mod = _load(nome)
@@ -70,7 +70,7 @@ def test_once_devolve_erro(monkeypatch, nome, args):
 
 
 def test_governanca_tolera_rdl_fora_do_ar(monkeypatch):
-    mod = _load("governance_rapp")
+    mod = _load("go")
 
     def falha(_u):
         raise ConnectionError("RDL fora do ar")

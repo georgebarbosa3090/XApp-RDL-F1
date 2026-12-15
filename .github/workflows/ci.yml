@@ -37,7 +37,7 @@ jobs:
         git archive "$commit" src simulations/ns3/conflicts/catalog.json reference-xapps/common \
           | gzip -9 -n | base64 -w0 > /tmp/src.b64
         src_sha="$(sha256sum /tmp/src.b64 | cut -d' ' -f1)"
-        git archive "$commit" rapps/ro.py rapps/governance_rapp.py | gzip -9 -n | base64 -w0 > /tmp/rapps.b64
+        git archive "$commit" rapps/ro.py rapps/go.py | gzip -9 -n | base64 -w0 > /tmp/rapps.b64
         git archive "$commit" src reference-xapps/common | gzip -9 -n | base64 -w0 > /tmp/xapps.b64
         xapps_sha="$(sha256sum /tmp/xapps.b64 | cut -d' ' -f1)"
         git archive "$commit" src | gzip -9 -n | base64 -w0 > /tmp/ts_src.b64

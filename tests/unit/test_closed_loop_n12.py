@@ -65,7 +65,7 @@ def _factory_without_model():
     return attach, {"checkpoint": None}
 
 
-def test_governance_rapp_and_model_policy_reach_the_rdl(monkeypatch, tmp_path):
+def test_go_rapp_and_model_policy_reach_the_rdl(monkeypatch, tmp_path):
     spec = dict(CAT["scenarios"]["G1"], _id="G1")
     topo = tmp_path / "topo.json"
     topo.write_text(json.dumps(spec["topology"]), encoding="utf-8")

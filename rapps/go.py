@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-rApp de governança (nível 4 da governança hierárquica; doc 02, Parte B).
+rApp GO, de governança (nível 4 da governança hierárquica; doc 02, Parte B).
 
 Lê o relatório da RDL (``GET /governance``: recusas por motivo e por xApp, conflitos implícitos,
 rebaixamentos de ações críticas, registro de xApps) e decide, por regras fixas:
@@ -23,9 +23,9 @@ sem isso, a recomendação é só impressa. Sair da quarentena é decisão do op
 libera sozinho uma xApp que já colocou em quarentena.
 
 Uso:
-    python rapps/governance_rapp.py --rdl-url http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080 \\
+    python rapps/go.py --rdl-url http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080 \\
         --pms-url http://policymanagementservice.nonrtric:8081 --once
-    python rapps/governance_rapp.py --report relatorio.json --dry-run       # decide a partir de um arquivo
+    python rapps/go.py --report relatorio.json --dry-run       # decide a partir de um arquivo
 """
 import argparse
 import json
@@ -122,7 +122,7 @@ def main(argv=None) -> int:
     p.add_argument("--report", help="lê o relatório de um arquivo em vez da RDL")
     p.add_argument("--pms-url", default="http://policymanagementservice.nonrtric:8081")
     p.add_argument("--ric-id", default="ric1")
-    p.add_argument("--service-id", default="rdl-governance-rapp")
+    p.add_argument("--service-id", default="GO")
     p.add_argument("--policy-id", default="rdl-governance")
     p.add_argument("--quarantine-safety", type=int, default=5)
     p.add_argument("--quarantine-unauthorized", type=int, default=20)

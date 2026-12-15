@@ -299,10 +299,10 @@ def test_governance_and_decisions_endpoints(app):
 
 # ---------------------------------------------------------------- nível 4: rApp de governança
 
-def test_governance_rapp_decisions():
+def test_go_rapp_decisions():
     import importlib.util
     from pathlib import Path
-    spec = importlib.util.spec_from_file_location("governance_rapp", Path(__file__).resolve().parents[2] / "rapps" / "governance_rapp.py")
+    spec = importlib.util.spec_from_file_location("go", Path(__file__).resolve().parents[2] / "rapps" / "go.py")
     rapp = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(rapp)
     report = {
