@@ -1,7 +1,7 @@
 from typing import Tuple, Dict, Any, List, Optional, Callable
 import time
 import math
-from src.conflict_types import ConflictEvent, ResolutionAction, XAppAction
+from src.conflict_types import ConflictEvent, ResolutionAction, XAppAction, target_parameter
 from src.observability.logging import setup_logger
 
 logger = setup_logger("Refinement")
@@ -18,8 +18,11 @@ class Refinement:
         strict_capabilities: bool = False,
         config: Optional[Dict[str, Any]] = None,
         committed_action_lookup: Optional[Callable[[str, str], Optional[XAppAction]]] = None,
+        clock: Optional[Callable[[], float]] = None,
     ):
         self.memory = memory
+        # Relógio em segundos (padrão: time.time); histerese e intervalo mínimo usam self.clock() * 1000
+        self.clock: Callable[[], float] = clock or (lambda: time.time())
         self.strict_capabilities = strict_capabilities
         # Fonte do último valor confirmado (ACK) pela RAN para node/parâmetro; usada
         # pelo slew-rate. Sem ela, o slew-rate não pode ser verificado (ver abaixo).
@@ -70,8 +73,10 @@ class Refinement:
 
     def remaining_lockout_ms(self, action: XAppAction, now_ms: Optional[float] = None) -> float:
         """Quanto falta para o alvo aceitar novo controle desta ação (0 = já aceita)."""
-        now_ms = time.time() * 1000 if now_ms is None else now_ms
-        last_time = self.last_control_time.get(f"{action.node_id}_{action.parameter}", 0)
+        now_ms = self.clock() * 1000 if now_ms is None else now_ms
+        last_time = self.last_control_time.get(f"{action.node_id}_{target_parameter(action)}")
+        if last_time is None:                       # alvo nunca controlado: não há bloqueio
+            return 0.0
         return max(0.0, self.min_interval_ms(action) - (now_ms - last_time))
 
     def _get_max_tx_power(self, node_id: str) -> Optional[float]:
@@ -124,8 +129,8 @@ class Refinement:
             return False, "Action priority must be an integer in [0, 100]"
         if action.parameter in ("PRB_QUOTA", "SCHEDULER_WEIGHT", "HANDOVER", "CELL_STATE") and not value.is_integer():
             return False, f"{action.parameter} value must be an integer"
-        if action.parameter == "TX_POWER" and not (value * 10).is_integer():
-            return False, "TX_POWER supports at most one decimal place"
+        if action.parameter in ("TX_POWER", "A3_OFFSET") and not (value * 10).is_integer():
+            return False, f"{action.parameter} supports at most one decimal place"
 
         try:
             capability = rc_capability_registry.get_action_capability(
@@ -166,7 +171,7 @@ class Refinement:
             if not callable(get_committed):
                 # Fail-closed: slew-rate habilitado sem fonte de estado confirmado.
                 return False, "Slew-rate enforcement enabled but no committed-state source is configured"
-            committed = get_committed(action.node_id, action.parameter)
+            committed = get_committed(action.node_id, target_parameter(action))
             if committed is not None:
                 delta_val = abs(value - float(committed.value))
                 if action.parameter == "TX_POWER" and delta_val > float(self.config.get("max_tx_power_slew_db", 3.0)):
@@ -186,10 +191,10 @@ class Refinement:
 
     def commit_control_timestamps(self, actions: List[XAppAction], timestamp_ms: Optional[float] = None) -> None:
         """Registra os timestamps de histerese ao final do lote de decisão."""
-        now = timestamp_ms if timestamp_ms is not None else (time.time() * 1000)
+        now = timestamp_ms if timestamp_ms is not None else (self.clock() * 1000)
         for action in actions:
             if action and action.node_id and action.parameter:
-                self.last_control_time[f"{action.node_id}_{action.parameter}"] = now
+                self.last_control_time[f"{action.node_id}_{target_parameter(action)}"] = now
 
     def validate_single_action(self, action: XAppAction, record_timestamp: bool = True) -> Tuple[bool, int, str]:
         """
@@ -202,12 +207,14 @@ class Refinement:
         if not action or not action.node_id:
             return False, 1, "Unknown target node or empty action"
 
-        now = time.time() * 1000
-        target_key = f"{action.node_id}_{action.parameter}"
+        now = self.clock() * 1000
+        target_key = f"{action.node_id}_{target_parameter(action)}"
 
         # 1. Validade temporal (histerese / frequência máxima de controle para o mesmo alvo)
-        last_time = self.last_control_time.get(target_key, 0)
-        if (now - last_time) < self.min_interval_ms(action):
+        # Alvo nunca controlado não tem bloqueio (antes, o padrão 0 recusava controles no primeiro intervalo
+        # quando o relógio começa em zero, como o relógio simulado da malha fechada).
+        last_time = self.last_control_time.get(target_key)
+        if last_time is not None and (now - last_time) < self.min_interval_ms(action):
             return False, 1, f"Control frequency exceeded for {target_key}"
 
         # 2. Barreiras físicas de limites de rádio (Default-Deny)
@@ -233,18 +240,18 @@ class Refinement:
         if not actions:
             return False, 1, "No actions selected"
 
-        now = time.time() * 1000
+        now = self.clock() * 1000
         pending_time_updates: Dict[str, float] = {}
 
         for action in actions:
             if not action or not action.node_id:
                 return False, 1, "Unknown target node or empty action"
 
-            target_key = f"{action.node_id}_{action.parameter}"
+            target_key = f"{action.node_id}_{target_parameter(action)}"
 
             # 1. Validade temporal (frequência máxima de controle no mesmo parâmetro/nó)
-            last_time = self.last_control_time.get(target_key, 0)
-            if (now - last_time) < self.min_interval_ms(action):
+            last_time = self.last_control_time.get(target_key)
+            if last_time is not None and (now - last_time) < self.min_interval_ms(action):
                 return False, 1, f"Control frequency exceeded for {target_key}"
 
             # 2. Valores negativos ou fora de escopo para parâmetros conhecidos (Default-Deny)

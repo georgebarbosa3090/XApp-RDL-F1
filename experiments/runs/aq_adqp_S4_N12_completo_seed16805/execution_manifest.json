@@ -1,0 +1,40 @@
+{
+  "run_id": "aq_adqp_S4_N12_completo_seed16805",
+  "source": [
+    "NS3_FLOWMONITOR",
+    "HRDL_RUNTIME"
+  ],
+  "backend": "NS3_5GLENA",
+  "scenario": "scenario_rdl_ts_vs_energy",
+  "baseline": "N12",
+  "seed": 16805,
+  "command": "cd ~/ns3-oran-workspace/ns-3-oran && ./ns3 run 'scratch/scenario_rdl_ts_vs_energy --seed=16805  --simTime=30 --disableSrs=true --channel=UMa --heavyIntervalMs=1 --ueRhoMax=170 --simTime=60'",
+  "rng_args": "--seed=16805",
+  "action_schedule_sha256": null,
+  "control_mode": "closed_loop",
+  "decision_window_s": 0.2,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-11-22T15:16:43Z",
+  "finished_at_utc": "2026-11-22T17:16:20Z",
+  "ns3_version": "3.48",
+  "ns3_commit": "d2add90b452d600cfb4859baed8e9ea633519447",
+  "fiveg_lena_version": "v5.1",
+  "nr_commit": "cedceadda17392c90587fb9400eb9b1f8c236713",
+  "nori_commit": null,
+  "repo_git_sha": "23c728e",
+  "repo_git_sha_full": "23c728e35e44fbe96e94b405b15d21a7c28e6d92",
+  "repo_dirty": false,
+  "repo_dirty_paths": [],
+  "scenario_sha256": "a2c0a90ee8c80af3babf333266d7750c8dd5303924be4e0be7f3a75fc98e8e47",
+  "support_files_sha256": {
+    "rdl-nr-common.h": "092bf361e450818726b71aa303009b18d9faae5b84c3f6a2d3639ebcfd4ba123"
+  },
+  "environment": {
+    "os": "Ubuntu 24.04.1 LTS",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake": "cmake version 3.28.3"
+  },
+  "publication_eligible": true
+}

@@ -1,0 +1,2 @@
+time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
+8,1,2,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g1-TX_POWER-8.000-1,APPLIED,TxPower=30 dBm

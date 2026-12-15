@@ -1,0 +1,32 @@
+[RDL-CTL] malha fechada: socket /tmp/rdl_ctl_1105424.sock, janela 0.2 s
+[RDL-KPI] t=1.0s vazao=0.00 Mbps atraso=0.00 ms
+[RDL-ACT] t=2.000s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-2.000-1 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=2.0s vazao=141.41 Mbps atraso=7.21 ms
+[RDL-ACT] t=2.200s gnb=1 cell=2 PRB_QUOTA=25.000 xapp=qslice id=qslice-g1-PRB_QUOTA-2.200-1 -> APPLIED (RBG 133/533)
+[RDL-ACT] t=2.400s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-2.400-2 -> APPLIED (1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-ACT] t=3.000s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-3.000-9 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=3.000s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-3.000-6 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=3.0s vazao=47.82 Mbps atraso=10.51 ms
+[RDL-ACT] t=3.400s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-3.400-13 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-ACT] t=3.600s gnb=0 cell=1 PRB_QUOTA=25.000 xapp=qslice id=qslice-g0-PRB_QUOTA-3.600-2 -> APPLIED (RBG 133/533)
+[RDL-KPI] t=4.0s vazao=67.81 Mbps atraso=25.54 ms
+[RDL-ACT] t=4.400s gnb=1 cell=2 PRB_QUOTA=80.000 xapp=qslice id=qslice-g1-PRB_QUOTA-4.400-3 -> APPLIED (RBG 426/533)
+[RDL-KPI] t=5.0s vazao=163.40 Mbps atraso=8.10 ms
+[RDL-ACT] t=6.000s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-6.000-16 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=6.0s vazao=147.03 Mbps atraso=6.91 ms
+[RDL-KPI] t=7.0s vazao=160.74 Mbps atraso=7.27 ms
+[RDL-KPI] t=8.0s vazao=188.08 Mbps atraso=6.56 ms
+[RDL-KPI] t=9.0s vazao=160.49 Mbps atraso=7.83 ms
+[RDL-ACT] t=9.200s gnb=0 cell=1 PRB_QUOTA=80.000 xapp=qslice id=qslice-g0-PRB_QUOTA-9.200-4 -> APPLIED (RBG 426/533)
+[RDL-KPI] t=10.0s vazao=163.90 Mbps atraso=7.11 ms
+[RDL-ACT] t=10.600s gnb=1 cell=2 PRB_QUOTA=25.000 xapp=qslice id=qslice-g1-PRB_QUOTA-10.600-5 -> APPLIED (RBG 133/533)
+[RDL-KPI] t=11.0s vazao=96.85 Mbps atraso=12.67 ms
+[RDL-KPI] t=12.0s vazao=92.58 Mbps atraso=16.14 ms
+[RDL-KPI] t=13.0s vazao=94.15 Mbps atraso=15.23 ms
+[RDL-KPI] t=14.0s vazao=94.68 Mbps atraso=15.80 ms
+[RDL-KPI] t=15.0s vazao=96.51 Mbps atraso=15.86 ms
+[RDL-KPI] t=16.0s vazao=94.86 Mbps atraso=15.86 ms
+[RDL-KPI] t=17.0s vazao=94.46 Mbps atraso=15.95 ms
+[RDL-KPI] t=18.0s vazao=93.77 Mbps atraso=16.07 ms
+[RDL-KPI] t=19.0s vazao=92.51 Mbps atraso=16.03 ms
+[RDL-ACT] t=19.200s gnb=1 cell=2 HANDOVER=0.000 xapp=traffic_steering id=traffic_steering-g1-HANDOVER-19.200-17 -> APPLIED (1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))

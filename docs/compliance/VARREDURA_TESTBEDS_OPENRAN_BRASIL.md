@@ -78,8 +78,8 @@ Outras peças do testbed:
 ## 5. Consequências para o GreenRAN e a RDL
 
 1. **srsRAN com OSC RIC é o caminho mais curto** para a RDL no testbed. É a combinação que o GT IQoS e o Blueprint já usam, e o srsRAN anuncia RC CONTROL Style 2. O ponto a confirmar é se a Action 6 vem no leiaute aninhado da norma, que o codec ainda não aceita.
-2. **No OAI, a RDL depende de uma escolha do laboratório.** Uma opção é o OSC RIC, com integração ainda imatura. A outra é o FlexRIC, que exige uma ponte E42 ↔ RMR ou rodar a RDL como xApp do FlexRIC. Essa mesma ponte aparece no desenho das xApps originais em malha fechada (doc 16), porque o xSlice e o Energy Saving originais são xApps do FlexRIC.
-3. **Potência e desligamento de célula (atividades A1.2 e A1.3) não têm canal no testbed hoje.** Nenhuma pilha aberta oferece O1 pronto, e nenhuma fonte cita E2SM-CCC. Isso afeta diretamente a xApp2-EnergySaver: no testbed, ela começaria só com a cota de PRB, ou com a reconfiguração da célula fora do laço E2.
+2. **No OAI, a RDL depende de uma escolha do laboratório.** Uma opção é o OSC RIC, com integração ainda imatura. A outra é o FlexRIC, que exige uma ponte E42 ↔ RMR ou rodar a RDL como xApp do FlexRIC. Essa mesma ponte aparece no desenho das xApps originais em malha fechada (doc 12), porque o xSlice e o Energy Saving originais são xApps do FlexRIC.
+3. **Potência e desligamento de célula (atividades A1.2 e A1.3) não têm canal no testbed hoje.** Nenhuma pilha aberta oferece O1 pronto, e nenhuma fonte cita E2SM-CCC. Isso afeta diretamente a EnergySaver-GreenRAN: no testbed, ela começaria só com a cota de PRB, ou com a reconfiguração da célula fora do laço E2.
 4. **A medição de energia já existe em parte.** A observabilidade com Zabbix da ilha da RNP (WGRS 2026) coleta consumo de energia de RU, DU e CU, e pode alimentar o gate GR4. Vale perguntar à ilha da UFPA se terá o mesmo.
 5. **Há trabalho anterior do próprio grupo para aproveitar.** O GT IQoS da UFPA já integrou uma xApp de fatiamento ao OSC RIC com srsRAN no testbed. O código e a configuração desse trabalho respondem às perguntas 3 a 9 para o srsRAN mais rápido que qualquer captura.
 
@@ -109,7 +109,7 @@ Esses documentos podem trazer parte do que falta.
 
 **O que muda para a RDL:** a arbitragem não depende de fatiamento, porque a cota por fatia é só um dos cinco parâmetros controlados (`src/e2/rc/control_parameter.py`). Ficam afetados:
 
-- o papel do xSlice e o xApp1-RANSlicer, que é um entregável do GreenRAN;
+- o papel do xSlice e o RANSlicer-GreenRAN, que é um entregável do GreenRAN;
 - os cenários com `PRB_QUOTA` por fatia: S0, S1, S2, S6, S7, S8, S12, S14 e G1;
 - o gate TB7, que previa a arbitragem entre o RANSlicer e o EnergySaver.
 
@@ -121,8 +121,8 @@ Somado à falta de canal de potência e de desligamento (§5, item 3), o testbed
 | P2 | Fatia lógica no escalonador | A fatia vira um grupo de UEs. A cota do RANSlicer se traduz em pesos ou prioridades por UE (5QI/ARP/GBR ou `SCHEDULER_WEIGHT`, que já está no catálogo da RDL). | Baixo na RDL. Depende de o srsRAN aceitar controle por UE via RC, o que não está confirmado. |
 | P3 | Teto de PRB da célula, sem fatias | Mesma semântica do ns-3, onde o `PRB_QUOTA` é uma máscara de RBGs da célula inteira (`simulations/ns3/rdl-nr-common.h`), e não uma cota por fatia. No testbed, vira a ação de cota do RC com uma única fatia padrão ou o limite de PRB da célula. O conflito entre energia e capacidade continua. | Baixo. Exige que o RC aceite a cota, mesmo com uma fatia só. |
 | P4 | Desenvolver o fatiamento na pilha aberta | O srsRAN lista fatiamento (§2). No OAI, ele passa pelo SM próprio do FlexRIC. Coincide com os entregáveis de código de fatiamento junto com a ASSE. | Alto e longo. É contribuição do grupo ao projeto, não da RDL. |
-| P5 | Separar a evidência | O fatiamento na RAN é avaliado no ns-3 em malha fechada, com o xSlice original e o RANSlicer ([doc 16](../16_xapps_originais_malha_fechada.md)). O testbed valida a cadeia real com parâmetros sem fatia, e o TB7 passa a ser a arbitragem entre o EnergySaver e o Traffic Steering. | Baixo, desde que os artigos digam onde cada coisa foi medida. |
-| P6 | Fatias em outro laboratório | OAI + FlexRIC (LACIS), com `xapp_slice_moni_ctrl`. | Exige a ponte E42 ↔ RMR (doc 16). |
+| P5 | Separar a evidência | O fatiamento na RAN é avaliado no ns-3 em malha fechada, com a qSlice no papel do xSlice (o xSlice original não está integrado) e o RANSlicer ([doc 12](../12_xapps_originais_malha_fechada.md)). O testbed valida a cadeia real com parâmetros sem fatia, e o TB7 passa a ser a arbitragem entre o EnergySaver e o Traffic Steering. | Baixo, desde que os artigos digam onde cada coisa foi medida. |
+| P6 | Fatias em outro laboratório | OAI + FlexRIC (LACIS), com `xapp_slice_moni_ctrl`. | Exige a ponte E42 ↔ RMR (doc 12). |
 
 **Recomendação:**
 

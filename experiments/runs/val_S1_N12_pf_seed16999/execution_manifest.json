@@ -1,0 +1,49 @@
+{
+  "run_id": "val_S1_N12_pf_seed16999",
+  "source": [
+    "NS3_FLOWMONITOR",
+    "HRDL_RUNTIME"
+  ],
+  "backend": "NS3_5GLENA",
+  "scenario": "scenario_rdl_direct_prb_conflict",
+  "baseline": "N12",
+  "seed": 16999,
+  "command": "cd ~/ns3-oran-workspace/ns-3-oran && ./ns3 run 'scratch/scenario_rdl_direct_prb_conflict --seed=16999  --simTime=20 --udpIntervalUs=200 --channel=UMa --urllcUes=6 --scheduler=pf --simTime=8'",
+  "rng_args": "--seed=16999",
+  "action_schedule_sha256": null,
+  "control_mode": "closed_loop",
+  "decision_window_s": 0.2,
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-11-22T00:45:58Z",
+  "finished_at_utc": "2026-11-22T00:51:11Z",
+  "ns3_version": "3.48",
+  "ns3_commit": "d2add90b452d600cfb4859baed8e9ea633519447",
+  "fiveg_lena_version": "v5.1",
+  "nr_commit": "cedceadda17392c90587fb9400eb9b1f8c236713",
+  "nori_commit": null,
+  "repo_git_sha": "c16390c",
+  "repo_git_sha_full": "c16390c6cb9d0352095bd15ed3d0e4100ff0bc58",
+  "repo_dirty": true,
+  "repo_dirty_paths": [
+    "scripts/certification/run_conflict_experiment.py",
+    "scripts/certification/run_ns3_certified.sh",
+    "scripts/closed_loop/orchestrator.py",
+    "simulations/ns3/conflicts/closed_loop.json",
+    "simulations/ns3/rdl-nr-common.h",
+    "simulations/ns3/scenario_rdl_direct_prb_conflict.cc",
+    "src/greenran/common.py",
+    "src/xapps/proprias.py"
+  ],
+  "scenario_sha256": "98628c82c8b239d5a4b1c60e2915f770b0ca10011c36b7be9a3ebdc31be98e7c",
+  "support_files_sha256": {
+    "rdl-nr-common.h": "b64a97473feead1399f31b302092f849ae1c9dcbb2f9ce2790629021351fa90d"
+  },
+  "environment": {
+    "os": "Ubuntu 24.04.1 LTS",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+    "cmake": "cmake version 3.28.3"
+  },
+  "publication_eligible": true
+}

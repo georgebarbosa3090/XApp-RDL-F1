@@ -1,4 +1,4 @@
-"""Governança hierárquica (doc 11): registro e modos (nível 1), interceptação por rota (nível 2),
+"""Governança hierárquica (doc 10): registro e modos (nível 1), interceptação por rota (nível 2),
 conflito implícito (nível 3), relatório e rApp de governança (nível 4)."""
 import json
 import time

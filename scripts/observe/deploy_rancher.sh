@@ -8,7 +8,7 @@
 # Acesso: kubectl -n cattle-system port-forward svc/rancher 8443:443   ->  https://localhost:8443
 #   senha inicial: kubectl -n cattle-system get secret bootstrap-secret -o jsonpath='{.data.bootstrapPassword}' | base64 -d
 set -euo pipefail
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 CM_VERSION=v1.14.7
 RANCHER_VERSION=2.8.5
 # Em 2026-11-09, com 2,9 GB livres, a máquina virtual do WSL reiniciou durante o download e a descompactação da

@@ -1,0 +1,947 @@
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -43,6 +43,18 @@
+ #include "ns3/nr-ue-net-device.h"
+ #include "ns3/nr-ue-phy.h"
+ #include "ns3/nr-pm-search.h"
++#include "ns3/nr-handover-algorithm.h"
++
++#include <algorithm>
++#include <sstream>
++
++extern "C"
++{
++#include "Cause.h"
++#include "CauseRICrequest.h"
++#include "RICcontrolFailure.h"
++#include "UnsuccessfulOutcome.h"
++}
+ 
+ #include <encode_e2apv1.hpp>
+ namespace ns3
+@@ -272,10 +284,123 @@
+     payload["bwpList"] = bwpList;
+ }
+ 
+-void E2Interface::ApplyCellDuControl(const nlohmann::json& cellDuJson)
++// [xapp-rdl 0002] Potência da célula LOCKED: sono emulado com potência mínima, como na pilha nativa
++// (simulations/ns3/rdl-nr-common.h, kSleepTxPowerDbm): o 5G-LENA não desliga a célula.
++static const double kXappRdlSleepTxPowerDbm = -30.0;
++
++E2Interface::RdlControlOutcome
++E2Interface::ApplyCellDuControl(const nlohmann::json& cellDuJson)
+ {
+     NS_LOG_FUNCTION(this);
+-    
++    RdlControlOutcome out;
++    auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
++    if (!gnb)
++    {
++        out.cause = CauseRICrequest_control_failed_to_execute;
++        out.detail = "nó E2 não é gNB NR";
++        return out;
++    }
++    std::ostringstream d;
++    bool applied = false;
++    // Estado administrativo (E2SM-CCC v7, O-NrCellDu.administrativeState): LOCKED = célula fora de
++    // serviço (CELL_STATE 0), UNLOCKED = em serviço (CELL_STATE 1).
++    if (cellDuJson.contains("administrativeState"))
++    {
++        std::string st = cellDuJson.at("administrativeState").get<std::string>();
++        if (st == "LOCKED" || st == "SHUTTINGDOWN")
++        {
++            if (!m_rdlLocked)
++            {
++                m_rdlSavedTxPowerDbm = gnb->GetPhy(0)->GetTxPower();
++                for (uint32_t b = 0; b < gnb->GetCcMapSize(); ++b)
++                {
++                    gnb->GetPhy(b)->SetTxPower(kXappRdlSleepTxPowerDbm);
++                }
++                m_rdlLocked = true;
++                d << "LOCKED: sono emulado, TxPower=" << kXappRdlSleepTxPowerDbm << " dBm; ";
++            }
++            else
++            {
++                d << "LOCKED: célula já LOCKED; ";
++            }
++        }
++        else if (st == "UNLOCKED")
++        {
++            if (m_rdlLocked)
++            {
++                for (uint32_t b = 0; b < gnb->GetCcMapSize(); ++b)
++                {
++                    gnb->GetPhy(b)->SetTxPower(m_rdlSavedTxPowerDbm);
++                }
++                m_rdlLocked = false;
++                d << "UNLOCKED: TxPower=" << m_rdlSavedTxPowerDbm << " dBm; ";
++            }
++            else
++            {
++                d << "UNLOCKED: célula já UNLOCKED; ";
++            }
++        }
++        else
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "administrativeState inválido: " + st;
++            return out;
++        }
++        applied = true;
++    }
++    // Potência de transmissão: o esquema E2SM-CCC v7 do NORI (asn/E2SM-CCC-v07.00.json) não tem
++    // atributo de potência na O-NrCellDu; "x-rdl-txPowerDbm" é extensão do projeto (docs/21 §4).
++    if (cellDuJson.contains("x-rdl-txPowerDbm"))
++    {
++        if (!cellDuJson.at("x-rdl-txPowerDbm").is_number())
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "x-rdl-txPowerDbm não numérico";
++            return out;
++        }
++        double p = cellDuJson.at("x-rdl-txPowerDbm").get<double>();
++        if (p < -30.0 || p > 60.0)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "x-rdl-txPowerDbm fora de [-30, 60] dBm";
++            return out;
++        }
++        if (m_rdlLocked)
++        {
++            m_rdlSavedTxPowerDbm = p; // vale quando a célula voltar a UNLOCKED
++            d << "TxPower=" << p << " dBm guardado (célula LOCKED); ";
++        }
++        else
++        {
++            for (uint32_t b = 0; b < gnb->GetCcMapSize(); ++b)
++            {
++                gnb->GetPhy(b)->SetTxPower(p);
++            }
++            d << "TxPower=" << gnb->GetPhy(0)->GetTxPower() << " dBm; ";
++        }
++        applied = true;
++    }
++    if (cellDuJson.contains("bwpList"))
++    {
++        LegacyCellDuQuotas(cellDuJson);
++        d << "cotas por BWP aplicadas; ";
++        applied = true;
++    }
++    if (!applied)
++    {
++        out.cause = CauseRICrequest_control_message_invalid;
++        out.detail = "O-NrCellDu sem atributo atuável";
++        return out;
++    }
++    out.ok = true;
++    out.detail = d.str();
++    return out;
++}
++
++void E2Interface::LegacyCellDuQuotas(const nlohmann::json& cellDuJson)
++{
++    NS_LOG_FUNCTION(this);
++
+     CccCellDuControlMessage controlMsg = cellDuJson.get<CccCellDuControlMessage>();
+     std::vector<SlicePRBQuota> macQuotas;
+     for (const auto& bwp : controlMsg.bwpList) {
+@@ -346,6 +471,95 @@
+ 
+         } else if (procedureCode == ProcedureCode_id_RICcontrol) {
+         NS_LOG_INFO("CCC RIC Control received.");
++        // [xapp-rdl 0002] Configuração da célula DU (O-NrCellDu: estado administrativo e potência):
++        // E2SM-CCC Control Message Format 1 (listOfConfigurationStructures) ou Format 2
++        // (listOfCellsControlled), estilo 2. Aplicada no fio da simulação, com ACK ou Failure.
++        {
++            nlohmann::json cellDu;
++            bool styleOk = true;
++            bool found = false;
++            auto& cies = subReqPdu->choice.initiatingMessage->value.choice.RICcontrolRequest.protocolIEs.list;
++            for (int i = 0; i < cies.count; ++i)
++            {
++                auto* ie = reinterpret_cast<RICcontrolRequest_IEs_t*>(cies.array[i]);
++                try
++                {
++                    if (ie->value.present == RICcontrolRequest_IEs__value_PR_RICcontrolHeader)
++                    {
++                        auto jh = nlohmann::json::parse(std::string(
++                            reinterpret_cast<char*>(ie->value.choice.RICcontrolHeader.buf),
++                            ie->value.choice.RICcontrolHeader.size));
++                        long style = jh.contains("controlHeaderFormat")
++                                         ? jh.at("controlHeaderFormat").value("ricStyleType", -1L)
++                                         : -1L;
++                        styleOk = (style == -1 || style == 2);
++                    }
++                    else if (ie->value.present == RICcontrolRequest_IEs__value_PR_RICcontrolMessage)
++                    {
++                        auto j = nlohmann::json::parse(std::string(
++                            reinterpret_cast<char*>(ie->value.choice.RICcontrolMessage.buf),
++                            ie->value.choice.RICcontrolMessage.size));
++                        if (!j.contains("controlMessageFormat"))
++                        {
++                            continue;
++                        }
++                        const auto& fmt = j.at("controlMessageFormat");
++                        std::vector<nlohmann::json> lists;
++                        if (fmt.contains("listOfConfigurationStructures"))
++                        {
++                            lists.push_back(fmt.at("listOfConfigurationStructures"));
++                        }
++                        if (fmt.contains("listOfCellsControlled"))
++                        {
++                            for (const auto& cell : fmt.at("listOfCellsControlled"))
++                            {
++                                if (cell.contains("listOfConfigurationStructures"))
++                                {
++                                    lists.push_back(cell.at("listOfConfigurationStructures"));
++                                }
++                            }
++                        }
++                        for (const auto& lst : lists)
++                        {
++                            for (const auto& cs : lst)
++                            {
++                                if (cs.value("ranConfigurationStructureName", "") == "O-NrCellDu" &&
++                                    cs.contains("newValuesOfAttributes") &&
++                                    cs.at("newValuesOfAttributes").contains("ranConfigurationStructure"))
++                                {
++                                    cellDu = cs.at("newValuesOfAttributes").at("ranConfigurationStructure");
++                                    found = true;
++                                }
++                            }
++                        }
++                    }
++                }
++                catch (const std::exception& e)
++                {
++                    NS_LOG_WARN("[xapp-rdl] CCC Control: JSON inválido: " << e.what());
++                }
++            }
++            if (found)
++            {
++                RdlControlRequest req = ReadControlRequestIds(subReqPdu, 4);
++                req.kind = "CCC_O-NrCellDu";
++                if (!styleOk)
++                {
++                    RdlControlOutcome bad;
++                    bad.cause = CauseRICrequest_action_not_supported;
++                    bad.detail = "E2SM-CCC: ricStyleType diferente de 2";
++                    SendRicControlOutcome(req, bad);
++                    return;
++                }
++                Simulator::ScheduleWithContext(m_netDev->GetNode()->GetId(),
++                                               MicroSeconds(0),
++                                               &E2Interface::ApplyRdlCccControl,
++                                               this,
++                                               req,
++                                               cellDu);
++                return;
++            }
++        }
+         CccControlMessage ctrlMsg(subReqPdu);
+         if (!ctrlMsg.IsValid()) {
+             NS_LOG_WARN("CccSubscriptionCallback: RICcontrolRequest invalid.");
+@@ -531,6 +745,27 @@
+         }
+         break;
+     }
++    case RicControlMessage::RDL_HANDOVER:
++    case RicControlMessage::RDL_A3_OFFSET:
++    case RicControlMessage::RDL_SCHEDULER_WEIGHT:
++    {
++        // [xapp-rdl 0002] Decodificado aqui (o PDU não sobrevive ao retorno); aplicado no fio da
++        // simulação, que então responde com ACK ou Failure.
++        RdlControlRequest req = ReadControlRequestIds(sub_req_pdu, 300);
++        Simulator::ScheduleWithContext(m_netDev->GetNode()->GetId(),
++                                       MicroSeconds(0),
++                                       &E2Interface::ApplyRdlRcControl,
++                                       this,
++                                       req,
++                                       ctrlMsg.GetRequestType(),
++                                       ctrlMsg.GetControlStyleType(),
++                                       ctrlMsg.GetControlActionId(),
++                                       ctrlMsg.HasControlHeader(),
++                                       ctrlMsg.GetUeId(),
++                                       ctrlMsg.GetTargetNrCellId(),
++                                       ctrlMsg.GetTopLevelIntParams());
++        break;
++    }
+     case RicControlMessage::TS:
+         NS_LOG_INFO("Traffic Steering control directive received: SecondaryCell="
+                     << ctrlMsg.GetSecondaryCellIdHO());
+@@ -549,6 +784,323 @@
+ {
+ }
+ 
++// ---------------------------------------------------------------------------------------------
++// [xapp-rdl 0002] Controles da RDL em cenários multicelulares (docs/21 §4)
++// ---------------------------------------------------------------------------------------------
++
++E2Interface::RdlControlRequest
++E2Interface::ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction)
++{
++    RdlControlRequest req;
++    req.ranFunctionId = defaultRanFunction;
++    auto& ies = pdu->choice.initiatingMessage->value.choice.RICcontrolRequest.protocolIEs.list;
++    for (int i = 0; i < ies.count; ++i)
++    {
++        auto* ie = reinterpret_cast<RICcontrolRequest_IEs_t*>(ies.array[i]);
++        if (ie->value.present == RICcontrolRequest_IEs__value_PR_RICrequestID)
++        {
++            req.requestorId = ie->value.choice.RICrequestID.ricRequestorID;
++            req.instanceId = ie->value.choice.RICrequestID.ricInstanceID;
++        }
++        else if (ie->value.present == RICcontrolRequest_IEs__value_PR_RANfunctionID)
++        {
++            req.ranFunctionId = ie->value.choice.RANfunctionID;
++        }
++    }
++    return req;
++}
++
++void
++E2Interface::SendRicControlOutcome(const RdlControlRequest& req, const RdlControlOutcome& out)
++{
++    auto e2Term = m_netDev->GetObject<E2Termination>();
++    uint16_t cell = DynamicCast<NrGnbNetDevice>(m_netDev) ? DynamicCast<NrGnbNetDevice>(m_netDev)->GetCellId() : 0;
++    // O perfil optimized compila sem NS_LOG: o desfecho vai para std::cout (stdout.log da execução)
++    std::cout << "[RDL-E2-CTRL] t=" << Simulator::Now().GetSeconds() << "s célula " << cell << " "
++              << req.kind << " requestor=" << req.requestorId << " instance=" << req.instanceId
++              << " ranFunction=" << req.ranFunctionId << " -> "
++              << (out.ok ? "ACK" : "FAILURE causa=" + std::to_string(out.cause)) << " (" << out.detail
++              << ")" << std::endl;
++    if (!e2Term)
++    {
++        return;
++    }
++    auto* pdu = (E2AP_PDU_t*)calloc(1, sizeof(E2AP_PDU_t));
++    if (out.ok)
++    {
++        pdu->present = E2AP_PDU_PR_successfulOutcome;
++        pdu->choice.successfulOutcome = (SuccessfulOutcome_t*)calloc(1, sizeof(SuccessfulOutcome_t));
++        pdu->choice.successfulOutcome->procedureCode = ProcedureCode_id_RICcontrol;
++        pdu->choice.successfulOutcome->criticality = Criticality_reject;
++        pdu->choice.successfulOutcome->value.present = SuccessfulOutcome__value_PR_RICcontrolAcknowledge;
++        auto* ack = &pdu->choice.successfulOutcome->value.choice.RICcontrolAcknowledge;
++
++        auto* ieReqId = (RICcontrolAcknowledge_IEs_t*)calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
++        ieReqId->id = ProtocolIE_ID_id_RICrequestID;
++        ieReqId->criticality = Criticality_reject;
++        ieReqId->value.present = RICcontrolAcknowledge_IEs__value_PR_RICrequestID;
++        ieReqId->value.choice.RICrequestID.ricRequestorID = req.requestorId;
++        ieReqId->value.choice.RICrequestID.ricInstanceID = req.instanceId;
++        ASN_SEQUENCE_ADD(&ack->protocolIEs.list, ieReqId);
++
++        auto* ieFuncId = (RICcontrolAcknowledge_IEs_t*)calloc(1, sizeof(RICcontrolAcknowledge_IEs_t));
++        ieFuncId->id = ProtocolIE_ID_id_RANfunctionID;
++        ieFuncId->criticality = Criticality_reject;
++        ieFuncId->value.present = RICcontrolAcknowledge_IEs__value_PR_RANfunctionID;
++        ieFuncId->value.choice.RANfunctionID = req.ranFunctionId;
++        ASN_SEQUENCE_ADD(&ack->protocolIEs.list, ieFuncId);
++    }
++    else
++    {
++        pdu->present = E2AP_PDU_PR_unsuccessfulOutcome;
++        pdu->choice.unsuccessfulOutcome = (UnsuccessfulOutcome_t*)calloc(1, sizeof(UnsuccessfulOutcome_t));
++        pdu->choice.unsuccessfulOutcome->procedureCode = ProcedureCode_id_RICcontrol;
++        pdu->choice.unsuccessfulOutcome->criticality = Criticality_reject;
++        pdu->choice.unsuccessfulOutcome->value.present = UnsuccessfulOutcome__value_PR_RICcontrolFailure;
++        auto* fail = &pdu->choice.unsuccessfulOutcome->value.choice.RICcontrolFailure;
++
++        auto* ieReqId = (RICcontrolFailure_IEs_t*)calloc(1, sizeof(RICcontrolFailure_IEs_t));
++        ieReqId->id = ProtocolIE_ID_id_RICrequestID;
++        ieReqId->criticality = Criticality_reject;
++        ieReqId->value.present = RICcontrolFailure_IEs__value_PR_RICrequestID;
++        ieReqId->value.choice.RICrequestID.ricRequestorID = req.requestorId;
++        ieReqId->value.choice.RICrequestID.ricInstanceID = req.instanceId;
++        ASN_SEQUENCE_ADD(&fail->protocolIEs.list, ieReqId);
++
++        auto* ieFuncId = (RICcontrolFailure_IEs_t*)calloc(1, sizeof(RICcontrolFailure_IEs_t));
++        ieFuncId->id = ProtocolIE_ID_id_RANfunctionID;
++        ieFuncId->criticality = Criticality_reject;
++        ieFuncId->value.present = RICcontrolFailure_IEs__value_PR_RANfunctionID;
++        ieFuncId->value.choice.RANfunctionID = req.ranFunctionId;
++        ASN_SEQUENCE_ADD(&fail->protocolIEs.list, ieFuncId);
++
++        auto* ieCause = (RICcontrolFailure_IEs_t*)calloc(1, sizeof(RICcontrolFailure_IEs_t));
++        ieCause->id = ProtocolIE_ID_id_Cause;
++        ieCause->criticality = Criticality_ignore;
++        ieCause->value.present = RICcontrolFailure_IEs__value_PR_Cause;
++        ieCause->value.choice.Cause.present = Cause_PR_ricRequest;
++        ieCause->value.choice.Cause.choice.ricRequest = out.cause;
++        ASN_SEQUENCE_ADD(&fail->protocolIEs.list, ieCause);
++    }
++    e2Term->SendE2Message(pdu);
++}
++
++void
++E2Interface::ApplyRdlCccControl(RdlControlRequest req, nlohmann::json cellDu)
++{
++    NS_LOG_FUNCTION(this);
++    RdlControlOutcome out;
++    try
++    {
++        out = ApplyCellDuControl(cellDu);
++    }
++    catch (const std::exception& e)
++    {
++        out.ok = false;
++        out.cause = CauseRICrequest_control_message_invalid;
++        out.detail = std::string("O-NrCellDu inválida: ") + e.what();
++    }
++    // Rótulo pelo atributo: CELL_STATE (estado administrativo) e/ou TX_POWER (potência)
++    std::string kind;
++    if (cellDu.contains("administrativeState"))
++    {
++        kind = "CELL_STATE";
++    }
++    if (cellDu.contains("x-rdl-txPowerDbm"))
++    {
++        kind += kind.empty() ? "TX_POWER" : "+TX_POWER";
++    }
++    req.kind = kind.empty() ? req.kind : kind;
++    SendRicControlOutcome(req, out);
++}
++
++void
++E2Interface::ApplyRdlRcControl(RdlControlRequest req,
++                               RicControlMessage::ControlMessageRequestIdType type,
++                               long style,
++                               long action,
++                               bool hasHeader,
++                               uint64_t ueId,
++                               long targetCellId,
++                               std::map<long, long> params)
++{
++    NS_LOG_FUNCTION(this);
++    RdlControlOutcome out;
++    auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
++    auto expect = [&](long s, long a) -> bool {
++        if (!hasHeader || style != s || action != a)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = req.kind + " exige estilo " + std::to_string(s) + " e ação " + std::to_string(a) +
++                         " (recebido estilo " + std::to_string(style) + ", ação " + std::to_string(action) + ")";
++            return false;
++        }
++        return true;
++    };
++    std::ostringstream d;
++    switch (type)
++    {
++    case RicControlMessage::RDL_HANDOVER: {
++        req.kind = "HANDOVER";
++        if (!gnb || !expect(RicControlMessage::kRdlStyleConnectedModeMobility, RicControlMessage::kRdlActionHandover))
++        {
++            break;
++        }
++        if (targetCellId < 0)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "NR CGI de destino ausente (parâmetros 1 > 2 > 3 > 4)";
++            break;
++        }
++        bool own = false;
++        for (auto id : gnb->GetCellIds())
++        {
++            own = own || (id == targetCellId);
++        }
++        if (own)
++        {
++            out.cause = CauseRICrequest_control_failed_to_execute;
++            out.detail = "célula de destino é a própria célula";
++            break;
++        }
++        bool targetExists = false;
++        for (uint32_t n = 0; n < NodeList::GetNNodes() && !targetExists; ++n)
++        {
++            Ptr<Node> node = NodeList::GetNode(n);
++            for (uint32_t k = 0; k < node->GetNDevices(); ++k)
++            {
++                auto other = DynamicCast<NrGnbNetDevice>(node->GetDevice(k));
++                if (other && other != gnb && other->GetCellId() == targetCellId)
++                {
++                    targetExists = true;
++                }
++            }
++        }
++        if (!targetExists)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "célula de destino " + std::to_string(targetCellId) + " não existe";
++            break;
++        }
++        ObjectMapValue ueMap;
++        m_rrc->GetAttribute("UeMap", ueMap);
++        Ptr<NrUeManager> ue;
++        for (auto it = ueMap.Begin(); it != ueMap.End(); ++it)
++        {
++            auto cand = DynamicCast<NrUeManager>(it->second);
++            if (cand && cand->GetImsi() == ueId)
++            {
++                ue = cand;
++            }
++        }
++        if (!ue)
++        {
++            out.cause = CauseRICrequest_control_failed_to_execute;
++            out.detail = "UE IMSI " + std::to_string(ueId) + " não é servido por esta célula";
++            break;
++        }
++        if (ue->GetState() != NrUeManager::CONNECTED_NORMALLY)
++        {
++            // Handover anterior em curso: um segundo pedido abortaria o 5G-LENA
++            // ("method unexpected in state HANDOVER_PREPARATION"); a gNB recusa.
++            out.cause = CauseRICrequest_control_failed_to_execute;
++            out.detail = "UE IMSI " + std::to_string(ueId) + " fora de CONNECTED_NORMALLY (estado " +
++                         std::to_string(static_cast<int>(ue->GetState())) + ")";
++            break;
++        }
++        uint16_t rnti = ue->GetRnti();
++        m_rrc->SendHandoverRequest(rnti, static_cast<uint16_t>(targetCellId));
++        out.ok = true;
++        d << "UE IMSI " << ueId << " RNTI " << rnti << ": célula " << gnb->GetCellId() << " -> " << targetCellId;
++        out.detail = d.str();
++        break;
++    }
++    case RicControlMessage::RDL_A3_OFFSET: {
++        req.kind = "A3_OFFSET";
++        if (!expect(RicControlMessage::kRdlStyleConnectedModeMobility, RicControlMessage::kRdlActionA3Offset))
++        {
++            break;
++        }
++        auto p = params.find(1);
++        // Parâmetro 1: margem do A3 em passos de 0,5 dB (como o a3-Offset do 3GPP TS 38.331), 0..30
++        if (p == params.end() || p->second < 0 || p->second > 30)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "parâmetro 1 (margem do A3, passos de 0,5 dB) ausente ou fora de 0..30";
++            break;
++        }
++        Ptr<NrHandoverAlgorithm> algo = m_netDev->GetObject<NrHandoverAlgorithm>();
++        double db = p->second * 0.5;
++        if (!algo || !algo->SetAttributeFailSafe("OffsetDb", DoubleValue(db)))
++        {
++            out.cause = CauseRICrequest_action_not_supported;
++            out.detail = "gNB sem handover automático com margem ajustável (atributo OffsetDb)";
++            break;
++        }
++        out.ok = true;
++        d << "A3 offset=" << db << " dB";
++        out.detail = d.str();
++        break;
++    }
++    case RicControlMessage::RDL_SCHEDULER_WEIGHT: {
++        req.kind = "SCHEDULER_WEIGHT";
++        if (!gnb || !expect(RicControlMessage::kRdlStyleRadioResourceAllocation,
++                            RicControlMessage::kRdlActionSchedulerWeight))
++        {
++            break;
++        }
++        auto p = params.find(1);
++        // Parâmetro 1: peso 1..100 -> índice de justiça do PF 0,01..1 (docs/16 §10.17)
++        if (p == params.end() || p->second < 1 || p->second > 100)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "parâmetro 1 (peso do escalonador) ausente ou fora de 1..100";
++            break;
++        }
++        double alpha = p->second / 100.0;
++        bool okAll = gnb->GetCcMapSize() > 0;
++        for (uint32_t b = 0; b < gnb->GetCcMapSize(); ++b)
++        {
++            Ptr<NrMacScheduler> sched = gnb->GetScheduler(b);
++            okAll = okAll && sched && sched->SetAttributeFailSafe("RdlFairness", DoubleValue(alpha));
++        }
++        if (!okAll)
++        {
++            out.cause = CauseRICrequest_action_not_supported;
++            out.detail = "escalonador sem peso ajustável (atributo RdlFairness)";
++            break;
++        }
++        out.ok = true;
++        d << "PF FairnessIndex=" << alpha;
++        out.detail = d.str();
++        break;
++    }
++    default:
++        out.cause = CauseRICrequest_action_not_supported;
++        out.detail = "tipo de controle sem atuação";
++        break;
++    }
++    SendRicControlOutcome(req, out);
++}
++
++double
++E2Interface::XappRdlDlPdcpKbits(uint64_t imsi)
++{
++    // Volume PDCP de descida acumulado do UE (kbit), somado sobre os DRBs. O NORI lia só o LCID 4
++    // (primeiro portador dedicado); os exemplos usam o portador padrão, de LCID 3 (Drbid2Lcid = drbid + 2),
++    // e o volume saía 0. LCIDs 1 e 2 são SRBs.
++    if (!m_e2PdcpStatsCalculator)
++    {
++        return 0.0;
++    }
++    double kbits = 0.0;
++    for (uint8_t lcid = 3; lcid <= 10; ++lcid)
++    {
++        kbits += m_e2PdcpStatsCalculator->GetDlTxData(imsi, lcid) * (8 / 1e3);
++    }
++    return kbits;
++}
++
+ void
+ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQuota>& quotas)
+ {
+@@ -762,11 +1314,12 @@
+         uint16_t rnti = ue->GetRnti();
+ 
+         // --- CU-UP: aggregate PDCP volume ---
+-        double actualTotalTxBytes = m_e2PdcpStatsCalculator ? (m_e2PdcpStatsCalculator->GetDlTxData(imsi, 4) * (8 / 1e3)) : 0.0;
+-        if (m_cellTxBytes.find(imsi) == m_cellTxBytes.end())
+-            m_cellTxBytes.insert(std::make_pair(imsi, 0));
+-        double txBytes = actualTotalTxBytes - m_cellTxBytes[imsi];
+-        m_cellTxBytes[imsi] += txBytes;
++        // [xapp-rdl 0002] Volume desde o último relatório de nó deste UE em qualquer célula: o
++        // contador PDCP do E2TermHelper é um só para todos os gNBs e acompanha o UE no handover.
++        static std::map<uint64_t, double> s_nodeLastKbits;
++        double actualTotalTxBytes = XappRdlDlPdcpKbits(imsi);
++        double txBytes = std::max(0.0, actualTotalTxBytes - s_nodeLastKbits[imsi]);
++        s_nodeLastKbits[imsi] = actualTotalTxBytes;
+         cellDlTxVolume += txBytes;
+ 
+         // --- TX PDU counting reset for this frame ---
+@@ -879,12 +1432,14 @@
+         helper->BeginUeReport(imsi, plmId, 0, 0, 0);
+ 
+         // --- CU-UP per-UE: PDCP throughput ---
+-        double actualTotalTxBytes = m_e2PdcpStatsCalculator ? (m_e2PdcpStatsCalculator->GetDlTxData(imsi, 4) * (8 / 1e3)) : 0.0;
+-        if (m_cellTxBytes.find(imsi) == m_cellTxBytes.end())
+-            m_cellTxBytes.insert(std::make_pair(imsi, 0));
+-        double txBytes = actualTotalTxBytes - m_cellTxBytes[imsi];
+-        // NOTE: don't update m_cellTxBytes here (already done in NodeLevel)
+-        double pdcpThroughput = txBytes / m_e2Periodicity; // kbps
++        // [xapp-rdl 0002] DRB.UEThpDl saía sempre 0: o relatório de nó (enviado antes) já tinha
++        // avançado m_cellTxBytes, e só o LCID 4 era lido. Agora cada relatório por UE tem a sua
++        // própria referência (volume desde o último relatório por UE deste UE, em qualquer célula).
++        static std::map<uint64_t, double> s_ueLastKbits;
++        double actualTotalTxBytes = XappRdlDlPdcpKbits(imsi);
++        double txBytes = std::max(0.0, actualTotalTxBytes - s_ueLastKbits[imsi]);
++        s_ueLastKbits[imsi] = actualTotalTxBytes;
++        double pdcpThroughput = txBytes / m_e2Periodicity; // kbit/s (TS 28.552, DRB.UEThpDl)
+ 
+         helper->AddUeMeasurementReal("DRB.UEThpDl", pdcpThroughput);
+         helper->AddUeMeasurementInteger("QosFlow.PdcpPduVolumeDL_Filter", (unsigned long)txBytes);
+--- a/model/E2-interface.h
++++ b/model/E2-interface.h
+@@ -10,6 +10,10 @@
+ #include "E2-report.h"
+ #include "encode_e2apv1.hpp"
+ #include "oran-interface.h"
++#include "ric-control-message.h"
++
++#include <map>
++#include <string>
+ 
+ #include "ns3/nr-bearer-stats-calculator.h"
+ #include "ns3/nr-gnb-net-device.h"
+@@ -151,7 +155,43 @@
+     void BuildBwpReport(nlohmann::json& bwpList);
+     void BuildCccCellDuIndication(nlohmann::json& payload);
+     void BuildAndSendCccIndication(E2Termination::RicSubscriptionRequest_rval_s params);
+-    void ApplyCellDuControl(const nlohmann::json& cellDu);
++
++    // [xapp-rdl 0002] Desfecho de um RIC Control aplicado pela RDL: ACK, ou Failure com a causa
++    // (CauseRICrequest do E2AP v03.01) e um detalhe impresso em std::cout (linha [RDL-E2-CTRL]).
++    struct RdlControlOutcome
++    {
++        bool ok{false};
++        long cause{0};
++        std::string detail;
++    };
++
++    /** Identificação do pedido copiada do PDU (o PDU não sobrevive ao retorno do callback) */
++    struct RdlControlRequest
++    {
++        long requestorId{0};
++        long instanceId{0};
++        long ranFunctionId{0};
++        std::string kind;
++    };
++
++    /** Configuração da célula DU (E2SM-CCC, O-NrCellDu): estado administrativo e potência. */
++    RdlControlOutcome ApplyCellDuControl(const nlohmann::json& cellDu);
++    void LegacyCellDuQuotas(const nlohmann::json& cellDu); //!< formato interno do NORI (bwpList)
++    void ApplyRdlRcControl(RdlControlRequest req,
++                           RicControlMessage::ControlMessageRequestIdType type,
++                           long style,
++                           long action,
++                           bool hasHeader,
++                           uint64_t ueId,
++                           long targetCellId,
++                           std::map<long, long> params);
++    void ApplyRdlCccControl(RdlControlRequest req, nlohmann::json cellDu);
++    void SendRicControlOutcome(const RdlControlRequest& req, const RdlControlOutcome& out);
++    static RdlControlRequest ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction);
++    double XappRdlDlPdcpKbits(uint64_t imsi);
++
++    bool m_rdlLocked{false};          //!< célula LOCKED (CELL_STATE=0, sono emulado)
++    double m_rdlSavedTxPowerDbm{0.0}; //!< potência a restaurar no UNLOCKED
+     // bool m_applyPrbSlicing{true};   // example ccc-slicing-demo
+     // bool m_applyMimoLayers{false};  // example mimo-demo
+ 
+--- a/model/ric-control-function-description.cc
++++ b/model/ric-control-function-description.cc
+@@ -19,6 +19,10 @@
+ 
+ #include "ns3/log.h"
+ 
++#include <string>
++#include <utility>
++#include <vector>
++
+ extern "C"
+ {
+ #include "ControlAction-RANParameter-Item.h"
+@@ -145,6 +149,51 @@
+     ASN_SEQUENCE_ADD(&ranfunc_desc->ranFunctionDefinition_Control->ric_ControlStyle_List.list,
+                      controlStyle1);
+ 
++    // [xapp-rdl 0002] Estilos e ações dos controles da RDL anunciados no E2 Setup. Handover Control
++    // (estilo 3, ação 1) segue o E2SM-RC; as ações 65001 e 65002 são extensões do projeto (docs/21 §4).
++    auto newStyle = [](long type, const char* name) {
++        auto* style = (RANFunctionDefinition_Control_Item_t*)calloc(1, sizeof(RANFunctionDefinition_Control_Item_t));
++        style->ric_ControlStyle_Type = type;
++        OCTET_STRING_fromString(&style->ric_ControlStyle_Name, name);
++        style->ric_ControlHeaderFormat_Type = 1;
++        style->ric_ControlMessageFormat_Type = 1;
++        style->ric_ControlOutcomeFormat_Type = 1;
++        style->ric_ControlAction_List =
++            (RANFunctionDefinition_Control_Item::RANFunctionDefinition_Control_Item__ric_ControlAction_List*)calloc(
++                1,
++                sizeof(RANFunctionDefinition_Control_Item::RANFunctionDefinition_Control_Item__ric_ControlAction_List));
++        return style;
++    };
++    auto newAction = [](RANFunctionDefinition_Control_Item_t* style,
++                        long id,
++                        const char* name,
++                        const std::vector<std::pair<long, std::string>>& params) {
++        auto* action = (RANFunctionDefinition_Control_Action_Item_t*)calloc(1, sizeof(RANFunctionDefinition_Control_Action_Item_t));
++        action->ric_ControlAction_ID = id;
++        OCTET_STRING_fromString(&action->ric_ControlAction_Name, name);
++        action->ran_ControlActionParameters_List =
++            (RANFunctionDefinition_Control_Action_Item::
++                 RANFunctionDefinition_Control_Action_Item__ran_ControlActionParameters_List*)
++                calloc(1,
++                       sizeof(RANFunctionDefinition_Control_Action_Item::
++                                  RANFunctionDefinition_Control_Action_Item__ran_ControlActionParameters_List));
++        for (const auto& p : params)
++        {
++            AddControlActionRanParameter(action->ran_ControlActionParameters_List, p.first, p.second);
++        }
++        ASN_SEQUENCE_ADD(&style->ric_ControlAction_List->list, action);
++    };
++    auto* controlStyle2 = newStyle(2, "Radio Resource Allocation Control");
++    newAction(controlStyle2, 65002, "x-rdl Scheduler weight", {{1, "Scheduler weight"}});
++    ASN_SEQUENCE_ADD(&ranfunc_desc->ranFunctionDefinition_Control->ric_ControlStyle_List.list, controlStyle2);
++    auto* controlStyle3 = newStyle(3, "Connected Mode Mobility Control");
++    newAction(controlStyle3,
++              1,
++              "Handover Control",
++              {{1, "Target Primary Cell ID"}, {2, "CHOICE Target Cell"}, {3, "NR Cell"}, {4, "NR CGI"}});
++    newAction(controlStyle3, 65001, "x-rdl A3 offset", {{1, "A3 offset"}});
++    ASN_SEQUENCE_ADD(&ranfunc_desc->ranFunctionDefinition_Control->ric_ControlStyle_List.list, controlStyle3);
++
+     Encode(ranfunc_desc);
+ 
+     NS_LOG_INFO(xer_fprint(stderr, &asn_DEF_E2SM_RC_RANFunctionDefinition, ranfunc_desc));
+--- a/model/ric-control-message.cc
++++ b/model/ric-control-message.cc
+@@ -36,6 +36,7 @@
+ #include "RANParameter-ValueType-Choice-Structure.h"
+ #include "RANParameter-ValueType.h"
+ #include "UEID-GNB.h"
++#include "NR-CGI.h"
+ }
+ 
+ namespace ns3
+@@ -345,6 +346,7 @@
+         {
+             m_ricStyleType = format1->ric_Style_Type;
+             m_ricControlActionId = format1->ric_ControlAction_ID;
++            m_headerDecoded = true;
+ 
+             if (m_ricControlActionId == 6)
+             {
+@@ -416,6 +418,15 @@
+                 auto* item = format1->ranP_List.list.array[i];
+                 if (item != nullptr)
+                 {
++                    // [xapp-rdl 0002] Controles da RDL têm leiaute próprio (handover, A3, peso do
++                    // escalonador): não passam pelo leitor de cotas de fatia.
++                    if (m_requestType == ControlMessageRequestIdType::RDL_HANDOVER ||
++                        m_requestType == ControlMessageRequestIdType::RDL_A3_OFFSET ||
++                        m_requestType == ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT)
++                    {
++                        ParseRdlParameter(item->ranParameter_ID, &item->ranParameter_valueType);
++                        continue;
++                    }
+                     ParseRanParameterValueTypeForSlicing(item->ranParameter_ID,
+                                                          &item->ranParameter_valueType);
+ 
+@@ -487,6 +498,15 @@
+             case 1003:
+                 m_requestType = ControlMessageRequestIdType::RAN_SLICING;
+                 break;
++            case 1004: // [xapp-rdl 0002]
++                m_requestType = ControlMessageRequestIdType::RDL_HANDOVER;
++                break;
++            case 1005:
++                m_requestType = ControlMessageRequestIdType::RDL_A3_OFFSET;
++                break;
++            case 1006:
++                m_requestType = ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT;
++                break;
+             default:
+                 break;
+             }
+@@ -531,4 +551,78 @@
+     return m_secondaryCellId;
+ }
+ 
++// [xapp-rdl 0002] Estrutura filha com o ID pedido, ou nullptr
++static const RANParameter_ValueType_t*
++FindChildParameter(const RANParameter_ValueType_t* vt, long childId)
++{
++    if (vt == nullptr || vt->present != RANParameter_ValueType_PR_ranP_Choice_Structure ||
++        vt->choice.ranP_Choice_Structure == nullptr ||
++        vt->choice.ranP_Choice_Structure->ranParameter_Structure == nullptr ||
++        vt->choice.ranP_Choice_Structure->ranParameter_Structure->sequence_of_ranParameters == nullptr)
++    {
++        return nullptr;
++    }
++    auto* seq = vt->choice.ranP_Choice_Structure->ranParameter_Structure->sequence_of_ranParameters;
++    for (int i = 0; i < seq->list.count; ++i)
++    {
++        auto* item = seq->list.array[i];
++        if (item != nullptr && item->ranParameter_ID == childId)
++        {
++            return item->ranParameter_valueType;
++        }
++    }
++    return nullptr;
++}
++
++void
++RicControlMessage::ParseRdlParameter(long paramId, const RANParameter_ValueType_t* valueType)
++{
++    long v = 0;
++    if (ExtractIntValue(valueType, v))
++    {
++        m_topLevelInt[paramId] = v;
++    }
++    if (m_requestType != ControlMessageRequestIdType::RDL_HANDOVER || paramId != 1)
++    {
++        return;
++    }
++    // Handover Control (E2SM-RC estilo 3, ação 1): 1 Target Primary Cell ID > 2 CHOICE Target Cell
++    // > 3 NR Cell > 4 NR CGI. O NR CGI é um OCTET STRING com o NR-CGI codificado em APER
++    // (mesmo leiaute do srsRAN, e2sm_rc_control_action_cu_executor.cpp).
++    const RANParameter_ValueType_t* nrCgiVt =
++        FindChildParameter(FindChildParameter(FindChildParameter(valueType, 2), 3), 4);
++    std::string cgiBytes;
++    if (nrCgiVt == nullptr || !ExtractOctetStringValue(nrCgiVt, cgiBytes) || cgiBytes.empty())
++    {
++        NS_LOG_WARN("[xapp-rdl] Handover Control sem NR CGI (1 > 2 > 3 > 4)");
++        return;
++    }
++    NR_CGI_t* cgi = nullptr;
++    asn_dec_rval_t rv = asn_decode(nullptr,
++                                   ATS_ALIGNED_BASIC_PER,
++                                   &asn_DEF_NR_CGI,
++                                   (void**)&cgi,
++                                   cgiBytes.data(),
++                                   cgiBytes.size());
++    if (rv.code == RC_OK && cgi != nullptr && cgi->nRCellIdentity.buf != nullptr &&
++        cgi->nRCellIdentity.size == 5)
++    {
++        // NRCellIdentity ::= BIT STRING (SIZE(36)): 5 octetos com 4 bits finais não usados
++        uint64_t raw = 0;
++        for (size_t i = 0; i < 5; ++i)
++        {
++            raw = (raw << 8) | cgi->nRCellIdentity.buf[i];
++        }
++        m_targetNrCellId = static_cast<long>(raw >> cgi->nRCellIdentity.bits_unused);
++    }
++    else
++    {
++        NS_LOG_WARN("[xapp-rdl] NR CGI do Handover Control não decodificado");
++    }
++    if (cgi != nullptr)
++    {
++        ASN_STRUCT_FREE(asn_DEF_NR_CGI, cgi);
++    }
++}
++
+ } // namespace ns3
+--- a/model/ric-control-message.h
++++ b/model/ric-control-message.h
+@@ -19,6 +19,7 @@
+ 
+ #include "ns3/object.h"
+ 
++#include <map>
+ #include <string>
+ #include <vector>
+ 
+@@ -63,8 +64,37 @@
+         TS = 1001,
+         QoS = 1002,
+         RAN_SLICING = 1003,
++        // [xapp-rdl 0002] Controles da RDL em cenários multicelulares (docs/21 §4). O NORI escolhe o
++        // tipo de controle pelo ricRequestorID; o cabeçalho E2SM-RC (estilo e ação) é conferido depois.
++        RDL_HANDOVER = 1004,        // E2SM-RC estilo 3, ação 1 (Handover Control)
++        RDL_A3_OFFSET = 1005,       // E2SM-RC estilo 3, ação 65001 (extensão do projeto)
++        RDL_SCHEDULER_WEIGHT = 1006 // E2SM-RC estilo 2, ação 65002 (extensão do projeto)
+     };
+ 
++    // [xapp-rdl 0002] Identificadores E2SM-RC dos controles da RDL
++    static constexpr long kRdlStyleRadioResourceAllocation = 2;
++    static constexpr long kRdlStyleConnectedModeMobility = 3;
++    static constexpr long kRdlActionHandover = 1;            // E2SM-RC: Handover Control
++    static constexpr long kRdlActionA3Offset = 65001;        // extensão do projeto
++    static constexpr long kRdlActionSchedulerWeight = 65002; // extensão do projeto
++
++    /** ID da célula NR de destino (NR CGI do parâmetro 1 > 2 > 3 > 4 do Handover Control), ou -1 */
++    long GetTargetNrCellId() const
++    {
++        return m_targetNrCellId;
++    }
++
++    /** Parâmetros RAN de primeiro nível com valor inteiro (ID -> valor) */
++    const std::map<long, long>& GetTopLevelIntParams() const
++    {
++        return m_topLevelInt;
++    }
++
++    bool HasControlHeader() const
++    {
++        return m_headerDecoded;
++    }
++
+     RicControlMessage(E2AP_PDU_t* pdu);
+     ~RicControlMessage();
+ 
+@@ -142,6 +172,12 @@
+                                              const RANParameter_ValueType_t* valueType);
+ 
+     std::string m_secondaryCellId;
++
++    // [xapp-rdl 0002]
++    void ParseRdlParameter(long paramId, const RANParameter_ValueType_t* valueType);
++    long m_targetNrCellId{-1};
++    std::map<long, long> m_topLevelInt;
++    bool m_headerDecoded{false};
+ };
+ 
+ } // namespace ns3

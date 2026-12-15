@@ -41,7 +41,23 @@ Se algum commit não existir, a preparação falha (sem fallback). O NORI implem
   ```
 - WSL com 5 GB de memória (`%UserProfile%\.wslconfig`: `memory=5GB`). O limite do pod é 3,5 GiB com `build.jobs: 2`; não aumente os processos de compilação.
 - ~25 GB livres no volume (`storage.size`).
-- Para E2 real: Near-RT RIC Release I implantado com `bash scripts/deploy_ric_i_release.sh` ([guia operacional, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-i)), com o E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (valor padrão de `ric.e2termAddress`).
+- **Requisito de bancada pronta** (verificado em 2026-11-30, [docs/20](../../../docs/20_clusters_k3s_e_k8s.md) §2): `BUILD_INFO.json` com Ubuntu 22.04.5, g++ 11.4 da distribuição (`gcc11_source: distro`), o patch do ACK (`0001-rc-control-ack.patch`) em `nori_patches` e E2AP v3.01; pronto em 35 min com `build.jobs: 2`. Em redes sem acesso ao PPA `ubuntu-toolchain-r/test`, instale com `--set image=ubuntu:22.04 --set toolchain.gcc11Source=distro` (e `--set aptMirror=<espelho>` se o `archive.ubuntu.com` não responder). O padrão do chart continua igual ao Dockerfile oficial (20.04 + PPA).
+  ```bash
+  kubectl -n ricsim exec deploy/nori-ns3 -- cat /workspace/BUILD_INFO.json   # os, compiler, gcc11_source, nori_patches, e2ap
+  kubectl -n ricsim exec deploy/nori-ns3 -- test -f /workspace/READY && echo pronto
+  ```
+- **Cache do apt no volume (desde 2026-12-02).** O contêiner perde o sistema de arquivos a cada reinício do pod, e o `entrypoint.sh` reinstala os pacotes de sistema em todo início. Para não baixar tudo de novo, o apt usa o volume:
+  - **Onde fica:** os `.deb` em `/workspace/apt-cache/archives` e as listas em `/workspace/apt-cache/lists/<origem>`, uma pasta por combinação de SO, espelho e fonte do gcc-11.
+  - **Quando o `apt-get update` roda:** só se as listas da origem tiverem mais de `APT_LISTS_MAX_AGE_H` horas (padrão 168). Se uma instalação falhar com listas velhas, o script atualiza as listas e tenta de novo.
+  - **Custo:** o primeiro início ainda baixa tudo, cerca de 50 MB de listas e 200 MiB de pacotes. Os seguintes instalam do volume.
+  - **O que não muda:** os pacotes e as versões, que o apt escolhe pela lista, nem o `BUILD_INFO.json`.
+
+  Para conferir depois de um reinício, o log deve mostrar `apt: listas do volume (...); sem update`, e o tempo até `/workspace/READY` cai para alguns minutos:
+  ```bash
+  kubectl -n ricsim logs deploy/nori-ns3 | grep -E '^\[.*\] apt:'
+  kubectl -n ricsim exec deploy/nori-ns3 -- du -sh /workspace/apt-cache
+  ```
+- Para E2 real: Near-RT RIC Release J implantado com `bash scripts/deploy_ric.sh` ([guia operacional, seção 7.2](../../../docs/04_instalacao_e_operacao.md#72-near-rt-ric-o-ran-sc-release-j)), com o E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (valor padrão de `ric.e2termAddress`).
 
 ## Uso
 
@@ -66,7 +82,7 @@ python scripts/certification/certify_chain.py
 
 O NORI `8a30867` aplica o RIC Control E2SM-RC da função 300 (cotas de PRB por fatia no escalonador `NrRLMacSchedulerOfdma`), mas não responde com RIC Control Acknowledge: só a função 4 (E2SM-CCC) confirma. Sem ACK não há como correlacionar Control e desfecho (gate G3). O patch [`files/patches/0001-rc-control-ack.patch`](files/patches/0001-rc-control-ack.patch) faz a função 300 enviar `RICcontrolAcknowledge` com o RICrequestID e o RANfunctionID do pedido, reaproveitando o código que o próprio NORI usa na CCC, e só quando o Control foi decodificado com ao menos uma cota de PRB.
 
-- O entrypoint aplica os patches de `files/patches/` de forma idempotente (`patch -R --dry-run` detecta o que já está aplicado) e recompila incrementalmente com `build.jobs` processos (~8 min na primeira vez); se um patch não se aplicar, aborta (código 7).
+- O entrypoint aplica os patches de `files/patches/` de forma idempotente (desfaz os patches do último para o primeiro numa cópia da árvore para contar quantos, na ordem, já estão aplicados; o teste um a um falha porque 0002 e 0004 alteram linhas do 0001) e recompila incrementalmente com `build.jobs` processos (~8 min na primeira vez); se um patch não se aplicar, aborta (código 7).
 - `BUILD_INFO.json` e cada manifesto registram `nori_patches` (arquivo e sha256). O certificador (R6) só aceita patches listados em `reproducibility/versions.lock` com o mesmo sha256. Execuções com o NORI intacto continuam conferindo.
 - O perfil `optimized` compila sem `NS_LOG`: os `NS_LOG_INFO` do NORI e do patch não aparecem no `stdout.log`; a evidência do Control e do ACK é o PCAP.
 

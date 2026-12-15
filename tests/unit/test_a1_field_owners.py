@@ -1,4 +1,4 @@
-"""Quinto aspecto da governança (doc 11 §5.1): dono e precedência por campo da política A1 e
+"""Quinto aspecto da governança (doc 10 §5.1): dono e precedência por campo da política A1 e
 conflito entre rApps (duas instâncias escrevendo o mesmo campo com valores diferentes)."""
 import importlib.util
 import json

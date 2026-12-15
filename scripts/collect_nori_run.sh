@@ -12,7 +12,7 @@ set -euo pipefail
 RUN_ID="$1"
 [[ "$RUN_ID" =~ ^[A-Za-z0-9_.-]+$ ]] || { echo "run_id inválido" >&2; exit 64; }
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 DEST="$REPO/experiments/runs/$RUN_ID"
 XLOG="$REPO/experiments/xapp_logs/$RUN_ID"
 say() { echo "[$(date +%H:%M:%S)] $*"; }
@@ -26,10 +26,8 @@ else
 fi
 ( cd "$DEST" && sha256sum --quiet -c hashes.sha256 ) && say "hashes.sha256 conferido ($(wc -l < "$DEST/hashes.sha256") arquivos)"
 
-if kubectl -n ricxapp get deploy kpm-probe >/dev/null 2>&1; then
-  mkdir -p "$XLOG"
-  kubectl -n ricxapp exec deploy/kpm-probe -- cat /data/logs/kpm_probe_events.jsonl \
-    | python3 -c '
+cut_events() {  # cut_events <deploy> <arquivo de eventos no volume> <nome no repositório>
+  kubectl -n ricxapp exec "deploy/$1" -- cat "$2" | python3 -c '
 import json, sys
 from datetime import datetime, timedelta
 m = json.load(open(sys.argv[1]))
@@ -43,9 +41,32 @@ for line in sys.stdin:
         continue
     if start <= parse(ev["t_utc"]) <= end:
         sys.stdout.write(line); n += 1
-print("%d eventos da xApp em [%s, %s + 5 s]" % (n, m["started_at_utc"], m["finished_at_utc"]), file=sys.stderr)
-' "$DEST/execution_manifest.json" > "$XLOG/kpm_probe_events.jsonl"
-  ( cd "$XLOG" && sha256sum kpm_probe_events.jsonl > hashes.sha256 )
+print("%d eventos em [%s, %s + 5 s]" % (n, m["started_at_utc"], m["finished_at_utc"]), file=sys.stderr)
+' "$DEST/execution_manifest.json" > "$XLOG/$3"
+}
+has_pod() {  # o deployment tem ao menos um pod pronto? (xApp escalada para zero não tem de onde ler)
+  [ "$(kubectl -n ricxapp get deploy "$1" -o jsonpath='{.status.readyReplicas}' 2>/dev/null)" -ge 1 ] 2>/dev/null
+}
+if kubectl -n ricxapp get deploy kpm-probe >/dev/null 2>&1; then
+  mkdir -p "$XLOG"
+  cut_events kpm-probe /data/logs/kpm_probe_events.jsonl kpm_probe_events.jsonl
+  # malha fechada com xApps reais (docs/12 §10.2): eventos das proponentes (KPM, decisões, propostas, recusas)
+  if has_pod nori-proponentes; then
+    cut_events nori-proponentes /data/logs/proponentes_events.jsonl proponentes_events.jsonl
+  fi
+  # uma xApp por pod (docs/17 §5): chart xapps-proponentes e o pod AD/QP do TS original; eventos em
+  # /data/logs/<deploy>_events.jsonl no mesmo volume
+  for d in $(kubectl -n ricxapp get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o name 2>/dev/null) \
+           $(kubectl -n ricxapp get deploy xapp-ts-adqp -o name 2>/dev/null); do
+    d="${d#deployment.apps/}"
+    if has_pod "$d"; then
+      cut_events "$d" "/data/logs/${d}_events.jsonl" "${d}_events.jsonl"
+    else
+      say "$d sem pod pronto (escalada para zero?): eventos não recortados"
+      rm -f "$XLOG/${d}_events.jsonl"
+    fi
+  done
+  ( cd "$XLOG" && sha256sum ./*.jsonl > hashes.sha256 )
 else
   say "xApp kpm-probe não implantada: sem recorte de eventos"
 fi

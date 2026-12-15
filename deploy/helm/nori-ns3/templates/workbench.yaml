@@ -55,6 +55,8 @@ spec:
           image: {{ .Values.image }}
           command: ["bash", "/scripts/entrypoint.sh"]
           env:
+            - { name: GCC11_SOURCE, value: {{ .Values.toolchain.gcc11Source | default "ppa" | quote }} }
+            - { name: APT_MIRROR, value: {{ .Values.aptMirror | default "" | quote }} }
             - { name: NORI_REPO, value: {{ .Values.pins.nori.repo | quote }} }
             - { name: NORI_COMMIT, value: {{ .Values.pins.nori.commit | quote }} }
             - { name: NS3_REPO, value: {{ .Values.pins.ns3.repo | quote }} }

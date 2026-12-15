@@ -1,0 +1,48 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B0_relj_fundida_seed9302",
+  "generated_at_utc": "2026-11-27T12:44:57Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v6-ratio-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.1
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "0fdf9dbd00ff6929727a83c66adec496e478660adfb9d118e717391a0bbbf64e",
+  "source_dissection_sha256": "9c7fdd4228764fd329de808347e6ba76606ae9b7f86b4cb051f9d8c22203dd53",
+  "control_frame": 35,
+  "control_wall_epoch": 1795783158.739863,
+  "control_sim_time_s": 6.888684920721257,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 80,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 20,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "control_apply_time_s": 61.71187400817871,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "NOT_TESTABLE",
+  "reason": "série não cobre as janelas ou Control sem cotas",
+  "window_before": [
+    57.71187400817871,
+    61.71187400817871
+  ],
+  "window_after": [
+    63.71187400817871,
+    67.71187400817871
+  ]
+}

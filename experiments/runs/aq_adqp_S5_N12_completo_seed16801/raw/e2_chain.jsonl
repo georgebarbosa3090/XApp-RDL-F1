@@ -1,0 +1,497 @@
+{"role": "e2_setup_request", "t": 0.0, "node": "gnb_0", "cell_id": 1, "ran_functions": [{"ran_function_id": 2, "oid": "E2SM-KPM", "styles": [1, 4]}, {"ran_function_id": 3, "oid": "E2SM-RC", "control_parameters": ["PRB_QUOTA", "TX_POWER", "HANDOVER", "CELL_STATE", "SCHEDULER_WEIGHT", "A3_OFFSET"]}]}
+{"role": "e2_setup", "t": 0.0, "node": "gnb_0", "cell_id": 1, "accepted": [2, 3]}
+{"role": "e2_setup_request", "t": 0.0, "node": "gnb_1", "cell_id": 2, "ran_functions": [{"ran_function_id": 2, "oid": "E2SM-KPM", "styles": [1, 4]}, {"ran_function_id": 3, "oid": "E2SM-RC", "control_parameters": ["PRB_QUOTA", "TX_POWER", "HANDOVER", "CELL_STATE", "SCHEDULER_WEIGHT", "A3_OFFSET"]}]}
+{"role": "e2_setup", "t": 0.0, "node": "gnb_1", "cell_id": 2, "accepted": [2, 3]}
+{"role": "subscription_request", "t": 0.0, "xapp": "propria:load_balancer", "node": "gnb_0", "ric_request_id": {"ricRequestorID": 100, "ricInstanceID": 1}, "ran_function_id": 2, "period_ms": 200}
+{"role": "subscription", "t": 0.0, "xapp": "propria:load_balancer", "node": "gnb_0", "ric_request_id": {"ricRequestorID": 100, "ricInstanceID": 1}, "admitted": true}
+{"role": "subscription_request", "t": 0.0, "xapp": "propria:load_balancer", "node": "gnb_1", "ric_request_id": {"ricRequestorID": 100, "ricInstanceID": 2}, "ran_function_id": 2, "period_ms": 200}
+{"role": "subscription", "t": 0.0, "xapp": "propria:load_balancer", "node": "gnb_1", "ric_request_id": {"ricRequestorID": 100, "ricInstanceID": 2}, "admitted": true}
+{"role": "subscription_request", "t": 0.0, "xapp": "propria:mro", "node": "gnb_0", "ric_request_id": {"ricRequestorID": 101, "ricInstanceID": 3}, "ran_function_id": 2, "period_ms": 200}
+{"role": "subscription", "t": 0.0, "xapp": "propria:mro", "node": "gnb_0", "ric_request_id": {"ricRequestorID": 101, "ricInstanceID": 3}, "admitted": true}
+{"role": "subscription_request", "t": 0.0, "xapp": "propria:mro", "node": "gnb_1", "ric_request_id": {"ricRequestorID": 101, "ricInstanceID": 4}, "ran_function_id": 2, "period_ms": 200}
+{"role": "subscription", "t": 0.0, "xapp": "propria:mro", "node": "gnb_1", "ric_request_id": {"ricRequestorID": 101, "ricInstanceID": 4}, "admitted": true}
+{"role": "subscription_request", "t": 0.0, "xapp": "original:traffic_steering", "node": "gnb_0", "ric_request_id": {"ricRequestorID": 102, "ricInstanceID": 5}, "ran_function_id": 2, "period_ms": 200}
+{"role": "subscription", "t": 0.0, "xapp": "original:traffic_steering", "node": "gnb_0", "ric_request_id": {"ricRequestorID": 102, "ricInstanceID": 5}, "admitted": true}
+{"role": "subscription_request", "t": 0.0, "xapp": "original:traffic_steering", "node": "gnb_1", "ric_request_id": {"ricRequestorID": 102, "ricInstanceID": 6}, "ran_function_id": 2, "period_ms": 200}
+{"role": "subscription", "t": 0.0, "xapp": "original:traffic_steering", "node": "gnb_1", "ric_request_id": {"ricRequestorID": 102, "ricInstanceID": 6}, "admitted": true}
+{"role": "kpm_t0", "t": 0.2, "node": "gnb_0", "seq": 1, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 24, "prb_util": 0.01, "thp_mbps": 0.0}
+{"role": "kpm_t0", "t": 0.2, "node": "gnb_1", "seq": 1, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 0, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "decision", "t": 0.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 0.4, "node": "gnb_0", "seq": 2, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 24, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "kpm_t0", "t": 0.4, "node": "gnb_1", "seq": 2, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 0, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "decision", "t": 0.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 0.6, "node": "gnb_0", "seq": 3, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "kpm_t0", "t": 0.6, "node": "gnb_1", "seq": 3, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.0004, "thp_mbps": 0.0}
+{"role": "decision", "t": 0.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 0.8, "node": "gnb_0", "seq": 4, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "kpm_t0", "t": 0.8, "node": "gnb_1", "seq": 4, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "decision", "t": 0.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 1.0, "node": "gnb_0", "seq": 5, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "kpm_t0", "t": 1.0, "node": "gnb_1", "seq": 5, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.0, "thp_mbps": 0.0}
+{"role": "decision", "t": 1.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 1.2, "node": "gnb_0", "seq": 6, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 0.98, "thp_mbps": 75.6122}
+{"role": "kpm_t0", "t": 1.2, "node": "gnb_1", "seq": 6, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.0933, "thp_mbps": 3.9731}
+{"role": "decision", "t": 1.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 1.4, "node": "gnb_0", "seq": 7, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 1.0, "thp_mbps": 78.4384}
+{"role": "kpm_t0", "t": 1.4, "node": "gnb_1", "seq": 7, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.0867, "thp_mbps": 4.137}
+{"role": "decision", "t": 1.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 1.6, "node": "gnb_0", "seq": 8, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 1.0, "thp_mbps": 78.5408}
+{"role": "kpm_t0", "t": 1.6, "node": "gnb_1", "seq": 8, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.0842, "thp_mbps": 4.096}
+{"role": "decision", "t": 1.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 1.8, "node": "gnb_0", "seq": 9, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 1.0, "thp_mbps": 77.1686}
+{"role": "kpm_t0", "t": 1.8, "node": "gnb_1", "seq": 9, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.085, "thp_mbps": 4.096}
+{"role": "decision", "t": 1.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 2.0, "node": "gnb_0", "seq": 10, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 1.0, "thp_mbps": 77.9469}
+{"role": "kpm_t0", "t": 2.0, "node": "gnb_1", "seq": 10, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.1329, "thp_mbps": 4.096}
+{"role": "decision", "t": 2.0, "rule": "hrdl-pipeline", "selected": ["load_balancer-g0-HANDOVER-2.000-1", "load_balancer-g0-HANDOVER-2.000-2"], "correlation": [{"action_id": "load_balancer-g0-HANDOVER-2.000-1", "xapp_id": "load_balancer", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 22}, {"action_id": "load_balancer-g0-HANDOVER-2.000-2", "xapp_id": "load_balancer", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 17}]}
+{"role": "control_request", "t": 2.0, "action_id": "load_balancer-g0-HANDOVER-2.000-1", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 22, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 7}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "89c296e3785cf463fa6492ff1bc781b0db50609fa842563e84a0a39815965fe8", "hex": "00044031000005001d0005000001000700050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "control_request", "t": 2.0, "action_id": "load_balancer-g0-HANDOVER-2.000-2", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 17, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 8}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "56e17e42baaec2dc0c64d4e71859342cd7a46dff046545fa08a11585e70ccb82", "hex": "00044031000005001d0005000001000800050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 2.2, "node": "gnb_0", "seq": 11, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 0.9988, "thp_mbps": 73.0726}
+{"role": "kpm_t0", "t": 2.2, "node": "gnb_1", "seq": 11, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9342, "thp_mbps": 9.8304}
+{"role": "control_ack", "t": 2.2, "action_id": "load_balancer-g0-HANDOVER-2.000-1", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 7}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "c6557823fd082ac91b026b992d6e8eb43f5813c2668031eb3bdabf58bf0ebd54", "hex": "20044012000002001d00050000010007000500020003"}}
+{"role": "control_ack", "t": 2.2, "action_id": "load_balancer-g0-HANDOVER-2.000-2", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 8}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "40df90a411ee5852d1192249e81fc39592c763b6e05270c6da3daef25473024b", "hex": "20044012000002001d00050000010008000500020003"}}
+{"role": "kpm_t1", "t": 2.2, "action_id": "load_balancer-g0-HANDOVER-2.000-1", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "kpm_t1", "t": 2.2, "action_id": "load_balancer-g0-HANDOVER-2.000-2", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 2.2, "rule": "hrdl-pipeline", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 2.4, "node": "gnb_0", "seq": 12, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 72.9293}
+{"role": "kpm_t0", "t": 2.4, "node": "gnb_1", "seq": 12, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9867, "thp_mbps": 10.5677}
+{"role": "decision", "t": 2.4, "rule": "hrdl-pipeline", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 2.6, "node": "gnb_0", "seq": 13, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 73.728}
+{"role": "kpm_t0", "t": 2.6, "node": "gnb_1", "seq": 13, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9892, "thp_mbps": 10.3629}
+{"role": "decision", "t": 2.6, "rule": "hrdl-pipeline", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 2.8, "node": "gnb_0", "seq": 14, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 73.5232}
+{"role": "kpm_t0", "t": 2.8, "node": "gnb_1", "seq": 14, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9746, "thp_mbps": 10.3834}
+{"role": "decision", "t": 2.8, "rule": "hrdl-pipeline", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 3.0, "node": "gnb_0", "seq": 15, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 74.281}
+{"role": "kpm_t0", "t": 3.0, "node": "gnb_1", "seq": 15, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9917, "thp_mbps": 10.5062}
+{"role": "decision", "t": 3.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 3.2, "node": "gnb_0", "seq": 16, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 74.281}
+{"role": "kpm_t0", "t": 3.2, "node": "gnb_1", "seq": 16, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9908, "thp_mbps": 10.2605}
+{"role": "decision", "t": 3.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 3.4, "node": "gnb_0", "seq": 17, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 76.7386}
+{"role": "kpm_t0", "t": 3.4, "node": "gnb_1", "seq": 17, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.3463, "thp_mbps": 4.096}
+{"role": "decision", "t": 3.4, "rule": "hrdl-pipeline", "selected": ["mro-g0-A3_OFFSET-3.400-1"], "correlation": [{"action_id": "mro-g0-A3_OFFSET-3.400-1", "xapp_id": "mro", "node": "gnb_0", "parameter": "A3_OFFSET", "value": 4.0, "ue": -1}]}
+{"role": "control_request", "t": 3.4, "action_id": "mro-g0-A3_OFFSET-3.400-1", "node": "gnb_0", "parameter": "A3_OFFSET", "value": 4.0, "ue": -1, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 9}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 15, "sha256": "de70df369bb4618b69a4b3e334f621198c994779a0aadb7ab0698946917636d2", "hex": "0101060941335f4f46465345540128"}, "e2ap_pdu": {"len": 54, "sha256": "226cbe48a3213cff8c03f485dbaf585c8284a46b150a9c128aa9d4d200f308d7", "hex": "00044032000005001d0005000001000900050002000300160004010101010017000f0101060941335f4f464653455401280015000120"}, "decoded_value": 4.0}
+{"role": "kpm_t0", "t": 3.6, "node": "gnb_0", "seq": 18, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 23, "prb_util": 1.0, "thp_mbps": 80.8755}
+{"role": "kpm_t0", "t": 3.6, "node": "gnb_1", "seq": 18, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 1, "prb_util": 0.1667, "thp_mbps": 4.096}
+{"role": "control_ack", "t": 3.6, "action_id": "mro-g0-A3_OFFSET-3.400-1", "node": "gnb_0", "parameter": "A3_OFFSET", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 9}, "status": "APPLIED", "detail": "A3 offset=4 dB", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "88bca131052aab6dbb9fe1b363f3be74bbffecf5343ba27c26abc34df626f288", "hex": "20044012000002001d00050000010009000500020003"}}
+{"role": "kpm_t1", "t": 3.6, "action_id": "mro-g0-A3_OFFSET-3.400-1", "node": "gnb_0", "parameter": "A3_OFFSET", "expected": 4.0, "observed": 4.0, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 3.6, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-3.600-5"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-3.600-5", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 4}]}
+{"role": "control_request", "t": 3.6, "action_id": "traffic_steering-g0-HANDOVER-3.600-5", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 4, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 10}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "584bdd78ee106f02b0baddde753a11b62a4537d58b7d03d451bbfda74107c776", "hex": "00044031000005001d0005000001000a00050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 3.8, "node": "gnb_0", "seq": 19, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 0.9996, "thp_mbps": 76.6566}
+{"role": "kpm_t0", "t": 3.8, "node": "gnb_1", "seq": 19, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.31, "thp_mbps": 8.0282}
+{"role": "control_ack", "t": 3.8, "action_id": "traffic_steering-g0-HANDOVER-3.600-5", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 10}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "df6e03085adc378865ff0a42e7fa8781e06c01b69c125f1340b63733ecbeb79e", "hex": "20044012000002001d0005000001000a000500020003"}}
+{"role": "kpm_t1", "t": 3.8, "action_id": "traffic_steering-g0-HANDOVER-3.600-5", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 3.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 4.0, "node": "gnb_0", "seq": 20, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 76.0422}
+{"role": "kpm_t0", "t": 4.0, "node": "gnb_1", "seq": 20, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.3125, "thp_mbps": 8.1101}
+{"role": "decision", "t": 4.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 4.2, "node": "gnb_0", "seq": 21, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 76.1242}
+{"role": "kpm_t0", "t": 4.2, "node": "gnb_1", "seq": 21, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.295, "thp_mbps": 8.2739}
+{"role": "decision", "t": 4.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 4.4, "node": "gnb_0", "seq": 22, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 75.5098}
+{"role": "kpm_t0", "t": 4.4, "node": "gnb_1", "seq": 22, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2612, "thp_mbps": 8.192}
+{"role": "decision", "t": 4.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 4.6, "node": "gnb_0", "seq": 23, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 77.9264}
+{"role": "kpm_t0", "t": 4.6, "node": "gnb_1", "seq": 23, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.25, "thp_mbps": 8.192}
+{"role": "decision", "t": 4.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 4.8, "node": "gnb_0", "seq": 24, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 76.288}
+{"role": "kpm_t0", "t": 4.8, "node": "gnb_1", "seq": 24, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2637, "thp_mbps": 8.192}
+{"role": "decision", "t": 4.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 5.0, "node": "gnb_0", "seq": 25, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 77.4963}
+{"role": "kpm_t0", "t": 5.0, "node": "gnb_1", "seq": 25, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2787, "thp_mbps": 8.192}
+{"role": "decision", "t": 5.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 5.2, "node": "gnb_0", "seq": 26, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 75.6941}
+{"role": "kpm_t0", "t": 5.2, "node": "gnb_1", "seq": 26, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2517, "thp_mbps": 8.192}
+{"role": "decision", "t": 5.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 5.4, "node": "gnb_0", "seq": 27, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 78.1926}
+{"role": "kpm_t0", "t": 5.4, "node": "gnb_1", "seq": 27, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2508, "thp_mbps": 8.192}
+{"role": "decision", "t": 5.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 5.6, "node": "gnb_0", "seq": 28, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 71.0861}
+{"role": "kpm_t0", "t": 5.6, "node": "gnb_1", "seq": 28, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.25, "thp_mbps": 8.192}
+{"role": "decision", "t": 5.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 5.8, "node": "gnb_0", "seq": 29, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 81.92}
+{"role": "kpm_t0", "t": 5.8, "node": "gnb_1", "seq": 29, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.25, "thp_mbps": 8.192}
+{"role": "decision", "t": 5.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 6.0, "node": "gnb_0", "seq": 30, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 69.7344}
+{"role": "kpm_t0", "t": 6.0, "node": "gnb_1", "seq": 30, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2504, "thp_mbps": 8.192}
+{"role": "decision", "t": 6.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 6.2, "node": "gnb_0", "seq": 31, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 69.7139}
+{"role": "kpm_t0", "t": 6.2, "node": "gnb_1", "seq": 31, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.25, "thp_mbps": 8.192}
+{"role": "decision", "t": 6.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 6.4, "node": "gnb_0", "seq": 32, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 77.7011}
+{"role": "kpm_t0", "t": 6.4, "node": "gnb_1", "seq": 32, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2504, "thp_mbps": 8.192}
+{"role": "decision", "t": 6.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 6.6, "node": "gnb_0", "seq": 33, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 72.8883}
+{"role": "kpm_t0", "t": 6.6, "node": "gnb_1", "seq": 33, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.2504, "thp_mbps": 8.192}
+{"role": "decision", "t": 6.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 6.8, "node": "gnb_0", "seq": 34, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 77.1891}
+{"role": "kpm_t0", "t": 6.8, "node": "gnb_1", "seq": 34, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.25, "thp_mbps": 8.192}
+{"role": "decision", "t": 6.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 7.0, "node": "gnb_0", "seq": 35, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 22, "prb_util": 1.0, "thp_mbps": 76.5338}
+{"role": "kpm_t0", "t": 7.0, "node": "gnb_1", "seq": 35, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 2, "prb_util": 0.25, "thp_mbps": 8.192}
+{"role": "decision", "t": 7.0, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-7.000-6"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-7.000-6", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 7}]}
+{"role": "control_request", "t": 7.0, "action_id": "traffic_steering-g0-HANDOVER-7.000-6", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 7, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 11}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "f0426d92b9c4d6d7d4c313bcc347ae84b3c7f3ffa81251c375d08e02364ab131", "hex": "00044031000005001d0005000001000b00050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 7.2, "node": "gnb_0", "seq": 36, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 70.7379}
+{"role": "kpm_t0", "t": 7.2, "node": "gnb_1", "seq": 36, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.9454, "thp_mbps": 11.6941}
+{"role": "control_ack", "t": 7.2, "action_id": "traffic_steering-g0-HANDOVER-7.000-6", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 11}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "cd6c0787818aa51d98a0902db96cc1d9a60fce008324ec44fd65a472293a98e3", "hex": "20044012000002001d0005000001000b000500020003"}}
+{"role": "kpm_t1", "t": 7.2, "action_id": "traffic_steering-g0-HANDOVER-7.000-6", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 7.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 7.4, "node": "gnb_0", "seq": 37, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 21, "prb_util": 1.0, "thp_mbps": 70.4512}
+{"role": "kpm_t0", "t": 7.4, "node": "gnb_1", "seq": 37, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 1.0, "thp_mbps": 11.7965}
+{"role": "decision", "t": 7.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 7.6, "node": "gnb_0", "seq": 38, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 0.9996, "thp_mbps": 70.3693}
+{"role": "kpm_t0", "t": 7.6, "node": "gnb_1", "seq": 38, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9975, "thp_mbps": 13.7421}
+{"role": "decision", "t": 7.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 7.8, "node": "gnb_0", "seq": 39, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 70.144}
+{"role": "kpm_t0", "t": 7.8, "node": "gnb_1", "seq": 39, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9958, "thp_mbps": 15.8515}
+{"role": "decision", "t": 7.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 8.0, "node": "gnb_0", "seq": 40, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 71.2704}
+{"role": "kpm_t0", "t": 8.0, "node": "gnb_1", "seq": 40, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9904, "thp_mbps": 15.7082}
+{"role": "decision", "t": 8.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 8.2, "node": "gnb_0", "seq": 41, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 0.9992, "thp_mbps": 71.8029}
+{"role": "kpm_t0", "t": 8.2, "node": "gnb_1", "seq": 41, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9862, "thp_mbps": 15.0938}
+{"role": "decision", "t": 8.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 8.4, "node": "gnb_0", "seq": 42, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 68.6899}
+{"role": "kpm_t0", "t": 8.4, "node": "gnb_1", "seq": 42, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9967, "thp_mbps": 15.7901}
+{"role": "decision", "t": 8.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 8.6, "node": "gnb_0", "seq": 43, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 69.079}
+{"role": "kpm_t0", "t": 8.6, "node": "gnb_1", "seq": 43, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9971, "thp_mbps": 15.7286}
+{"role": "decision", "t": 8.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 8.8, "node": "gnb_0", "seq": 44, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 69.7549}
+{"role": "kpm_t0", "t": 8.8, "node": "gnb_1", "seq": 44, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9975, "thp_mbps": 14.8685}
+{"role": "decision", "t": 8.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 9.0, "node": "gnb_0", "seq": 45, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 70.144}
+{"role": "kpm_t0", "t": 9.0, "node": "gnb_1", "seq": 45, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9871, "thp_mbps": 14.4179}
+{"role": "decision", "t": 9.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 9.2, "node": "gnb_0", "seq": 46, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 69.3862}
+{"role": "kpm_t0", "t": 9.2, "node": "gnb_1", "seq": 46, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9946, "thp_mbps": 15.2166}
+{"role": "decision", "t": 9.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 9.4, "node": "gnb_0", "seq": 47, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 71.4752}
+{"role": "kpm_t0", "t": 9.4, "node": "gnb_1", "seq": 47, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 3, "prb_util": 0.4254, "thp_mbps": 12.6771}
+{"role": "decision", "t": 9.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 9.6, "node": "gnb_0", "seq": 48, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 69.673}
+{"role": "kpm_t0", "t": 9.6, "node": "gnb_1", "seq": 48, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.8075, "thp_mbps": 13.865}
+{"role": "decision", "t": 9.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 9.8, "node": "gnb_0", "seq": 49, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 70.7584}
+{"role": "kpm_t0", "t": 9.8, "node": "gnb_1", "seq": 49, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9842, "thp_mbps": 15.2576}
+{"role": "decision", "t": 9.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 10.0, "node": "gnb_0", "seq": 50, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 69.3043}
+{"role": "kpm_t0", "t": 10.0, "node": "gnb_1", "seq": 50, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9479, "thp_mbps": 16.4659}
+{"role": "decision", "t": 10.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 10.2, "node": "gnb_0", "seq": 51, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 66.7853}
+{"role": "kpm_t0", "t": 10.2, "node": "gnb_1", "seq": 51, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.7846, "thp_mbps": 16.4659}
+{"role": "decision", "t": 10.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 10.4, "node": "gnb_0", "seq": 52, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 66.1504}
+{"role": "kpm_t0", "t": 10.4, "node": "gnb_1", "seq": 52, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.8417, "thp_mbps": 16.4045}
+{"role": "decision", "t": 10.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 10.6, "node": "gnb_0", "seq": 53, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 0.9992, "thp_mbps": 69.7344}
+{"role": "kpm_t0", "t": 10.6, "node": "gnb_1", "seq": 53, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.8171, "thp_mbps": 16.384}
+{"role": "decision", "t": 10.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 10.8, "node": "gnb_0", "seq": 54, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 67.9526}
+{"role": "kpm_t0", "t": 10.8, "node": "gnb_1", "seq": 54, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.7508, "thp_mbps": 16.0154}
+{"role": "decision", "t": 10.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 11.0, "node": "gnb_0", "seq": 55, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 68.3418}
+{"role": "kpm_t0", "t": 11.0, "node": "gnb_1", "seq": 55, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9917, "thp_mbps": 15.4214}
+{"role": "decision", "t": 11.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 11.2, "node": "gnb_0", "seq": 56, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 66.6419}
+{"role": "kpm_t0", "t": 11.2, "node": "gnb_1", "seq": 56, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9879, "thp_mbps": 15.4214}
+{"role": "decision", "t": 11.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 11.4, "node": "gnb_0", "seq": 57, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 65.1674}
+{"role": "kpm_t0", "t": 11.4, "node": "gnb_1", "seq": 57, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9908, "thp_mbps": 15.8925}
+{"role": "decision", "t": 11.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 11.6, "node": "gnb_0", "seq": 58, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 20, "prb_util": 1.0, "thp_mbps": 65.1059}
+{"role": "kpm_t0", "t": 11.6, "node": "gnb_1", "seq": 58, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 4, "prb_util": 0.9912, "thp_mbps": 15.913}
+{"role": "decision", "t": 11.6, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-11.600-7"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-11.600-7", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 9}]}
+{"role": "control_request", "t": 11.6, "action_id": "traffic_steering-g0-HANDOVER-11.600-7", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 9, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 12}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "9ee1bd1ece607ad81aba03d48238b2a18dfe160204b579e3e3be98d9dc599ffe", "hex": "00044031000005001d0005000001000c00050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 11.8, "node": "gnb_0", "seq": 59, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 0.9996, "thp_mbps": 64.9011}
+{"role": "kpm_t0", "t": 11.8, "node": "gnb_1", "seq": 59, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.9896, "thp_mbps": 18.6163}
+{"role": "control_ack", "t": 11.8, "action_id": "traffic_steering-g0-HANDOVER-11.600-7", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 12}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "6c4b4701223e53fd2d0e764e73c1d19b692d10e15875336abcfd028f444e4e8c", "hex": "20044012000002001d0005000001000c000500020003"}}
+{"role": "kpm_t1", "t": 11.8, "action_id": "traffic_steering-g0-HANDOVER-11.600-7", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 11.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 12.0, "node": "gnb_0", "seq": 60, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 1.0, "thp_mbps": 64.6758}
+{"role": "kpm_t0", "t": 12.0, "node": "gnb_1", "seq": 60, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.9967, "thp_mbps": 19.2102}
+{"role": "decision", "t": 12.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 12.2, "node": "gnb_0", "seq": 61, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 1.0, "thp_mbps": 64.2458}
+{"role": "kpm_t0", "t": 12.2, "node": "gnb_1", "seq": 61, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.9942, "thp_mbps": 18.1658}
+{"role": "decision", "t": 12.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 12.4, "node": "gnb_0", "seq": 62, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 1.0, "thp_mbps": 63.8771}
+{"role": "kpm_t0", "t": 12.4, "node": "gnb_1", "seq": 62, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.9871, "thp_mbps": 17.1622}
+{"role": "decision", "t": 12.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 12.6, "node": "gnb_0", "seq": 63, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 1.0, "thp_mbps": 63.959}
+{"role": "kpm_t0", "t": 12.6, "node": "gnb_1", "seq": 63, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.9746, "thp_mbps": 18.4525}
+{"role": "decision", "t": 12.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 12.8, "node": "gnb_0", "seq": 64, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 19, "prb_util": 1.0, "thp_mbps": 62.8941}
+{"role": "kpm_t0", "t": 12.8, "node": "gnb_1", "seq": 64, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.9912, "thp_mbps": 18.985}
+{"role": "decision", "t": 12.8, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-12.800-8"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-12.800-8", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 1}]}
+{"role": "control_request", "t": 12.8, "action_id": "traffic_steering-g0-HANDOVER-12.800-8", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 1, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 13}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "d03984523b517a7f71b4ba5bced83e9b4ab5def3f9a437e11ba5ccd2d71f6be8", "hex": "00044031000005001d0005000001000d00050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 13.0, "node": "gnb_0", "seq": 65, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 0.9988, "thp_mbps": 61.3581}
+{"role": "kpm_t0", "t": 13.0, "node": "gnb_1", "seq": 65, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 5, "prb_util": 0.8371, "thp_mbps": 20.7462}
+{"role": "control_ack", "t": 13.0, "action_id": "traffic_steering-g0-HANDOVER-12.800-8", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 13}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "4e74a207b3df8e8b991f8f39fc4f002be2a3d301db9cbb629ad105a5f6532108", "hex": "20044012000002001d0005000001000d000500020003"}}
+{"role": "kpm_t1", "t": 13.0, "action_id": "traffic_steering-g0-HANDOVER-12.800-8", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 13.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 13.2, "node": "gnb_0", "seq": 66, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 18, "prb_util": 1.0, "thp_mbps": 59.7811}
+{"role": "kpm_t0", "t": 13.2, "node": "gnb_1", "seq": 66, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 6, "prb_util": 0.8692, "thp_mbps": 22.1389}
+{"role": "decision", "t": 13.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 13.4, "node": "gnb_0", "seq": 67, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 18, "prb_util": 1.0, "thp_mbps": 62.3821}
+{"role": "kpm_t0", "t": 13.4, "node": "gnb_1", "seq": 67, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 6, "prb_util": 0.995, "thp_mbps": 23.04}
+{"role": "decision", "t": 13.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 13.6, "node": "gnb_0", "seq": 68, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 18, "prb_util": 1.0, "thp_mbps": 61.5014}
+{"role": "kpm_t0", "t": 13.6, "node": "gnb_1", "seq": 68, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 6, "prb_util": 0.9908, "thp_mbps": 23.9002}
+{"role": "decision", "t": 13.6, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-13.600-9"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-13.600-9", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 2}]}
+{"role": "control_request", "t": 13.6, "action_id": "traffic_steering-g0-HANDOVER-13.600-9", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 2, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 14}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "8331773cf8fc3054ece2e456c2ec12b3368b1d93fc99c57a6df8d205f8cdf34a", "hex": "00044031000005001d0005000001000e00050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 13.8, "node": "gnb_0", "seq": 69, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 0.9996, "thp_mbps": 60.5184}
+{"role": "kpm_t0", "t": 13.8, "node": "gnb_1", "seq": 69, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.995, "thp_mbps": 27.6685}
+{"role": "control_ack", "t": 13.8, "action_id": "traffic_steering-g0-HANDOVER-13.600-9", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 14}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "2c4190269b3abac14c6035e8f6279695348247d74e41a3115b07793a9fad8ed7", "hex": "20044012000002001d0005000001000e000500020003"}}
+{"role": "kpm_t1", "t": 13.8, "action_id": "traffic_steering-g0-HANDOVER-13.600-9", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 13.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 14.0, "node": "gnb_0", "seq": 70, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 60.2317}
+{"role": "kpm_t0", "t": 14.0, "node": "gnb_1", "seq": 70, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9842, "thp_mbps": 28.9178}
+{"role": "decision", "t": 14.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 14.2, "node": "gnb_0", "seq": 71, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 60.7232}
+{"role": "kpm_t0", "t": 14.2, "node": "gnb_1", "seq": 71, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9754, "thp_mbps": 28.5082}
+{"role": "decision", "t": 14.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 14.4, "node": "gnb_0", "seq": 72, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 61.0304}
+{"role": "kpm_t0", "t": 14.4, "node": "gnb_1", "seq": 72, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 1.0, "thp_mbps": 28.6106}
+{"role": "decision", "t": 14.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 14.6, "node": "gnb_0", "seq": 73, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 60.6208}
+{"role": "kpm_t0", "t": 14.6, "node": "gnb_1", "seq": 73, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9675, "thp_mbps": 28.9178}
+{"role": "decision", "t": 14.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 14.8, "node": "gnb_0", "seq": 74, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 61.3786}
+{"role": "kpm_t0", "t": 14.8, "node": "gnb_1", "seq": 74, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9304, "thp_mbps": 28.672}
+{"role": "decision", "t": 14.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 15.0, "node": "gnb_0", "seq": 75, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 60.8461}
+{"role": "kpm_t0", "t": 15.0, "node": "gnb_1", "seq": 75, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9587, "thp_mbps": 28.5491}
+{"role": "decision", "t": 15.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 15.2, "node": "gnb_0", "seq": 76, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 61.7062}
+{"role": "kpm_t0", "t": 15.2, "node": "gnb_1", "seq": 76, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9908, "thp_mbps": 27.9142}
+{"role": "decision", "t": 15.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 15.4, "node": "gnb_0", "seq": 77, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 0.9992, "thp_mbps": 61.6858}
+{"role": "kpm_t0", "t": 15.4, "node": "gnb_1", "seq": 77, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9992, "thp_mbps": 29.0611}
+{"role": "decision", "t": 15.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 15.6, "node": "gnb_0", "seq": 78, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 60.8461}
+{"role": "kpm_t0", "t": 15.6, "node": "gnb_1", "seq": 78, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9979, "thp_mbps": 28.16}
+{"role": "decision", "t": 15.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 15.8, "node": "gnb_0", "seq": 79, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 60.5184}
+{"role": "kpm_t0", "t": 15.8, "node": "gnb_1", "seq": 79, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.9729, "thp_mbps": 29.0202}
+{"role": "decision", "t": 15.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 16.0, "node": "gnb_0", "seq": 80, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 59.5149}
+{"role": "kpm_t0", "t": 16.0, "node": "gnb_1", "seq": 80, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.8738, "thp_mbps": 28.713}
+{"role": "decision", "t": 16.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 16.2, "node": "gnb_0", "seq": 81, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 59.8835}
+{"role": "kpm_t0", "t": 16.2, "node": "gnb_1", "seq": 81, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.8883, "thp_mbps": 28.713}
+{"role": "decision", "t": 16.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 16.4, "node": "gnb_0", "seq": 82, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 59.1258}
+{"role": "kpm_t0", "t": 16.4, "node": "gnb_1", "seq": 82, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.8542, "thp_mbps": 28.6925}
+{"role": "decision", "t": 16.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 16.6, "node": "gnb_0", "seq": 83, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 58.2042}
+{"role": "kpm_t0", "t": 16.6, "node": "gnb_1", "seq": 83, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7833, "thp_mbps": 28.4058}
+{"role": "decision", "t": 16.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 16.8, "node": "gnb_0", "seq": 84, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 59.1258}
+{"role": "kpm_t0", "t": 16.8, "node": "gnb_1", "seq": 84, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7729, "thp_mbps": 28.5286}
+{"role": "decision", "t": 16.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 17.0, "node": "gnb_0", "seq": 85, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 58.9619}
+{"role": "kpm_t0", "t": 17.0, "node": "gnb_1", "seq": 85, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.8104, "thp_mbps": 29.0816}
+{"role": "decision", "t": 17.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 17.2, "node": "gnb_0", "seq": 86, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 58.5728}
+{"role": "kpm_t0", "t": 17.2, "node": "gnb_1", "seq": 86, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7688, "thp_mbps": 28.5491}
+{"role": "decision", "t": 17.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 17.4, "node": "gnb_0", "seq": 87, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 59.7811}
+{"role": "kpm_t0", "t": 17.4, "node": "gnb_1", "seq": 87, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7642, "thp_mbps": 28.7949}
+{"role": "decision", "t": 17.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 17.6, "node": "gnb_0", "seq": 88, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 58.2861}
+{"role": "kpm_t0", "t": 17.6, "node": "gnb_1", "seq": 88, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7654, "thp_mbps": 28.6515}
+{"role": "decision", "t": 17.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 17.8, "node": "gnb_0", "seq": 89, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 0.9992, "thp_mbps": 57.7741}
+{"role": "kpm_t0", "t": 17.8, "node": "gnb_1", "seq": 89, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7692, "thp_mbps": 28.5901}
+{"role": "decision", "t": 17.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 18.0, "node": "gnb_0", "seq": 90, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 58.2042}
+{"role": "kpm_t0", "t": 18.0, "node": "gnb_1", "seq": 90, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7621, "thp_mbps": 28.7539}
+{"role": "decision", "t": 18.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 18.2, "node": "gnb_0", "seq": 91, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 57.8765}
+{"role": "kpm_t0", "t": 18.2, "node": "gnb_1", "seq": 91, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7638, "thp_mbps": 28.6925}
+{"role": "decision", "t": 18.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 18.4, "node": "gnb_0", "seq": 92, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 56.8525}
+{"role": "kpm_t0", "t": 18.4, "node": "gnb_1", "seq": 92, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7538, "thp_mbps": 28.5696}
+{"role": "decision", "t": 18.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 18.6, "node": "gnb_0", "seq": 93, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 56.361}
+{"role": "kpm_t0", "t": 18.6, "node": "gnb_1", "seq": 93, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.765, "thp_mbps": 28.3648}
+{"role": "decision", "t": 18.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 18.8, "node": "gnb_0", "seq": 94, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 17, "prb_util": 1.0, "thp_mbps": 57.9994}
+{"role": "kpm_t0", "t": 18.8, "node": "gnb_1", "seq": 94, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.7675, "thp_mbps": 28.8768}
+{"role": "decision", "t": 18.8, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-18.800-10"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-18.800-10", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 3}]}
+{"role": "control_request", "t": 18.8, "action_id": "traffic_steering-g0-HANDOVER-18.800-10", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 3, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 15}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "3af9b951d50769183e84a3dff50174383d83424def804cb2bdf005b2318e0602", "hex": "00044031000005001d0005000001000f00050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 19.0, "node": "gnb_0", "seq": 95, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 0.9992, "thp_mbps": 58.9005}
+{"role": "kpm_t0", "t": 19.0, "node": "gnb_1", "seq": 95, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9912, "thp_mbps": 31.1706}
+{"role": "control_ack", "t": 19.0, "action_id": "traffic_steering-g0-HANDOVER-18.800-10", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 15}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "8fc20b3f0164aa40f86c6aaf3eeaf6a366d118a3c21e2748cf505f2c90606163", "hex": "20044012000002001d0005000001000f000500020003"}}
+{"role": "kpm_t1", "t": 19.0, "action_id": "traffic_steering-g0-HANDOVER-18.800-10", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 19.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 19.2, "node": "gnb_0", "seq": 96, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 57.385}
+{"role": "kpm_t0", "t": 19.2, "node": "gnb_1", "seq": 96, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9971, "thp_mbps": 30.6381}
+{"role": "decision", "t": 19.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 19.4, "node": "gnb_0", "seq": 97, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 57.4054}
+{"role": "kpm_t0", "t": 19.4, "node": "gnb_1", "seq": 97, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9975, "thp_mbps": 30.208}
+{"role": "decision", "t": 19.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 19.6, "node": "gnb_0", "seq": 98, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 57.5898}
+{"role": "kpm_t0", "t": 19.6, "node": "gnb_1", "seq": 98, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9904, "thp_mbps": 26.8698}
+{"role": "decision", "t": 19.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 19.8, "node": "gnb_0", "seq": 99, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 56.9344}
+{"role": "kpm_t0", "t": 19.8, "node": "gnb_1", "seq": 99, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9875, "thp_mbps": 33.4029}
+{"role": "decision", "t": 19.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 20.0, "node": "gnb_0", "seq": 100, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 57.2006}
+{"role": "kpm_t0", "t": 20.0, "node": "gnb_1", "seq": 100, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9929, "thp_mbps": 29.3069}
+{"role": "decision", "t": 20.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 20.2, "node": "gnb_0", "seq": 101, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 0.9992, "thp_mbps": 56.7501}
+{"role": "kpm_t0", "t": 20.2, "node": "gnb_1", "seq": 101, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9983, "thp_mbps": 32.5018}
+{"role": "decision", "t": 20.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 20.4, "node": "gnb_0", "seq": 102, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 55.255}
+{"role": "kpm_t0", "t": 20.4, "node": "gnb_1", "seq": 102, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.995, "thp_mbps": 30.8838}
+{"role": "decision", "t": 20.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 20.6, "node": "gnb_0", "seq": 103, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 52.1421}
+{"role": "kpm_t0", "t": 20.6, "node": "gnb_1", "seq": 103, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 7, "prb_util": 0.6975, "thp_mbps": 28.8358}
+{"role": "decision", "t": 20.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 20.8, "node": "gnb_0", "seq": 104, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 54.5382}
+{"role": "kpm_t0", "t": 20.8, "node": "gnb_1", "seq": 104, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.9008, "thp_mbps": 31.2934}
+{"role": "decision", "t": 20.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 21.0, "node": "gnb_0", "seq": 105, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 0.9996, "thp_mbps": 53.4733}
+{"role": "kpm_t0", "t": 21.0, "node": "gnb_1", "seq": 105, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9929, "thp_mbps": 33.2595}
+{"role": "decision", "t": 21.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 21.2, "node": "gnb_0", "seq": 106, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.8419}
+{"role": "kpm_t0", "t": 21.2, "node": "gnb_1", "seq": 106, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9967, "thp_mbps": 35.8605}
+{"role": "decision", "t": 21.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 21.4, "node": "gnb_0", "seq": 107, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.5347}
+{"role": "kpm_t0", "t": 21.4, "node": "gnb_1", "seq": 107, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 36.0243}
+{"role": "decision", "t": 21.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 21.6, "node": "gnb_0", "seq": 108, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.76}
+{"role": "kpm_t0", "t": 21.6, "node": "gnb_1", "seq": 108, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9871, "thp_mbps": 36.4749}
+{"role": "decision", "t": 21.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 21.8, "node": "gnb_0", "seq": 109, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.5347}
+{"role": "kpm_t0", "t": 21.8, "node": "gnb_1", "seq": 109, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9371, "thp_mbps": 37.0483}
+{"role": "decision", "t": 21.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 22.0, "node": "gnb_0", "seq": 110, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.801}
+{"role": "kpm_t0", "t": 22.0, "node": "gnb_1", "seq": 110, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.98, "thp_mbps": 36.8845}
+{"role": "decision", "t": 22.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 22.2, "node": "gnb_0", "seq": 111, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.5962}
+{"role": "kpm_t0", "t": 22.2, "node": "gnb_1", "seq": 111, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 36.9664}
+{"role": "decision", "t": 22.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 22.4, "node": "gnb_0", "seq": 112, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.7805}
+{"role": "kpm_t0", "t": 22.4, "node": "gnb_1", "seq": 112, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 36.2906}
+{"role": "decision", "t": 22.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 22.6, "node": "gnb_0", "seq": 113, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 0.9992, "thp_mbps": 53.5347}
+{"role": "kpm_t0", "t": 22.6, "node": "gnb_1", "seq": 113, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 36.5363}
+{"role": "decision", "t": 22.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 22.8, "node": "gnb_0", "seq": 114, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.6781}
+{"role": "kpm_t0", "t": 22.8, "node": "gnb_1", "seq": 114, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 35.5328}
+{"role": "decision", "t": 22.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 23.0, "node": "gnb_0", "seq": 115, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.6371}
+{"role": "kpm_t0", "t": 23.0, "node": "gnb_1", "seq": 115, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 35.0003}
+{"role": "decision", "t": 23.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 23.2, "node": "gnb_0", "seq": 116, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.6986}
+{"role": "kpm_t0", "t": 23.2, "node": "gnb_1", "seq": 116, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 1.0, "thp_mbps": 36.3725}
+{"role": "decision", "t": 23.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 23.4, "node": "gnb_0", "seq": 117, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.6576}
+{"role": "kpm_t0", "t": 23.4, "node": "gnb_1", "seq": 117, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9954, "thp_mbps": 36.7411}
+{"role": "decision", "t": 23.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 23.6, "node": "gnb_0", "seq": 118, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.4938}
+{"role": "kpm_t0", "t": 23.6, "node": "gnb_1", "seq": 118, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9992, "thp_mbps": 36.7821}
+{"role": "decision", "t": 23.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 23.8, "node": "gnb_0", "seq": 119, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.2275}
+{"role": "kpm_t0", "t": 23.8, "node": "gnb_1", "seq": 119, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9996, "thp_mbps": 36.1267}
+{"role": "decision", "t": 23.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 24.0, "node": "gnb_0", "seq": 120, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.7974}
+{"role": "kpm_t0", "t": 24.0, "node": "gnb_1", "seq": 120, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9983, "thp_mbps": 36.311}
+{"role": "decision", "t": 24.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 24.2, "node": "gnb_0", "seq": 121, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.8758}
+{"role": "kpm_t0", "t": 24.2, "node": "gnb_1", "seq": 121, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9896, "thp_mbps": 37.1507}
+{"role": "decision", "t": 24.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 24.4, "node": "gnb_0", "seq": 122, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 52.5107}
+{"role": "kpm_t0", "t": 24.4, "node": "gnb_1", "seq": 122, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.8508, "thp_mbps": 32.6451}
+{"role": "decision", "t": 24.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 24.6, "node": "gnb_0", "seq": 123, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 51.2819}
+{"role": "kpm_t0", "t": 24.6, "node": "gnb_1", "seq": 123, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.77, "thp_mbps": 32.809}
+{"role": "decision", "t": 24.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 24.8, "node": "gnb_0", "seq": 124, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 16, "prb_util": 1.0, "thp_mbps": 51.3434}
+{"role": "kpm_t0", "t": 24.8, "node": "gnb_1", "seq": 124, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 8, "prb_util": 0.7633, "thp_mbps": 32.9318}
+{"role": "decision", "t": 24.8, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-24.800-11"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-24.800-11", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 5}]}
+{"role": "control_request", "t": 24.8, "action_id": "traffic_steering-g0-HANDOVER-24.800-11", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 5, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 16}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "1c2d0a9ce13b878cdf7badade537b262dcfc694255302a4be18fc4998b42eef8", "hex": "00044031000005001d0005000001001000050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 25.0, "node": "gnb_0", "seq": 125, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 0.9983, "thp_mbps": 51.4662}
+{"role": "kpm_t0", "t": 25.0, "node": "gnb_1", "seq": 125, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8846, "thp_mbps": 36.7616}
+{"role": "control_ack", "t": 25.0, "action_id": "traffic_steering-g0-HANDOVER-24.800-11", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 16}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "16c766be3d7e503c42856015eaa177ce04adddfacbe81d265873cd6f0b3167c1", "hex": "20044012000002001d00050000010010000500020003"}}
+{"role": "kpm_t1", "t": 25.0, "action_id": "traffic_steering-g0-HANDOVER-24.800-11", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 25.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 25.2, "node": "gnb_0", "seq": 126, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 50.6266}
+{"role": "kpm_t0", "t": 25.2, "node": "gnb_1", "seq": 126, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8712, "thp_mbps": 36.864}
+{"role": "decision", "t": 25.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 25.4, "node": "gnb_0", "seq": 127, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 49.623}
+{"role": "kpm_t0", "t": 25.4, "node": "gnb_1", "seq": 127, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8488, "thp_mbps": 36.7616}
+{"role": "decision", "t": 25.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 25.6, "node": "gnb_0", "seq": 128, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 48.5171}
+{"role": "kpm_t0", "t": 25.6, "node": "gnb_1", "seq": 128, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8725, "thp_mbps": 36.7002}
+{"role": "decision", "t": 25.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 25.8, "node": "gnb_0", "seq": 129, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.1386}
+{"role": "kpm_t0", "t": 25.8, "node": "gnb_1", "seq": 129, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9325, "thp_mbps": 37.1302}
+{"role": "decision", "t": 25.8, "rule": "hrdl-pipeline", "selected": ["traffic_steering-g0-HANDOVER-25.800-12"], "correlation": [{"action_id": "traffic_steering-g0-HANDOVER-25.800-12", "xapp_id": "traffic_steering", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 11}]}
+{"role": "control_request", "t": 25.8, "action_id": "traffic_steering-g0-HANDOVER-25.800-12", "node": "gnb_0", "parameter": "HANDOVER", "value": 1.0, "ue": 11, "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 17}, "ran_function_id": 3, "e2sm_rc_header": {"len": 4, "sha256": "27ecd0a598e76f8a2fd264d427df0a119903e8eae384e478902541756f089dd1", "hex": "01010101"}, "e2sm_rc_message": {"len": 14, "sha256": "4c13da1b33e86612de43932948837a08a6146072555427f7a1bf232469c490c2", "hex": "0101040848414e444f5645520101"}, "e2ap_pdu": {"len": 53, "sha256": "40bba398af9f53ce2f2c457bdb453f6153af21814a01bbf726f45cbd75778708", "hex": "00044031000005001d0005000001001100050002000300160004010101010017000e0101040848414e444f56455201010015000120"}, "decoded_value": 1.0}
+{"role": "kpm_t0", "t": 26.0, "node": "gnb_0", "seq": 130, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 0.9992, "thp_mbps": 50.1146}
+{"role": "kpm_t0", "t": 26.0, "node": "gnb_1", "seq": 130, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 10, "prb_util": 0.9975, "thp_mbps": 39.8131}
+{"role": "control_ack", "t": 26.0, "action_id": "traffic_steering-g0-HANDOVER-25.800-12", "node": "gnb_0", "parameter": "HANDOVER", "ric_request_id": {"ricRequestorID": 1, "ricInstanceID": 17}, "status": "APPLIED", "detail": "1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)", "control_latency_s": 0.2, "e2ap_pdu": {"len": 22, "sha256": "437a7fefb5a367d3ce5bffcc15e2b9101902d21cef96c33ba1ceaceee5807bc6", "hex": "20044012000002001d00050000010011000500020003"}}
+{"role": "kpm_t1", "t": 26.0, "action_id": "traffic_steering-g0-HANDOVER-25.800-12", "node": "gnb_0", "parameter": "HANDOVER", "expected": 1.0, "observed": 2, "effect_ok": true, "effect_latency_s": 0.2}
+{"role": "decision", "t": 26.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 26.2, "node": "gnb_0", "seq": 131, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 1.0, "thp_mbps": 48.4352}
+{"role": "kpm_t0", "t": 26.2, "node": "gnb_1", "seq": 131, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 10, "prb_util": 1.0, "thp_mbps": 38.8301}
+{"role": "decision", "t": 26.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 26.4, "node": "gnb_0", "seq": 132, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 1.0, "thp_mbps": 48.7834}
+{"role": "kpm_t0", "t": 26.4, "node": "gnb_1", "seq": 132, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 10, "prb_util": 1.0, "thp_mbps": 37.9494}
+{"role": "decision", "t": 26.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 26.6, "node": "gnb_0", "seq": 133, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 50.8518}
+{"role": "kpm_t0", "t": 26.6, "node": "gnb_1", "seq": 133, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9988, "thp_mbps": 37.0483}
+{"role": "decision", "t": 26.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 26.8, "node": "gnb_0", "seq": 134, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 50.5651}
+{"role": "kpm_t0", "t": 26.8, "node": "gnb_1", "seq": 134, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9496, "thp_mbps": 36.9254}
+{"role": "decision", "t": 26.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 27.0, "node": "gnb_0", "seq": 135, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.3024}
+{"role": "kpm_t0", "t": 27.0, "node": "gnb_1", "seq": 135, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9592, "thp_mbps": 36.7616}
+{"role": "decision", "t": 27.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 27.2, "node": "gnb_0", "seq": 136, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.0806}
+{"role": "kpm_t0", "t": 27.2, "node": "gnb_1", "seq": 136, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9783, "thp_mbps": 37.0278}
+{"role": "decision", "t": 27.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 27.4, "node": "gnb_0", "seq": 137, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 0.9992, "thp_mbps": 52.3469}
+{"role": "kpm_t0", "t": 27.4, "node": "gnb_1", "seq": 137, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.9292, "thp_mbps": 36.8026}
+{"role": "decision", "t": 27.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 27.6, "node": "gnb_0", "seq": 138, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.4288}
+{"role": "kpm_t0", "t": 27.6, "node": "gnb_1", "seq": 138, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8829, "thp_mbps": 36.8026}
+{"role": "decision", "t": 27.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 27.8, "node": "gnb_0", "seq": 139, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.224}
+{"role": "kpm_t0", "t": 27.8, "node": "gnb_1", "seq": 139, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.995, "thp_mbps": 36.9664}
+{"role": "decision", "t": 27.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 28.0, "node": "gnb_0", "seq": 140, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.4867}
+{"role": "kpm_t0", "t": 28.0, "node": "gnb_1", "seq": 140, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8929, "thp_mbps": 36.7821}
+{"role": "decision", "t": 28.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 28.2, "node": "gnb_0", "seq": 141, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.9782}
+{"role": "kpm_t0", "t": 28.2, "node": "gnb_1", "seq": 141, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8462, "thp_mbps": 36.6797}
+{"role": "decision", "t": 28.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 28.4, "node": "gnb_0", "seq": 142, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.9987}
+{"role": "kpm_t0", "t": 28.4, "node": "gnb_1", "seq": 142, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8446, "thp_mbps": 36.864}
+{"role": "decision", "t": 28.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 28.6, "node": "gnb_0", "seq": 143, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 53.207}
+{"role": "kpm_t0", "t": 28.6, "node": "gnb_1", "seq": 143, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8433, "thp_mbps": 37.1098}
+{"role": "decision", "t": 28.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 28.8, "node": "gnb_0", "seq": 144, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.5517}
+{"role": "kpm_t0", "t": 28.8, "node": "gnb_1", "seq": 144, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8512, "thp_mbps": 36.823}
+{"role": "decision", "t": 28.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 29.0, "node": "gnb_0", "seq": 145, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.224}
+{"role": "kpm_t0", "t": 29.0, "node": "gnb_1", "seq": 145, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.86, "thp_mbps": 36.9254}
+{"role": "decision", "t": 29.0, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 29.2, "node": "gnb_0", "seq": 146, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.4493}
+{"role": "kpm_t0", "t": 29.2, "node": "gnb_1", "seq": 146, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.85, "thp_mbps": 36.7821}
+{"role": "decision", "t": 29.2, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 29.4, "node": "gnb_0", "seq": 147, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 52.4493}
+{"role": "kpm_t0", "t": 29.4, "node": "gnb_1", "seq": 147, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8446, "thp_mbps": 36.8435}
+{"role": "decision", "t": 29.4, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 29.6, "node": "gnb_0", "seq": 148, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 15, "prb_util": 1.0, "thp_mbps": 51.753}
+{"role": "kpm_t0", "t": 29.6, "node": "gnb_1", "seq": 148, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8483, "thp_mbps": 36.9664}
+{"role": "decision", "t": 29.6, "rule": "empty", "selected": [], "correlation": []}
+{"role": "kpm_t0", "t": 29.8, "node": "gnb_0", "seq": 149, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 14, "prb_util": 0.9992, "thp_mbps": 51.3434}
+{"role": "kpm_t0", "t": 29.8, "node": "gnb_1", "seq": 149, "subscribers": ["original:traffic_steering", "propria:load_balancer", "propria:mro"], "n_ues": 9, "prb_util": 0.8467, "thp_mbps": 36.7002}
+{"role": "decision", "t": 29.8, "rule": "empty", "selected": [], "correlation": []}
+{"role": "chain_summary", "t": 29.8, "counts": {"e2_setup": 2, "subscription": 6, "kpm_t0": 298, "control_request": 11, "control_ack": 11, "kpm_t1": 11, "control_failure": 0, "control_timeout": 0, "decision": 149}}

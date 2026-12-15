@@ -1,0 +1,109 @@
+time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
+5.2,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-5.200-1,APPLIED,TxPower=30 dBm
+6.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-6.400-1,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+6.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-6.400-2,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+6.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-6.400-3,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+6.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-6.400-4,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+6.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-6.400-5,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+6.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-6.400-6,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+6.6,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-6.600-2,APPLIED,TxPower=43 dBm
+6.8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-6.800-3,APPLIED,TxPower=30 dBm
+7,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-7.000-4,APPLIED,TxPower=43 dBm
+7.2,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-7.200-5,APPLIED,TxPower=30 dBm
+7.4,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-7.400-6,APPLIED,TxPower=43 dBm
+7.6,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-7.600-7,APPLIED,TxPower=30 dBm
+7.8,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-7.800-8,APPLIED,TxPower=43 dBm
+8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-8.000-9,APPLIED,TxPower=30 dBm
+8.2,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-8.200-10,APPLIED,TxPower=43 dBm
+8.4,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-8.400-11,APPLIED,TxPower=30 dBm
+8.6,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-8.600-12,APPLIED,TxPower=43 dBm
+8.8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-8.800-13,APPLIED,TxPower=30 dBm
+9,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-9.000-14,APPLIED,TxPower=43 dBm
+9.2,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-9.200-15,APPLIED,TxPower=30 dBm
+9.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-9.200-10,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+9.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-9.200-11,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+9.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-9.200-12,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+9.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-9.200-7,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+9.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-9.200-8,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+9.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-9.200-9,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+9.4,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-9.400-16,APPLIED,TxPower=43 dBm
+9.6,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-9.600-17,APPLIED,TxPower=30 dBm
+9.8,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-9.800-18,APPLIED,TxPower=43 dBm
+10,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-10.000-19,APPLIED,TxPower=30 dBm
+10.2,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-10.200-20,APPLIED,TxPower=43 dBm
+10.4,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-10.400-21,APPLIED,TxPower=30 dBm
+10.6,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-10.600-22,APPLIED,TxPower=43 dBm
+10.8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-10.800-23,APPLIED,TxPower=30 dBm
+11,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-11.000-24,APPLIED,TxPower=43 dBm
+11.2,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-11.200-25,APPLIED,TxPower=30 dBm
+11.4,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-11.400-26,APPLIED,TxPower=43 dBm
+11.6,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-11.600-27,APPLIED,TxPower=30 dBm
+11.8,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-11.800-28,APPLIED,TxPower=43 dBm
+12,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-12.000-29,APPLIED,TxPower=30 dBm
+12.2,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-12.200-30,APPLIED,TxPower=43 dBm
+12.4,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-12.400-31,APPLIED,TxPower=30 dBm
+12.6,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-12.600-32,APPLIED,TxPower=43 dBm
+12.8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-12.800-33,APPLIED,TxPower=30 dBm
+13.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-13.200-13,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+13.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-13.200-14,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+13.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-13.200-15,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+13.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-13.200-16,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+13.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-13.200-17,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+13.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-13.200-18,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+13.4,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-13.400-34,APPLIED,TxPower=43 dBm
+13.6,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-13.600-35,APPLIED,TxPower=30 dBm
+13.8,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-13.800-36,APPLIED,TxPower=43 dBm
+14,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-14.000-37,APPLIED,TxPower=30 dBm
+14.2,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-14.200-38,APPLIED,TxPower=43 dBm
+14.4,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-14.400-39,APPLIED,TxPower=30 dBm
+14.6,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-14.600-40,APPLIED,TxPower=43 dBm
+14.8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-14.800-41,APPLIED,TxPower=30 dBm
+15,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-15.000-42,APPLIED,TxPower=43 dBm
+15.2,0,1,CELL_STATE,0,-1,fault_injector,fault_injector-g0-CELL_STATE-15.000,APPLIED,sleep emulado: TxPower=-30 dBm
+15.2,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-15.200-43,APPLIED,TxPower=30 dBm
+15.4,0,1,TX_POWER,43,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-15.400-44,APPLIED,TxPower=43 dBm
+15.6,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-15.600-45,APPLIED,TxPower=30 dBm
+16,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-16.000-46,APPLIED,TxPower=30 dBm
+16,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-16.000-19,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+16,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-16.000-20,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+16,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-16.000-21,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+16,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-16.000-22,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+16,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-16.000-23,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+16,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-16.000-24,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+18.6,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-18.600-47,APPLIED,TxPower=30 dBm
+18.6,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-18.600-25,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+18.6,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-18.600-26,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+18.6,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-18.600-27,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+18.6,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-18.600-28,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+18.6,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-18.600-29,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+18.6,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-18.600-30,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+21.2,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-21.200-48,APPLIED,TxPower=30 dBm
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-31,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-32,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-33,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-34,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-35,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-36,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+21.2,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-21.200-37,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+23.8,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-23.800-49,APPLIED,TxPower=30 dBm
+23.8,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-23.800-38,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+23.8,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-23.800-39,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+23.8,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-23.800-40,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+23.8,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-23.800-41,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+23.8,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-23.800-42,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+23.8,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-23.800-43,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+26.4,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-26.400-50,APPLIED,TxPower=30 dBm
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-44,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-45,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-46,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-47,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-48,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-49,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+26.4,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-26.400-50,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29,0,1,TX_POWER,30,-1,energysaver_greenran,energysaver_greenran-g0-TX_POWER-29.000-51,APPLIED,TxPower=30 dBm
+29,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-29.000-51,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+29,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-29.000-52,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-29.000-53,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-29.000-54,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-29.000-55,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
+29,1,2,HANDOVER,0,48,traffic_steering,traffic_steering-g1-HANDOVER-29.000-56,REJECTED_BY_RAN,0 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 1 UE(s) recusado(s): UE em handover
