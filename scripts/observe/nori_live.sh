@@ -3,7 +3,7 @@
 # E2 Setup, Subscription e recebimento do Control) e passa sozinha para a próxima execução.
 # Uso: bash scripts/observe/nori_live.sh [filtro-regex]     (padrão: linhas relevantes do cenário)
 #      FOLLOW_LAST=1 bash scripts/observe/nori_live.sh      (mostra também a última execução já encerrada)
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 FILTER="${1:-Slice [01]|\[t = |\[RDL-UE\]|E2SimMod|RICcontrol|SETUP|ubscription|^=== \[}"
 latest() { kubectl -n ricsim exec deploy/nori-ns3 -- sh -c 'ls -td /workspace/runs/*/ 2>/dev/null | head -1' | tr -d '\r'; }
 SKIP=""

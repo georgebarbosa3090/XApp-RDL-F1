@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Registra no A1 Mediator do Near-RT RIC os tipos de política que a xApp RDL trata (doc 10 §1).
+Registra no A1 Mediator do Near-RT RIC os tipos de política que a xApp RDL trata (doc 09 §1).
 
 Uso (de dentro do cluster ou com port-forward do A1 Mediator):
     python scripts/a1/register_policy_types.py --a1-url http://service-ricplt-a1mediator-http.ricplt:10000

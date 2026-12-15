@@ -1,0 +1,714 @@
+% Apresentação v5 = v4 (slides e figuras originais, só S0–S8) + dados novos da campanha de 2/12/2026 pelo RIC
+% Release J com a RDL no SDL. Os slides da v4 entram como a própria página vetorial do PDF original
+% (base/apresentacao_rdl_s0_s8_v4.pdf), com o rodapé desta versão por cima; os slides novos usam o mesmo visual.
+% Compilar: tectonic -X compile apresentacao_rdl_s0_s8_v5.tex
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[brazil]{babel}
+\usepackage{fontspec}
+\usepackage{booktabs,array,tabularx,amsmath,amssymb,graphicx,xcolor,tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,shapes.geometric,calc}
+
+% ---- visual da v4 (medido no PDF original): faixa de título #19355D (27 pt), rodapé de 7 pt em três faixas ----
+\usetheme{Madrid}
+\definecolor{vnavy}{HTML}{19355D}
+\definecolor{vmid}{HTML}{304A6D}
+\definecolor{vazul}{HTML}{2B6CB0}
+\definecolor{vclaro}{HTML}{EEF2F7}
+\definecolor{azul}{HTML}{2A78D6}
+\definecolor{laranja}{HTML}{EB6834}
+\definecolor{aqua}{HTML}{1BAF7A}
+\definecolor{tinta}{HTML}{0B0B0B}
+\definecolor{tinta2}{HTML}{52514E}
+\definecolor{bom}{HTML}{0CA30C}
+\definecolor{critico}{HTML}{D03B3B}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{structure}{fg=vazul}
+\setbeamercolor{frametitle}{bg=vnavy,fg=white}
+\setbeamercolor{title}{bg=vnavy,fg=white}
+\setbeamercolor{author in head/foot}{bg=vmid,fg=white}
+\setbeamercolor{title in head/foot}{bg=vazul,fg=white}
+\setbeamercolor{date in head/foot}{bg=vnavy,fg=white}
+\setbeamercolor{block title}{bg=vazul,fg=white}
+\setbeamercolor{block body}{bg=vclaro,fg=tinta}
+\setbeamercolor{alerted text}{fg=critico}
+\setbeamerfont{frametitle}{size=\Large}
+\setbeamerfont{author in head/foot}{size=\tiny,series=\bfseries}
+\setbeamerfont{title in head/foot}{size=\tiny,series=\bfseries}
+\setbeamerfont{date in head/foot}{size=\tiny,series=\bfseries}
+\setbeamertemplate{frametitle}{\nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=17.5pt,dp=9.5pt,leftskip=.3cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle\end{beamercolorbox}}
+\setbeamertemplate{footline}{\leavevmode\hbox{%
+  \begin{beamercolorbox}[wd=.3333\paperwidth,ht=4.9pt,dp=2.4pt,center]{author in head/foot}%
+    \usebeamerfont{author in head/foot}\insertshortauthor\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.3334\paperwidth,ht=4.9pt,dp=2.4pt,center]{title in head/foot}%
+    \usebeamerfont{title in head/foot}\insertshorttitle\end{beamercolorbox}%
+  \begin{beamercolorbox}[wd=.3333\paperwidth,ht=4.9pt,dp=2.4pt,right]{date in head/foot}%
+    \usebeamerfont{date in head/foot}\insertshortdate{}\hspace*{2em}\insertframenumber{} / \inserttotalframenumber\hspace*{2ex}\end{beamercolorbox}}}
+
+% Slide original da v4, página N, com o rodapé desta versão por cima
+\newcommand{\vquatro}[1]{{\setbeamertemplate{background canvas}{%
+  \includegraphics[page=#1,width=\paperwidth,height=\paperheight]{base/apresentacao_rdl_s0_s8_v4.pdf}}%
+  \begin{frame}\end{frame}}}
+\newcommand{\ideia}[1]{\begin{block}{}#1\end{block}}
+\newcommand{\fonte}[1]{\par\vfill{\scriptsize\color{tinta2}#1}}
+\newcommand{\novo}{}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+
+\title[RDL-N1: S0–S8, Fase 1]{RDL: coordenação hierárquica de xApps no Near-RT RIC}
+\subtitle{Fase 1 (RDL-N1, regras e políticas): cenários S0–S8, malha aberta, E2 real e malha fechada \\ v5: campanha pelo RIC Release J com a RDL no SDL do RIC}
+\author[George Barbosa (PPGC/UFPA – GreenRAN)]{George Barbosa}
+\institute{\scriptsize PPGC – UFPA \\ Projeto GreenRAN / OpenRAN@Brasil \\ \texttt{github.com/georgebarbosa3090/XApp-RDL-F1}}
+\date[Dados até 3 de dezembro de 2026]{Dados até 3 de dezembro de 2026}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Roteiro}
+  \begin{columns}[T]
+    \column{0.32\textwidth}
+    \textbf{1. Contexto e proposta}\par\smallskip
+    Estado da arte, trabalhos mais próximos e originalidade; problema, arquitetura, pipeline do RDL-N1 (com o diagrama de decisão e refinamento), conflitos, modelos de decisão e políticas A1.
+    \column{0.32\textwidth}
+    \textbf{2. Evidências S0–S8}\par\smallskip
+    Malha aberta (ns-3), E2 real (NORI) e malha fechada; \textbf{novo}: campanha de 2/12 pelo RIC Release J com o SDL, tempos da percepção à ação na RAN e correlações.
+    \column{0.32\textwidth}
+    \textbf{3. Leitura}\par\smallskip
+    Insights, hipóteses H1–H4, como executar, testbed, gate GA1, limites e próximos passos.
+  \end{columns}
+  \fonte{Os slides da v4 (dados até 18/11) seguem sem alteração; os dados da campanha de 2/12 estão nos slides acrescentados.}
+\end{frame}
+
+% ------------------------------- Contexto: estado da arte, trabalhos próximos, originalidade (v4) -------------------------------
+\vquatro{30}
+\vquatro{31}
+\vquatro{33}
+
+% ------------------------------- Proposta (v4) + novidades -------------------------------
+\vquatro{3}
+\vquatro{4}
+\vquatro{5}
+
+\begin{frame}{\novo Defeito do RtMgr do slide anterior: estado em 2/12}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{0.27\textwidth}L@{}}
+    \toprule
+    \textbf{O que o slide anterior diz} & \textbf{Estado em 2/12 (Release J)} \\ \midrule
+    O RtMgr duplica as rotas de ACK/Failure, e o E2Term entrega a só uma xApp
+      & \textbf{Corrigido.} A causa não era só o RtMgr: o SubMgr usa o \texttt{ricInstanceID} para identificar a subscrição, e o ACK vai para quem é dono daquele número. Duas correções resolveram: a RDL passou a usar o \texttt{ricInstanceID} da própria subscrição, e o RtMgr recebeu o patch que cria as rotas de ACK/Failure só para quem as declara. Na campanha, os \textbf{261 ACKs} chegaram pela subscrição da própria RDL, todos correlacionados, com \textbf{0 repassados e 0 desviados}, com 13 xApps registradas. \\ \addlinespace
+    Subscrição fundida: só uma xApp recebe as Indications
+      & \textbf{Não persiste no Release J.} No teste \texttt{nori\_S8\_B0\_relj\_fundida\_seed9302}, as duas xApps receberam as 70 Indications da subscrição única. A bancada mantém uma subscrição por xApp por projeto, não como contorno. \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo O que mudou na bancada desde a v4 (18/11)}
+  \footnotesize
+  \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}L@{}}
+    \toprule
+    \textbf{Área} & \textbf{Mudança} \\ \midrule
+    Plataforma & RIC Release I $\rightarrow$ \textbf{Release J}, adaptador A1 oficial, Kubernetes (kubeadm) ao lado do k3s \\
+    RtMgr 0.9.6 & patch: rotas de ACK/Failure só para quem as declara; a RDL usa o \texttt{ricInstanceID} da própria subscrição (o defeito do slide anterior). Relatório e patch para o O-RAN SC prontos em \texttt{docs/osc}; submissão pendente \\
+    Estado da RDL & \textbf{SDL do RIC obrigatório}: propostas, conflitos, decisões e recusas no DBaaS, sem armazenamento local \\
+    NORI & patches 0002 (handover, A3, escalonador, estado e potência com ACK/Failure), 0003 (multicélula), 0004 (Control no tempo simulado); detecção cumulativa dos patches; cache do apt \\
+    Bancada em pods & 12 xApps com subscrição própria, TS original com AD/QP, rApps no Non-RT RIC, grafo da RDL no Neo4j \\
+    RDL e xApps & proteção do handover recém-confirmado; Load Balancer parcial com filtro de RSRP; MRO, CCO e escalonador por UE; qSlice; RANSlicer sem proposta quando falta medida \\
+    NORI 0005 (3/12) & medidas KPM reais para as xApps: RSRP/RSRQ pelo modelo de propagação, fila, atraso e descarte do RLC, vazão entregue ao UE, PEE \\
+    Laço Non-RT (3/12) & fechado de ponta a ponta: DBaaS persistente (AOF + volume), tipos A1 conferidos pela bancada, rApps resilientes, rApp do GreenRAN renomeado \textbf{Resource\_Optimizer\_GR} \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Arquitetura da simulação (1/2): RAN e Near-RT RIC}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.27\textwidth}LL@{}}
+    \toprule
+    \textbf{Componente} & \textbf{Papel na simulação} & \textbf{Por que importa} & \textbf{No testbed real} \\ \midrule
+    NORI (ns-3.42, 5G-LENA, e2sim; patches 0001–0005) & nó E2 que simula O-CU/O-DU e o canal 3GPP; responde a KPM, RC e CCC & é a ``RAN'' que mede e obedece: sem ele não há percepção nem efeito para validar a decisão & gNB srsRAN ou OAI com agente E2, USRP N310/B210 (perfil GreenRAN UFPA) \\
+    E2Term & termina o SCTP do E2 e converte E2AP em RMR & toda Indication, Control e ACK passa por ele; os achados 49 e 84 mostram que é o elo mais frágil & mesmo componente, com rede SCTP real (MTU, multihoming) \\
+    E2Mgr, RtMgr, SubMgr & cadastro do nó E2, rotas RMR, subscrições REST & sem rota 12001 o E2 Setup se perde em silêncio; sem a subscrição não há KPM & mesmos; o \texttt{bancada\_ordem.sh} (passos 1–5) vira o checklist de subida \\
+    DBaaS (SDL) & estado do RNIB, das subscrições, da RDL e dos tipos A1 & a RDL guarda propostas, conflitos e decisões no SDL; sem persistência, um reinício apagava os tipos A1 (achado 82). Desde 3/12: AOF + volume & o mesmo \texttt{deploy\_ric.sh}: Redis com AOF e PVC (StorageClass do cluster) \\
+    kpm-probe com a RDL-N1/N2 & recebe o KPM, coleta propostas, resolve conflitos (TVS), passa pelo Safety Guard e envia o RIC Control & é a contribuição: a decisão hierárquica entre xApps concorrentes, medida da percepção à ação & mesma imagem; o tempo percepção→ação (17–20 ms aqui) passa a ser o orçamento real \\
+    11 xApps proponentes, TS original com AD/QP & geram propostas concorrentes (fatia, energia, handover, feixe) & criam os conflitos que a RDL arbitra; o TS e o AD/QP são as xApps originais do O-RAN SC & as mesmas; as que dependem de medida ausente na RAN real ficam sem proposta \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Arquitetura da simulação (2/2): Non-RT RIC, SMO e operação}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}p{0.27\textwidth}LL@{}}
+    \toprule
+    \textbf{Componente} & \textbf{Papel na simulação} & \textbf{Por que importa} & \textbf{No testbed real} \\ \midrule
+    A1 Mediator & recebe as políticas A1 e as entrega à RDL por RMR & é a porta Non-RT → Near-RT; sem os tipos registrados, recusa tudo (503) & mesmo; tipos e políticas no DBaaS persistente \\
+    A1-PMS (Non-RT RIC) & guarda as políticas dos rApps e as sincroniza com o RIC & se marca o RIC como UNAVAILABLE, nenhum rApp publica (423) & mesmo, dentro do SMO (ONAP/OSC) \\
+    Resource\_Optimizer\_GR & traduz intenção, SLA e período do dia em 3 políticas: pesos da RDL (20001), RANSlicer (21000), EnergySaver (21001) & coordena energia × QoS na escala de minutos; a RDL arbitra na escala de milissegundos & implementação de referência do rApp-ResourceOptimizer do GreenRAN (UFRGS) \\
+    rApp de governança & lê o relatório da RDL e decide quarentena e tetos de prioridade (20000) & fiscaliza as xApps (Safety, origem, abuso de ações críticas) & mesmo, com autorização via R1/CAPIF \\
+    Bancada e observação & \texttt{bancada\_ordem.sh} (passos 1–6); painel de 6 abas (\texttt{scripts/observe}) & mostra a cadeia inteira ao vivo e impede rodar com a bancada fora de ordem & mesmos scripts, apontados para o cluster do testbed \\
+    Certificação & dissecação do PCAP E2, gates G0–G6 & nenhum número sem execução identificada e evidência bruta & mesma regra; muda a origem (\texttt{SRSRAN\_E2}, \texttt{OPENRANBR\_TESTBED}) \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\vquatro{6}
+
+
+
+\begin{frame}{\novo Safety Guard e refinamento: comportamento medido}
+  \begin{columns}[T]
+    \column{0.47\textwidth}
+    \footnotesize
+    \begin{tabularx}{\linewidth}{@{}lL@{}}
+      \toprule
+      \textbf{Etapa} & \textbf{O que fez na campanha} \\ \midrule
+      Safety Guard & recusou as 10 propostas da xApp rogue (S7, 5 sementes): PRB 150~\% fora de 0–100~\% e 60 dBm fora de $-10$ a 43 dBm, \emph{antes} da arbitragem; a xSlice (70~\%) passou e foi atuada \\
+      Intervalo mínimo & 0 recusas: os 213 intervalos entre Controls da malha fechada ficaram entre 3 e 14 s no relógio (mediana 6,4 s) \\
+      Limites A1 & nenhum teto de PRB na política ativa \\
+      Slew-rate & desligado (\texttt{enforce\_slew\_rate} falso) \\
+      Lote atômico & todos os lotes válidos \\
+      \bottomrule
+    \end{tabularx}
+    \column{0.51\textwidth}
+    \includegraphics[width=\linewidth]{figuras/intervalo_controls.pdf}
+    \par\scriptsize O intervalo é contado no \textbf{relógio}, mas a RAN vive o \textbf{tempo simulado}: 23 Controls chegaram com $\le$ 1 s simulado do anterior e nenhum foi barrado. Com a simulação $\sim$3–6 vezes mais lenta que o real, a trava de 1000 ms não protege a RAN.
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\novo Como ler as fórmulas dos próximos slides}
+  \small
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \begin{block}{TVS (conflito direto)}
+      Cada proposta recebe cinco notas de 0 a 1 (SLA, vazão, energia, estabilidade, prioridade); a RDL soma com pesos e aplica só a de maior total.
+    \end{block}
+    \smallskip
+    {\footnotesize Exemplo de nota: cota de PRB de 55~\% $\rightarrow$ vazão 0,55 e energia $1 - 55/150 = 0{,}63$. Pedir mais recurso "parece" dar mais vazão; pedir menos "parece" economizar.}
+    \column{0.49\textwidth}
+    \begin{block}{EEVS (conflito indireto)}
+      A RDL testa os conjuntos de propostas compatíveis e aplica o conjunto que melhor equilibra QoS ($Q$), energia ($E$) e equidade ($J$), menos a penalidade ($V$) por deixar de fora o mais prioritário.
+    \end{block}
+    \smallskip
+    {\footnotesize Na bancada a agregação é a \textbf{aditiva} (B3A): cobrir mais alvos do conflito soma, então juntar ações compatíveis compensa.}
+  \end{columns}
+  \medskip
+  \begin{alertblock}{Política A1 20001 ativa (perfil diurno)}
+    \footnotesize Troca os pesos de SLA/QoS de 0,40/0,45 para \textbf{0,60} e os de energia de 0,15/0,20 para \textbf{0,10}. Os exemplos dos próximos slides são da v4 (pesos padrão); o efeito da política está no slide de políticas.
+  \end{alertblock}
+\end{frame}
+
+\vquatro{7}
+\vquatro{8}
+\vquatro{9}
+\vquatro{10}
+\vquatro{11}
+
+\input{gerado/politicas.tex}
+
+% ------------------------------- Cenários -------------------------------
+\vquatro{12}
+\vquatro{13}
+\vquatro{14}
+
+\begin{frame}{\novo Topologias S0–S8: a configuração de cada cenário}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[height=0.8\textheight]{figuras/topologias_s0_s8_claro.png}
+    \column{0.42\textwidth}
+    \small
+    \begin{itemize}
+      \item gNBs nas \textbf{coordenadas do código} ns-3; UEs como a \textbf{região} onde o ns-3 os posiciona (nada sorteado).
+      \item Setas: handover proposto; propostas e prioridades do \texttt{catalog.json}.
+      \item Rodapé de cada painel: o Control que o NORI aplicou na campanha de 2/12. S3–S5 não têm Control (potência e handover não são atuáveis no NORI).
+      \item S0–S7 mostram a pilha nativa. No NORI, todos rodam sobre \textbf{1 gNB e 2 UEs} (o S8).
+    \end{itemize}
+  \end{columns}
+  \fonte{\texttt{scripts/figuras\_topologia\_cenarios.py}; uma figura por cenário em \texttt{docs/figures/02\_cenarios\_e\_topologias/}.}
+\end{frame}
+
+\begin{frame}{\novo Como cada cenário roda no NORI}
+  \small
+  No NORI o "cenário" não muda a rede simulada: o programa é sempre o mesmo, \textbf{1 gNB, 2 UEs} (eMBB e URLLC) e a \textbf{cota de PRB} como único controle atuável. O que muda é de onde vêm as propostas.
+  \medskip
+  \begin{tabularx}{\textwidth}{@{}p{0.17\textwidth}LL@{}}
+    \toprule
+    \textbf{Modo} & \textbf{De onde vêm as propostas} & \textbf{O que valida} \\ \midrule
+    \textbf{xapps}\par(malha fechada) & as 12 xApps reais leem o KPM e propõem à RDL
+      & a malha fechada completa. Em S0–S7 seriam cópias do mesmo experimento (o cenário é só um rótulo): \textbf{por isso só o S8 roda assim} \\
+    \textbf{catalog} & as propostas conflitantes do catálogo de cada cenário, decididas pela RDL sobre o KPM real
+      & a cadeia E2 real de cada conflito S0–S8: KPM $\rightarrow$ decisão $\rightarrow$ Control $\rightarrow$ ACK $\rightarrow$ KPM. As propostas não vêm de xApps vivas, e S3–S5 não têm controle atuável (potência e handover) \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{Malha fechada em S0–S7 exige portar as topologias desses cenários para o NORI multicélula (patch 0003, que hoje só tem outros cenários).}
+\end{frame}
+
+% ------------------------------- Evidências (v4) + novidades -------------------------------
+\vquatro{15}
+\vquatro{16}
+\vquatro{17}
+\vquatro{18}
+\vquatro{19}
+\vquatro{20}
+\vquatro{21}
+\vquatro{22}
+
+% Tempo de decisão: v4 + campanha nova
+\vquatro{23}
+
+\begin{frame}{\novo Tempo médio de decisão da RDL por cenário (RIC Release J)}
+  \begin{columns}[T]
+    \column{0.62\textwidth}
+    \includegraphics[width=\linewidth]{figuras/decisao_por_cenario.pdf}
+    \column{0.36\textwidth}
+    \small
+    \begin{itemize}
+      \item Médias entre 1,4 e 2,2 ms nos cenários com 2 a 3 propostas.
+      \item \textbf{S6 (tempestade, 8 propostas e 4 conflitos): 5,85 ms}, o mais caro.
+      \item \textbf{S3: 4,15 ms}: o TVS em potência usa o modelo de consumo da estação (EARTH).
+      \item Malha fechada: 1,37 ms em média (228 decisões), mediana 0,87 ms.
+    \end{itemize}
+  \end{columns}
+  \fonte{Tempo medido dentro da RDL (\texttt{decision\_wall\_ms}) em cada janela de decisão: Python, uma thread, no pod da kpm-probe. Catálogo: 5 decisões por cenário (uma por semente).}
+\end{frame}
+
+\begin{frame}{\novo Da percepção à ação na RAN: quanto cada etapa custa}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \includegraphics[width=\linewidth]{figuras/tempo_etapas_area.pdf}
+    \column{0.42\textwidth}
+    \scriptsize
+    \begin{tabular}{@{}lrr@{}}
+      \toprule
+      \textbf{Etapa} (258 Controls) & \textbf{mediana} & \textbf{P95} \\ \midrule
+      percepção: E2Term $\rightarrow$ xApp & 4,1 ms & 9,5 \\
+      na xApp: KPM $\rightarrow$ Control & 3,0 ms & 10,0 \\
+      \quad dos quais a decisão da RDL & 0,93 ms & 4,0 \\
+      despacho: xApp $\rightarrow$ fio & 0,83 ms & 2,0 \\
+      NORI: aplica e confirma & 0,27 ms & 1,4 \\ \midrule
+      \textbf{KPM no fio $\rightarrow$ ação na RAN} & \textbf{8,6 ms} & 18,7 \\
+      KPM no fio $\rightarrow$ ACK na xApp & 9,7 ms & 22,1 \\
+      \bottomrule
+    \end{tabular}
+  \end{columns}
+  \fonte{Tempos do PCAP do E2 (Indication recebida pela kpm-probe, Control e ACK no fio) e dos eventos da xApp, no mesmo nó (mesmo relógio). Os eventos da xApp têm resolução de 1 ms: etapas curtas podem sair ligeiramente negativas e são contadas como 0 no gráfico. A ação na RAN é a chegada do Control ao NORI, que o aplica no tempo simulado corrente (patch 0004).}
+\end{frame}
+
+\begin{frame}{\novo Linha do tempo da cadeia: KPM $\rightarrow$ decisão $\rightarrow$ Control $\rightarrow$ ACK}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/linha_tempo_cadeia.pdf}
+  \fonte{Mediana e faixa p10--p90 das 228 cadeias da malha fechada, mediana das 30 do catálogo e o Control 1 da 9601 (cota 90/10, 3 propostas, 1 conflito): 23,2 ms até o ACK, dos quais 17 ms na xApp. Fonte: dados/tempos\_cadeia.json.}
+\end{frame}
+
+\begin{frame}{\novo Correlação: o que puxa o tempo de decisão e o tempo até a RAN}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \includegraphics[width=\linewidth]{figuras/correlacao_decisao.pdf}
+    \par\footnotesize Mais propostas e conflitos na janela tornam a decisão mais lenta (r = 0,37 e 0,42), mas ela fica abaixo de 10 ms mesmo na tempestade.
+    \column{0.48\textwidth}
+    \includegraphics[width=\linewidth]{figuras/correlacao_matriz.pdf}
+  \end{columns}
+  \fonte{Pearson por Control (n = 258). O tempo até a RAN acompanha o tempo dentro da xApp (r = 0,85) e a decisão da RDL (0,81); despacho e NORI são quase constantes (r $\approx$ 0).}
+\end{frame}
+
+\begin{frame}{\novo O que puxa o tempo do KPM à ação na RAN (258 cadeias)}
+  \centering
+  \includegraphics[width=\linewidth,height=0.62\textheight,keepaspectratio]{figuras/kpm_ran_fatores.pdf}
+  \fonte{Percepção ($\rho$ = 0,72) e decisão da RDL (0,66) puxam o tempo; com conflito na janela a mediana sobe de 7,7 para 9,3--16,5 ms. NORI + ACK acontece depois do Control no fio, fora deste intervalo. $\rho$ de Spearman; densidades por KDE.}
+\end{frame}
+
+\begin{frame}{\novo Malha fechada: tempos estáveis ao longo da execução}
+  \centering
+  \includegraphics[width=0.86\linewidth]{figuras/linha_decisao_malha_fechada.pdf}
+  \fonte{Mediana por ordem do Control nas 12 execuções de malha fechada (faixa: mínimo a máximo). O 1.º Control é o mais lento (decisão $\sim$4,7 ms): é o que resolve o conflito direto entre RANSlicer, vazão eMBB e ISAC; os seguintes, só da ISAC, ficam em $\sim$1 ms.}
+\end{frame}
+
+% E2 real: v4 + campanha nova
+\begin{frame}{\novo S8 em malha fechada: o efeito de cada Control na RAN (9601)}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/series_malha_fechada.pdf}
+  \fonte{O Control 1 (t = 6,6 s) aplica 90/10 e a URLLC cai de 151 para 37 Mb/s, com atraso de 2,94 para 4,72 ms; o Control 2 (40/60) a recupera em t = 8,5 s. 21 dos 23 Controls repetem a cota em vigor. Fonte: slice\_series do NORI e cotas do PCAP E2.}
+\end{frame}
+\begin{frame}{\novo Propostas e ações por cenário}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/propostas_acoes.pdf}
+  \fonte{Catálogo: 10 propostas por cenário (S6: 40; S7: 15); S3--S5 sem Control (potência e handover não atuáveis no NORI); as 10 da xApp rogue barradas pelo Safety Guard. Malha fechada S8: 279 propostas, 228 selecionadas, 228 Controls, 228 ACKs.}
+\end{frame}
+\begin{frame}{\novo Da proposta à RAN: decisão, falhas e intervenção}
+  \centering
+  \includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{figuras/rdl_ran.pdf}
+  \fonte{Nenhuma falha de protocolo (0 NACK, 0 execução com falha); as lacunas estão na atuação: 198 Controls redundantes e 23 a $\leq$ 1 s simulado do anterior. Na RAN, a vazão da URLLC segue 3,8 Mb/s por ponto de cota até a oferta de 151 Mb/s.}
+\end{frame}
+
+\vquatro{24}
+\input{gerado/campanha_01.tex}
+\input{gerado/campanha_02.tex}
+
+% S8 / efeito: v4 + campanha nova
+\vquatro{25}
+\input{gerado/campanha_03.tex}
+\input{gerado/campanha_06.tex}
+\input{gerado/campanha_05.tex}
+
+% Malha fechada: v4 (S0–S7 no ns-3 e S8 no NORI) + RIC Release J
+\vquatro{27}
+\vquatro{28}
+\input{gerado/campanha_04.tex}
+\input{gerado/campanha_07.tex}
+\input{gerado/campanha_08.tex}
+\input{gerado/campanha_09.tex}
+
+% ------------------------------- Leitura -------------------------------
+\vquatro{29}
+
+\begin{frame}{\novo Medidas KPM reais do NORI (patch 0005, S8 de 3/12)}
+  \ideia{O que a xApp recebe por E2 passa a bater com uma referência independente: vazão com a FlowMonitor, RSRP com o TR 38.901, descarte com a perda medida.}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.25\textwidth}p{0.16\textwidth}p{0.17\textwidth}L@{}}
+    \toprule
+    \textbf{Medida (mediana por UE)} & \textbf{Antes (9701)} & \textbf{Agora (9707)} & \textbf{Referência independente} \\ \midrule
+    \texttt{DRB.UEThpDl} & 12× menor & \textbf{152,0 Mb/s} & FlowMonitor: 151,49 Mb/s (erro de 0,3 \%) \\
+    \texttt{RF.serving.RSRP} UE1 / UE2 & $-247$ dBm & $-102{,}95$ / $-107{,}55$ dBm & UMi-LOS (TR 38.901): $\approx -102$ / $-108$ dBm \\
+    \texttt{RF.serving.RSRQ} & 0 & $-10{,}82$ / $-10{,}88$ dB & carga plena: $10\log_{10}(1/12) \approx -10{,}79$ dB \\
+    \texttt{DRB.BufferSize.Qos} (fila RLC) & centenas de MB & 9486 B & limite do RLC UM: 10 KB \\
+    \texttt{DRB.RlcSduDelayDl} & 1,56 ms fixo & 1,94 ms & espera na fila (lei de Little) + ar \\
+    \texttt{DRB.RlcPacketDropRateDl} & — & 50,85 \% & perda da FlowMonitor: 50,85 \% \\
+    \bottomrule
+  \end{tabularx}
+  \fonte{\texttt{nori\_S8\_B3\_p5g\_seed9707}: 958 Indications do PCAP E2 decodificadas (0 falhas); E2 Setup → Subscription → KPM → Control da RDL-N1 → ACK em 6,5 ms. Área de desenvolvimento do NORI: valida a técnica, não entra em campanha certificada. Relatório técnico: docs/23 §5.}
+\end{frame}
+
+\begin{frame}{\novo Laço Non-RT fechado (3/12)}
+  \ideia{A política do rApp chega à decisão da RDL e continua chegando depois de um reinício do DBaaS.}
+  \centering
+  \begin{tikzpicture}[
+      no/.style={draw=vazul, fill=vclaro, rounded corners=2pt, text width=2.4cm, minimum height=0.95cm,
+                 align=center, font=\scriptsize, inner sep=2pt},
+      seta/.style={-{Stealth[length=2mm]}, thick, vazul},
+      rot/.style={font=\tiny, text=tinta2, align=center, inner sep=1pt}]
+    \node[no, text width=2.9cm] (rapp) {\textbf{rApps}\\Resource\_Optimizer\_GR\\governança};
+    \node[no, right=0.95cm of rapp] (pms) {\textbf{A1-PMS}\\Non-RT RIC};
+    \node[no, right=0.95cm of pms] (med) {\textbf{A1 Mediator}\\Near-RT RIC};
+    \node[no, right=0.95cm of med] (rdl) {\textbf{RDL}\\kpm-probe};
+    \node[no, below=0.42cm of med, fill=white] (db) {\textbf{DBaaS (SDL)}\\AOF + volume (PVC)};
+    \draw[seta] (rapp) -- node[above,rot]{PUT} node[below,rot]{200/201} (pms);
+    \draw[seta] (pms) -- node[above,rot]{A1-P} node[below,rot]{\texttt{ric1}} (med);
+    \draw[seta] (med) -- node[above,rot]{RMR} node[below,rot]{OK} (rdl);
+    \draw[{Stealth[length=2mm]}-{Stealth[length=2mm]}, thick, vazul, dashed] (med) -- node[right,rot]{tipos e\\políticas} (db);
+  \end{tikzpicture}
+  \raggedright\scriptsize
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Ponta a ponta}
+    \begin{itemize}
+      \item Resource\_Optimizer\_GR publica 20001, 21000 e 21001 (HTTP 201); a governança, 20000 (HTTP 200).
+      \item A1-PMS com o \texttt{ric1} AVAILABLE: 6 tipos e 5 políticas.
+      \item RDL: \texttt{a1\_policy} com \texttt{applied: true}; mudam \texttt{sla\_weight}, \texttt{energy\_weight} e \texttt{allow\_neighbor\_sleep}.
+    \end{itemize}
+    \column{0.49\textwidth}
+    \textbf{Resiliência}
+    \begin{itemize}
+      \item Pod do DBaaS reiniciado: as 23 chaves, os 6 tipos, as 5 políticas e o registro do E2Term voltam iguais; a bancada fica em ordem sem reparo.
+      \item rApps tratam 423/503 como transitórios e republicam no ciclo seguinte.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\novo Insights da campanha de 2/12 (RIC Release J, SDL)}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{\color{bom}O que a campanha confirma}
+    \begin{itemize}
+      \item \textbf{Cadeia E2 real e auditável} pelo Release J: 12/12 em malha fechada e 30/30 nos cenários atuáveis; tshark de acordo em todas as mensagens.
+      \item \textbf{SDL em uso}: propostas, conflitos, decisões e recusas (com motivo) no DBaaS do RIC.
+      \item \textbf{Cota de PRB eficaz e previsível}: G4 com 30 cadeias; 37,5 Mb/s com teto de 10~\%, como previsto.
+      \item \textbf{Safety Guard}: 10 de 10 propostas inseguras recusadas antes da arbitragem.
+      \item \textbf{Rápida}: 8,6 ms da Indication no fio à ação na RAN (mediana); decisão da RDL em 0,93 ms.
+    \end{itemize}
+    \column{0.49\textwidth}
+    \textbf{\color{critico}O que a campanha expõe}
+    \begin{itemize}
+      \item \textbf{A política diurna não protege a URLLC} no S8: a eMBB vence o TVS; o reforço de prioridade não muda nada (teto 1,0).
+      \item \textbf{Refinamento no relógio errado}: a trava de 1000 ms conta tempo de parede; na RAN, a ISAC desfaz o Control anterior em $\sim$1 s simulado.
+      \item \textbf{rApps frágeis}: caem com o 503 do modo catálogo; sem eles, o modo “SLA em risco” nunca é ativado.
+      \item \textbf{NORI limita a cobertura}: 1 gNB, só a cota de PRB atuável; S3–S5 são decididos, mas não chegam à RAN.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\vquatro{32}
+
+% ------------------------------- Como executar (passo a passo atualizado) -------------------------------
+\begin{frame}[fragile]{Passo 1: ambiente, repositório e Python}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+    \textbf{1.1 Pacotes e SCTP}
+\begin{semiverbatim}\scriptsize
+sudo apt-get update
+sudo apt-get install -y git curl build-essential \textbackslash
+  cmake ninja-build python3 tshark
+sudo modprobe sctp
+echo sctp | sudo tee /etc/modules-load.d/sctp.conf
+\end{semiverbatim}
+    \textbf{1.2 Helm 4}
+\begin{semiverbatim}\scriptsize
+U=https://raw.githubusercontent.com/helm/helm/main
+curl -fsSL -o get_helm.sh \$U/scripts/get-helm-4
+bash get_helm.sh && helm version
+\end{semiverbatim}
+    \column{0.46\textwidth}
+    \textbf{1.3 Repositórios e ambiente Python}
+\begin{semiverbatim}\scriptsize
+cd \$HOME
+G=https://github.com/georgebarbosa3090
+git clone \$G/XApp-RDL-F1
+git clone \$G/XApp-RDL-F2
+cd XApp-RDL-F1
+git checkout bancada/sdl
+uv sync --extra test
+\end{semiverbatim}
+    \footnotesize O \texttt{.venv} do repositório é o usado por todos os scripts (\texttt{PYTHON=\$HOME/XApp-RDL-F1/.venv/bin/python}). A XApp-RDL-F2 traz a RDL-N2.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 2: cluster Kubernetes (kubeadm) ou k3s}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{2.1 Kubernetes via kubeadm (usado na campanha)}
+\begin{semiverbatim}\scriptsize
+sudo bash scripts/install_k8s_kubeadm.sh
+sudo bash scripts/install_k8s_kubeadm.sh --status
+export KUBECONFIG=\$HOME/.kube/config
+kubectl get nodes -o wide   # Ready, 10.250.0.10
+\end{semiverbatim}
+    \scriptsize Nó único v1.36.7 com containerd, Flannel, kube-router (NetworkPolicy), local-path e metrics-server. Idempotente: roda de novo para conferir.
+    \column{0.48\textwidth}
+    \textbf{2.2 Ou k3s}
+\begin{semiverbatim}\scriptsize
+sudo bash scripts/install_k3s_service.sh
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
+\end{semiverbatim}
+    \textbf{2.3 Alternar entre os dois}
+\begin{semiverbatim}\scriptsize
+sudo bash scripts/cluster_mode.sh status
+sudo bash scripts/cluster_mode.sh k3s
+sudo bash scripts/cluster_mode.sh k8s
+\end{semiverbatim}
+    \scriptsize O \texttt{cluster\_mode.sh} limpa a rede (\texttt{cni0}, \texttt{flannel.1}) e o \texttt{crictl} de um antes de ligar o outro.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 3: bancada completa (RIC Release J, Non-RT RIC, RDL, xApps)}
+  \begin{columns}[T]
+    \column{0.44\textwidth}
+\begin{semiverbatim}\scriptsize
+cd \$HOME/XApp-RDL-F1
+bash scripts/implantar_servidor.sh pre
+bash scripts/implantar_servidor.sh tudo
+# ou uma fase só, por exemplo:
+bash scripts/implantar_servidor.sh xapps ts
+\end{semiverbatim}
+    \scriptsize O \texttt{pre} só confere a estação. O \texttt{tudo} sobe as fases na ordem ao lado. O DBaaS do RIC é o SDL obrigatório da RDL.
+    \column{0.54\textwidth}
+    \scriptsize
+    \begin{tabularx}{\linewidth}{@{}lL@{}}
+      \toprule
+      \textbf{Fase} & \textbf{O que sobe} \\ \midrule
+      \texttt{rtmgr} & RtMgr 0.9.6 com o patch das rotas de ACK \\
+      \texttt{ric} & Near-RT RIC Release J (\texttt{ricplt}), DBaaS com AOF e PVC \\
+      \texttt{nonrtric} & A1-PMS e os tipos de política A1 \\
+      \texttt{rdl} & kpm-probe com a RDL N1+N2 (\texttt{ricxapp}) \\
+      \texttt{xapps}, \texttt{ts} & 11 proponentes e o TS original com AD/QP \\
+      \texttt{rapps} & rApps de governança e GreenRAN \\
+      \texttt{governanca} & NetworkPolicies do RIC \\
+      \texttt{observabilidade}, \texttt{grafo} & InfluxDB + Grafana; Neo4j \\
+      \texttt{nori} & NORI no \texttt{ricsim} (Passo 4) \\
+      \texttt{ordem} & reinício ordenado e verificação (Passo 5) \\
+      \bottomrule
+    \end{tabularx}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 4: NORI (ns-3.42 + 5G-LENA + e2sim, um nó E2)}
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+\begin{semiverbatim}\scriptsize
+helm upgrade --install nori-ns3 deploy/helm/nori-ns3 \textbackslash
+  -n ricsim --create-namespace \textbackslash
+  --set image=ubuntu:22.04 \textbackslash
+  --set toolchain.gcc11Source=distro \textbackslash
+  --set aptMirror=http://br.archive.ubuntu.com/ubuntu/
+kubectl -n ricsim logs -f deploy/nori-ns3
+kubectl -n ricsim exec deploy/nori-ns3 -- \textbackslash
+  test -f /workspace/READY && echo pronto
+bash scripts/conferir_patches_nori.sh
+\end{semiverbatim}
+    \column{0.43\textwidth}
+    \scriptsize
+    \begin{itemize}
+      \item Compila tudo no pod, sem Docker: e2sim com ASN.1 v3.01, ns-3.42, 5G-LENA e o NORI \texttt{8a30867}, e aplica os patches 0001–0004 (ACK, controles, multicélula, Control no tempo simulado).
+      \item 1.ª vez: $\sim$35 min com 2 processos (\texttt{build.jobs}); depois, o cache do apt e os marcadores no volume deixam o reinício pronto em $\sim$2 min.
+      \item \texttt{BUILD\_INFO.json} no pod registra SO, compilador e patches; o \texttt{conferir\_patches\_nori.sh} confere a árvore contra o lock.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 5: ordem de subida e reparo}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+\begin{semiverbatim}\scriptsize
+bash scripts/bancada_ordem.sh verificar
+bash scripts/bancada_ordem.sh reparar
+\end{semiverbatim}
+    \scriptsize Confere: (1) plataforma do RIC pronta; (2) E2Term depois do RtMgr; (2b) E2Term registrado no E2Mgr; (3) tabela com \texttt{12001 -> E2Mgr}; (3b) RMR do E2Term pronto; (4) xApps registradas = xApps com pod, todas depois do RtMgr; (5) NORI pronto e sem simulação; (6) laço Non-RT: tipos A1, \texttt{ric1} AVAILABLE e rApps prontos. O \texttt{reparar} corrige na ordem só o que estiver fora, inclusive os tipos A1 se o DBaaS subir sem persistência (\texttt{RIC\_DBAAS\_PERSIST=0}).
+    \column{0.48\textwidth}
+    \textbf{Observação ao vivo (painel padrão, 6 abas)}
+\begin{semiverbatim}\scriptsize
+bash scripts/observe/panel.sh          # tmux
+bash scripts/observe/abas.sh abrir-wt  # Windows Terminal
+bash scripts/observe/abas.sh           # catálogo
+bash scripts/observe/abas.sh k8s       # aba avulsa
+\end{semiverbatim}
+    \scriptsize \texttt{nori} (execução), \texttt{rdl} (percepção → decisão → ação), \texttt{kpm} (medidas e cotas), \texttt{ric} (logs), \texttt{rapps} (Non-RT e A1), \texttt{e2ap} (protocolo). Avulsas: \texttt{xapp}, \texttt{ric\_nodes}, \texttt{k8s}, \texttt{ues}, \texttt{pods}, \texttt{influx}, \texttt{grafana}.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 6: executar cada cenário}
+  \begin{columns}[T]
+    \column{0.5\textwidth}
+    \textbf{6.1 S0–S8 com as propostas do catálogo}
+\begin{semiverbatim}\scriptsize
+helm upgrade kpm-probe deploy/helm/xapp-kpm-probe \textbackslash
+ -n ricxapp --reuse-values \textbackslash
+ --set rc.decision=catalog --set rc.afterIndications=12
+bash scripts/run_nori_scenario.sh S0 9501
+bash scripts/run_nori_scenario.sh S1 9501
+...
+bash scripts/run_nori_scenario.sh S8 9501
+\end{semiverbatim}
+    \scriptsize Um cenário por comando: \texttt{<S0..S8> <semente>}. \texttt{BASELINE=B0..B3} troca o baseline (padrão B3, a RDL).
+    \column{0.48\textwidth}
+    \textbf{6.2 S8 em malha fechada (xApps reais)}
+\begin{semiverbatim}\scriptsize
+helm upgrade kpm-probe deploy/helm/xapp-kpm-probe \textbackslash
+ -n ricxapp --reuse-values \textbackslash
+ --set rc.decision=xapps --set rc.afterIndications=12
+RC_MODE=xapps RUN_TAG=_xapps \textbackslash
+ bash scripts/run_nori_scenario.sh S8 9601
+\end{semiverbatim}
+    \scriptsize Cada execução verifica a ordem da bancada, roda 40 s simulados ao vivo no NORI e traz a evidência: manifesto, PCAP do E2, eventos das xApps, dissecação e efeito na RAN.
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Passo 7: campanha, certificação e análise}
+  \begin{columns}[T]
+    \column{0.52\textwidth}
+\begin{semiverbatim}\scriptsize
+# campanha (pula as execuções que já existem)
+bash scripts/run_nori_campaign.sh --no-deploy \textbackslash
+ --scenarios "S0 S1 S2 S3 S4 S5 S6 S7 S8" \textbackslash
+ --seeds "9501 9502 9503 9504 9505"
+# demonstração completa com SDL (docs/21)
+bash scripts/demo_s8_validacao_sdl.sh 9402
+# certificação de uma execução
+.venv/bin/python scripts/certification/certify_chain.py \textbackslash
+ --run nori_S8_B3_xapps_seed9601
+\end{semiverbatim}
+    \column{0.46\textwidth}
+    \textbf{Análise desta apresentação} (\texttt{docs/apresentacao\_v5})
+\begin{semiverbatim}\scriptsize
+python analise_campanha.py --repo \$HOME/XApp-RDL-F1 \textbackslash
+ --out dados --runs 'nori_S?_B3_seed950?'
+python tempos_cadeia.py --repo \$HOME/XApp-RDL-F1 \textbackslash
+ --dados dados
+python graficos_campanha.py ...
+python graficos_decisao.py ...
+python gerar_tex.py ...
+\end{semiverbatim}
+    \scriptsize Observabilidade: \texttt{scripts/observe/grafana.sh} (Grafana) e \texttt{kubectl -n nonrtric port-forward svc/kg-neo4j 7474:7474} (grafo).
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\novo Da simulação ao testbed real: o que se espera}
+  \scriptsize
+  \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}LL@{}}
+    \toprule
+    \textbf{Elo} & \textbf{O que a simulação já mostrou} & \textbf{Expectativa e risco no testbed (srsRAN/OAI + USRP, perfil GreenRAN UFPA)} \\ \midrule
+    E2 (Setup, Subscription, KPM) & cadeia completa pelo RIC Release J; KPM com medidas reais (0005) & mesmas mensagens; o risco é o agente E2 do gNB não expor as mesmas medidas (RSRP por célula, fila do RLC): xApp sem medida não propõe \\
+    Decisão da RDL & 17–20 ms da percepção à ação; ACK entre 1,7 e 6,5 ms & o tempo de decisão não depende da RAN; o do Control depende do agente E2 e da rede SCTP \\
+    Ação na RAN (RC/CCC) & cotas de PRB aplicadas com ACK; efeito medido pela FlowMonitor & só o que o gNB implementar do E2SM-RC/CCC é atuável; o efeito vem de medidas de UE reais, com ruído e mobilidade \\
+    Laço Non-RT (A1) & fechado de ponta a ponta em 3/12 (gate GA1), resistente ao reinício do DBaaS & mesmo caminho e mesmo DBaaS persistente; falta levar os rApps ao SMO com autorização (R1/CAPIF) \\
+    Energia (PEE) & modelo EARTH, sem sensibilidade à carga com TxPower de 4 dBm & medida real de potência (PDU ou RU); a EnergySaver-GreenRAN e o Resource\_Optimizer\_GR passam a ter efeito mensurável \\
+    Certificação & PCAP E2 dissecado por ferramenta independente & mesma regra, origem \texttt{SRSRAN\_E2} ou \texttt{OPENRANBR\_TESTBED}; G6 pede a reprodução independente \\
+    \bottomrule
+  \end{tabularx}
+\end{frame}
+
+\begin{frame}{\novo Gate GA1: laço Non-RT fechado}
+  \ideia{Antes de rodar no testbed, a política de um rApp tem de chegar à decisão da RDL, e continuar chegando depois de um reinício do RIC.}
+  \scriptsize
+  \begin{columns}[T]
+    \column{0.55\textwidth}
+    \textbf{Critérios} (verificados por \texttt{bancada\_ordem.sh verificar}, passo 6, e pela aba \texttt{rapps})
+    \begin{enumerate}
+      \item A1 Mediator com os 6 tipos: 20000, 20001, 20002, 21000, 21001, 20008.
+      \item A1-PMS com o \texttt{ric1} AVAILABLE.
+      \item rApps prontos, sem CrashLoopBackOff, publicando com HTTP 200/201.
+      \item A RDL registra \texttt{a1\_policy} com \texttt{applied: true} para cada política publicada.
+      \item Depois de reiniciar o DBaaS, 1–4 continuam valendo sem reparo (DBaaS persistente); depois de reiniciar a bancada inteira, voltam com o \texttt{reparar}.
+    \end{enumerate}
+    \column{0.42\textwidth}
+    \textbf{Estado}
+    \begin{itemize}
+      \item \textbf{Bancada (3/12): FECHADO, critérios 1–5.} Com o DBaaS persistente, o pod do DBaaS foi reiniciado: chaves, tipos, políticas e o registro do E2Term voltaram iguais, e o \texttt{verificar} deu bancada em ordem sem \texttt{reparar}.
+      \item \textbf{Testbed: desbloqueado.} O \texttt{deploy\_ric.sh} já sobe o DBaaS com AOF e PVC por padrão. Falta repetir o \texttt{verificar} e o reinício do DBaaS no cluster do testbed e levar os rApps ao SMO de lá.
+    \end{itemize}
+    \textbf{Por que é gate}: com o laço aberto, a RDL decide só com a configuração de base. As políticas de energia, SLA e governança, que são a razão do GreenRAN, não chegam, e nada avisa.
+  \end{columns}
+  \fonte{GA1 é um gate operacional da bancada, não um gate do certificador (G0–G6). docs/07, achado 82; docs/23 §6.}
+\end{frame}
+
+\begin{frame}{\novo Fase 2 (CA-RDL): cenários de generalização fora da campanha S0–S8}
+  \begin{columns}[T]
+    \column{0.56\textwidth}
+    \centering
+    \includegraphics[height=0.8\textheight]{figuras/topologias_fase2_s9_s15_g1_g2_claro.png}
+    \column{0.42\textwidth}
+    \small
+    \begin{itemize}
+      \item S9–S15, G1 e G2 \textbf{não estão nos resultados} desta apresentação.
+      \item Já existem no \texttt{scenario\_rdl\_multicell} (NR, EPC, X2, handover), com canais 3GPP: NTN-Rural a 600 km, UAV, rodovia a 120 km/h, fábrica, desastre rural, ISAC e GreenRAN.
+      \item Conflitos novos para a RDL: desligar célula (\texttt{CELL\_STATE}), handover para célula desligada ou inexistente, ping-pong entre células.
+      \item Estado: compilados e com teste curto exploratório (seed 9101). Falta a campanha pareada, que será o teste de generalização da Fase 2 (CA-RDL, hoje RDL-N2).
+    \end{itemize}
+  \end{columns}
+  \fonte{Coordenadas de \texttt{-{}-gnbs} e \texttt{-{}-ueGroups} em \texttt{simulations/ns3/conflicts/catalog.json}; docs/03 §2.3–2.4.}
+\end{frame}
+
+\begin{frame}{\novo Limites e próximos passos (atualizados em 3/12)}
+  \footnotesize
+  \begin{columns}[T]
+    \column{0.49\textwidth}
+    \textbf{Limites}
+    \begin{itemize}
+      \item NORI: um gNB e só cota de PRB atuável; malha fechada só no S8.
+      \item Campanha de 2/12 com um baseline (B3) e 5 sementes por cenário: demonstra a cadeia e o efeito, não é resultado estatístico (G5).
+      \item Regras de efeito do certificador com janela fixa depois do 1.º Control; na malha fechada isso mistura Controls seguidos.
+      \item Imagem \texttt{ubuntu:22.04} (R7 em aviso); simulação mais lenta que o tempo real nesta estação de 4 vCPUs.
+    \end{itemize}
+    \column{0.49\textwidth}
+    \textbf{Próximos passos}
+    \begin{itemize}
+      \item Intervalo mínimo do refinamento no tempo da RAN (simulado) e janela de efeito por Control no certificador.
+      \item Política A1 de proteção da URLLC que de fato mude o TVS; rever o teto 1,0 da nota de prioridade.
+      \item Fechar o gate GA1 no testbed (\texttt{verificar} e reinício do DBaaS lá); governança exposta também no modo catálogo.
+      \item S8 oficial com o patch 0005 pelo chart do NORI (\texttt{helm upgrade}) e calibração do S8 para tetos que restrinjam.
+      \item Portar S0–S7 para o NORI multicélula e rodar a malha fechada em todos os cenários.
+      \item Campanha G5 (B0–B3) pelo RIC Release J; RDL-N2 (Fase 2) e testbed físico.
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+\end{document}

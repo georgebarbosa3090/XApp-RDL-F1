@@ -1,0 +1,268 @@
+[
+  {
+    "execucao": "aq_adqp_S2_N12_completo_seed16801",
+    "cenario": "S2",
+    "baseline": "N12",
+    "semente": 16801,
+    "status": "SUCCESS",
+    "commit": "23c728e",
+    "drivers": [
+      "original:traffic_steering",
+      "propria:urllc_slice_guard"
+    ],
+    "gnbs": 2,
+    "ues": 30,
+    "janelas": 99,
+    "duracao_s": 1496,
+    "ues_registrados": 30,
+    "handovers_observados": 17,
+    "ping_pong": 13,
+    "janelas_celula_dormindo": 0,
+    "mudancas_potencia": 0,
+    "indicacoes_kpm": 198,
+    "propostas_rmr_30000": 26,
+    "propostas_por_xapp": {
+      "traffic_steering/HANDOVER": 8,
+      "urllc_slice_guard/PRB_QUOTA": 18
+    },
+    "recusas_devolvidas": 9,
+    "politicas_a1": {
+      "20001": 2,
+      "21000": 2,
+      "21001": 2
+    },
+    "conflitos_mesma_janela": 0,
+    "conflitos_em_sequencia": 0,
+    "pares_em_conflito": {},
+    "regras_de_decisao": {
+      "hrdl-pipeline": 24
+    },
+    "resolucoes_por_estrategia": {
+      "EEVS": 8
+    },
+    "tipos_de_conflito": {
+      "INDIRECT": 8
+    },
+    "resolucoes_entre_xapps_legitimas": 8,
+    "resolucoes_com_xapp_de_teste": 0,
+    "consultas_grafo": 98,
+    "escritas_grafo": 40,
+    "acoes_ran_por_status": {
+      "APPLIED": 17
+    },
+    "acoes_ran_por_parametro": {
+      "HANDOVER:APPLIED": 8,
+      "PRB_QUOTA:APPLIED": 9
+    },
+    "ajustes_por_gnb": {
+      "gnb_0": {
+        "PRB_QUOTA": 7
+      },
+      "gnb_1": {
+        "PRB_QUOTA": 2,
+        "HANDOVER": 8
+      }
+    },
+    "oscilacoes": 5,
+    "cadeia_e2": {
+      "e2_setup": 2,
+      "subscription": 4,
+      "kpm_t0": 198,
+      "decision": 99,
+      "control_request": 17,
+      "control_ack": 17,
+      "control_failure": 0,
+      "control_timeout": 0,
+      "kpm_t1": 17
+    },
+    "cadeia_veredito": "CADEIA_COMPLETA",
+    "ts_original": {
+      "anomalias_AD_30003": 91,
+      "predicoes_QP_30002": 770,
+      "handoff_REST": 8,
+      "mantidos_na_servidora": 762,
+      "a1_20008": 1
+    },
+    "vazao_media_mbps": 108.947,
+    "atraso_medio_ms": 10.984
+  },
+  {
+    "execucao": "aq_adqp_S4_N12_completo_seed16801",
+    "cenario": "S4",
+    "baseline": "N12",
+    "semente": 16801,
+    "status": "SUCCESS",
+    "commit": "23c728e",
+    "drivers": [
+      "propria:cco",
+      "propria:energysaver_greenran",
+      "original:traffic_steering"
+    ],
+    "gnbs": 2,
+    "ues": 40,
+    "janelas": 299,
+    "duracao_s": 7043,
+    "ues_registrados": 40,
+    "handovers_observados": 5,
+    "ping_pong": 0,
+    "janelas_celula_dormindo": 0,
+    "mudancas_potencia": 3,
+    "indicacoes_kpm": 598,
+    "propostas_rmr_30000": 14,
+    "propostas_por_xapp": {
+      "cco/TX_POWER": 3,
+      "traffic_steering/HANDOVER": 11
+    },
+    "recusas_devolvidas": 7,
+    "politicas_a1": {
+      "20001": 6,
+      "21000": 6,
+      "21001": 6
+    },
+    "conflitos_mesma_janela": 0,
+    "conflitos_em_sequencia": 0,
+    "pares_em_conflito": {},
+    "regras_de_decisao": {
+      "hrdl-pipeline": 9
+    },
+    "resolucoes_por_estrategia": {
+      "EEVS": 18
+    },
+    "tipos_de_conflito": {
+      "INDIRECT": 11,
+      "INTER_CELL": 7
+    },
+    "resolucoes_entre_xapps_legitimas": 18,
+    "resolucoes_com_xapp_de_teste": 0,
+    "consultas_grafo": 444,
+    "escritas_grafo": 46,
+    "acoes_ran_por_status": {
+      "APPLIED": 7
+    },
+    "acoes_ran_por_parametro": {
+      "HANDOVER:APPLIED": 4,
+      "TX_POWER:APPLIED": 3
+    },
+    "ajustes_por_gnb": {
+      "gnb_0": {
+        "TX_POWER": 2,
+        "HANDOVER": 4
+      },
+      "gnb_1": {
+        "TX_POWER": 1
+      }
+    },
+    "oscilacoes": 0,
+    "cadeia_e2": {
+      "e2_setup": 2,
+      "subscription": 6,
+      "kpm_t0": 598,
+      "decision": 299,
+      "control_request": 7,
+      "control_ack": 7,
+      "control_failure": 0,
+      "control_timeout": 0,
+      "kpm_t1": 7
+    },
+    "cadeia_veredito": "CADEIA_COMPLETA",
+    "ts_original": {
+      "anomalias_AD_30003": 291,
+      "predicoes_QP_30002": 2082,
+      "handoff_REST": 11,
+      "mantidos_na_servidora": 2071,
+      "a1_20008": 1
+    },
+    "vazao_media_mbps": 170.86,
+    "atraso_medio_ms": 7.745
+  },
+  {
+    "execucao": "aq_adqp_S5_N12_completo_seed16801",
+    "cenario": "S5",
+    "baseline": "N12",
+    "semente": 16801,
+    "status": "SUCCESS",
+    "commit": "23c728e",
+    "drivers": [
+      "propria:load_balancer",
+      "propria:mro",
+      "original:traffic_steering"
+    ],
+    "gnbs": 2,
+    "ues": 24,
+    "janelas": 149,
+    "duracao_s": 2082,
+    "ues_registrados": 24,
+    "handovers_observados": 17,
+    "ping_pong": 2,
+    "janelas_celula_dormindo": 0,
+    "mudancas_potencia": 0,
+    "indicacoes_kpm": 298,
+    "propostas_rmr_30000": 15,
+    "propostas_por_xapp": {
+      "load_balancer/HANDOVER": 2,
+      "mro/A3_OFFSET": 1,
+      "traffic_steering/HANDOVER": 12
+    },
+    "recusas_devolvidas": 4,
+    "politicas_a1": {
+      "20001": 3,
+      "21000": 3,
+      "21001": 3
+    },
+    "conflitos_mesma_janela": 0,
+    "conflitos_em_sequencia": 2,
+    "pares_em_conflito": {
+      "load_balancer × traffic_steering [associação de UE]": 2
+    },
+    "regras_de_decisao": {
+      "hrdl-pipeline": 14
+    },
+    "resolucoes_por_estrategia": {
+      "PINGPONG_GUARD": 4,
+      "EEVS": 8
+    },
+    "tipos_de_conflito": {
+      "INTER_CELL": 4,
+      "INDIRECT": 8
+    },
+    "resolucoes_entre_xapps_legitimas": 12,
+    "resolucoes_com_xapp_de_teste": 0,
+    "consultas_grafo": 128,
+    "escritas_grafo": 34,
+    "acoes_ran_por_status": {
+      "APPLIED": 11
+    },
+    "acoes_ran_por_parametro": {
+      "A3_OFFSET:APPLIED": 1,
+      "HANDOVER:APPLIED": 10
+    },
+    "ajustes_por_gnb": {
+      "gnb_0": {
+        "HANDOVER": 10,
+        "A3_OFFSET": 1
+      }
+    },
+    "oscilacoes": 0,
+    "cadeia_e2": {
+      "e2_setup": 2,
+      "subscription": 6,
+      "kpm_t0": 298,
+      "decision": 149,
+      "control_request": 11,
+      "control_ack": 11,
+      "control_failure": 0,
+      "control_timeout": 0,
+      "kpm_t1": 11
+    },
+    "cadeia_veredito": "CADEIA_COMPLETA",
+    "ts_original": {
+      "anomalias_AD_30003": 141,
+      "predicoes_QP_30002": 379,
+      "handoff_REST": 12,
+      "mantidos_na_servidora": 367,
+      "a1_20008": 1
+    },
+    "vazao_media_mbps": 86.238,
+    "atraso_medio_ms": 10.397
+  }
+]

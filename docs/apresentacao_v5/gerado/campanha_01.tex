@@ -1,0 +1,11 @@
+% Gerado por gerar_tex.py a partir de dados/execucoes.json e dos estados da campanha.
+\begin{frame}{\novo A campanha em números (2 de dezembro de 2026)}
+\small Bancada: RIC Release J no Kubernetes; NORI \texttt{8a30867} com os patches 0001–0004; RDL N1+N2 na kpm-probe gravando no SDL do RIC; B3 (RDL-N1), Control a partir da 12.ª Indication; 40 s simulados por execução.\par\medskip
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}\toprule
+\textbf{Fase} & \textbf{execuções} & \textbf{cadeia E2 completa} & \textbf{Controls} & \textbf{ACKs} & \textbf{Failures} & \textbf{ACK (mediana)} \\ \midrule
+Malha fechada S8 (xApps reais) & 12 & 12 & 228 & 228 & 0 & 1{,}73 ms \\
+S0–S8 com propostas do catálogo & 45 & 30 & 30 & 30 & 0 & 1{,}68 ms \\
+\midrule\textbf{Total} & 57 & 42 & 258 & 258 & 0 & 1{,}73 ms \\ \bottomrule\end{tabular}}
+\fonte{Cadeia completa: E2 Setup, Subscription, KPM$_{t0}$, RIC Control, ACK e KPM$_{t1}$ no PCAP do E2Term, dissecado sem o codec da xApp e conferido pelo tshark. A malha fechada inclui a 9402 e a 9403 (mesmo dia, mesma bancada).}
+\end{frame}
+

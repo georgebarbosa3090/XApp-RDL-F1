@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Exporta o grafo de conhecimento da RDL (doc 11 §5).
+Exporta o grafo de conhecimento da RDL (doc 10 §5).
 
 Fonte: ``GET /kg?full=true`` da RDL (``--rdl-url``) ou um arquivo JSON (``--input``).
 Saída: JSON, Cypher (``.cypher``, para ``cypher-shell``), GraphML (via NetworkX) ou gravação direta

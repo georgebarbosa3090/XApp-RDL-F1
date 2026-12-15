@@ -2,7 +2,7 @@
 # Aba Protocolo E2AP: tcpdump no pod do NORI passado direto ao tshark local, decodificando ao vivo
 # E2 Setup, Subscription, Indication, Control e ACK, com RICrequestID e RAN function.
 # Uso: bash scripts/observe/e2ap_live.sh            (TSHARK=/caminho/tshark para outro executável)
-export KUBECONFIG="${KUBECONFIG:-/etc/rancher/k3s/k3s.yaml}"
+export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 TSHARK="${TSHARK:-$(command -v tshark || echo "$HOME/.local/tshark-4.2.2/root/usr/bin/tshark")}"
 [ -x "$TSHARK" ] || { echo "tshark não encontrado (docs/04, seção 7.5)" >&2; exit 3; }
 echo "capturando SCTP/E2 no pod do NORI; decodificação pelo $("$TSHARK" --version | head -1)"

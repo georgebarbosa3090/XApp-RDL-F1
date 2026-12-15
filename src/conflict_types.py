@@ -50,6 +50,8 @@ class XAppAction:
     # Governança: prioridade pedida antes do teto do registro/A1 e origem interceptada (nível 2)
     requested_priority: Optional[int] = None
     intercepted: bool = False
+    # UE do handover (docs/12 §10.9): handovers de UEs diferentes são alvos diferentes; None = sem UE
+    ue_id: Optional[int] = None
 
     def __post_init__(self):
         if self.t_arrival == 0.0:
@@ -76,6 +78,24 @@ class XAppAction:
         return None
 
 
+UE_TARGET_SEP = "#ue"
+
+
+def target_parameter(action: "XAppAction") -> str:
+    """Parâmetro do alvo (nó, parâmetro) da arbitragem. O handover de um UE identificado é um alvo próprio
+    (``HANDOVER#ue<i>``): dois UEs da mesma célula não disputam o mesmo controle, como já tratam o B1 e o B2
+    (docs/12 §10.9). Sem UE (catálogo, ``ue_id`` None ou negativo), o alvo é o parâmetro, como antes."""
+    ue = getattr(action, "ue_id", None)
+    if action.parameter == "HANDOVER" and ue is not None and int(ue) >= 0:
+        return f"HANDOVER{UE_TARGET_SEP}{int(ue)}"
+    return action.parameter
+
+
+def base_parameter(key: str) -> str:
+    """Parâmetro de RAN de uma chave de alvo (tira o UE do handover)."""
+    return key.split(UE_TARGET_SEP, 1)[0]
+
+
 @dataclass
 class ConflictEvent:
     conflict_type: ConflictType
@@ -85,6 +105,8 @@ class ConflictEvent:
     description: str = ""
     conflict_id: str = field(default_factory=lambda: str(uuid.uuid4()))
     detected_at: float = field(default_factory=time.time)
+    # Regra que formou um conflito entre células (src/core/inter_cell.py); None nos demais tipos
+    rule: Optional[str] = None
 
 
 @dataclass
@@ -119,8 +141,8 @@ class KPMReport:
 @dataclass
 class RDLDecision:
     """
-    Contrato formal de saída da Camada de Decisão (H-RDL / CA-RDL).
-    Separa estritamente a inteligência determinística/analítica/MARL da camada de transporte E2.
+    Contrato formal de saída da Camada de Decisão (RDL-N1 / RDL-N2).
+    Separa estritamente a inteligência por regras/analítica/MARL da camada de transporte E2.
     """
     decision_id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     state: dict = field(default_factory=dict)
@@ -129,7 +151,7 @@ class RDLDecision:
     safety_result: dict = field(default_factory=dict)
     selected_actions: List[XAppAction] = field(default_factory=list)
     reason: str = "PASS_THROUGH_CLEAN"
-    strategy_used: str = "DETERMINISTIC_H_RDL"
+    strategy_used: str = "RDL_N1"
     timestamp: float = field(default_factory=time.time)
     marl_agent_id: Optional[str] = None
     reward_estimate: Optional[float] = None

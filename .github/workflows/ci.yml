@@ -1,46 +1,125 @@
 name: CI-Software - RDL xApp
 
+# Roda em todo push (inclusive nos ramos de trabalho, como malha-fechada) e nos PRs para a main.
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "**" ]
   pull_request:
     branches: [ "main" ]
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.10"
+    - name: Ruff (erros de sintaxe e nomes indefinidos)
+      run: |
+        python -m pip install --upgrade pip
+        pip install "ruff>=0.2.0"
+        ruff check --select E9,F63,F7,F82 src scripts tests reference-xapps rapps
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+    - uses: azure/setup-helm@v4
+      with:
+        version: v3.14.4
+    - name: helm lint e helm template de todos os charts
+      run: |
+        set -euo pipefail
+        # Os pacotes de código vêm do próprio commit testado, gerados como nos scripts de implantação
+        # (scripts/deploy_kpm_probe.sh e scripts/deploy_rapps.sh): nada fictício
+        commit="$(git rev-parse HEAD)"
+        git archive "$commit" src simulations/ns3/conflicts/catalog.json reference-xapps/common \
+          | gzip -9 -n | base64 -w0 > /tmp/src.b64
+        src_sha="$(sha256sum /tmp/src.b64 | cut -d' ' -f1)"
+        git archive "$commit" rapps/resource_optimizer_gr.py rapps/governance_rapp.py | gzip -9 -n | base64 -w0 > /tmp/rapps.b64
+        git archive "$commit" src reference-xapps/common | gzip -9 -n | base64 -w0 > /tmp/xapps.b64
+        xapps_sha="$(sha256sum /tmp/xapps.b64 | cut -d' ' -f1)"
+        git archive "$commit" src | gzip -9 -n | base64 -w0 > /tmp/ts_src.b64
+        ts_sha="$(sha256sum /tmp/ts_src.b64 | cut -d' ' -f1)"
+        # descritor original do TS no commit, com o destino do controle REST do pod AD/QP (scripts/deploy_ts_original.sh)
+        git show "$commit:third_party/xapps/ric-app-ts/xapp-descriptor/config-file.json" | python3 -c "
+        import json, sys
+        d = json.load(sys.stdin)
+        d['controls'] = {'ts_control_api': 'rest', 'ts_control_ep': 'http://service-ricxapp-xapp-ts-adqp-http.ricxapp:5000/handoff'}
+        print(json.dumps(d, indent=2))" > /tmp/ts_descriptor.json
+        for chart in deploy/helm/*/; do
+          [ -f "${chart}Chart.yaml" ] || continue
+          extra=()
+          case "$(basename "$chart")" in
+            xapp-kpm-probe) extra=(--set srcCommit="$commit" --set srcSha256="$src_sha") ;;
+            rapps) extra=(--set-file rappsBundle=/tmp/rapps.b64 --set rappsCommit="$commit") ;;
+            xapps-proponentes) extra=(--set srcCommit="$commit" --set srcSha256="$xapps_sha") ;;
+            # tsBundleHostPath: o caminho padrão do pacote do TS no nó (scripts/deploy_ts_original.sh)
+            xapp-ts-original) extra=(--set srcCommit="$commit" --set srcSha256="$ts_sha" --set-file tsDescriptor=/tmp/ts_descriptor.json
+                                     --set tsBundleHostPath=/home/runner/xapps-originais/ts-pod-bundle) ;;
+          esac
+          echo "== ${chart}"
+          helm lint "$chart" "${extra[@]}"
+          helm template ci "$chart" "${extra[@]}" > /dev/null
+        done
+
   software-test:
     runs-on: ubuntu-latest
     env:
       PYTHONPATH: .
-      USE_FAKE_SDL: "True"
       RDL_MODE: OFFLINE_SIMULATION
       RAN_BACKEND: NORI_NS3
       LD_LIBRARY_PATH: "/usr/local/lib:/usr/lib"
-    
+      # SDL real: o DBaaS do O-RAN SC subido no passo abaixo (a RDL não tem armazenamento de reserva)
+      DBAAS_SERVICE_HOST: 127.0.0.1
+      DBAAS_SERVICE_PORT: "6379"
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
-    
+
+    # O mesmo DBaaS da plataforma do RIC (imagem do Release J e o redis.conf do ConfigMap dele, com o módulo exstrings)
+    - name: DBaaS do RIC (ric-plt-dbaas 0.6.4)
+      run: |
+        set -euo pipefail
+        # como no StatefulSet do RIC: configuração em /conf (só leitura) e /data gravável. Com o redis.conf montado
+        # dentro de /data, o container encerra no runner do GitHub
+        docker run -d --name dbaas -p 127.0.0.1:6379:6379 \
+          -v "$PWD/deploy/ric/dbaas:/conf:ro" \
+          nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-dbaas:0.6.4 redis-server /conf/redis.conf
+        for i in $(seq 1 30); do docker exec dbaas redis-cli ping 2>/dev/null | grep -q PONG && break; sleep 1; done
+        if ! docker exec dbaas redis-cli ping; then
+          docker inspect dbaas --format '{{json .State}}'
+          docker logs dbaas
+          exit 1
+        fi
+        docker exec dbaas redis-cli module list
+
     - name: Set up Python 3.10
       uses: actions/setup-python@v5
       with:
         python-version: "3.10"
-        
+
+    # Falha fechada: sem a biblioteca RMR o job para aqui, em vez de seguir em silêncio sem ela.
     - name: Install RMR C Libraries
       run: |
-        sudo apt-get update && sudo apt-get install -y --no-install-recommends curl dpkg gcc python3-dev
-        curl -sL https://packagecloud.io/o-ran-sc/release/packages/debian/stretch/rmr_4.9.0_amd64.deb/download.deb -o rmr_4.9.0_amd64.deb || true
-        if [ -s rmr_4.9.0_amd64.deb ]; then sudo dpkg -i --force-depends rmr_4.9.0_amd64.deb || sudo apt-get install -f -y; fi
-        curl -sL https://packagecloud.io/o-ran-sc/release/packages/debian/stretch/rmr-dev_4.9.0_amd64.deb/download.deb -o rmr-dev_4.9.0_amd64.deb || true
-        if [ -s rmr-dev_4.9.0_amd64.deb ]; then sudo dpkg -i --force-depends rmr-dev_4.9.0_amd64.deb || sudo apt-get install -f -y; fi
-        sudo ldconfig || true
-        rm -f *.deb
-        
+        set -euo pipefail
+        base=https://packagecloud.io/o-ran-sc/release/packages/debian/stretch
+        curl -fsSL "$base/rmr_4.9.0_amd64.deb/download.deb" -o rmr_4.9.0_amd64.deb
+        curl -fsSL "$base/rmr-dev_4.9.0_amd64.deb/download.deb" -o rmr-dev_4.9.0_amd64.deb
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends ./rmr_4.9.0_amd64.deb ./rmr-dev_4.9.0_amd64.deb
+        sudo ldconfig
+        ldconfig -p | grep -q librmr_si
+        rm -f ./*.deb
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip setuptools wheel
         pip install ".[test,oran]"
         pip install pytest pytest-cov pytest-env pyyaml pyright pytest-timeout
-        
+
     - name: Syntax & Smoke Import Check
       run: |
         python -m compileall -q src scripts
@@ -50,48 +129,23 @@ jobs:
       run: |
         python scripts/run_pyright_check.py
 
-    - name: Run Codec & Golden Vector tests
-      run: |
-        pytest tests/codec/ -v --timeout=60
-
-    - name: Run Unit & Negative tests
-      run: |
-        pytest tests/unit/ -v --timeout=60
-
-    - name: Run Integration tests
-      run: |
-        pytest tests/integration/ -v --timeout=60
-
-    - name: Run Interoperability tests
-      run: |
-        pytest tests/interoperability/ -v --timeout=60
-
     - name: Run Zero-Synthetic Audit
       run: |
         python scripts/check_no_synthetic_results.py
 
+    # Uma única execução da suíte (codec, unit, integration, interoperability) com cobertura
     - name: Run Full Test Suite with Coverage
-      env:
-        PYTHONPATH: .
-        USE_FAKE_SDL: "True"
-        LD_LIBRARY_PATH: "/usr/local/lib:/usr/lib"
       run: |
-        pytest tests/ --cov=src --cov-config=.coveragerc --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=85 -v --timeout=60
+        pytest tests/ --cov=src --cov-config=.coveragerc --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=85 -q --timeout=120
         python scripts/verify_coverage.py coverage.xml 85.0
 
-    - name: Output Software Status
-      run: |
-        echo "=== SOFTWARE PASS ==="
-
   docker-build:
-    needs: software-test
+    needs: [lint, helm, software-test]
     runs-on: ubuntu-latest
-    
+
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Build Docker image
       run: |
         docker build -t iqos-xapp-rdl:1.1.0 -f docker/Dockerfile .
-
-

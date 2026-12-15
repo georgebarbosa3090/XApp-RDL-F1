@@ -1,0 +1,23 @@
+time_s,gnb,cell_id,parameter,value,ue,xapp_id,action_id,status,detail
+2,0,1,HANDOVER,1,20,load_balancer,load_balancer-g0-HANDOVER-2.000-1,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+2,0,1,HANDOVER,1,18,load_balancer,load_balancer-g0-HANDOVER-2.000-2,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+2.6,0,1,A3_OFFSET,4,-1,mro,mro-g0-A3_OFFSET-2.600-1,APPLIED,A3 offset=4 dB
+6.8,0,1,HANDOVER,1,4,traffic_steering,traffic_steering-g0-HANDOVER-6.800-1,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+7.8,0,1,HANDOVER,1,2,load_balancer,load_balancer-g0-HANDOVER-7.800-3,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+7.8,0,1,HANDOVER,1,20,load_balancer,load_balancer-g0-HANDOVER-7.800-4,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+7.8,0,1,HANDOVER,1,18,load_balancer,load_balancer-g0-HANDOVER-7.800-5,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+8.4,0,1,A3_OFFSET,5,-1,mro,mro-g0-A3_OFFSET-8.400-2,APPLIED,A3 offset=5 dB
+10.6,1,2,HANDOVER,0,4,traffic_steering,traffic_steering-g1-HANDOVER-10.600-7,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+13.6,0,1,HANDOVER,1,20,load_balancer,load_balancer-g0-HANDOVER-13.600-6,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+13.6,0,1,HANDOVER,1,18,load_balancer,load_balancer-g0-HANDOVER-13.600-7,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+14.2,0,1,A3_OFFSET,6,-1,mro,mro-g0-A3_OFFSET-14.200-3,APPLIED,A3 offset=6 dB
+19.4,0,1,HANDOVER,1,20,load_balancer,load_balancer-g0-HANDOVER-19.400-8,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+19.4,0,1,HANDOVER,1,18,load_balancer,load_balancer-g0-HANDOVER-19.400-9,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+20,0,1,A3_OFFSET,7,-1,mro,mro-g0-A3_OFFSET-20.000-4,APPLIED,A3 offset=7 dB
+21.8,0,1,HANDOVER,1,4,traffic_steering,traffic_steering-g0-HANDOVER-21.800-12,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+24.8,1,2,HANDOVER,0,4,traffic_steering,traffic_steering-g1-HANDOVER-24.800-20,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)
+25.8,0,1,HANDOVER,1,20,load_balancer,load_balancer-g0-HANDOVER-25.800-10,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+25.8,0,1,HANDOVER,1,18,load_balancer,load_balancer-g0-HANDOVER-25.800-11,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+26,0,1,HANDOVER,1,13,traffic_steering,traffic_steering-g0-HANDOVER-26.000-21,APPLIED,1 UE(s) cell 1 -> 2 (escalonados a cada 10 ms)
+26.4,0,1,A3_OFFSET,8,-1,mro,mro-g0-A3_OFFSET-26.400-5,APPLIED,A3 offset=8 dB
+29.6,1,2,HANDOVER,0,13,traffic_steering,traffic_steering-g1-HANDOVER-29.600-25,APPLIED,1 UE(s) cell 2 -> 1 (escalonados a cada 10 ms)

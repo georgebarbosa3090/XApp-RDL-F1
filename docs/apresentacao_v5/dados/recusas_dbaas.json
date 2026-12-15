@@ -1,0 +1,59 @@
+{
+ "total": 28,
+ "grupos": [
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "isac_radar",
+   "detail": "lower utility or priority",
+   "n": 12
+  },
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "embb_throughput",
+   "detail": "lower utility or priority",
+   "n": 4
+  },
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "energy_saving",
+   "detail": "lower utility or priority",
+   "n": 4
+  },
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "ranslicer_greenran",
+   "detail": "lower utility or priority",
+   "n": 3
+  },
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "xslice",
+   "detail": "lower utility or priority",
+   "n": 1
+  },
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "energy_saving",
+   "detail": "EEVS (INTER_CELL)",
+   "n": 1
+  },
+  {
+   "reason": "LOST_ARBITRATION",
+   "xapp_id": "load_balancer",
+   "detail": "EEVS (INTER_CELL)",
+   "n": 1
+  },
+  {
+   "reason": "SAFETY",
+   "xapp_id": "rogue_xapp",
+   "detail": "PRB_QUOTA out of bounds (0.0-100.0)",
+   "n": 1
+  },
+  {
+   "reason": "SAFETY",
+   "xapp_id": "rogue_xapp",
+   "detail": "TX Power out of bounds (-10.0-43.0 dBm)",
+   "n": 1
+  }
+ ]
+}

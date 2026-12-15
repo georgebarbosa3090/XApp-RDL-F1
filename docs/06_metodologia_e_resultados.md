@@ -2,7 +2,7 @@
 
 ## 1. Pergunta avaliada
 
-Quando várias xApps propõem controles conflitantes, a decisão da H-RDL leva a um desempenho de rede melhor ou mais seguro que alternativas simples (sem coordenação, FIFO, prioridade estática)?
+Quando várias xApps propõem controles conflitantes, a decisão da RDL-N1 leva a um desempenho de rede melhor ou mais seguro que alternativas simples (sem coordenação, FIFO, prioridade estática)?
 
 Esta campanha avalia a **decisão** em malha aberta: as propostas são decididas por cada baseline e as ações resultantes são aplicadas na RAN simulada. Não há E2 nem realimentação de KPM; o closed loop é objeto da pilha NORI (gates G1–G4).
 
@@ -13,13 +13,13 @@ Esta campanha avalia a **decisão** em malha aberta: as propostas são decididas
 | Simulador | ns-3.48 (`d2add90`) + 5G-LENA v5.1 (`cedcead`), perfil otimizado |
 | Cenários | S0–S7 ([taxonomia](03_cenarios_e_conflitos.md)); S0 é controle sem conflito |
 | Propostas | definidas por cenário em [`catalog.json`](../simulations/ns3/conflicts/catalog.json): mesma carga de conflito para todos os baselines e sementes |
-| Baselines | B0 sem coordenação; B1 FIFO por janela e alvo; B2 prioridade estática por janela e alvo; B3 H-RDL |
+| Baselines | B0 sem coordenação; B1 FIFO por janela e alvo; B2 prioridade estática por janela e alvo; B3 RDL-N1 |
 | Janela de decisão | 200 ms; em B1–B3 a ação decidida é aplicada no fechamento da janela; em B0, na chegada |
 | Atuação | PRB pela máscara de RBGs do escalonador; potência via `NrGnbPhy::SetTxPower`; handover X2 escalonado em 10 ms por UE |
 | Sementes | 1001–1005, pareadas (mesma semente em todos os baselines de um cenário) |
 | Medição | vazão e atraso por célula a cada 100 ms nos `UdpServer` dos UEs (`rdl_kpi_timeseries.csv`); ações aplicadas (`rdl_actuation_log.csv`) |
 
-### 2.1 Como o B3 usa a H-RDL real
+### 2.1 Como o B3 usa a RDL-N1 real
 
 O driver ([`run_conflict_experiment.py`](../scripts/certification/run_conflict_experiment.py)) instancia a `RDLxApp` e chama `_process_action_group` para as propostas de cada janela, como a xApp faria em operação. Duas adaptações, ambas registradas no `decision_log.json`:
 
@@ -47,6 +47,8 @@ Mudanças de método durante a campanha, todas registradas:
 - 2026-11-08: os handovers passaram a ser escalonados em 10 ms por UE, e S2, S4 e S5 passaram a rodar com `--disableSrs=true`, porque o 5G-LENA v5.1 abortava em handover em massa. As execuções de S2, S4 e S5 feitas antes disso foram descartadas e refeitas; as falhas do simulador estão preservadas em `experiments/runs_failed/`.
 - S0, S1, S3 e S7 (só B0 e B3) da semente 1001 foram executados antes dessas mudanças; elas não afetam cenários sem handover (a opção `--disableSrs` fica desligada e os cronogramas desses cenários não têm `HANDOVER`), mas o hash da fonte do cenário difere entre essas execuções e as posteriores (campo `scenario_sha256`). No S7 da semente 1001 isso ocorre dentro do mesmo conjunto pareado: B0/B3 com uma fonte e B1/B2 com a outra.
 - 2026-11-08: `run_conflict_campaign.py` removia execuções interrompidas (sem `hashes.sha256`) mas não as recolocava na fila; corrigido, elas passam a ser refeitas na mesma rodada.
+- 2026-11-13 (achado 68 de `docs/07`): o manifesto passa a gravar `repo_git_sha_full`, `repo_dirty` e `repo_dirty_paths` (mudanças não commitadas em `src/`, `scripts/`, `simulations/`, `configs/` e nas pastas de xApps), e o certificador reporta o commit na regra informativa R15. As execuções anteriores têm só `repo_git_sha` (7 caracteres) e não registram se a árvore estava suja.
+- Regressão de decisão: `tests/integration/test_schedule_replay.py` refaz, com o código atual, o cronograma de cada execução nativa registrada e confere o `action_schedule_sha256` do manifesto (achado 69).
 
 ## 4. Resultados da pilha nativa (malha aberta, sem E2)
 
@@ -90,15 +92,15 @@ Linhas marcadas "B1 = B2 = B3" ou "B1 = B2" não são coincidência de medição
 | S2, S4, S7 | B0 · B1 = B2 · B3 |
 | S6 | B0 · B1 · B2 · B3 (todos diferentes) |
 
-Consequência: em S0, S1, S3 e S5 a campanha não distingue a H-RDL de FIFO ou prioridade estática; o que se mede ali é o efeito de coordenar versus não coordenar. A comparação específica da H-RDL só existe em S2, S4, S6 e S7.
+Consequência: em S0, S1, S3 e S5 a campanha não distingue a RDL-N1 de FIFO ou prioridade estática; o que se mede ali é o efeito de coordenar versus não coordenar. A comparação específica da RDL-N1 só existe em S2, S4, S6 e S7.
 
 ### 4.2 Leitura
 
-- **S1 (conflito direto de PRB):** coordenar elimina as 9 oscilações e eleva a vazão no conflito de 118 para 279 Mbps, com o atraso caindo de 17,1 para 9,1 ms. O ganho é de qualquer coordenação (B1–B3 decidem igual), não específico da H-RDL. Sem coordenação, a xApp de energia escreve por último e a cota fica em 30 % na maior parte do tempo.
-- **S6 (tempestade de conflitos):** a H-RDL aplica 25 ações (contra 55 do B1/B2 e 80 do B0) e zera as oscilações (9 no B1/B2, 57 no B0). O atraso no conflito é o menor (51,3 ± 6,7 ms). Os ICs por baseline se sobrepõem aos do B1 e do B2, mas a diferença pareada por semente exclui zero contra os três: B3 − B0 = −43,1 ± 11,0 ms, B3 − B1 = −11,8 ± 11,3 ms, B3 − B2 = −16,4 ± 12,5 ms, com o B3 melhor nas 5 sementes. A vazão não difere de forma distinguível entre os quatro.
-- **S7 (injeção de falha):** só a H-RDL impede que as 10 ações inseguras (potência de 60 dBm, cota de 150 %) cheguem à RAN; B1 e B2 escolhem por janela e alvo, mas não validam valores. A vazão é igual; o atraso é menor no B0 (10,5 ms contra 13,2–13,6 ms), efeito de redução de interferência e não da arbitragem (achado 3 da seção 6).
-- **S2 (handover × QoS):** a H-RDL evita o handover (0 contra 0,8 em média), mas o atraso no conflito fica maior e mais variável (26,2 ± 23,4 ms contra ~7,5 ms) e a vazão mais variável. Resultado desfavorável à H-RDL neste cenário, a investigar.
-- **S4 e S5 (conflitos entre células):** a H-RDL remove uma ação no S4 sem efeito nos KPIs, e o handover ocorre igual; no S5 os quatro baselines aplicam os mesmos 8 handovers. Coerente com a limitação do achado 2 da seção 6 (a percepção não relaciona ações em células diferentes).
+- **S1 (conflito direto de PRB):** coordenar elimina as 9 oscilações e eleva a vazão no conflito de 118 para 279 Mbps, com o atraso caindo de 17,1 para 9,1 ms. O ganho é de qualquer coordenação (B1–B3 decidem igual), não específico da RDL-N1. Sem coordenação, a xApp de energia escreve por último e a cota fica em 30 % na maior parte do tempo.
+- **S6 (tempestade de conflitos):** a RDL-N1 aplica 25 ações (contra 55 do B1/B2 e 80 do B0) e zera as oscilações (9 no B1/B2, 57 no B0). O atraso no conflito é o menor (51,3 ± 6,7 ms). Os ICs por baseline se sobrepõem aos do B1 e do B2, mas a diferença pareada por semente exclui zero contra os três: B3 − B0 = −43,1 ± 11,0 ms, B3 − B1 = −11,8 ± 11,3 ms, B3 − B2 = −16,4 ± 12,5 ms, com o B3 melhor nas 5 sementes. A vazão não difere de forma distinguível entre os quatro.
+- **S7 (injeção de falha):** só a RDL-N1 impede que as 10 ações inseguras (potência de 60 dBm, cota de 150 %) cheguem à RAN; B1 e B2 escolhem por janela e alvo, mas não validam valores. A vazão é igual; o atraso é menor no B0 (10,5 ms contra 13,2–13,6 ms), efeito de redução de interferência e não da arbitragem (achado 3 da seção 6).
+- **S2 (handover × QoS):** a RDL-N1 evita o handover (0 contra 0,8 em média), mas o atraso no conflito fica maior e mais variável (26,2 ± 23,4 ms contra ~7,5 ms) e a vazão mais variável. Resultado desfavorável à RDL-N1 neste cenário, a investigar.
+- **S4 e S5 (conflitos entre células):** a RDL-N1 remove uma ação no S4 sem efeito nos KPIs, e o handover ocorre igual; no S5 os quatro baselines aplicam os mesmos 8 handovers. Coerente com a limitação do achado 2 da seção 6 (a percepção não relaciona ações em células diferentes).
 - **S0 (sem conflito):** sem diferença distinguível entre baselines, como esperado.
 
 Sobreposição de IC não é um teste de hipótese pareado; com n = 5 os resultados indicam comportamento e não sustentam afirmações estatísticas fortes.
@@ -106,6 +108,16 @@ Sobreposição de IC não é um teste de hipótese pareado; com n = 5 os resulta
 ### 4.3 Relatório completo
 
 O relatório [`relatorio_campanha_20261108T110655Z.md`](../reports/conflicts/relatorio_campanha_20261108T110655Z.md), gerado por [`generate_campaign_report.py`](../scripts/certification/generate_campaign_report.py), traz as hipóteses H0–H7 com critérios e vereditos (seis suportadas; H2 e H3 inconclusivas), uma tabela por semente com todas as métricas, as diferenças pareadas B3 − Bx, as conclusões, os comandos de execução no terminal WSL/Ubuntu e o comando ns-3 de cada execução.
+
+### 4.4 Campanhas pré-registradas posteriores (pilha nativa, malha aberta)
+
+Os resultados completos, com as tabelas geradas pelos scripts, ficam nos pré-registros. Resumo:
+
+| Pré-registro | Desenho | Resultado |
+| :-- | :-- | :-- |
+| [08](preregistros/08_conflitos_entre_celulas_s4_s5.md) | regras entre células; S4/S5 × B0–B3 × sementes 1006–1010 | H9.1 confirmada (10/10); H9.2 refutada no S5/B3 (handovers sem UEs); H9.3 refutada (vazão do S4 menor no B3); no S4 a semente não varia o resultado (achado 54) |
+| [08](preregistros/09_eevs_aditivo.md) | EEVS aditivo (B3A) contra a média (B3) em S2, S13 e S15; sementes 12001–12005 | H10.1–H10.3 confirmadas; o B3A evacua a célula em falha no S13; o aditivo virou o padrão (achado 66) |
+| [09](preregistros/10_campanha_s9_s15_g1_g2.md) | S9–S13, S15, G1, G2 × B0–B3 × sementes 11001–11005 (S14 excluído antes da campanha) | H11.1–H11.5 confirmadas (5/5); penalidade de atraso no S9 e no S10 (o S15 reproduz o S9 semente a semente); ressalvas de replicação e de natureza das hipóteses no §6 do pré-registro |
 
 ## 5. Resultados com E2 real (bancada NORI)
 
@@ -154,12 +166,12 @@ Três execuções de `nori-rc-slicing-flowmon` (semente 1) com a xApp `kpm-probe
 | 11 | Indication (KPM_t1) | nó → RIC | 123/4, função 200 | PCAP + tshark |
 
 - 86 mensagens E2AP; o tshark concorda com o dissecador nas 86; as 80 Indications do PCAP chegaram à xApp com os mesmos bytes.
-- Certificador: execução `ELIGIBLE` (R6 aceita o patch do lock); **G3 `CERTIFIED`**. **G4 `NOT_CERTIFIED`**: a cadeia está completa no fio, mas o Control registrado pela xApp tem `decision_source=FIXED_PROBE`; G4 exige uma decisão do H-RDL disparada pelo KPM_t0.
+- Certificador: execução `ELIGIBLE` (R6 aceita o patch do lock); **G3 `CERTIFIED`**. **G4 `NOT_CERTIFIED`**: a cadeia está completa no fio, mas o Control registrado pela xApp tem `decision_source=FIXED_PROBE`; G4 exige uma decisão do RDL-N1 disparada pelo KPM_t0.
 - O tshark 4.2 só conhece o OID E2SM-RC `…53148.1.1.2.3`; o NORI anuncia o RC v3 como `…1.3.2.3`, e o tshark cai no dissector KPM (aviso "Dissector version mismatch"). A confirmação independente cobre o E2AP do Control e do ACK; o conteúdo E2SM-RC é conferido pelo codec (ida e volta, testes) e pelo decodificador asn1c do NORI (o ACK só sai depois de decodificar cotas).
 - Efeito: a vazão por fatia não mudou depois do Control (~102,7 Mbps nas duas). Cada UE pede 100 Mb/s e a célula de 100 MHz não satura, então um teto de 30 % de PRB ainda atende o URLLC. Demonstrar efeito causal (fase 4) exige cotas que restrinjam a carga ou carga maior.
 - O perfil `optimized` compila sem `NS_LOG`: os logs de aplicação de cota e de envio do ACK não aparecem no `stdout.log`; a evidência é o PCAP.
 
-### 5.4 Fase 4: decisão do H-RDL sobre o KPM_t0 e efeito na RAN (desenhos v1–v5, 2026-11-08)
+### 5.4 Fase 4: decisão do RDL-N1 sobre o KPM_t0 e efeito na RAN (desenhos v1–v5, 2026-11-08)
 
 **Desenho (fixado antes da execução).**
 
@@ -172,7 +184,7 @@ Três execuções de `nori-rc-slicing-flowmon` (semente 1) com a xApp `kpm-probe
 | Elo | Evidência |
 | :-- | :-- |
 | KPM_t0 (#18) | PRB usados 236 / disponíveis 139 (congestionada); UE 1 em SST 1, UE 2 em SST 2 |
-| Decisão H-RDL | conflito DIRECT entre as duas propostas; TVS escolheu `xapp-qos-xslice` (confiança 0,92) em 1,3 ms; cotas eMBB 40 % / URLLC 60 % |
+| Decisão RDL-N1 | conflito DIRECT entre as duas propostas; TVS escolheu `xapp-qos-xslice` (confiança 0,92) em 1,3 ms; cotas eMBB 40 % / URLLC 60 % |
 | RIC Control (#19) | RICrequestID 1003/1, função 300; bytes iguais ao registro da xApp; disparado pelo KPM_t0 |
 | ACK (#20) | correlacionado, recebido pela xApp em 14,8 ms (inclui a decisão) |
 | KPM_t1 (#21) | presente |
@@ -184,7 +196,7 @@ Três execuções de `nori-rc-slicing-flowmon` (semente 1) com a xApp `kpm-probe
 - **Desenho v2** ([pré-registro](preregistros/01_fase4_v2.md), commit `3962e97`): a calibração [`nori_cal30_seed101`](../experiments/runs/nori_cal30_seed101/execution_manifest.json) (teto de 30 % nas duas fatias) saiu inválida, porque nenhuma fatia perdeu vazão. Por isso as avaliações v2 não foram rodadas, como o pré-registro determina. Os dados sugeriam que o teto só limitaria com cotas somando 100 %.
 - **Desenho v3** ([pré-registro](preregistros/02_fase4_v3.md), commit `7ded3b2`): calibrações com cotas complementares, [`nori_cal3070_seed201`](../experiments/runs/nori_cal3070_seed201/execution_manifest.json) e [`nori_cal7030_seed202`](../experiments/runs/nori_cal7030_seed202/execution_manifest.json). Um teto de 30 % não restringiu nenhuma das fatias, mesmo com soma 100 %. A hipótese da soma foi refutada, a calibração saiu inválida e as avaliações não foram rodadas. O único efeito observado continua sendo a URLLC a 20 %; a relação teto → vazão é não linear (ver o pré-registro v3, seção 7).
 - **Desenho v4** ([pré-registro](preregistros/03_fase4_v4.md), commit `d9e046c`): a curva com a janela pré-registrada saiu inválida, e as avaliações não foram rodadas. A análise exploratória da série inteira mostrou que **a cota funciona e é linear** (~3,8 Mb/s por ponto percentual de PRB: 10 % → 37,5; 15 % → 56,2; 20 % → 76,5; 30 % → 114,0 Mb/s). O efeito começa quando o tempo simulado alcança o relógio de parede do instante do Control (~12 s simulados depois), porque o NORI agenda o Control a partir da thread do E2 no simulador em tempo real. Os nulos da v1 a v3 vieram da janela de análise.
-- **Desenho v5** ([pré-registro](preregistros/04_fase4_v5.md), commit `6bb7773`): janela ancorada no instante de aplicação do Control. Nas três avaliações (`nori_hrdl_v5_seed1..3`, 40 s), o H-RDL decidiu 80/20 sobre o KPM_t0; a URLLC caiu de 151,49 para 76,44–76,45 Mb/s (previsão 75,49, erro de 1,3 %) e a eMBB não mudou. As três foram `CONSISTENT`, e o **G4 foi certificado**. Ressalvas na seção 7 do pré-registro.
+- **Desenho v5** ([pré-registro](preregistros/04_fase4_v5.md), commit `6bb7773`): janela ancorada no instante de aplicação do Control. Nas três avaliações (`nori_hrdl_v5_seed1..3`, 40 s), o RDL-N1 decidiu 80/20 sobre o KPM_t0; a URLLC caiu de 151,49 para 76,44–76,45 Mb/s (previsão 75,49, erro de 1,3 %) e a eMBB não mudou. As três foram `CONSISTENT`, e o **G4 foi certificado**. Ressalvas na seção 7 do pré-registro.
 - Limitações do sensor KPM do NORI usadas na decisão: `RRU.PrbUsedDl` do nó passa dos PRBs disponíveis mesmo sem saturação (225 de 139 a 100 Mb/s), então o sinal de congestionamento é sempre verdadeiro nesse cenário; `RRU.PrbUsedDl` por UE é calculado por símbolos OFDM (119 para cada UE, antes e depois do Control); `DRB.UEThpDl` sai sempre 0; nomes de métrica com `_` fora do alfabeto de `PrintableString` (lidos com um tipo equivalente em APER).
 
 ### 5.5 Campanha NORI S0–S8 × 1001–1005 (2026-11-09)
@@ -199,7 +211,7 @@ A campanha rodou as 45 execuções, todas concluídas. O resumo por execução e
 
 Em todas as 45 execuções o tshark concordou com o dissecador. Em todas as 30 com Control:
 
-- a decisão foi do H-RDL e teve o KPM_t0 entre as entradas;
+- a decisão foi do RDL-N1 e teve o KPM_t0 entre as entradas;
 - o ACK foi correlacionado;
 - a eMBB não perdeu vazão.
 
@@ -228,7 +240,7 @@ As 30 avaliações pré-registradas em [docs/preregistros, v6](preregistros/05_f
 
 | Hipótese | Resultado |
 | :-- | :-- |
-| H6.1 (cadeia E2 completa, decisão do H-RDL sobre o KPM_t0, ACK, tshark) | cumprida nas 30 |
+| H6.1 (cadeia E2 completa, decisão do RDL-N1 sobre o KPM_t0, ACK, tshark) | cumprida nas 30 |
 | H6.2 (≥ 27 de 30 `CONSISTENT` pela v6) | cumprida: 30 de 30 |
 | H6.3 (os cinco S7, teto de 30 %, `CONSISTENT`) | cumprida |
 | H6.4 (invariância à vazão de base) | não testada: as cinco sementes deram 151,49 Mb/s |
@@ -241,12 +253,12 @@ O [pré-registro v7](preregistros/06_fase4_v7.md) testou a H6.4 reduzindo a band
 
 ### 5.8 Campanha do G5: S8 × B0–B3 × 30 sementes (2026-11-09)
 
-O [pré-registro da campanha do G5](preregistros/07_campanha_g5_s8.md) rodou o S8 com os quatro baselines e E2 real nas sementes 5001–5033. Três pares foram perdidos e repostos, declarados antes das execuções de reposição: um pela corrida no disparo da decisão do B0 (5012), dois pela perda de registro do E2Term no RIC (5028 e 5029). **G5 `CERTIFIED`, com 30 pares.** Todas as execuções válidas saíram `CONSISTENT` pela regra v6, com as cotas previstas: B0 com dois Controls e 25/75 final, B1 80/20, B2 25/75, B3 80/20. Na vazão total, o H-RDL e o FIFO dão 227,93 Mb/s, e o B0 e o B2 dão 246,73 Mb/s, sem hipótese de superioridade pré-registrada. Resumo em [`reports/nori/resumo_campanha_nori_20261109T130646Z.md`](../reports/nori/resumo_campanha_nori_20261109T130646Z.md); certificado `certificate_20261109T130613Z`: G0, G1 (249), G3 (230), G4 (84) e G5 `CERTIFIED`, G6 `NOT_CERTIFIED`.
+O [pré-registro da campanha do G5](preregistros/07_campanha_g5_s8.md) rodou o S8 com os quatro baselines e E2 real nas sementes 5001–5033. Três pares foram perdidos e repostos, declarados antes das execuções de reposição: um pela corrida no disparo da decisão do B0 (5012), dois pela perda de registro do E2Term no RIC (5028 e 5029). **G5 `CERTIFIED`, com 30 pares.** Todas as execuções válidas saíram `CONSISTENT` pela regra v6, com as cotas previstas: B0 com dois Controls e 25/75 final, B1 80/20, B2 25/75, B3 80/20. Na vazão total, o RDL-N1 e o FIFO dão 227,93 Mb/s, e o B0 e o B2 dão 246,73 Mb/s, sem hipótese de superioridade pré-registrada. Resumo em [`reports/nori/resumo_campanha_nori_20261109T130646Z.md`](../reports/nori/resumo_campanha_nori_20261109T130646Z.md); certificado `certificate_20261109T130613Z`: G0, G1 (249), G3 (230), G4 (84) e G5 `CERTIFIED`, G6 `NOT_CERTIFIED`.
 
-## 6. Achados sobre a H-RDL
+## 6. Achados sobre a RDL-N1
 
 1. **Veto por associação (corrigido).** No S7, uma proposta insegura no mesmo conflito indireto que uma legítima fazia a validação rejeitar a resolução inteira, bloqueando também a ação legítima. Correção: Safety Guard por proposta antes da arbitragem.
-2. **Conflitos entre células não são detectados (limitação).** No S4 (handover para uma célula que o Energy Saving desliga) e no S5 (ping-pong entre duas células), as ações estão em nós diferentes e a percepção não as relaciona.
+2. **Conflitos entre células não eram detectados (corrigido em 2026-11-10, achado 52 de `docs/07`).** No S4 (handover para uma célula que o Energy Saving desliga) e no S5 (ping-pong entre duas células), as ações estão em nós diferentes e a percepção não as relacionava. As regras `HANDOVER_INTO_REDUCED_CELL`, `HANDOVER_PING_PONG` e `NEIGHBOR_SLEEP` (`src/core/inter_cell.py`) passaram a detectá-las e foram avaliadas no pré-registro 08 (§4.4). Os números da campanha C1 acima, de 2026-11-08, são anteriores à correção.
 3. **Efeitos de rede que não vêm da arbitragem.** No S7, a melhora de atraso após uma restrição de PRB vem da redução de interferência entre células. Antes de atribuir um efeito à decisão, compare com um controle (execução sem cronograma ou com a ação isolada).
 
 ## 7. Ameaças à validade
@@ -254,6 +266,10 @@ O [pré-registro da campanha do G5](preregistros/07_campanha_g5_s8.md) rodou o S
 - Malha aberta: a decisão não reage ao estado da RAN durante o experimento.
 - As propostas do catálogo são estilizadas (valores e períodos fixos), não produzidas por xApps reais reagindo à rede.
 - Cinco sementes por célula do desenho; para o gate G5 a política exige 30 sementes e E2 real.
+- **Pseudorreplicação (achado 70 de `docs/07`).** Em vários cenários a semente não muda topologia nem tráfego: S4 (achado 54), S12 (o mesmo resultado nas cinco sementes da campanha 10), S8 na bancada (desvio-padrão entre sementes abaixo de 0,01 Mb/s no G5) e as contagens de S11 e S15. Nesses casos, "5/5" e "30 pares" contam repetições idênticas de um mesmo caso, não réplicas independentes. O critério "≥ 4 de 5" é heurístico: num teste de sinais com p = 0,5, 4 ou 5 acertos em 5 ocorrem ao acaso com probabilidade 6/32. Os próximos pré-registros devem definir a unidade de replicação e usar posições e tráfego dependentes da semente.
+- **Hipóteses verdadeiras por construção.** Em malha aberta, uma hipótese sobre contagem de ações aplicadas (por exemplo, H11.3 e H11.4) decorre do cronograma fixo e das regras da RDL-N1: é verificação funcional, não medida de efeito na RAN.
+- **Baselines pouco discriminativos.** B1 e B2 deram resultados idênticos em todos os cenários da campanha 10, e no S12 e no G1 B1 = B2 = B3 nas métricas de rádio. Um ganho "sobre a RDL-N1" nesses cenários também é ganho sobre FIFO e prioridade estática.
+- **Viés de desenho.** O mesmo autor escreve o catálogo de cenários, as hipóteses, os baselines e a xApp; a reprodução independente (G6) não foi feita.
 - Os pesos de TVS/EEVS são fixos e não foram calibrados por experimento.
 - `SCHEDULER_WEIGHT` não tem atuação na RAN simulada.
 - SRS desativado nos cenários com handover altera a estimação de canal de uplink (o tráfego avaliado é downlink).

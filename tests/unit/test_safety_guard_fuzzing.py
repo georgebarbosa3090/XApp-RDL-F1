@@ -1,6 +1,6 @@
 """
 ========================================================================================
-Projeto: xApp RDL (Resource and Decision Layer) - Fase 1 (H-RDL)
+Projeto: xApp RDL (Resource and Decision Layer) - Fase 1 (RDL-N1)
 Módulo: Testes de Fuzzing Estocástico e Verificação de Invariantes Formais
 Arquivo: tests/unit/test_safety_guard_fuzzing.py
 Descrição: Executa 10.000 iterações de fuzzing estocástico com valores extremos
@@ -20,7 +20,7 @@ from src.conflict_types import (
     ResolutionStrategy
 )
 from src.core.refinement import Refinement
-from src.infrastructure.memory_module import MemoryModule
+from tests.sdl_real import novo_sdl
 
 
 def test_safety_guard_stochastic_fuzzing_10000_iterations():
@@ -28,7 +28,7 @@ def test_safety_guard_stochastic_fuzzing_10000_iterations():
     Testa a robustez e a garantia invariante do Refinement sob 10.000 ações pseudo-aleatórias
     com valores altamente extremos, adversários e corrompidos.
     """
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     # Desativa tempo de histerese para focar na validação dos limites de parâmetros
     refinement.config["minimum_control_interval_ms"] = 0
@@ -92,7 +92,7 @@ def test_safety_guard_resolution_fuzzing():
     """
     Testa validação de resoluções de conflitos multi-ação geradas aleatoriamente.
     """
-    memory = MemoryModule()
+    memory = novo_sdl()
     refinement = Refinement(memory)
     refinement.config["minimum_control_interval_ms"] = 0
 
