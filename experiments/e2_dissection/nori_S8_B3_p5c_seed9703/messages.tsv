@@ -1,0 +1,2 @@
+index	frame	time_epoch	direction	role	procedure_code	pdu_type	length	sha256	ric_requestor_id	ric_instance_id	ran_function_id	received_by_xapp
+1	5	1796302163.22535	E2_NODE->RIC	e2_setup_request	1	initiatingMessage	1799	196bd21df2c6148ae8623c3ccb6dbdbf1297d758d6f78a71ed6d6ff6d00f4837				

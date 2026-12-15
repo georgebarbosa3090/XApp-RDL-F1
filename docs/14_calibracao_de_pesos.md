@@ -157,6 +157,8 @@ O S8b mostra o que a Parte A não resolve: o termo de prioridade continua favore
 
 ## 5. Parte B: calibração dos pesos
 
+**Situação (2026-12-15): planejada, não executada.** O script `scripts/calibration/decision_regions.py` e a saída `experiments/calibration/weights/weights_selection.json` descritos abaixo ainda não existem; a RDL usa os pesos padrão de `src/core/reasoning.py`.
+
 ### 5.1 O que se calibra
 
 - **TVS:** `w_sla`, `w_throughput`, `w_stability` e `w_priority`, com `w_energy` = 0,15 fixo. Como o argmax não muda se todos os pesos forem multiplicados pela mesma constante positiva, normaliza-se a soma em 0,85, um simplex de 3 dimensões.

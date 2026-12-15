@@ -1,0 +1,90 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_p5g_seed9707",
+  "generated_at_utc": "2026-12-03T13:52:39Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v5-curve-apply",
+  "anchor": "apply",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.2
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "1ab37a2461ca372a61c8d2de02013933a4f3fb1fb853b65ea1e63c50237a5a6e",
+  "source_dissection_sha256": "3862e5424850ff3bff0d6fc3dc7e30c7e2582b711ff8bb2c3749d15be8c4611d",
+  "control_frame": 318,
+  "control_wall_epoch": 1796305734.257769,
+  "control_sim_time_s": 6.3978459147361,
+  "quotas_from_pcap": [
+    {
+      "sst": 1,
+      "max_prb_ratio": 40,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    },
+    {
+      "sst": 2,
+      "max_prb_ratio": 60,
+      "min_prb_ratio": 0,
+      "dedicated_prb_ratio": 0
+    }
+  ],
+  "apply_model": "sim-time (patch 0004)",
+  "control_apply_time_s": 6.398845914736101,
+  "simulation_end_s": 39.5,
+  "realtime_lag_end_s": 211.717,
+  "controls_in_pcap": 34,
+  "controls_applied_within_simulation": 34,
+  "calibration": "experiments/calibration/slice_cap_curve_v5.json",
+  "calibration_sha256": "d7c2f54ead0f51583a9b20c00eaa602f105b461a33d0ac44e2604015b0d8282d",
+  "verdict": "INCONSISTENT",
+  "window_before": [
+    2.3988459147361008,
+    6.398845914736101
+  ],
+  "window_after": [
+    8.3988459147361,
+    12.3988459147361
+  ],
+  "slices": {
+    "1": {
+      "cap_max_prb_pct": 40.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "interpolated",
+        "predicted_after_mbps": 123.362,
+        "from_levels": [
+          30.0,
+          70.0
+        ]
+      },
+      "expectation": "decrease_to_prediction",
+      "predicted_after_mbps": 123.362,
+      "prediction_error": 0.228,
+      "met": false
+    },
+    "2": {
+      "cap_max_prb_pct": 60.0,
+      "throughput_before_mbps": 151.488,
+      "throughput_after_mbps": 151.488,
+      "relative_change": 0.0,
+      "curve_prediction": {
+        "kind": "interpolated",
+        "predicted_after_mbps": 142.112,
+        "from_levels": [
+          30.0,
+          70.0
+        ]
+      },
+      "expectation": "decrease_to_prediction",
+      "predicted_after_mbps": 142.112,
+      "prediction_error": 0.066,
+      "met": false
+    }
+  }
+}

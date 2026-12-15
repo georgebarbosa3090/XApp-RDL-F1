@@ -1,0 +1,42 @@
+{
+ "20002": {},
+ "20001": {
+  "greenran-rdl": {
+   "allow_neighbor_sleep": false,
+   "energy_weight": 0.1,
+   "low_power_threshold_dbm": 10,
+   "sla_weight": 0.6
+  }
+ },
+ "21000": {
+  "greenran-ranslicer": {
+   "embb_max_delay_ms": 100,
+   "embb_min_thp_mbps": 30,
+   "mmtc_min_prb_pct": 10,
+   "ranslicer_learned_policy": false,
+   "slice_safety_margin": 0.15
+  }
+ },
+ "20008": {
+  "ts-limiar": {
+   "threshold": 5
+  }
+ },
+ "21001": {
+  "greenran-energysaver": {
+   "es_min_active_cells": 1,
+   "es_reduced_tx_power_dbm": 30,
+   "es_sleep_end_hour": 6,
+   "es_sleep_start_hour": 22,
+   "es_sleep_threshold_pct": 15,
+   "es_tx_power_reduction": true,
+   "es_wake_threshold_pct": 60
+  }
+ },
+ "20000": {
+  "rdl-governance": {
+   "xapp_modes": [],
+   "xapp_priority_caps": []
+  }
+ }
+}
