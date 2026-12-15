@@ -1,0 +1,141 @@
+% Diagramas da RDL em dois níveis (RDL-N1 + RDL-N2), tirados do código:
+%   Fase 2: cardl/hierarchy.py (route, resolve), cardl/engine.py (_resolve, _marl_ineligible, _resolve_by_mappo),
+%           cardl/marl/train.py (train_seed), cardl/marl/mappo.py (update);
+%   Fase 1: src/rdl_xapp.py (_process_action_group) e a bancada de docs/20 §8.
+% Mesmo conteúdo dos diagramas mermaid de XApp-RDL-F2/docs/01_arquitetura_e_modelagem.md (§1.1, §5.1, §5.2).
+
+\tikzset{
+  caixa/.style={draw=vazul, fill=vclaro, rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+  grupo/.style={draw=vmid, rounded corners=3pt, thick},
+  titgrupo/.style={font=\tiny\bfseries, text=vnavy, anchor=north west, inner sep=2pt},
+  sseta/.style={-{Stealth[length=1.6mm]}, semithick, vazul},
+  dseta/.style={{Stealth[length=1.6mm]}-{Stealth[length=1.6mm]}, semithick, vazul},
+  tseta/.style={-{Stealth[length=1.6mm]}, semithick, tinta2, dashed},
+  rotulo/.style={font=\tiny, text=tinta2, align=center, inner sep=1pt, fill=white},
+  cab/.style={draw=vazul, fill=vclaro, rounded corners=2pt, align=center, font=\tiny\bfseries,
+              text width=1.45cm, minimum height=0.62cm, inner sep=1pt},
+  vida/.style={densely dashed, tinta2!60},
+  msg/.style={-{Stealth[length=1.4mm]}, semithick, vazul},
+  ret/.style={-{Stealth[length=1.4mm]}, semithick, vazul, dashed},
+  rsv/.style={-{Stealth[length=1.4mm]}, semithick, laranja},
+  ml/.style={font=\tiny, text=tinta, inner sep=0.6pt, fill=white},
+  bloco/.style={draw=tinta2!70, rounded corners=1pt},
+  etq/.style={font=\tiny\bfseries, text=tinta2, anchor=north west, inner sep=1pt, fill=white}
+}
+
+% ------------------------------------------------------------------ arquitetura geral
+\newcommand{\diagramaArquitetura}{%
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % Non-RT RIC
+  \draw[grupo, fill=vclaro!40] (0,5.05) rectangle (15,6.45);
+  \node[titgrupo] at (0,6.45) {Non-RT RIC / SMO \textmd{(nonrtric)}};
+  \node[caixa, text width=2.6cm] (rapp) at (2.2,5.6) {\textbf{rApps}\\Resource\_Optimizer\_GR, governança};
+  \node[caixa, text width=2.2cm] (pms) at (6.2,5.6) {\textbf{A1-PMS 2.8.1}\\(A1MediatorAdapterI)};
+  \node[caixa, text width=2.4cm] (neo) at (12.9,5.6) {\textbf{Neo4j 5.26}\\exportação do grafo};
+  \draw[sseta] (rapp) -- node[rotulo, above]{políticas} (pms);
+
+  % Near-RT RIC (plataforma)
+  \draw[grupo] (0,1.75) rectangle (4.3,4.55);
+  \node[titgrupo] at (0,4.55) {Near-RT RIC O-RAN SC Release J \textmd{(ricplt)}};
+  \node[caixa, text width=1.6cm] (plat) at (1.05,3.6) {E2Mgr, SubMgr,\\RtMgr, AppMgr};
+  \node[caixa, text width=1.6cm] (a1m) at (3.2,3.6) {\textbf{A1 Mediator}};
+  \node[caixa, text width=1.6cm] (e2t) at (1.05,2.35) {\textbf{E2Term}};
+  \node[caixa, text width=1.6cm, fill=white] (db) at (3.2,2.35) {\textbf{DBaaS}\\SDL do RIC};
+  \draw[semithick, tinta2] (plat) -- (e2t);
+
+  % RDL
+  \draw[grupo, draw=vnavy, very thick] (4.9,1.75) rectangle (12.1,4.55);
+  \node[titgrupo] at (4.9,4.55) {RDL \textmd{(kpm-probe, RDL\_LEVEL=N12, ricxapp)}};
+  \node[caixa, text width=1.35cm] (per) at (5.95,3.05) {\textbf{Percepção}\\(F1)\\conflitos +\\grafo};
+  \node[caixa, text width=1.4cm, fill=white, draw=vnavy] (rot) at (7.75,3.05) {\textbf{Roteador}\\(F2)\\$C \geq 1{,}8$ ou\\conflito recente?};
+  \node[caixa, text width=1.45cm] (n1) at (9.6,3.85) {\textbf{RDL-N1} (F1)\\TVS / EEVS};
+  \node[caixa, text width=1.45cm, draw=laranja, fill=laranja!10] (n2) at (9.6,2.3) {\textbf{RDL-N2} (F2)\\MAPPO com\\restrição};
+  \node[caixa, text width=1.2cm] (sg) at (11.35,3.05) {\textbf{Safety}\\\textbf{Guard} (F1)\\refinamento};
+  \draw[sseta] (per) -- (rot);
+  \draw[sseta] (rot.east) ++(0,0.15) -- node[rotulo, above left=-1pt]{não} (n1.west);
+  \draw[sseta] (rot.east) ++(0,-0.15) -- node[rotulo, below left=-1pt]{sim} (n2.west);
+  \draw[sseta, laranja, dashed] (n2) -- node[rotulo, right]{reserva} (n1);
+  \draw[sseta] (n1.east) -- (sg);
+  \draw[sseta] (n2.east) -- (sg);
+
+  % xApps proponentes
+  \draw[grupo] (12.55,1.75) rectangle (15,4.55);
+  \node[titgrupo] at (12.55,4.55) {xApps \textmd{(ricxapp)}};
+  \node[caixa, text width=2.15cm] (prop) at (13.78,2.95) {\textbf{Proponentes}\\TS, AD e QP originais,\\qSlice, EnergySaver-GR,\\Load Balancer, CCO,\\MRO, …};
+
+  % RAN
+  \draw[grupo] (0,-0.15) rectangle (15,1.15);
+  \node[titgrupo] at (0,1.15) {RAN simulada};
+  \node[caixa, text width=3.9cm] (nori) at (2.4,0.4) {\textbf{Bancada NORI} (ricsim)\\ns-3.42 + 5G-LENA + e2sim, E2 real};
+  \node[caixa, text width=4.6cm] (nat) at (10.2,0.4) {\textbf{Pilha nativa}\\ns-3.48 + 5G-LENA v5.1, sem E2: orquestrador, A1 simulada};
+
+  % ligações entre faixas (corredores em y = 4,8 e y = 1,45)
+  \draw[sseta] (pms.south) -- (6.2,4.8) -| node[rotulo, pos=0.3, above]{A1: tipos 20000, 20001, 20002} (a1m.north);
+  \draw[sseta] (a1m.east) -- node[rotulo, above]{RMR 20010} (4.9,3.6);
+  \draw[dseta] (db.east) -- node[rotulo, below]{estado (SDL)} (4.9,2.35);
+  \draw[dseta] (e2t.south) -- (1.05,1.45) -- node[rotulo, above, pos=0.55]{RMR: KPM, RIC Control E2SM-RC, ACK} (6.4,1.45) -- (6.4,1.75);
+  \draw[dseta] ([xshift=-14pt]e2t.south) -- node[rotulo, left]{E2AP} ([xshift=-14pt]e2t.south |- nori.north);
+  \draw[dseta] (nat.north) -- node[rotulo, right]{KPM e ações por janela (co-simulação)} (10.2,1.75);
+  \draw[sseta] (prop.west) -- node[rotulo, above]{RMR} node[rotulo, below]{30000} (12.1,2.95);
+  \draw[tseta] (neo.south) -- (12.9,4.8) -| node[rotulo, pos=0.25, above]{exportação} (11.6,4.55);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------ sequência de uma decisão
+\newcommand{\diagramaDecisao}{%
+\begin{tikzpicture}[x=1cm,y=-0.36cm]
+  \def\xa{0.8}\def\xb{2.55}\def\xc{4.3}\def\xd{6.05}\def\xe{7.8}\def\xf{9.55}\def\xg{11.3}\def\xh{13.05}\def\xi{14.8}
+  \foreach \x/\t in {\xa/Proponentes, \xb/RDLxApp (F1)\\percepção, \xc/Grafo de\\conhecimento,
+                     \xd/Roteador (F2), \xe/RDL-N2 (F2), \xf/Ator MAPPO\\(sha256), \xg/{RDL-N1\\TVS / EEVS},
+                     \xh/Safety Guard\\(F1), \xi/RAN\\(E2Term ou ns-3)} {
+    \node[cab] at (\x,-0.35) {\t};
+    \draw[vida] (\x,0.55) -- (\x,18.6);
+  }
+  % mensagens
+  \draw[msg] (\xa,1.5) -- node[ml, above]{propostas (RMR 30000)} (\xb,1.5);
+  \draw[msg] (\xb,2.4) -- node[ml, above]{registra o conflito} (\xc,2.4);
+  \draw[msg] (\xb,3.3) -- node[ml, above, pos=0.7]{resolve(conflito)} (\xd,3.3);
+  \draw[msg] (\xd,4.2) -- node[ml, above]{conflitos no alvo, 5 s} (\xc,4.2);
+  \draw[msg] (\xd,5.1) -- ++(0.3,0) -- ++(0,0.6) node[ml, right, pos=0.5]{$C(c,s)$} -- (\xd,5.7);
+  % alt
+  \draw[bloco] (5.25,6.25) rectangle (12.05,15.55);
+  \node[etq] at (5.25,6.25) {alt};
+  \draw[msg] (\xd,7.0) -- node[ml, above, pos=0.62]{$C < 1{,}8$ e sem conflito recente: decide a RDL-N1} (\xg,7.0);
+  \draw[densely dotted, tinta2] (5.25,7.6) -- (12.05,7.6);
+  \draw[msg] (\xd,8.4) -- node[ml, above]{$C \geq 1{,}8$ ou recente} (\xe,8.4);
+  \draw[msg] (\xe,9.1) -- ++(0.3,0) -- ++(0,0.6) node[ml, right, pos=0.5]{família e elegibilidade} -- (\xe,9.7);
+  \draw[msg] (\xe,10.7) -- node[ml, above]{observação (19) + máscara} (\xf,10.7);
+  \draw[ret] (\xf,11.6) -- node[ml, above]{4 probabilidades} (\xe,11.6);
+  \draw[msg] (\xe,12.3) -- ++(0.3,0) -- ++(0,0.6) node[ml, right, pos=0.5, text width=2.5cm]{argmax; confiança $\geq 0{,}5$; $\leq 20$ ms} -- (\xe,12.9);
+  \draw[rsv] (\xe,14.2) -- node[ml, above, text=laranja]{reserva: inelegível, no-op,} node[ml, below, text=laranja]{confiança baixa, $>20$ ms, erro} (\xg,14.2);
+  \draw[ret] (\xd,15.2) -- node[ml, above, pos=0.6]{ação + rastro (origem, família, confiança, latência, motivo)} (\xb,15.2);
+  % validação e envio
+  \draw[msg] (\xb,16.3) -- node[ml, above, pos=0.78]{valida: limites físicos, histerese, frequência por alvo} (\xh,16.3);
+  \draw[msg] (\xh,17.2) -- node[ml, above]{RIC Control E2SM-RC} (\xi,17.2);
+  \draw[ret] (\xi,18.1) -- node[ml, above]{ACK ou Failure} (\xh,18.1);
+\end{tikzpicture}}
+
+% ------------------------------------------------------------------ sequência do treino
+\newcommand{\diagramaTreino}{%
+\begin{tikzpicture}[x=1cm,y=-0.36cm]
+  \def\xa{0.9}\def\xb{3.5}\def\xc{6.1}\def\xd{8.7}\def\xe{11.0}
+  \foreach \x/\t in {\xa/train\_seed, \xb/{Ambiente calibrado\\(2 agentes, 96 passos)}, \xc/Ator\\compartilhado,
+                     \xd/Crítico centralizado\\(valor de R e custo), \xe/Multiplicador $\lambda$} {
+    \node[cab, text width=1.9cm] at (\x,-0.35) {\t};
+    \draw[vida] (\x,0.55) -- (\x,17.6);
+  }
+  \draw[bloco] (0.25,1.3) rectangle (11.75,14.9);
+  \node[etq] at (0.25,1.3) {loop: a cada 4 episódios, até \texttt{-{}-episodes} (padrão 400)};
+  \draw[bloco] (0.45,2.6) rectangle (11.55,7.3);
+  \node[etq] at (0.45,2.6) {loop: 4 episódios $\times$ 96 passos};
+  \draw[msg] (\xa,4.0) -- node[ml, above]{reset (semente sorteada)} (\xb,4.0);
+  \draw[msg] (\xb,4.9) -- node[ml, above]{observação de cada agente} (\xc,4.9);
+  \draw[ret] (\xc,5.8) -- node[ml, above]{ações amostradas (máscara)} (\xb,5.8);
+  \draw[ret] (\xb,6.7) -- node[ml, above]{$R$, custo, estado global} (\xa,6.7);
+  \draw[msg] (\xa,8.4) -- node[ml, above, pos=0.7]{estados globais} (\xd,8.4);
+  \draw[ret] (\xd,9.3) -- node[ml, above, pos=0.3]{vantagens GAE de $R$ e do custo ($\gamma = 0{,}97$, $\lambda_{\text{GAE}} = 0{,}95$)} (\xa,9.3);
+  \draw[msg] (\xa,10.9) -- node[ml, above, pos=0.55]{PPO: clip 0,2, 4 épocas, minilote 256, vantagem $A_R - \lambda A_{\text{custo}}$} (\xc,10.9);
+  \draw[msg] (\xa,12.1) -- node[ml, above, pos=0.7]{regressão dos retornos} (\xd,12.1);
+  \draw[msg] (\xa,13.8) -- node[ml, above, pos=0.6]{$\lambda \leftarrow \max(0,\ \lambda + 0{,}05\,(\bar{c} - 0{,}05))$} (\xe,13.8);
+  \draw[msg] (\xa,15.7) -- ++(0.3,0) -- ++(0,0.6) node[ml, right, pos=0.5]{checkpoint (sha256) e manifesto (commits, curva de calibração)} -- (\xa,16.3);
+  \draw[msg] (\xa,17.2) -- node[ml, above, pos=0.5]{avaliação nas sementes 9001–9020, contra B0–B3} (\xb,17.2);
+\end{tikzpicture}}
