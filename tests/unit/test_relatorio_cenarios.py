@@ -16,12 +16,24 @@ def _execucao(raiz: Path, nome: str, inicio: str, fim: str, porta: int) -> Path:
     return d
 
 
-def test_mesma_porta_exige_sobreposicao_e_porta_igual(tmp_path):
-    a = _execucao(tmp_path, "cl_x_S2_B0_seed1", "2026-12-14T21:00:00", "2026-12-14T21:30:00", 4560)
-    _execucao(tmp_path, "cl_x_S2_B0_seed2", "2026-12-14T21:20:00", "2026-12-14T21:50:00", 4560)
-    _execucao(tmp_path, "cl_x_S2_B3_seed1", "2026-12-14T21:30:00", "2026-12-14T22:00:00", 4560)
-    _execucao(tmp_path, "cl_x_S2_B3_seed2", "2026-12-14T21:10:00", "2026-12-14T21:40:00", 4561)
-    assert rc.mesma_porta(a) == ["cl_x_S2_B0_seed2"]
+def test_mesma_porta_exige_sobreposicao(tmp_path):
+    # horários reais da cl_pr11 (execution_manifest.json), truncados no minuto
+    a = _execucao(tmp_path, "cl_pr11_S2_B0_completo_seed17001", "2026-12-14T21:23:00", "2026-12-14T21:49:00", 4560)
+    _execucao(tmp_path, "cl_pr11_S2_B0_completo_seed17002", "2026-12-14T21:18:00", "2026-12-14T21:36:00", 4560)
+    _execucao(tmp_path, "cl_pr11_S2_B3_completo_seed17002", "2026-12-14T21:36:00", "2026-12-14T21:57:00", 4560)
+    _execucao(tmp_path, "cl_pr11_S2_N12_completo_seed17001", "2026-12-14T22:14:00", "2026-12-14T22:37:00", 4560)
+    assert rc.mesma_porta(a) == ["cl_pr11_S2_B0_completo_seed17002", "cl_pr11_S2_B3_completo_seed17002"]
+
+
+def test_porta_trocada_no_bind_tira_o_aviso(tmp_path):
+    # portas reais da verificação de 2026-12-15, com duas simulações S2 simultâneas
+    runs = [_execucao(tmp_path, n, "2026-12-15T22:02:00", "2026-12-15T22:30:00", 4560)
+            for n in ("val_porta_S2_B0_completo_seed17902", "val_porta_S2_B3_completo_seed17901")]
+    assert rc.mesma_porta(runs[0]) == [runs[1].name]
+    for d, porta in zip(runs, (38271, 56519)):
+        (d / "logs" / "xapp_traffic_steering.log").write_text(
+            f"[INFO] listening on port 4560\n[RDL] porta RMR em uso: {porta} (no lugar de 4560)\n", encoding="utf-8")
+    assert rc.mesma_porta(runs[0]) == []
 
 
 def test_sem_traffic_steering_nao_ha_aviso(tmp_path):

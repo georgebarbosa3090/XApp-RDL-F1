@@ -67,7 +67,11 @@ CONFLITO_TXT = {
 MOTIVO_TXT = {
     "LOST_ARBITRATION": "por perder a disputa para outra ação",
     "HYSTERESIS": "por chegar cedo demais (o mesmo alvo acabara de ser alterado)",
-    "SAFETY_GUARD": "pela proteção de segurança",
+    "SAFETY": "pela proteção de segurança",
+    "UNAUTHORIZED": "por virem de origem não autorizada",
+    "STALE": "por chegarem tarde demais",
+    "OVERFLOW": "por excesso de pedidos na fila",
+    "DISPATCH_FAILED": "por falha no envio à rede",
 }
 
 # Explicação fixa de cada cenário: a situação, o que observar
@@ -200,7 +204,9 @@ def _periodo_ts(run: Path) -> Optional[Tuple[str, str, str]]:
     if not log.exists():
         return None
     with open(log, encoding="utf-8", errors="replace") as fh:
-        porta = next((m.group(1) for m in (re.search(r"listening on port (\d+)", x) for _, x in zip(range(50), fh)) if m), "")
+        inicio_log = "".join(x for _, x in zip(range(50), fh))
+    achou = re.search(r"porta RMR em uso: (\d+)", inicio_log) or re.search(r"listening on port (\d+)", inicio_log)
+    porta = achou.group(1) if achou else ""
     man = run / "execution_manifest.json"
     if man.exists():
         m = json.loads(man.read_text(encoding="utf-8"))
