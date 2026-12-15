@@ -1,0 +1,3209 @@
+{
+  "schema": "xapp-rdl/e2-dissection/v1",
+  "run_id": "nori_S8_B3_xapps_seed9602",
+  "generated_at_utc": "2026-12-02T17:28:28Z",
+  "generator": "scripts/certification/e2_pcap_dissect.py",
+  "source_pcap": "experiments/runs/nori_S8_B3_xapps_seed9602/raw/e2_sctp.pcap",
+  "source_pcap_sha256": "4ffb31992d1f2e4e456d52238b1be8dda1b6220afe6c8a04eef5cfb4b0698977",
+  "pcap_linktype": 276,
+  "ric_ports": [
+    36421,
+    36422
+  ],
+  "stats": {
+    "frames": 1811,
+    "sctp_frames": 1811,
+    "data_chunks": 1503,
+    "retransmissions": 0,
+    "fragments": 962
+  },
+  "errors": [],
+  "ran_functions": {
+    "4": "KPM",
+    "200": "KPM",
+    "300": "RC"
+  },
+  "message_count": 1022,
+  "role_counts": {
+    "control_ack": 18,
+    "control_request": 18,
+    "e2_setup_request": 1,
+    "e2_setup_response": 1,
+    "indication": 960,
+    "subscription_request": 12,
+    "subscription_response": 12
+  },
+  "undecoded_count": 0,
+  "messages_tsv": "messages.tsv",
+  "messages_tsv_sha256": "0d1a10e444d19ab19205cdbc9d27419bf7bb79e60fb80dbf480501b59b9604bb",
+  "messages": [
+    {
+      "index": 1,
+      "frame": 5,
+      "time_epoch": 1796232360.128979,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 1674,
+      "sha256": "790c7d7395445ac44cd1460889a54d65db638ac8e1b94bb33852df65132abdb0",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 1,
+      "procedure": "e2_setup",
+      "role": "e2_setup_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 49,
+          "name": "TransactionID",
+          "len": 2,
+          "value": 1
+        },
+        {
+          "id": 3,
+          "name": "GlobalE2node_ID",
+          "len": 9
+        },
+        {
+          "id": 10,
+          "name": "RANfunctionsAdded",
+          "len": 1604,
+          "value": [
+            {
+              "ran_function_id": 4,
+              "definition_len": 243,
+              "revision": 3,
+              "oid": "1.3.6.1.4.1.53148.1.3.2.2"
+            },
+            {
+              "ran_function_id": 300,
+              "definition_len": 553,
+              "revision": 3,
+              "oid": "1.3.6.1.4.1.53148.1.3.2.3"
+            },
+            {
+              "ran_function_id": 200,
+              "definition_len": 687,
+              "revision": 3,
+              "oid": "1.3.6.1.4.1.53148.1.3.2.2"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "name": "E2nodeComponentConfigAddition",
+          "len": 34
+        }
+      ],
+      "file": "messages/00001_e2_setup_request.aper"
+    },
+    {
+      "index": 2,
+      "frame": 7,
+      "time_epoch": 1796232360.172783,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 0,
+      "sctp_ppid": 70,
+      "length": 78,
+      "sha256": "113f2e8edfd80ad9928402305e272d0374b05168dc6eefbdb4ce478ef9a04f50",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 1,
+      "procedure": "e2_setup",
+      "role": "e2_setup_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 49,
+          "name": "TransactionID",
+          "len": 2,
+          "value": 1
+        },
+        {
+          "id": 4,
+          "name": "GlobalRIC_ID",
+          "len": 7
+        },
+        {
+          "id": 9,
+          "name": "RANfunctionsAccepted",
+          "len": 28,
+          "value": [
+            {
+              "ran_function_id": 4,
+              "revision": 3
+            },
+            {
+              "ran_function_id": 300,
+              "revision": 3
+            },
+            {
+              "ran_function_id": 200,
+              "revision": 3
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "name": "ie_52",
+          "len": 18
+        }
+      ],
+      "file": "messages/00002_e2_setup_response.aper"
+    },
+    {
+      "index": 3,
+      "frame": 9,
+      "time_epoch": 1796232360.250901,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "c9d87a87d036d82a1c039794cfe3d4e290e1b3fe9d66e5c09811c455695e2211",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 61
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00003_subscription_request.aper"
+    },
+    {
+      "index": 4,
+      "frame": 10,
+      "time_epoch": 1796232360.25693,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "f97099e9538df7e370e39c4ed41c6fd77cf094b7c7e9007a4bf4504a9a887ef2",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 61
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00004_subscription_response.aper"
+    },
+    {
+      "index": 5,
+      "frame": 11,
+      "time_epoch": 1796232360.258322,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 784,
+      "sha256": "177d6e515a4386b37c2e2e5a67ed8fd4e404ab30724a766437e96b9892471c04",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 5,
+      "procedure": "indication",
+      "role": "indication",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 61
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 15,
+          "name": "RICactionID",
+          "len": 1,
+          "value": 1
+        },
+        {
+          "id": 27,
+          "name": "RICindicationSN",
+          "len": 2,
+          "value": 1
+        },
+        {
+          "id": 28,
+          "name": "RICindicationType",
+          "len": 1,
+          "value": "report"
+        },
+        {
+          "id": 25,
+          "name": "RICindicationHeader",
+          "len": 10,
+          "value": {
+            "len": 9,
+            "sha256": "66088526010effa77e8b948683845a5931bb0ce630b793f74facdba29b7ddbc4"
+          }
+        },
+        {
+          "id": 26,
+          "name": "RICindicationMessage",
+          "len": 717,
+          "value": {
+            "len": 715,
+            "sha256": "9971747304af9a4a495b281247ba37fbcc94d8ecc0371ca625ddbf6e8e26852d"
+          }
+        },
+        {
+          "id": 20,
+          "name": "RICcallProcessID",
+          "len": 5
+        }
+      ],
+      "received_by_xapp": false,
+      "file": "messages/00005_indication.aper"
+    },
+    {
+      "index": 7,
+      "frame": 15,
+      "time_epoch": 1796232360.307675,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "76dbdcd1c2f338b9b1763b1fef0cb94478a4cc7a188ae1d3017486d0be5461a5",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 62
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00007_subscription_request.aper"
+    },
+    {
+      "index": 8,
+      "frame": 16,
+      "time_epoch": 1796232360.311362,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "63047fc9a7343d74a4420648e702bee1bba4f2162ca0c591fcb5bda23dfdaea2",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 62
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00008_subscription_response.aper"
+    },
+    {
+      "index": 11,
+      "frame": 21,
+      "time_epoch": 1796232360.400471,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "f6a6551775a5d439de05143a1248fc2d27b1e21ba79d83b609bbf52e01b1755b",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 63
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00011_subscription_request.aper"
+    },
+    {
+      "index": 12,
+      "frame": 22,
+      "time_epoch": 1796232360.403333,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "0d1cebabc86507104564628d88cfbc0d62bc48f9fad3d33d748ab08a47bfd539",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 63
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00012_subscription_response.aper"
+    },
+    {
+      "index": 15,
+      "frame": 27,
+      "time_epoch": 1796232360.604102,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "87d59875863a24b1b4c2a67a8ae7d448494b0d1d6ffef1f34f96fbec04414524",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 64
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00015_subscription_request.aper"
+    },
+    {
+      "index": 16,
+      "frame": 28,
+      "time_epoch": 1796232360.604689,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "f4ffa958404bcdaecad38b8fc0d8c68ab4c890af7284d5e4a108819c263bd609",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 64
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00016_subscription_response.aper"
+    },
+    {
+      "index": 19,
+      "frame": 33,
+      "time_epoch": 1796232360.649086,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "c149c220d577248106e3eee2968991154b12e7808632236c6a812d59caee9bc9",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 65
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00019_subscription_request.aper"
+    },
+    {
+      "index": 20,
+      "frame": 34,
+      "time_epoch": 1796232360.649774,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "cdd9be054642d9d6a763d5e5cb9ca1f80c53e3501114eaec498e4f9d6178ba4d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 65
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00020_subscription_response.aper"
+    },
+    {
+      "index": 23,
+      "frame": 39,
+      "time_epoch": 1796232360.753755,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "36e9b86232bbc2e2c3a4f55e0a7d68e0b48ff9a736da1c9ab3fa361efbf41aa6",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00023_subscription_request.aper"
+    },
+    {
+      "index": 24,
+      "frame": 40,
+      "time_epoch": 1796232360.754128,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "3fe356a99a72aa37f4fee9073aa4d4d66a9309551c5acc4516750558e972d33a",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00024_subscription_response.aper"
+    },
+    {
+      "index": 27,
+      "frame": 45,
+      "time_epoch": 1796232360.785045,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "870a2784cacd1e2f89f29c730958b7c292ff98fa30a15c8aea931419e0b6888d",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 68
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00027_subscription_request.aper"
+    },
+    {
+      "index": 28,
+      "frame": 46,
+      "time_epoch": 1796232360.785678,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "deb57c7e72e5662a0292124205706c13dc3280c3fa136091d0e5f57f5c490416",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 68
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00028_subscription_response.aper"
+    },
+    {
+      "index": 31,
+      "frame": 51,
+      "time_epoch": 1796232360.792762,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "fa00f34f6a72e0862d240f3a7c23da71c288ad73bb1ba1c1b2f99237768406a6",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 69
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00031_subscription_request.aper"
+    },
+    {
+      "index": 32,
+      "frame": 52,
+      "time_epoch": 1796232360.793884,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "5d66dd9df796e55e025f746b06d04b00b270d0d40e60b5003f851ee51e9dd9c6",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 69
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00032_subscription_response.aper"
+    },
+    {
+      "index": 33,
+      "frame": 53,
+      "time_epoch": 1796232360.794434,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "9cd11811bcc3ffebe6324d19888c91a4336b1a173e3fcd0eb8b975989fb0da51",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 67
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00033_subscription_request.aper"
+    },
+    {
+      "index": 35,
+      "frame": 55,
+      "time_epoch": 1796232360.795695,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "13e20220026aa855f9a1155f65f97cf27af4322f4e94189f5a09ce39d1b70595",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 67
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00035_subscription_response.aper"
+    },
+    {
+      "index": 39,
+      "frame": 61,
+      "time_epoch": 1796232360.907973,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "d186f258b230c9e37f9ffa36ac7aefb1e81786ba82f525bcb36fee6fdc02764e",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 71
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00039_subscription_request.aper"
+    },
+    {
+      "index": 40,
+      "frame": 62,
+      "time_epoch": 1796232360.908927,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "933a614fe791e319afaeb0c1f36fde08c9933c9fe7b68107a86a4716d7dcd02d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 71
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00040_subscription_response.aper"
+    },
+    {
+      "index": 43,
+      "frame": 67,
+      "time_epoch": 1796232360.95515,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "99524c947992e79e7bd228f8f735cf1a1c244e1a7ca52e1bca866967fba87ee1",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 70
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00043_subscription_request.aper"
+    },
+    {
+      "index": 44,
+      "frame": 68,
+      "time_epoch": 1796232360.960087,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "106200e6154c3df9304ff9d1565340c75b416cbdcafc96387e07c8bbdad2b104",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 70
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00044_subscription_response.aper"
+    },
+    {
+      "index": 47,
+      "frame": 73,
+      "time_epoch": 1796232360.995213,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 151,
+      "sha256": "825753835c8c9ee297138d75707f0952c86ecd34e4f9c51dd1521ffc4b46ccfd",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_request",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 72
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 30,
+          "name": "RICsubscriptionDetails",
+          "len": 124
+        }
+      ],
+      "file": "messages/00047_subscription_request.aper"
+    },
+    {
+      "index": 48,
+      "frame": 74,
+      "time_epoch": 1796232360.995766,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 33,
+      "sha256": "0ae0fff39a4c5f86df343fb96e23e50401e6bbe59a43bf2044e8575365043036",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 8,
+      "procedure": "subscription",
+      "role": "subscription_response",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 72
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 17,
+          "name": "RICactions_Admitted",
+          "len": 7
+        }
+      ],
+      "file": "messages/00048_subscription_response.aper"
+    },
+    {
+      "index": 182,
+      "frame": 321,
+      "time_epoch": 1796232389.704986,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 1564,
+      "sha256": "d2f17638e604176d59e59fc193e4d962c464625b8bd84f91e604ae8f03e54eb0",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 5,
+      "procedure": "indication",
+      "role": "indication",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 15,
+          "name": "RICactionID",
+          "len": 1,
+          "value": 1
+        },
+        {
+          "id": 27,
+          "name": "RICindicationSN",
+          "len": 2,
+          "value": 2
+        },
+        {
+          "id": 28,
+          "name": "RICindicationType",
+          "len": 1,
+          "value": "report"
+        },
+        {
+          "id": 25,
+          "name": "RICindicationHeader",
+          "len": 10,
+          "value": {
+            "len": 9,
+            "sha256": "9695114cba0f71ebe681d8d1f8e5eb4c49fec8130401fd36790cf2fcf5937ceb"
+          }
+        },
+        {
+          "id": 26,
+          "name": "RICindicationMessage",
+          "len": 1497,
+          "value": {
+            "len": 1495,
+            "sha256": "5331b91cd57f174328ba131d0ae0b3e0e50752f0490dd240a75664c413a37a91"
+          }
+        },
+        {
+          "id": 20,
+          "name": "RICcallProcessID",
+          "len": 5
+        }
+      ],
+      "received_by_xapp": true,
+      "file": "messages/00182_indication.aper"
+    },
+    {
+      "index": 183,
+      "frame": 323,
+      "time_epoch": 1796232389.723949,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "f4bbd86bf15ffd851a6c6fd06584f95bdc97169b2aca70d412c9895dbd9c4169",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "aee25e68a6f71f2e22925edde298023155e301e23c133f30e6f5100c01fb959d"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00183_control_request.aper"
+    },
+    {
+      "index": 184,
+      "frame": 324,
+      "time_epoch": 1796232389.724483,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00184_control_ack.aper"
+    },
+    {
+      "index": 207,
+      "frame": 365,
+      "time_epoch": 1796232392.841981,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 791,
+      "sha256": "36f777fc5531620665116608e690aff9976db1e43f4524effbec514badf062ab",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 5,
+      "procedure": "indication",
+      "role": "indication",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 15,
+          "name": "RICactionID",
+          "len": 1,
+          "value": 1
+        },
+        {
+          "id": 27,
+          "name": "RICindicationSN",
+          "len": 2,
+          "value": 1
+        },
+        {
+          "id": 28,
+          "name": "RICindicationType",
+          "len": 1,
+          "value": "report"
+        },
+        {
+          "id": 25,
+          "name": "RICindicationHeader",
+          "len": 10,
+          "value": {
+            "len": 9,
+            "sha256": "caec55514de1c7f1550d6bf8cb696e98077970a87b8655a26d563ba3fea1ce5d"
+          }
+        },
+        {
+          "id": 26,
+          "name": "RICindicationMessage",
+          "len": 724,
+          "value": {
+            "len": 722,
+            "sha256": "dcd0bddabff911971bc9e4bf07aedad92d1fc2a32fc1889d962b4c7ccf83054b"
+          }
+        },
+        {
+          "id": 20,
+          "name": "RICcallProcessID",
+          "len": 5
+        }
+      ],
+      "received_by_xapp": true,
+      "file": "messages/00207_indication.aper"
+    },
+    {
+      "index": 209,
+      "frame": 368,
+      "time_epoch": 1796232392.848977,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "c9181a53710d4c6620f9bffe1831fb630bc43b677e12afab515cb9afd14479aa",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "19831de62eff65b60e9d56d765134909aa857c849ef65ddfb61c939bc1249961"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00209_control_request.aper"
+    },
+    {
+      "index": 210,
+      "frame": 369,
+      "time_epoch": 1796232392.849209,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00210_control_ack.aper"
+    },
+    {
+      "index": 235,
+      "frame": 413,
+      "time_epoch": 1796232396.143974,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00235_control_request.aper"
+    },
+    {
+      "index": 236,
+      "frame": 414,
+      "time_epoch": 1796232396.144195,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00236_control_ack.aper"
+    },
+    {
+      "index": 285,
+      "frame": 501,
+      "time_epoch": 1796232402.613568,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00285_control_request.aper"
+    },
+    {
+      "index": 286,
+      "frame": 502,
+      "time_epoch": 1796232402.613738,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00286_control_ack.aper"
+    },
+    {
+      "index": 335,
+      "frame": 589,
+      "time_epoch": 1796232408.724314,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00335_control_request.aper"
+    },
+    {
+      "index": 336,
+      "frame": 590,
+      "time_epoch": 1796232408.724712,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00336_control_ack.aper"
+    },
+    {
+      "index": 385,
+      "frame": 677,
+      "time_epoch": 1796232415.040914,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00385_control_request.aper"
+    },
+    {
+      "index": 386,
+      "frame": 678,
+      "time_epoch": 1796232415.041106,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00386_control_ack.aper"
+    },
+    {
+      "index": 435,
+      "frame": 767,
+      "time_epoch": 1796232422.224582,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00435_control_request.aper"
+    },
+    {
+      "index": 436,
+      "frame": 768,
+      "time_epoch": 1796232422.225191,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00436_control_ack.aper"
+    },
+    {
+      "index": 485,
+      "frame": 856,
+      "time_epoch": 1796232429.051902,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00485_control_request.aper"
+    },
+    {
+      "index": 486,
+      "frame": 857,
+      "time_epoch": 1796232429.052488,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00486_control_ack.aper"
+    },
+    {
+      "index": 535,
+      "frame": 944,
+      "time_epoch": 1796232435.404285,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00535_control_request.aper"
+    },
+    {
+      "index": 536,
+      "frame": 945,
+      "time_epoch": 1796232435.404433,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00536_control_ack.aper"
+    },
+    {
+      "index": 585,
+      "frame": 1033,
+      "time_epoch": 1796232442.266346,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00585_control_request.aper"
+    },
+    {
+      "index": 586,
+      "frame": 1034,
+      "time_epoch": 1796232442.266551,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00586_control_ack.aper"
+    },
+    {
+      "index": 635,
+      "frame": 1121,
+      "time_epoch": 1796232449.007835,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00635_control_request.aper"
+    },
+    {
+      "index": 636,
+      "frame": 1122,
+      "time_epoch": 1796232449.00796,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00636_control_ack.aper"
+    },
+    {
+      "index": 685,
+      "frame": 1210,
+      "time_epoch": 1796232456.06808,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00685_control_request.aper"
+    },
+    {
+      "index": 686,
+      "frame": 1211,
+      "time_epoch": 1796232456.068229,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00686_control_ack.aper"
+    },
+    {
+      "index": 735,
+      "frame": 1299,
+      "time_epoch": 1796232462.504642,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00735_control_request.aper"
+    },
+    {
+      "index": 736,
+      "frame": 1300,
+      "time_epoch": 1796232462.504833,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00736_control_ack.aper"
+    },
+    {
+      "index": 785,
+      "frame": 1387,
+      "time_epoch": 1796232468.992754,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00785_control_request.aper"
+    },
+    {
+      "index": 786,
+      "frame": 1388,
+      "time_epoch": 1796232468.994468,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00786_control_ack.aper"
+    },
+    {
+      "index": 835,
+      "frame": 1476,
+      "time_epoch": 1796232475.813768,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00835_control_request.aper"
+    },
+    {
+      "index": 836,
+      "frame": 1477,
+      "time_epoch": 1796232475.814159,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00836_control_ack.aper"
+    },
+    {
+      "index": 885,
+      "frame": 1565,
+      "time_epoch": 1796232483.757419,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00885_control_request.aper"
+    },
+    {
+      "index": 886,
+      "frame": 1566,
+      "time_epoch": 1796232483.757706,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00886_control_ack.aper"
+    },
+    {
+      "index": 935,
+      "frame": 1653,
+      "time_epoch": 1796232490.346559,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00935_control_request.aper"
+    },
+    {
+      "index": 936,
+      "frame": 1654,
+      "time_epoch": 1796232490.346683,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00936_control_ack.aper"
+    },
+    {
+      "index": 985,
+      "frame": 1742,
+      "time_epoch": 1796232496.962544,
+      "direction": "RIC->E2_NODE",
+      "src": "10.108.55.125:36422",
+      "dst": "10.244.0.4:38471",
+      "sctp_stream": 1,
+      "sctp_ppid": 70,
+      "length": 116,
+      "sha256": "33e578839b2fbe80bbb7003130088f4a2bded4a67a169d550cd059268b1343c3",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_request",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        },
+        {
+          "id": 22,
+          "name": "RICcontrolHeader",
+          "len": 18,
+          "value": {
+            "len": 17,
+            "sha256": "78f6cc13832d4e6f464a1bb50b1496ef3ca501d44b4fcc610f170321890d8148"
+          }
+        },
+        {
+          "id": 23,
+          "name": "RICcontrolMessage",
+          "len": 63,
+          "value": {
+            "len": 62,
+            "sha256": "294f02428c417f261e2b84a3699644f426f9f6edb80217dc451c34b776275deb"
+          }
+        },
+        {
+          "id": 21,
+          "name": "RICcontrolAckRequest",
+          "len": 1
+        }
+      ],
+      "file": "messages/00985_control_request.aper"
+    },
+    {
+      "index": 986,
+      "frame": 1743,
+      "time_epoch": 1796232496.963215,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 22,
+      "sha256": "3149c79500a644772b316aba87b2949b10469430cfb85d4ff0f9f3cae587b04d",
+      "pdu_type": "successfulOutcome",
+      "procedure_code": 4,
+      "procedure": "control",
+      "role": "control_ack",
+      "criticality": 0,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 1003,
+            "instance": 66
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 300
+        }
+      ],
+      "file": "messages/00986_control_ack.aper"
+    },
+    {
+      "index": 1022,
+      "frame": 1806,
+      "time_epoch": 1796232501.374678,
+      "direction": "E2_NODE->RIC",
+      "src": "10.244.0.4:38471",
+      "dst": "10.108.55.125:36422",
+      "sctp_stream": 0,
+      "sctp_ppid": 0,
+      "length": 1562,
+      "sha256": "cbc4d427b995481ebea9fcca9f29189108c0dd1589e5c99daef3cd6ee3f499e0",
+      "pdu_type": "initiatingMessage",
+      "procedure_code": 5,
+      "procedure": "indication",
+      "role": "indication",
+      "criticality": 1,
+      "ies": [
+        {
+          "id": 29,
+          "name": "RICrequestID",
+          "len": 5,
+          "value": {
+            "requestor": 123,
+            "instance": 72
+          }
+        },
+        {
+          "id": 5,
+          "name": "RANfunctionID",
+          "len": 2,
+          "value": 200
+        },
+        {
+          "id": 15,
+          "name": "RICactionID",
+          "len": 1,
+          "value": 1
+        },
+        {
+          "id": 27,
+          "name": "RICindicationSN",
+          "len": 2,
+          "value": 2
+        },
+        {
+          "id": 28,
+          "name": "RICindicationType",
+          "len": 1,
+          "value": "report"
+        },
+        {
+          "id": 25,
+          "name": "RICindicationHeader",
+          "len": 10,
+          "value": {
+            "len": 9,
+            "sha256": "461dd1c998779009bf8d559c4b9e6845d8af2639d44e94fd8de70e347ed50b01"
+          }
+        },
+        {
+          "id": 26,
+          "name": "RICindicationMessage",
+          "len": 1495,
+          "value": {
+            "len": 1493,
+            "sha256": "793fe09f171274f0460006aaeedfdb0907a791a9fbe9f41e34f5d236a282a3ec"
+          }
+        },
+        {
+          "id": 20,
+          "name": "RICcallProcessID",
+          "len": 5
+        }
+      ],
+      "received_by_xapp": false,
+      "file": "messages/01022_indication.aper"
+    }
+  ],
+  "chain_roles": {
+    "e2_setup": 2,
+    "subscription": 24,
+    "kpm_t0": 182,
+    "control_request": 183,
+    "control_ack": 184,
+    "kpm_t1": 207
+  },
+  "tshark": {
+    "available": true,
+    "version": "TShark (Wireshark) 4.2.2 (Git v4.2.2 packaged as 4.2.2-1.1build3).",
+    "command": "/usr/bin/tshark -n -r <repo>/experiments/runs/nori_S8_B3_xapps_seed9602/raw/e2_sctp.pcap -o sctp.reassembly:TRUE -d sctp.port==36421,e2ap -d sctp.port==36422,e2ap -Y e2ap -T fields -E separator=\t -E occurrence=a -E aggregator=, -e frame.number -e e2ap.E2AP_PDU -e e2ap.procedureCode -e e2ap.ricRequestorID -e e2ap.ricInstanceID -e e2ap.RANfunctionID",
+    "exit_code": 0,
+    "stderr": "** (tshark:608376) 14:28:28.899789 [Epan WARNING] -- Dissector bug, protocol E2AP, in packet 79: ./epan/dissectors/packet-e2ap.c:7843: failed assertion \"recursion_depth <= 100\""
+  },
+  "tshark_comparison": {
+    "checked": true,
+    "agreement": true,
+    "messages_dissector": 1022,
+    "messages_tshark": 1022,
+    "fields_compared": [
+      "frame",
+      "pdu_type",
+      "procedure_code",
+      "ricRequestorID",
+      "ricInstanceID",
+      "RANfunctionID"
+    ],
+    "mismatches": [],
+    "id_mismatches": [],
+    "id_mismatch_count": 0
+  },
+  "independent_confirmation": true,
+  "xapp_crosscheck": {
+    "events_file": "kpm_probe_events.jsonl",
+    "events_sha256": "16897f1fa39816a81a0067892036f92d3fe3b04139c01cda1269f8e1df085d6b",
+    "xapp_indications": 78,
+    "pcap_indications": 960,
+    "pcap_indications_received_by_xapp": 78,
+    "xapp_indications_not_in_pcap": 0,
+    "chain_roles_received_by_xapp": {
+      "kpm_t0": true,
+      "kpm_t1": true
+    },
+    "subscription_events": [
+      {
+        "t_utc": "2026-12-02T17:26:00.652Z",
+        "event": "subscription_request",
+        "status": 201,
+        "response": {
+          "SubscriptionId": "3MvY9zTOezW2aHTH9FrSIQxZQm7",
+          "SubscriptionInstances": null
+        }
+      },
+      {
+        "t_utc": "2026-12-02T17:26:00.774Z",
+        "event": "submgr_notification",
+        "body": {
+          "SubscriptionId": "3MvY9zTOezW2aHTH9FrSIQxZQm7",
+          "SubscriptionInstances": [
+            {
+              "E2EventInstanceId": 66,
+              "ErrorCause": " ",
+              "ErrorSource": "E2Node",
+              "XappEventInstanceId": 1002
+            }
+          ]
+        }
+      }
+    ],
+    "decision": {
+      "xapp_control_requests": 18,
+      "pcap_control_sent_by_xapp": true,
+      "source": "H_RDL",
+      "trigger_kpm_sha256": "d2f17638e604176d59e59fc193e4d962c464625b8bd84f91e604ae8f03e54eb0",
+      "decision_kpm_inputs_sha256": [
+        "c13d21a5cb4d37a19bbf31dadda6cd7c104217cc33a9f5c7fe8cc61ee7b0906d",
+        "d2f17638e604176d59e59fc193e4d962c464625b8bd84f91e604ae8f03e54eb0"
+      ],
+      "trigger_is_kpm_t0": true,
+      "quotas": [
+        {
+          "sst": 1,
+          "max_prb_ratio": 80,
+          "min_prb_ratio": 0,
+          "dedicated_prb_ratio": 0
+        },
+        {
+          "sst": 2,
+          "max_prb_ratio": 20,
+          "min_prb_ratio": 0,
+          "dedicated_prb_ratio": 0
+        }
+      ],
+      "ack_received_by_xapp": true,
+      "xapp_outcome": "ACK",
+      "xapp_correlated_with_request": true,
+      "xapp_ack_latency_ms": 2.062
+    },
+    "ack_routing": {
+      "outcomes": 18,
+      "with_own_subid": 18,
+      "with_other_subid": 0,
+      "relayed": 0,
+      "unchecked": 0,
+      "foreign_received": 0,
+      "foreign_ric_instance_ids": [],
+      "alarm": false
+    }
+  }
+}

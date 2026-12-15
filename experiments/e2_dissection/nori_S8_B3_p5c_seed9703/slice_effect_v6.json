@@ -1,0 +1,20 @@
+{
+  "schema": "xapp-rdl/slice-effect/v1",
+  "run_id": "nori_S8_B3_p5c_seed9703",
+  "generated_at_utc": "2026-12-03T12:52:59Z",
+  "generator": "scripts/certification/slice_effect.py",
+  "rule": "v6-ratio-apply",
+  "anchor": "control",
+  "constants": {
+    "window_s": 4.0,
+    "settle_s": 2.0,
+    "margin_pp": 5.0,
+    "min_drop": 0.05,
+    "tolerance": 0.2
+  },
+  "source_csv": "raw/slice_series.csv",
+  "source_csv_sha256": "c084e3e505b89fd93d41dfdd475016b58ea88e3a9d4e70712f00546419911164",
+  "source_dissection_sha256": "05406310b77b5a54095923f82f8c17b6d1bd68e6effcbc95660e7521a020722a",
+  "verdict": "NOT_TESTABLE",
+  "reason": "nenhum RIC Control na cadeia do PCAP"
+}

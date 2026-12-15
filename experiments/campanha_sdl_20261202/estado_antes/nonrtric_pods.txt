@@ -1,0 +1,6 @@
+NAME                                       READY   STATUS      RESTARTS        AGE   IP             NODE        NOMINATED NODE   READINESS GATES
+a1pms-76fb88dfbb-zqz9t                     1/1     Running     7 (4h54m ago)   47h   10.244.0.14    sac-10806   <none>           <none>
+kg-neo4j-dbbcdb6f4-nh7zl                   1/1     Running     8 (4h54m ago)   2d    10.244.0.25    sac-10806   <none>           <none>
+kg-neo4j-export-29937189-vmjg7             0/1     Completed   0               51s   10.244.0.113   sac-10806   <none>           <none>
+rapp-governance-88c9bb4c-xzhxz             0/1     Error       1 (8s ago)      85m   10.244.0.16    sac-10806   <none>           <none>
+rapp-greenran-optimizer-7ffd46b888-487bq   0/1     Error       1 (9s ago)      85m   10.244.0.15    sac-10806   <none>           <none>
