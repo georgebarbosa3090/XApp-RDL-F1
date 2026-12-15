@@ -23,15 +23,17 @@ uv run pytest -q
 
 **Os testes e os executores de experimento usam o SDL real:** um DBaaS do O-RAN SC acessível por `DBAAS_SERVICE_HOST` e `DBAAS_SERVICE_PORT` (doc 02 §2). Sem ele, o pytest para na partida. Cada teste grava num namespace próprio do SDL e o apaga no fim.
 
-Há três jeitos de ter o DBaaS:
+Há dois jeitos de ter o DBaaS, e um ajuste para o Python 3.12:
 
 - **Docker, como o CI:** a mesma imagem do Release J com o `redis.conf` do ConfigMap da plataforma (`deploy/ric/dbaas/redis.conf`, que carrega o módulo `exstrings`).
 
   ```bash
-  docker run -d --name dbaas -p 127.0.0.1:6379:6379 -v "$PWD/deploy/ric/dbaas/redis.conf:/data/redis.conf:ro" \
-    nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-dbaas:0.6.4 redis-server /data/redis.conf
+  docker run -d --name dbaas -p 127.0.0.1:6379:6379 -v "$PWD/deploy/ric/dbaas:/conf:ro" \
+    nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-dbaas:0.6.4 redis-server /conf/redis.conf
   export DBAAS_SERVICE_HOST=127.0.0.1 DBAAS_SERVICE_PORT=6379
   ```
+
+  A configuração vai em `/conf`, como no StatefulSet do DBaaS da bancada (o post-renderer `deploy/ric/helm-postrenderer/` a move para lá). Com o arquivo montado dentro de `/data`, o contêiner sai na partida.
 
 - **Cluster, sem Docker:** uma cópia do pod do DBaaS da plataforma num namespace à parte (`rdl-testes`), acessada por `port-forward`. Assim os testes não escrevem no DBaaS do RIC da bancada.
 

@@ -20,28 +20,28 @@ Projeto de mestrado — PPGCOMP / UFPA. Autor: George Alexandro Ferreira Barbosa
 
 ---
 
-## Estado atual (2026-11-08)
+## Estado atual (2026-12-15)
 
-O que existe e o que foi verificado, com a evidência correspondente. Os vereditos dos gates vêm do certificador ([`scripts/certification/certify_chain.py`](scripts/certification/certify_chain.py)); o relatório mais recente está em [`reports/certification/`](reports/certification/).
+O que existe, o que foi verificado e onde está a evidência. Os vereditos dos gates vêm do certificador ([`scripts/certification/certify_chain.py`](scripts/certification/certify_chain.py)); os certificados ficam em [`reports/certification/`](reports/certification/).
 
 | Item | Situação | Evidência |
 | :-- | :-- | :-- |
-| Pipeline de decisão RDL-N1 (percepção, TVS/EEVS, Safety Guard, despacho) | implementado; 428 testes passando | `tests/` |
-| Adequação ao testbed UFPA do GreenRAN (OpenRAN@Brasil) | implementado no código em 2026-11-10, sem execução no testbed: conflitos **entre células** (handover × célula desligada/reduzida, ping-pong, vizinhas dormindo), parâmetro `CELL_STATE` (despacho fail-closed até o nó anunciá-lo), políticas A1 ligadas à decisão (tipo 20001 `GreenRAN_Intent_Policy`). Gates TB0–TB10 e GR1–GR4 pendentes | [perfil](docs/compliance/GREENRAN_UFPA_TESTBED_PROFILE.md), [relatório de adequação](reports/avaliacao/adequacao_f1_f2_greenran_ufpa_20261110.md), [docs/07, achado 52](docs/07_certificacao_e_achados.md) |
-| Conflitos entre células na RAN simulada (S4, S5) | campanha pré-registrada, 40 execuções (sementes 1006–1010): cronograma do B3 como previsto em 10/10; no S5 o ping-pong suprimido melhora vazão e atraso em 5/5; no S4 a vazão do B3 ficou **menor** que a do B0 (H9.3 refutada) | [pré-registro 08](docs/preregistros/08_conflitos_entre_celulas_s4_s5.md) |
-| Grafo de conhecimento, janela adaptativa e caminho crítico | implementados (testes); janela adaptativa ligada por padrão desde 2026-11-11; exportação para NetworkX e Neo4j (`scripts/kg/export_kg.py`) | [docs/02 §3.1 e §4.5](docs/02_modelo_de_decisao_h_rdl.md), [docs/08](docs/08_frameworks_e_acoes_criticas.md) |
-| Propostas não atendidas: registro com motivo (`GET /rejections`, `/decisions`), aviso RMR 30001, adiamento opcional e validade | implementados (testes), sem execução ao vivo | [docs/02 §3.2](docs/02_modelo_de_decisao_h_rdl.md), [docs/08 §2.4](docs/08_frameworks_e_acoes_criticas.md) |
-| Governança hierárquica das xApps (registro, NetworkPolicy, interceptação do 12040, conflito implícito, rApp de governança, modo sob demanda) | implementada (testes); NetworkPolicy verificada no cluster; interceptação com RMR real não verificada | [docs/10](docs/10_governanca_hierarquica_xapps.md) |
-| Conflito entre rApps na A1 (dono e precedência por campo, quinto aspecto da governança) | implementado (testes) | [docs/10 §5.1](docs/10_governanca_hierarquica_xapps.md) |
-| GreenRAN: RANSlicer-GreenRAN, EnergySaver-GreenRAN, rApp Resource_Optimizer_GR (A1 20001/21000/21001) e perfis srsRAN (GERCOM) / OAI (LACIS) | implementados (testes); sem RAN real | [docs/11](docs/11_greenran_xapps_rapp_e_testbed.md) |
-| Histórico do grafo no SMO (Neo4j leve + CronJob de exportação a cada minuto) | chart `kg-neo4j` verificado na bancada com grafo de teste (531 nós, exportação idempotente) | [docs/10 §6.1](docs/10_governanca_hierarquica_xapps.md) |
-| SMO / Non-RT RIC | A1-PMS 2.8.1 do O-RAN SC com o adaptador oficial `A1MediatorAdapterI` para o A1 Mediator (Release J). Verificado em 27/11: rApp → A1-PMS → A1 Mediator (`ENFORCED`) → RMR 20010 → kpm-probe (política aplicada, evento `a1_policy`) | [docs/09](docs/09_smo_non_rt_ric_e_rapp.md), [docs/17 §3](docs/17_ric_real_em_todas_simulacoes.md) |
-| Cenários S9–S15 e GreenRAN (G1, G2) | reconstruídos com NR (inclusive canal NTN do 3GPP com posições geocêntricas); teste curto de uma semente: no G2 o B3 evita a queda de serviço que o B0 causa ao desligar as duas RUs, e no G1 protege as câmeras; sem campanha pareada | [docs/03 §2.3](docs/03_cenarios_e_conflitos.md) |
-| Conflitos aplicados na RAN simulada (ns-3.48 + 5G-LENA v5.1) | implementado para S0–S7 (PRB, potência, handover) | [`simulations/ns3/`](simulations/ns3/README.md) |
-| Cenários de conflito S0–S8 na bancada NORI (E2 real) | implementado: a kpm-probe em modo `catalog` roda o RDL-N1 sobre o KPM real e atua a cota de PRB no gNB 0 (potência, handover e outros gNBs são decididos e registrados como não atuáveis). Campanha S0–S8 × 5 sementes (45 execuções): 30 com Control decidido pelo RDL-N1 sobre o KPM_t0 e ACK, 20 com efeito `CONSISTENT`; S3–S5 sem nada atuável. Pela regra v5, S7 sai `INCONSISTENT` (interpolação até um nível saturado) e a semente 1005 fica fora da calibração (vazão de base pela metade), mas a razão depois/antes é a mesma em todas as sementes (achados 41–43). Na avaliação pré-registrada da regra relativa ([v6](docs/preregistros/05_fase4_v6.md)), com as sementes novas 2001–2005, as 30 execuções saíram `CONSISTENT` (erro ≤ 0,03 %), inclusive os cinco S7. No desenho [v7](docs/preregistros/06_fase4_v7.md), com a banda reduzida a 50 MHz, as 30 execuções saíram `INCONSISTENT`: o teto age em PRBs absolutos da portadora, e a regra relativa só vale na banda da calibração | [resumo da campanha](reports/nori/resumo_campanha_nori_20261109T015402Z.md), [docs/06, seção 5.5](docs/06_metodologia_e_resultados.md#55-campanha-nori-s0s8--10011005-2026-11-09) |
-| Comparação de baselines B0–B3 nos cenários S0–S7 | campanha concluída: 160 execuções (5 sementes), malha aberta; resultados em [`docs/06`](docs/06_metodologia_e_resultados.md#4-resultados-da-pilha-nativa-malha-aberta-sem-e2) e no [relatório da campanha](reports/conflicts/relatorio_campanha_20261108T110655Z.md) | `experiments/runs/nr_*`, [`reports/conflicts/`](reports/conflicts/) |
-| Interoperabilidade E2 real (KPM/RC com NORI e Near-RT RIC) | **E2 Setup, E2SM-KPM e RIC Control E2SM-RC verificados** (NORI ↔ Near-RT RIC Release I no k3s). A xApp [`kpm-probe`](deploy/helm/xapp-kpm-probe/README.md) assina KPM v3.00 pelo SubMgr e envia um RIC Control E2SM-RC v3.01 (cotas de PRB por fatia) codificado por [`src/e2/v3/codec.py`](src/e2/v3/codec.py); o NORI devolve o ACK correlacionado. As mensagens E2AP são confirmadas pelo tshark 4.2.2 e casadas byte a byte com a xApp. O ACK do RC exige um [patch de 56 linhas no NORI](deploy/helm/nori-ns3/files/patches/0001-rc-control-ack.patch), registrado no lock | [`nori_rc_control_seed1`](experiments/runs/nori_rc_control_seed1/execution_manifest.json), [`nori_kpm_flowmon_seed1_p1s`](experiments/runs/nori_kpm_flowmon_seed1_p1s/execution_manifest.json), [`experiments/e2_dissection/`](experiments/e2_dissection/), [guia, seção 7](docs/04_instalacao_e_operacao.md#7-bancada-e2-real-near-rt-ric-nori-e-xapp) |
-| Closed loop causal KPM → decisão → RC → KPM | **verificado (G4), com ressalvas**. No desenho v5 ([pré-registro](docs/preregistros/04_fase4_v5.md)), o RDL-N1 decidiu cotas de PRB a partir do KPM_t0 em três execuções; o Control E2SM-RC foi confirmado por ACK e a URLLC caiu de 151,5 para 76,4 Mb/s, a 1,3 % da previsão feita antes das execuções. Ressalvas: decisão igual nas três (o sinal de congestionamento do NORI é sempre verdadeiro), efeito medido no FlowMonitor (o KPM do NORI não mede vazão por UE), NORI com patch do ACK, cenário único. Histórico: a v1 não viu efeito (teto de 40 %, INCONSISTENT). Os desenhos v2 a v4 ([v2](docs/preregistros/01_fase4_v2.md), [v3](docs/preregistros/02_fase4_v3.md), [v4](docs/preregistros/03_fase4_v4.md)) pararam na calibração e as avaliações não foram rodadas. A análise exploratória da v4 mostrou a causa: a cota funciona e é linear, mas o NORI a aplica ~12 s simulados depois do Control (agendamento pelo relógio de parede no simulador em tempo real), fora da janela de análise | [`nori_hrdl_v5_seed1..3`](experiments/runs/nori_hrdl_v5_seed1/execution_manifest.json), [docs/06, seção 5.4](docs/06_metodologia_e_resultados.md#54-fase-4-decisão-do-h-rdl-sobre-o-kpm_t0-e-efeito-na-ran-desenhos-v1v5-2026-11-08) | [`nori_hrdl_loop_seed1`](experiments/runs/nori_hrdl_loop_seed1/execution_manifest.json), [docs/06, seção 5.4](docs/06_metodologia_e_resultados.md#54-fase-4-decisão-do-h-rdl-sobre-o-kpm_t0-e-efeito-na-ran-desenhos-v1v5-2026-11-08) |
+| Pipeline de decisão da RDL-N1 (Safety Guard, percepção, TVS/EEVS, Refinement, despacho) | implementado; 620 testes passam no CI (11 pulados), contra o DBaaS real do RIC: o SDL é obrigatório, sem armazenamento em memória | [docs/02](docs/02_modelo_de_decisao_h_rdl.md), `tests/` |
+| **Campanha em malha fechada S0–S15, G1 e G2** (B0, B3, N12, N12G; 340 execuções nativas, mais o S8 no NORI) | **em execução** desde 2026-12-14 | [pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md) |
+| Malha fechada na pilha nativa: xApps em execução propondo a partir do KPM do ns-3, rApps com A1 simulada no laço | implementada (orquestrador em processo; a troca por um nó E2 por gNB no NORI está pendente, [docs/17](docs/17_ric_real_em_todas_simulacoes.md)); xApps: uma xApp original de terceiros (Traffic Steering do O-RAN SC, com AD e QP originais), as demais próprias ou derivadas | [docs/12](docs/12_xapps_originais_malha_fechada.md), [docs/16](docs/16_deteccao_de_anomalias.md) |
+| RDL-N2 integrada (braço N12: conflitos de alta complexidade vão ao MAPPO da Fase 2) | integrada; checkpoint `bbbef58d…` retreinado com o SDL real em 2026-12-14 | [docs/12](docs/12_xapps_originais_malha_fechada.md), [Fase 2, docs/16](https://github.com/georgebarbosa3090/XApp-RDL-F2/blob/main/docs/16_rdl_hierarquica_malha_fechada.md) |
+| RIC real em toda simulação (E2Term, RMR, xApps em pods, A1 real; Release J) | implementado; caminho rApp → A1-PMS → A1 Mediator (`ENFORCED`) → RMR 20010 → kpm-probe verificado em 2026-11-27 | [docs/17](docs/17_ric_real_em_todas_simulacoes.md), [docs/09](docs/09_smo_non_rt_ric_e_rapp.md) |
+| E2 real com NORI (E2 Setup, E2SM-KPM, RIC Control E2SM-RC com ACK) | verificado, com os patches do NORI registrados no lock; mensagens confirmadas pelo tshark e casadas byte a byte com a xApp | [docs/23](docs/23_relatorio_tecnico_patches_nori.md), [`experiments/e2_dissection/`](experiments/e2_dissection/) |
+| Campanha S0–S8 na bancada NORI com o SDL real (2026-12-02) | 55 execuções certificadas: G0, G1, G3 e G4 (30 cadeias) | [docs/21](docs/21_demo_s8_validacao_sdl.md), [docs/22](docs/22_avaliacao_nori_s0_s15_oran.md), [certificado](reports/certification/certificate_20261202T194028Z.md) |
+| G5: S8 com 30 pares B0–B3 e E2 real | certificado em 2026-11-09 (RIC Release I); falta repetir na Release J | [pré-registro 07](docs/preregistros/07_campanha_g5_s8.md) |
+| Avaliação em malha aberta, pilha nativa (S0–S7, B0–B3) | concluída: 160 execuções (5 sementes) | [docs/06 §4](docs/06_metodologia_e_resultados.md#4-resultados-da-pilha-nativa-malha-aberta-sem-e2), [`reports/conflicts/`](reports/conflicts/) |
+| Conflitos entre células (S4, S5) | campanha pré-registrada, 40 execuções: no S5 o ping-pong suprimido melhora vazão e atraso em 5/5; no S4 a vazão do B3 ficou **menor** que a do B0 (H9.3 refutada) | [pré-registro 08](docs/preregistros/08_conflitos_entre_celulas_s4_s5.md) |
+| Governança hierárquica das xApps e conflito entre rApps na A1 | implementados (testes); NetworkPolicy verificada no cluster | [docs/10](docs/10_governanca_hierarquica_xapps.md) |
+| Grafo de conhecimento (exportação para NetworkX e Neo4j) | implementado; usado no roteamento da N12 e na supervisão sob demanda; a ablação é o braço N12G | [docs/10 §6](docs/10_governanca_hierarquica_xapps.md), [docs/24](docs/24_conferencia_mapa_sbrc2027.md) |
+| GreenRAN (RANSlicer, EnergySaver, rApp Resource_Optimizer_GR; perfis srsRAN e OAI) | implementado (testes); sem RAN real. Gates TB0–TB10 e GR1–GR4 pendentes | [docs/11](docs/11_greenran_xapps_rapp_e_testbed.md), [perfil](docs/compliance/GREENRAN_UFPA_TESTBED_PROFILE.md) |
+| Modelo de energia | desenho: 3GPP TR 38.864 como principal e EARTH como robustez, sobre a ocupação medida no ns-3. A implementação (amostrador no ns-3 e métricas) está no ramo `modelo-energia-c17` (2026-11-13), ainda fora do `main` | [docs/13](docs/13_modelo_de_energia.md) |
+
+Gates, no estado acumulado registrado em [docs/07](docs/07_certificacao_e_achados.md):
 
 | Gate | Exigência | Veredito |
 | :-: | :-- | :-: |
@@ -94,10 +94,15 @@ Duas pilhas, porque o NORI oficial não compila sobre ns-3.48 / 5G-LENA v5.1 ([`
 
 | Pilha | Versões | Uso |
 | :-- | :-- | :-- |
-| Nativa (`NS3_5GLENA`) | ns-3.48 `d2add90` + 5G-LENA v5.1 `cedcead` | Cenários de conflito S0–S7, sem E2 |
-| NORI (`NORI_NS3`) | ns-3.42 `ab4cce0` + 5G-LENA `78b7179` + NORI `8a30867` (E2AP/E2SM v3.01) | E2 real e closed loop, via Helm; cenários S0–S8 portados (só a cota de PRB é atuável) |
+| Nativa (`NS3_5GLENA`) | ns-3.48 `d2add90` + 5G-LENA v5.1 `cedcead` | Cenários S0–S7, S9–S15, G1 e G2, em malha aberta ou fechada; sem E2. Na malha fechada, xApps, rApps e A1 rodam no processo do orquestrador, e o estado da RDL fica no SDL do RIC real |
+| NORI (`NORI_NS3`) | ns-3.42 `ab4cce0` + 5G-LENA `78b7179` + NORI `8a30867` com patches (E2AP/E2SM v3.01) | E2 real até o Near-RT RIC, via Helm; S8 e a cadeia E2 de S0–S8 (só a cota de PRB do gNB 0 é atuável) |
 
-Nos cenários S0–S7, as ações decididas são aplicadas na RAN durante a simulação por [`simulations/ns3/rdl-nr-common.h`](simulations/ns3/rdl-nr-common.h): cota de PRB pela máscara de RBGs do escalonador, potência do gNB e handover X2. Quatro baselines são comparados com as mesmas propostas e sementes:
+Há dois modos de avaliação:
+
+- **Malha aberta:** as propostas vêm de um catálogo fixo (`simulations/ns3/conflicts/catalog.json`), iguais para todos os baselines e sementes. É a avaliação descrita abaixo.
+- **Malha fechada:** as propostas vêm das xApps em execução, lendo o KPM do ns-3 a cada janela de 0,2 s (`scripts/closed_loop/orchestrator.py`). Os braços são B0, B3, N12 (RDL-N1 com a RDL-N2) e N12G (N12 sem o critério do grafo). Ver [docs/12](docs/12_xapps_originais_malha_fechada.md) e o [pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md).
+
+Nos dois modos, as ações decididas são aplicadas na RAN durante a simulação por [`simulations/ns3/rdl-nr-common.h`](simulations/ns3/rdl-nr-common.h): cota de PRB pela máscara de RBGs do escalonador, potência do gNB e handover X2. Quatro baselines são comparados com as mesmas propostas e sementes:
 
 | Baseline | Regra |
 | :-- | :-- |
@@ -106,7 +111,7 @@ Nos cenários S0–S7, as ações decididas são aplicadas na RAN durante a simu
 | B2 | prioridade estática por janela e alvo |
 | B3 | RDL-N1: o pipeline real da xApp (`RDLxApp._process_action_group`) no relógio simulado |
 
-Esta é uma avaliação em **malha aberta**: sem E2 e sem realimentação de KPM. Metodologia, métricas e resultados em [`docs/06_metodologia_e_resultados.md`](docs/06_metodologia_e_resultados.md).
+Em malha aberta não há E2 nem realimentação de KPM. Metodologia, métricas e resultados em [`docs/06_metodologia_e_resultados.md`](docs/06_metodologia_e_resultados.md).
 
 ---
 
@@ -116,7 +121,7 @@ Pré-requisitos: Python 3.10+, [`uv`](https://docs.astral.sh/uv/), WSL2/Ubuntu c
 
 ```bash
 uv sync --extra test                     # dependências
-uv run pytest -q                         # testes (428)
+uv run pytest -q                         # testes (exigem o DBaaS do RIC; ver docs/04)
 
 # Um experimento de conflito, com saída ao vivo e evidência em experiments/runs/
 python scripts/certification/run_conflict_experiment.py --scenario S1 --baseline B3 --seed 1001
@@ -195,7 +200,11 @@ Comece pelo [índice](docs/README.md). Os documentos são numerados na ordem de 
 | 18 | [Implantação em servidor](docs/18_implantacao_em_servidor.md) | bancada completa numa estação maior com `implantar_servidor.sh` |
 | 19 | [Comandos no servidor](docs/19_comandos_no_servidor.md) | sequência pronta para copiar e colar |
 | 20 | [Clusters k3s e k8s](docs/20_clusters_k3s_e_k8s.md) | k3s ou Kubernetes (kubeadm) e como alternar; manutenção do cluster e diagnóstico de erros |
-| — | [Pré-registros](docs/preregistros/README.md) | desenhos da fase 4 (v2–v7), campanha do G5 e conflitos entre células (08), fixados antes das execuções |
+| 21 | [Demonstração: S8 com a RDL no SDL real](docs/21_demo_s8_validacao_sdl.md) | execução de 2026-12-02 pelo RIC real, passo a passo, com a certificação |
+| 22 | [Avaliação do NORI para S0–S15 e do O-RAN SC](docs/22_avaliacao_nori_s0_s15_oran.md) | o que o NORI cobre de S0–S15 e a compatibilidade de KPM, RC, CCC, xApps e rApps com o O-RAN SC |
+| 23 | [Patches do NORI](docs/23_relatorio_tecnico_patches_nori.md) | problema, decisão e resultado medido de cada patch do NORI |
+| 24 | [Conferência do mapa de artigos para o SBRC 2027](docs/24_conferencia_mapa_sbrc2027.md) | correções de estado do projeto e de atribuição de artigos; datas do SBRC 2027 |
+| — | [Pré-registros](docs/preregistros/README.md) | 01 a 11, fixados antes das execuções: desenhos da fase 4 (v2–v7), campanha do G5, conflitos entre células, EEVS aditivo, S9–S15 com G1 e G2, e a campanha em malha fechada S0–S15 |
 
 ---
 

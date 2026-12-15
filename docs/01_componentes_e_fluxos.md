@@ -17,14 +17,23 @@ Os detalhes ficam nos outros documentos:
 - os resultados, em [06](06_metodologia_e_resultados.md);
 - os gates e os achados, em [07](07_certificacao_e_achados.md).
 
+> **O que mudou desde a primeira versão deste mapa** (detalhes nos documentos citados):
+>
+> - **Near-RT RIC no Release J** desde 2026-11-27 (antes, Release I); A1 real pelo A1-PMS do Non-RT RIC ([17](17_ric_real_em_todas_simulacoes.md)).
+> - **xApps como pods** na bancada: no modo `xapps` da `kpm-probe`, as xApps rodam no namespace `ricxapp`, cada uma com a sua subscrição, e a RDL decide pelo pipeline completo da `RDLxApp` ([17 §5](17_ric_real_em_todas_simulacoes.md)).
+> - **NORI com os patches 0001–0005** do lock; o 0004 aplica o Control no tempo simulado, e não mais no relógio de parede (achado 73; [23](23_relatorio_tecnico_patches_nori.md)).
+> - **SDL real obrigatório:** a RDL guarda o estado no DBaaS do RIC, inclusive nos testes ([04](04_instalacao_e_operacao.md)).
+> - **Malha fechada na pilha nativa:** além do cronograma fixo, a pilha nativa roda com as xApps em execução lendo o KPM do ns-3 (orquestrador), com os braços B0, B3, N12 e N12G ([12](12_xapps_originais_malha_fechada.md)).
+> - **Kubernetes:** a bancada roda em k3s ou em Kubernetes com kubeadm ([20](20_clusters_k3s_e_k8s.md)).
+
 ## 1. Visão geral
 
 O projeto tem duas pilhas de simulação e uma xApp de decisão, a RDL-N1.
 
 | Pilha | O que é | E2 | Malha | Para que serve |
 | :-- | :-- | :-: | :-: | :-- |
-| **Bancada NORI** | ns-3.42 + 5G-LENA + módulo NORI, em tempo real, ligada a um Near-RT RIC O-RAN SC Release I de verdade | real (SCTP, E2AP v3.01) | fechada | certificar a cadeia KPM_t0 → RDL-N1 → E2SM-RC → ACK → KPM_t1 (gates G1–G5) |
-| **Pilha nativa** | ns-3.48 + 5G-LENA v5.1, sem RIC | não há | aberta | comparar baselines B0–B3 em S0–S7 com cronograma de ações fixo (gate G0) |
+| **Bancada NORI** | ns-3.42 + 5G-LENA + módulo NORI, em tempo real, ligada a um Near-RT RIC O-RAN SC de verdade (Release J; Release I até 2026-11-27) | real (SCTP, E2AP v3.01) | fechada | certificar a cadeia KPM_t0 → RDL-N1 → E2SM-RC → ACK → KPM_t1 (gates G1–G5) |
+| **Pilha nativa** | ns-3.48 + 5G-LENA v5.1, sem E2 | não há | aberta ou fechada | aberta: comparar B0–B3 com cronograma de ações fixo (gate G0); fechada: xApps em execução e braços B0, B3, N12 e N12G, com o SDL do RIC real (orquestrador) |
 
 ```mermaid
 flowchart LR
@@ -33,7 +42,7 @@ flowchart LR
             NORI["Pod nori-ns3<br/>ns-3.42 + 5G-LENA + NORI<br/>(gNB e UEs simulados,<br/>agente E2 real)"]
             TCP["tcpdump<br/>raw/e2_sctp.pcap"]
         end
-        subgraph RICPLT["namespace ricplt · Near-RT RIC Release I"]
+        subgraph RICPLT["namespace ricplt · Near-RT RIC Release J"]
             E2T["E2Term"]
             E2M["E2Mgr"]
             SUB["SubMgr"]
@@ -88,11 +97,11 @@ Três termos, usados sempre no mesmo sentido neste repositório:
 | :-- | :-- | :-- | :-- | :-- |
 | gNB, UEs, canal de rádio, escalonador MAC (5G-LENA) | **simulado** | dentro do ns-3 do pod `nori-ns3` | a RAN 5G NR: um gNB, dois UEs (UE 0 na fatia SST 1 = eMBB, UE 1 na SST 2 = URLLC) | 5G-LENA `78b7179` |
 | Núcleo EPC e host remoto (ns-3) | **simulado** | dentro do ns-3 | origem do tráfego UDP downlink para os UEs | ns-3.42 `ab4cce0` |
-| Nó E2 do NORI (agente E2 do gNB) | **emulado** | dentro do ns-3, com `RealtimeSimulatorImpl` | o gNB simulado fala E2AP v3.01 real, por SCTP real, com o RIC; o tempo simulado segue o relógio de parede | NORI `8a30867` + patch `0001-rc-control-ack` |
-| Near-RT RIC (E2Term, E2Mgr, SubMgr, RtMgr, AppMgr, A1 Mediator, DBaaS) | **real** | k3s, namespace `ricplt` | plataforma O-RAN SC: termina o E2, roteia RMR, gerencia subscrições e nós | Release I (`ric-dep` `0a6f18e`) |
+| Nó E2 do NORI (agente E2 do gNB) | **emulado** | dentro do ns-3, com `RealtimeSimulatorImpl` | o gNB simulado fala E2AP v3.01 real, por SCTP real, com o RIC; o tempo simulado segue o relógio de parede | NORI `8a30867` + patches do lock (0001–0005, [23](23_relatorio_tecnico_patches_nori.md)) |
+| Near-RT RIC (E2Term, E2Mgr, SubMgr, RtMgr, AppMgr, A1 Mediator, DBaaS) | **real** | k3s, namespace `ricplt` | plataforma O-RAN SC: termina o E2, roteia RMR, gerencia subscrições e nós | Release J (`ric-dep` j-release `505e5ef`) desde 2026-11-27; Release I (`0a6f18e`) antes |
 | xApp `kpm-probe` | **real** | k3s, namespace `ricxapp` | assina KPM, decide com a RDL-N1 e envia o RIC Control | código do `src/` do commit implantado |
 | RDL-N1 (núcleo de decisão) | **real** | biblioteca dentro da `kpm-probe` (e dentro do driver da pilha nativa) | Safety Guard → Perception → TVS/EEVS → Refinement | `src/core/`, `src/rdl_xapp.py` |
-| xApps que propõem ações (xSlice, Energy Saving, Traffic Steering, …) | **emuladas por propostas** | não rodam como processos nos experimentos | as propostas vêm do catálogo (`conflicts/catalog.json`) ou de duas políticas de referência (`hrdl_slice_loop.py`), sempre iguais entre baselines e sementes | — |
+| xApps que propõem ações (xSlice/qSlice, Energy Saving, Traffic Steering, …) | **real** ou **emuladas por propostas**, conforme o modo | pods no `ricxapp` (modo `xapps` da `kpm-probe`); processo do orquestrador (malha fechada nativa); nenhum processo nos modos `catalog` e `hrdl` | em malha fechada, propõem a partir do KPM; em malha aberta, as propostas vêm do catálogo (`conflicts/catalog.json`) ou de duas políticas de referência (`hrdl_slice_loop.py`), iguais entre baselines e sementes | — |
 | Pilha nativa (ns-3.48 + 5G-LENA v5.1) | **simulada** | WSL, fora do k3s | RAN e atuação inteiras dentro do simulador; sem E2 | ns-3.48 `d2add90`, 5G-LENA `cedcead` |
 | `tcpdump` | **real** | pod `nori-ns3` | grava o SCTP/E2 do fio em `raw/e2_sctp.pcap` | do Ubuntu 20.04 |
 | `tshark` | **real** | WSL (local) | decodificador independente do E2AP, gerado do ASN.1 oficial pelo Wireshark | 4.2.2 |
@@ -101,7 +110,7 @@ Três termos, usados sempre no mesmo sentido neste repositório:
 Duas consequências práticas:
 
 - O que o PCAP mostra é tráfego E2 de verdade entre processos de verdade. Só a RAN atrás do nó E2 é modelo.
-- O NORI aplica o Control a partir da thread do E2, enquanto o simulador corre em tempo real. Por isso o efeito começa quando o tempo simulado alcança o relógio de parede do instante do Control. A janela de medição é ancorada nesse instante (desenho v5, [06 §5.4](06_metodologia_e_resultados.md#54-fase-4-decisão-do-h-rdl-sobre-o-kpm_t0-e-efeito-na-ran-desenhos-v1v5-2026-11-08)).
+- Até o patch 0004, o NORI aplicava o Control a partir da thread do E2 no relógio de parede, enquanto o simulador corria em tempo real; o efeito começava quando o tempo simulado alcançava o relógio de parede do instante do Control. Com o 0004, o trabalho da thread do E2 é executado no tempo simulado (achado 73). A janela de medição é ancorada nesse instante (desenho v5, [06 §5.4](06_metodologia_e_resultados.md#54-fase-4-decisão-do-h-rdl-sobre-o-kpm_t0-e-efeito-na-ran-desenhos-v1v5-2026-11-08)).
 
 ## 3. Componentes do NORI
 

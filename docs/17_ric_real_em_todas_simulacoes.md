@@ -14,6 +14,8 @@ O orquestrador em processo (`scripts/closed_loop/orchestrator.py`) não deve mai
 
 Os números das execuções feitas pelo orquestrador (`cl_*`, `aq_ex_*` e os painéis S9–S15) não são evidência da cadeia real. A `aq_ex` foi cancelada na 34ª de 35 execuções.
 
+> **Situação em 2026-12-15.** As etapas 6 e 7 do §8 não foram concluídas: o exemplo multicélula do NORI (`nori-rdl-multicell`) foi compilado, mas nunca rodou pelo RIC ([22](22_avaliacao_nori_s0_s15_oran.md)). Por isso a campanha do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) ainda usa o orquestrador nos 17 cenários nativos, agora com o SDL do RIC real (namespace `cl-<run_id>` no DBaaS). Nesses cenários, o E2 continua fora do laço: as xApps e a RDL rodam no processo do orquestrador. A cadeia E2 real, com PCAP, só existe no S8, na bancada NORI. Os resultados nativos dessa campanha medem a decisão da RDL e o efeito na RAN simulada, não a cadeia E2.
+
 ## 2. Plataforma no Release J
 
 | Componente | Release I (antes) | Release J (agora) | Fonte |

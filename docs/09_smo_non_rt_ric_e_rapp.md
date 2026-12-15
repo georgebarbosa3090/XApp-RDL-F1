@@ -1,6 +1,6 @@
 # 09 — SMO, Non-RT RIC e rApp: ligação da RDL ao GreenRAN
 
-Escolha de 2026-11-10: na bancada, o Non-RT RIC é o **A1 Policy Management Service (A1-PMS) do O-RAN SC** no k3s, ligado ao A1 Mediator do Near-RT RIC Release I já instalado. O SMO completo (ONAP + O-RAN SC) fica documentado na seção 4 como alternativa para o testbed UFPA: não cabe nesta máquina (7,7 GB de RAM no host, 5 GB no WSL).
+Escolha de 2026-11-10: na bancada, o Non-RT RIC é o **A1 Policy Management Service (A1-PMS) do O-RAN SC** no k3s, ligado ao A1 Mediator do Near-RT RIC. Desde 2026-11-27, Release J com A1-PMS 2.8.1 e o adaptador oficial `A1MediatorAdapterI` ([17 §2 e §3](17_ric_real_em_todas_simulacoes.md)); antes, Release I. O SMO completo (ONAP + O-RAN SC) fica documentado na seção 4 como alternativa para o testbed UFPA: não cabe nesta máquina (7,7 GB de RAM no host, 5 GB no WSL).
 
 ## 1. Caminho de uma política A1 até a RDL
 
@@ -39,7 +39,7 @@ Segue a divisão do O-RAN WG2 entre treino e inferência:
 
 ## 3. Implantação na bancada (A1-PMS no k3s)
 
-Pré-requisitos: RIC Release I no namespace `ricplt` com o A1 Mediator (docs/04 §7), cerca de 1 GB livre no WSL. Os comandos testados ficam em `scripts/smo/deploy_a1pms.sh`; o roteiro abaixo é o que o script faz.
+Pré-requisitos: RIC (Release J; Release I antes de 2026-11-27) no namespace `ricplt` com o A1 Mediator (docs/04 §7), cerca de 1 GB livre no WSL. Os comandos testados ficam em `scripts/smo/deploy_a1pms.sh`; o roteiro abaixo é o que o script faz.
 
 1. Criar o namespace `nonrtric`.
 2. Instalar o A1-PMS a partir do chart do O-RAN SC (`it/dep`, `nonrtric/helm/a1policymanagementservice`, na versão do lock) com a configuração do RIC:
@@ -68,7 +68,7 @@ Para o testbed, onde o GreenRAN prevê SMO, Non-RT RIC, rApps e *data lake*. O O
 Recomendações para o testbed:
 
 1. Conferir os requisitos de CPU, memória e disco no `README.md` do `smo-install` da versão escolhida e reservar um servidor só para o SMO. A instalação do ONAP é longa e costuma parar no meio; usar *overrides* mínimos e instalar por partes.
-2. Usar a mesma release do O-RAN SC para Near-RT RIC e SMO; a bancada usa a Release I.
+2. Usar a mesma release do O-RAN SC para Near-RT RIC e SMO; a bancada usa a Release J (Release I até 2026-11-27).
 3. Apontar o A1-PMS do SMO para o A1 Mediator do Near-RT RIC do testbed, como na seção 3, e registrar os tipos 20000–20002.
 4. Implantar o rApp-ResourceOptimizer do GreenRAN (UFRGS) no gerenciador de rApps do SMO. O rApp de exemplo deste repositório serve de teste de integração.
 5. O *data lake* do GreenRAN (UEPA) pode receber as decisões da RDL (log causal) e o KPM para o retreino do MAPPO.
