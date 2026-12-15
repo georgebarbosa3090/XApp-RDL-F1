@@ -223,3 +223,19 @@ def test_extra_roles_of_closed_loop_config_join_the_scenario(scenario, extra):
     spec = dict(CATALOG["scenarios"][scenario], _id=scenario)
     names = [d.name for d in build_full_drivers(spec, run_id="teste")]
     assert extra in names and "propria:qslice" in names
+
+
+def test_n12x_requires_published_clean_f2(monkeypatch):
+    """Coleta N12X só com a Fase 2 limpa e com o commit num ramo remoto (código auditável)."""
+    from scripts.closed_loop import orchestrator as orq
+
+    respostas = {}
+    monkeypatch.setattr(orq, "_git", lambda repo, *args: respostas.get(args[0]))
+    respostas.update(status="", branch="  origin/main")
+    assert orq.f2_collection_problem() is None and orq.f2_published() is True
+    respostas.update(status=" M cardl/engine.py")
+    assert "alterações" in orq.f2_collection_problem()
+    respostas.update(status="", branch="")
+    assert "ramo remoto" in orq.f2_collection_problem() and orq.f2_published() is False
+    respostas.update(status=None)
+    assert "não foi possível" in orq.f2_collection_problem()
