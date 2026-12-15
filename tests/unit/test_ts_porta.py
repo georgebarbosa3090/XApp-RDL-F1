@@ -9,24 +9,28 @@ from pathlib import Path
 
 import pytest
 
-from scripts.closed_loop.ts_driver import TS_PORT, _free_port, portas_em_escuta
+from scripts.closed_loop import portas
+from scripts.closed_loop.ts_driver import TS_PORT, _free_port
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="LD_PRELOAD e /proc/net/tcp")
 
 
-def test_conta_os_sockets_em_escuta():
+def test_acusa_a_porta_com_dois_em_escuta():
     with socket.socket() as a, socket.socket() as b:
         for s in (a, b):
             s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEPORT, 1)
         a.bind(("127.0.0.1", 0))
         porta = a.getsockname()[1]
-        assert portas_em_escuta(porta) == 0
+        assert portas.em_escuta(porta) == 0
         a.listen()
-        assert portas_em_escuta(porta) == 1
+        assert portas.em_escuta(porta) == 1 and porta not in portas.em_disputa()
+        assert porta in portas.conferir_execucao()
         b.bind(("127.0.0.1", porta))
         b.listen()
-        assert portas_em_escuta(porta) == 2      # o caso das duas filas da cl_pr11
+        assert porta in portas.em_disputa()      # o caso das duas filas da cl_pr11
+        with pytest.raises(RuntimeError, match=str(porta)):
+            portas.conferir_execucao()
 
 
 @pytest.mark.skipif(shutil.which("gcc") is None, reason="sem gcc")

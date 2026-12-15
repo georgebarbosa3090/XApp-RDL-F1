@@ -1,5 +1,5 @@
 # Autor: George Barbosa
-"""Contrato entre o orquestrador da malha fechada e o rApp Resource_Optimizer_GR, com registros reais do repositório.
+"""Contrato entre o orquestrador da malha fechada e o rApp RO, com registros reais do repositório.
 
 Até 2026-12-15 o orquestrador passava ``thp_mbps``/``delay_ms``, o rApp lia ``embb_thp_mbps``/``embb_delay_ms`` e o
 relatório da RDL não era entregue: a regra de SLA e as de arbitragem perdida e conflito implícito nunca atuavam.

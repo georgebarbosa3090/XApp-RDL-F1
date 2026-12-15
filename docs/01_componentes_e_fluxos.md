@@ -559,7 +559,7 @@ Na bancada, o Non-RT RIC é o **A1-PMS do O-RAN SC** (2.8.1, com o adaptador ofi
 
 ```mermaid
 sequenceDiagram
-    participant R as rApp<br/>Resource_Optimizer_GR
+    participant R as rApp<br/>RO
     participant P as A1-PMS<br/>(Non-RT RIC)
     participant M as A1 Mediator<br/>(Near-RT RIC)
     participant X as xApp RDL / RDL-N2
@@ -578,7 +578,7 @@ sequenceDiagram
 | Tipo | Nome | Quem publica |
 | :-: | :-- | :-- |
 | 20000 | `ORAN_RDL_Governance_Policy` | operador / rApp |
-| 20001 | `GreenRAN_Intent_Policy` | rApp Resource_Optimizer_GR |
+| 20001 | `GreenRAN_Intent_Policy` | rApp RO |
 | 20002 | `CARDL_Model_Policy` (Fase 2) | fluxo de ML no SMO (liga o MAPPO depois de validado) |
 
 ### A.2 MAPPO e o SMO (fluxo de AI/ML)
@@ -603,7 +603,7 @@ Pré-requisitos: RIC (Release J; Release I antes de 2026-11-27) no namespace `ri
 
 3. Registrar os tipos 20000–20002 no A1 Mediator (`scripts/a1/register_policy_types.py`).
 4. Conferir que o A1-PMS enxerga o RIC e os tipos: `GET /a1-policy/v2/rics` e `GET /a1-policy/v2/policy-types`.
-5. Rodar o rApp de exemplo (`rapps/resource_optimizer_gr.py`), que publica a política 20001 conforme o período do dia (noite: mais peso de energia e sleep de vizinhas permitido).
+5. Rodar o rApp de exemplo (`rapps/ro.py`), que publica a política 20001 conforme o período do dia (noite: mais peso de energia e sleep de vizinhas permitido).
 
 ### A.4 Alternativa: SMO completo (ONAP + O-RAN SC) no testbed UFPA
 
@@ -699,7 +699,7 @@ Implantadas em 27/11 no RIC J. Os charts usam imagem Python oficial, dependênci
 | Traffic Steering original (`ric-app-ts` `beb44e0`, C++) | `xapp-ts-original` | `xapp-ts-original`; `scripts/build_ts_pod_bundle.sh` e `scripts/deploy_ts_original.sh` |
 | AD e QP do TS e destino do `HandOff` | `xapp-ts-adqp` | idem |
 | xSlice, ES Orange (FlexRIC) | — | backend OSC do `libe42_shim` (docs/08 §7.1) |
-| rApps Resource_Optimizer_GR e de governança | `rapp-resource-optimizer-gr`, `rapp-governance` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` |
+| rApps RO e de governança | `rapp-ro`, `rapp-governance` (`nonrtric`) | `rapps`; `scripts/deploy_rapps.sh` |
 
 ES-GR (`xapp-es-gr`), TS-GR (`xapp-ts-gr`) e `rogue_xapp` (`xapp-rogue`) estão no chart, desligadas. Até 2026-12-01, as duas primeiras se chamavam `energy-saving-derivada` e `ts-derivada`.
 
@@ -756,7 +756,7 @@ Medida com `scripts/observe/pods_memory.sh`, em 27/11, sem execução do NORI:
 | cada uma das 10 proponentes `xapp-*` | 51 a 62 MB | 192 MiB |
 | `xapp-ts-adqp` | 56 MB | 192 MiB |
 | `xapp-ts-original` (TS e coletor de rotas) | 13 MB | 128 + 32 MiB |
-| `rapp-resource-optimizer-gr` | 23 MB | 128 MiB |
+| `rapp-ro` | 23 MB | 128 MiB |
 
 As 13 xApps e o rApp somam cerca de 680 MB.
 

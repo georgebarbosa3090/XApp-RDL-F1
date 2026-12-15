@@ -283,7 +283,7 @@ O DBaaS rodava sem persistência. Quando a bancada reiniciou, os tipos de polít
 
 - **Bancada** (`scripts/bancada_ordem.sh`, passo 6): verifica os 6 tipos A1 (20000, 20001, 20002, 21000, 21001 e 20008), o `ric1` AVAILABLE e os rApps prontos. O `reparar` recria os tipos pelo E2Mgr, reinicia o pod AD/QP (que registra o 20008) e reinicia os rApps parados.
 - **rApps:** 423, 503 e RDL fora do ar passam a ser transitórios, e a política é republicada no ciclo seguinte (`tests/unit/test_rapps_resiliencia.py`).
-- **Nome:** o rApp do GreenRAN passou a se chamar **Resource_Optimizer_GR** (`rapps/resource_optimizer_gr.py`, deployment `rapp-resource-optimizer-gr`). As instâncias `greenran-*` não mudaram, porque o mapa de donos usa esse ID.
+- **Nome:** o rApp do GreenRAN passou a se chamar **Resource_Optimizer_GR** (`rapps/resource_optimizer_gr.py`, deployment `rapp-resource-optimizer-gr`). As instâncias `greenran-*` não mudaram, porque o mapa de donos usa esse ID. Desde 2026-12-15, o nome é **RO** (`rapps/ro.py`, deployment `rapp-ro`).
 
 #### A.6.4 Verificação de ponta a ponta (3/12/2026, commit `e04c4b18`)
 

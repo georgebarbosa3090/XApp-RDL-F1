@@ -213,7 +213,7 @@ A primeiro, depois C. As duas estão concluídas (§10.5 e §10.6).
 | :-- | :-- | :-- |
 | Execuções | cenário × baseline × semente, status, duração, commits | manifesto |
 | Rede | gNBs, UEs registrados (conectados), handovers observados no KPM, ping-pong (volta à célula em ≤ 5 s), janelas com célula dormindo, mudanças de potência | `closed_loop_log.jsonl` (KPM) |
-| Mensagens | Indications KPM, propostas das xApps (RMR 30000) por xApp e parâmetro, recusas devolvidas, políticas A1 por tipo e caminho (rApp Resource_Optimizer_GR → A1 → RDL, RANSlicer, EnergySaver, TS) | `closed_loop_log.jsonl` |
+| Mensagens | Indications KPM, propostas das xApps (RMR 30000) por xApp e parâmetro, recusas devolvidas, políticas A1 por tipo e caminho (rApp RO → A1 → RDL, RANSlicer, EnergySaver, TS) | `closed_loop_log.jsonl` |
 | Cadeia E2 | E2 Setup, subscrições, KPM_t0, decisões, RIC Control Request, ACK, Failure (por causa), timeout, KPM_t1 e veredito | `e2_chain.jsonl` + `verificar_cadeia.py` |
 | Conflitos | mesma janela e em sequência, pares e recursos, resoluções da RDL por estratégia (TVS/EEVS) e por tipo (direto, indireto, entre células), oscilações (inversões em TX_POWER e PRB_QUOTA) | log de janelas e de atuação |
 | Controle da RAN | ações por parâmetro e status, ajustes por gNB | `rdl_actuation_log.csv` |

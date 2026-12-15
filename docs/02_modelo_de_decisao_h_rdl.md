@@ -289,7 +289,7 @@ O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e,
 | | `low_power_threshold_dbm` (−10 a 43) | limiar de potência reduzida das regras entre células |
 | 20002 `CARDL_Model_Policy` | `marl_enabled` (bool), `min_confidence` (0–1) | só a RDL-N2 (Fase 2) usa: liga o MAPPO e define a confiança mínima; a RDL-N1 armazena e ignora |
 
-O tipo 20001 é o ponto de contato previsto com o rApp Resource_Optimizer_GR (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
+O tipo 20001 é o ponto de contato previsto com o rApp RO (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
 
 ## 8. Limitações conhecidas
 
@@ -310,7 +310,7 @@ Avaliação de 2026-11-10 para o projeto GreenRAN (testbed UFPA).
 
 | Framework | O que é | O que acrescentaria | Custo / risco | Recomendação |
 | :-- | :-- | :-- | :-- | :-- |
-| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp Resource_Optimizer_GR chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 01, Parte A) |
+| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp RO chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 01, Parte A) |
 | **SMO completo (ONAP + O-RAN SC)** | orquestração, O1/O2, inventário, rApps, AI/ML workflow | fidelidade ao GreenRAN (Rede-5G-Green com SMO) | dezenas de GB de RAM; só no testbed | **documentar passo a passo** para o testbed (doc 01 §A.4) |
 | **NORI** (UFPA/LASSE, já em uso) | ns-3 + 5G-LENA com E2 real para o Near-RT RIC do O-RAN SC | já é a bancada E2 do projeto | atraso de aplicação do Control (achado 36), KPM limitado (achados 30–31) | **manter**; propor upstream o ACK do RC (achado 26) |
 | **ns-O-RAN** (Mavenir/Northeastern, [artigo](https://deepai.org/publication/ns-o-ran-simulating-o-ran-5g-systems-in-ns-3)) e seu ambiente Gym | ns-3 (mmWave/LTE) ligado ao RIC; Gym para DRL | ambiente Gym de referência para comparar o MAPPO | pilha diferente da do projeto (ns-3-mmwave, não 5G-LENA) | **referência metodológica**; não trocar a pilha |
@@ -604,7 +604,7 @@ O B3 entregou 18,79 Mb/s a menos no total e metade da vazão da URLLC.
 
 #### C.2.2 As políticas do rApp não resolvem, e uma delas acerta pelo motivo errado
 
-Margem do S8 com os valores de `rapps/resource_optimizer_gr.py`:
+Margem do S8 com os valores de `rapps/ro.py`:
 
 | Política A1 do rApp | `w_sla` | `w_energy` | Margem (xSlice − eMBB) | Vence |
 | :-- | --: | --: | --: | :-- |

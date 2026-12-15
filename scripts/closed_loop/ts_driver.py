@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from scripts.closed_loop.drivers import XAppDriver
+from scripts.closed_loop.portas import em_escuta
 from scripts.closed_loop.qp_ue import qp_context
 
 TS_PORT = 4560    # fixa no ts_xapp; cada execução usa outra, trocada no bind() por librdl_porta.so
@@ -108,19 +109,6 @@ class Rmr:
 
     def close(self) -> None:
         self.lib.rmr_close(self.ctx)
-
-
-def portas_em_escuta(porta: int, tabelas=("/proc/net/tcp", "/proc/net/tcp6")) -> int:
-    """Quantos sockets TCP escutam na porta nesta rede (com SO_REUSEPORT pode haver mais de um)."""
-    n = 0
-    for tab in tabelas:
-        try:
-            linhas = Path(tab).read_text(encoding="ascii").splitlines()[1:]
-        except OSError:
-            continue
-        for campos in (x.split() for x in linhas):
-            n += campos[3] == "0A" and int(campos[1].rsplit(":", 1)[1], 16) == porta
-    return n
 
 
 def _free_port() -> int:
@@ -262,12 +250,12 @@ class TsOriginalDriver(XAppDriver):
             raise FileNotFoundError("librmr_si.so não encontrada (rode xapps-originais/ts/build.sh)")
         self.rmr = Rmr(str(lib), rmr_port, str(ad_rt))
         prazo = time.time() + 15.0  # o TS sobe o listener RMR
-        while not portas_em_escuta(ts_port) and time.time() < prazo and self.proc.poll() is None:
+        while not em_escuta(ts_port) and time.time() < prazo and self.proc.poll() is None:
             time.sleep(0.1)
         time.sleep(1.0)
         for nome, porta in (("TS", ts_port), ("adaptador", rmr_port)):
-            if portas_em_escuta(porta) != 1:
-                raise RuntimeError(f"porta RMR {porta} ({nome}) com {portas_em_escuta(porta)} processos em escuta; esperado 1")
+            if em_escuta(porta) != 1:
+                raise RuntimeError(f"porta RMR {porta} ({nome}) com {em_escuta(porta)} processos em escuta; esperado 1")
         policy = {"operation": "CREATE", "policy_type_id": 20008, "policy_instance_id": "ts-limiar",
                   "payload": {"threshold": self.threshold_pct}}
         self.rmr.send(A1_POLICY_REQ, json.dumps(policy).encode())

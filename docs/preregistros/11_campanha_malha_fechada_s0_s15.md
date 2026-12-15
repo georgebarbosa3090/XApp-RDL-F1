@@ -100,4 +100,11 @@ muda.
 
 ## 7. Resultados
 
-(anexados depois das execuções)
+**Campanha interrompida em 2026-12-15, às 18:55, por decisão do autor**, com 46 das 340 execuções nativas concluídas (todas `SUCCESS`) e 2 parciais. Nada de §3 a §5 mudou. As hipóteses não foram avaliadas.
+
+Motivos, descobertos durante as execuções ([07](../07_certificacao_e_achados.md), achados 87 e 88):
+
+1. **Mistura entre as filas.** O Traffic Steering usa a porta 4560 fixa, e as duas filas rodavam na mesma rede. As 22 execuções com o TS (S2, S4 e S5) sobrepõem-se a outra com o TS. Há pedidos diferentes com KPM idêntico, tempo que volta e previsões não pedidas nos registros. Não servem para comparar os braços.
+2. **rApp RO sem efeito de SLA.** Vale para todas as execuções, inclusive as 24 sem o TS.
+
+As 46 execuções ficam guardadas para auditoria. A campanha corrigida não é continuação desta: o código mudou e parte dos dados já foi vista. Ela precisa de pré-registro próprio.

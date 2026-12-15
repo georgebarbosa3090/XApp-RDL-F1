@@ -10,7 +10,7 @@ Implementado em 2026-11-11, conforme a proposta GreenRAN (atividades A1.5, A1.6 
 
 ```mermaid
 flowchart TD
-    I["Intenção do operador<br/>(JSON ou texto; Agent-AI = UNICAMP)"] --> R["rApp Resource_Optimizer_GR<br/>rapps/resource_optimizer_gr.py"]
+    I["Intenção do operador<br/>(JSON ou texto; Agent-AI = UNICAMP)"] --> R["rApp RO<br/>rapps/ro.py"]
     G["RDL: GET /governance"] --> R
     K["indicadores de SLA e carga"] --> R
     R -->|"A1 20001: pesos e sleep"| H["xApp RDL"]
@@ -72,17 +72,19 @@ Campos da política A1 21001 (valores padrão):
 
 **Pendente:** o handover dividido por UE. A RDL aplica o `HANDOVER` da EnergySaver à célula inteira. No testbed, a RSRP das vizinhas por UE depende de o agente E2 reportá-la; sem isso, vale o destino pela carga. Testes em `tests/unit/test_energysaver_greenran_melhorias.py`.
 
-## 4. rApp Resource_Optimizer_GR (A1.7)
+## 4. rApp RO (A1.7)
 
-[`rapps/resource_optimizer_gr.py`](../rapps/resource_optimizer_gr.py) é a implementação deste repositório do rApp-ResourceOptimizer da proposta GreenRAN. Até 2026-12-03, chamava-se `greenran_resource_optimizer.py` (deployment `rapp-greenran-optimizer`); hoje, o deployment é `rapp-resource-optimizer-gr`. Publica três políticas no A1-PMS, com as instâncias `greenran-rdl`, `greenran-ranslicer` e `greenran-energysaver` (donos dos campos no [02 §B.5.1](02_modelo_de_decisao_h_rdl.md)).
+[`rapps/ro.py`](../rapps/ro.py) é a implementação deste repositório do rApp-ResourceOptimizer da proposta GreenRAN. Nomes anteriores: `greenran_resource_optimizer.py` até 2026-12-03 e `Resource_Optimizer_GR` até 2026-12-15; hoje é **RO** (deployment `rapp-ro`). Publica três políticas no A1-PMS, com as instâncias `greenran-rdl`, `greenran-ranslicer` e `greenran-energysaver` (donos dos campos no [02 §B.5.1](02_modelo_de_decisao_h_rdl.md)).
 
 | Regra | Efeito |
 | :-- | :-- |
 | período (noite × dia) | noite prioriza energia; dia prioriza SLA |
 | intenção (`energy_priority`, câmeras × Mb/s, atraso, células mínimas) | alvos do RANSlicer e janela/limiares do EnergySaver |
-| SLA da fatia de câmeras em risco (`--kpi-url`/`--kpi-file`) | sobe o peso de SLA, proíbe desligar vizinhas, aumenta a margem do RANSlicer e torna o EnergySaver conservador |
+| SLA da fatia eMBB em risco: atraso acima do limite ou vazão abaixo do alvo (`--kpi-url`/`--kpi-file`; na malha fechada, KPM do ns-3) | sobe o peso de SLA, proíbe desligar vizinhas, aumenta a margem do RANSlicer e torna o EnergySaver conservador |
 | EnergySaver perdendo a arbitragem à noite sem risco de SLA (relatório da RDL) | mais peso de energia na RDL |
 | conflito implícito reportado pela RDL | suspende os desligamentos |
+
+O alvo de vazão é câmeras × Mb/s por câmera ou, se a intenção trouxer `embb_target_mbps`, esse valor. Na malha fechada, sem intenção do cenário, é 90 % da taxa oferecida pelos UEs da fatia (`sla_offer_fraction` em `closed_loop.json`), e o KPI é a média desde o ciclo anterior.
 
 A intenção em texto passa por um analisador de palavras-chave (`parse_intent_text`). A tradução de linguagem natural (Agent-AI) é entregável da UNICAMP.
 
@@ -108,7 +110,7 @@ O carregador ([`src/e2/backends/testbed_profiles.py`](../src/e2/backends/testbed
 2. Subir o Near-RT RIC (O-RAN SC; a bancada usa a Release J, `scripts/deploy_ric.sh`) e ligar o agente E2 da CU/DU ao E2Term. Gates TB1–TB4: E2 Setup, subscrição e KPM.
 3. Implantar a kpm-probe com `RDL_BACKEND_PROFILE` e conferir RIC Control e ACK de cota de PRB (TB5–TB6).
 4. Implantar a xApp RDL, a RANSlicer-GreenRAN e a EnergySaver-GreenRAN (papéis `ranslicer` e `energysaver` em `src/main.py`), o chart `ric-governance` e o registro de xApps; conferir a arbitragem entre as duas (TB7).
-5. Implantar o A1-PMS (chart `a1pms`) e o rApp Resource_Optimizer_GR; conferir a política mudando a decisão (GR1).
+5. Implantar o A1-PMS (chart `a1pms`) e o rApp RO; conferir a política mudando a decisão (GR1).
 6. Rodar o cenário GreenRAN pré-registrado com energia medida (GR4).
 
 ## 6. Testes

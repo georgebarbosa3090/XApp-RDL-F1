@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-rApp Resource_Optimizer_GR (atividade A1.7): coordena o RANSlicer-GreenRAN e o EnergySaver-GreenRAN
+rApp RO (atividade A1.7): coordena o RANSlicer-GreenRAN e o EnergySaver-GreenRAN
 na escala Non-RT (> 1 s), por políticas A1 publicadas no A1-PMS (doc 10).
 
 Entradas:
@@ -32,8 +32,8 @@ Regras de coordenação:
 4. **Conflito implícito** reportado pela RDL: suspende os desligamentos até o operador analisar.
 
 Uso:
-    python rapps/resource_optimizer_gr.py --pms-url http://<a1pms>:8081 --rdl-url http://<rdl>:8080 --once
-    python rapps/resource_optimizer_gr.py --intent-text "priorizar câmeras de dia e economizar energia à noite" --dry-run --hour 3
+    python rapps/ro.py --pms-url http://<a1pms>:8081 --rdl-url http://<rdl>:8080 --once
+    python rapps/ro.py --intent-text "priorizar câmeras de dia e economizar energia à noite" --dry-run --hour 3
 """
 import argparse
 import json
@@ -165,7 +165,7 @@ def main(argv=None) -> int:
     p.add_argument("--intents", default="", help="arquivo JSON de intenção")
     p.add_argument("--intent-text", default="")
     p.add_argument("--ric-id", default="ric1")
-    p.add_argument("--service-id", default="Resource_Optimizer_GR")
+    p.add_argument("--service-id", default="RO")
     p.add_argument("--interval-s", type=float, default=60.0)
     p.add_argument("--once", action="store_true")
     p.add_argument("--dry-run", action="store_true")

@@ -20,7 +20,7 @@ PADRAO=(
   "rdl|rdl_live.sh|RDL decisao|pipeline da RDL: percepção, propostas, conflitos, Safety Guard, refinamento, decisão, cortes, ação na RAN e ACK"
   "kpm|kpm_cotas_live.sh|KPM e cotas|medidas KPM do nó e por UE (RSRP, RSRQ, SINR, vazão, fila e atraso do RLC, descarte, PEE) e cotas de PRB em vigor"
   "ric|ric_live.sh|RIC logs|logs filtrados de E2Term, E2Mgr, SubMgr e RtMgr (RMR, rotas, subscrições)"
-  "rapps|rapps_live.sh|rApps e A1|Non-RT RIC: A1-PMS, rApps Resource_Optimizer_GR e governança, e políticas A1 aplicadas pela RDL"
+  "rapps|rapps_live.sh|rApps e A1|Non-RT RIC: A1-PMS, rApps RO e governança, e políticas A1 aplicadas pela RDL"
   "e2ap|e2ap_live.sh|Cadeia E2AP|E2AP decodificado ao vivo pelo tshark (Setup, Subscription, Indication, Control, ACK)"
 )
 # Painel da malha fechada nativa (ns-3 + orquestrador; pré-registro 11): as 6 abas do painel padrão olham a bancada

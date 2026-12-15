@@ -23,7 +23,7 @@ Cada aba é um shell de `scripts/observe/`. O catálogo [`abas.sh`](../scripts/o
 | `rdl` | `rdl_live.sh` | pipeline da RDL: percepção, propostas, conflitos, Safety Guard, refinamento, decisão, cortes, ação na RAN e ACK, com o tempo percepção→ação |
 | `kpm` | `kpm_cotas_live.sh` | medidas KPM do nó e por UE (RSRP, RSRQ, SINR, vazão entregue, fila e atraso do RLC, descarte, PEE) e cotas de PRB em vigor |
 | `ric` | `ric_live.sh` | logs filtrados de E2Term, E2Mgr, SubMgr e RtMgr (RMR, rotas, subscrições) |
-| `rapps` | `rapps_live.sh` | Non-RT RIC: A1-PMS, rApps Resource_Optimizer_GR e governança, e as políticas A1 aplicadas pela RDL |
+| `rapps` | `rapps_live.sh` | Non-RT RIC: A1-PMS, rApps RO e governança, e as políticas A1 aplicadas pela RDL |
 | `e2ap` | `e2ap_live.sh` | E2AP decodificado ao vivo pelo tshark (Setup, Subscription, Indication, Control, ACK) |
 
 ```bash
@@ -192,7 +192,7 @@ bash scripts/observe/rapps_live.sh               # ou: bash scripts/observe/abas
 Mostra os pods do `nonrtric` e os logs ao vivo, com a origem de cada linha:
 
 - `[a1pms]`: sincronização com o RIC e PUT das políticas;
-- `[Resource_Optimizer_GR]`: políticas 20001, 21000 e 21001;
+- `[RO]`: políticas 20001, 21000 e 21001;
 - `[governanca]`: política 20000;
 - `[A1->RDL]`: políticas que a RDL recebeu e aplicou.
 

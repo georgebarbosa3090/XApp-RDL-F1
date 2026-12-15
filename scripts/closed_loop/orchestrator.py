@@ -43,6 +43,7 @@ for p in (ROOT, ROOT / "scripts" / "certification"):
 
 import run_conflict_experiment as rce  # noqa: E402
 from src.core import baselines as bl  # noqa: E402
+from scripts.closed_loop import portas  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
@@ -261,8 +262,8 @@ CLOSED_LOOP_CFG = ROOT / "simulations" / "ns3" / "conflicts" / "closed_loop.json
 
 class RAppStep:
     """
-    rApp Resource_Optimizer_GR na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
-    políticas (``rapps/resource_optimizer_gr.plan``) com a intenção do cenário, o relatório da RDL e o KPI da fatia
+    rApp RO na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
+    políticas (``rapps/ro.plan``) com a intenção do cenário, o relatório da RDL e o KPI da fatia
     eMBB (SST 1), e as entrega como chegariam pelo A1:
       - 20001 (RDL): ao gerenciador A1 da xApp RDL (B3*), que reaplica pesos e regras;
       - 21000 / 21001: às xApps RANSlicer-GreenRAN e EnergySaver-GreenRAN (mensagem 20010).
@@ -281,8 +282,8 @@ class RAppStep:
                  ue_sst: Dict[int, int], period_s: float = 10.0, governance: bool = True,
                  sla_offer_fraction: float = 0.9, min_observation_s: float = 1.0):
         import importlib.util
-        spec = importlib.util.spec_from_file_location("resource_optimizer_gr",
-                                                      ROOT / "rapps" / "resource_optimizer_gr.py")
+        spec = importlib.util.spec_from_file_location("ro",
+                                                      ROOT / "rapps" / "ro.py")
         self.rapp = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.rapp)
         # Governança no Non-RT RIC (desde 2026-11-20, pedido do autor): o rApp de governança da Fase 1
@@ -621,13 +622,15 @@ def run(args) -> int:
             d.on_hello(dict(hello, scenario=args.scenario))
         if rapp is not None:
             rapp.on_hello(hello)
+        # fila dupla: nenhuma porta desta execução pode ter outro processo escutando (docs/07, achado 87)
+        portas_execucao = portas.conferir_execucao()
         run_dir.joinpath("raw").mkdir(parents=True, exist_ok=True)
         log_fh = open(run_dir / "raw" / "closed_loop_log.jsonl", "w", encoding="utf-8")
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
                                  "xapps": args.xapps, "drivers": [d.name for d in drivers], "seed": args.seed,
                                  "window_s": window, "hello": hello, "rdl_n2": baseline.n2_info,
                                  "knowledge_ablation": list(rce.KNOWLEDGE_ABLATION.get(args.baseline, ())),
-                                 "sdl_namespace": sdl_namespace,
+                                 "sdl_namespace": sdl_namespace, "portas_tcp": portas_execucao,
                                  "driver_provenance": {d.name: d.provenance for d in drivers
                                                        if getattr(d, "provenance", None)},
                                  "xapp_args_override": xapp_args or None,
@@ -669,6 +672,8 @@ def run(args) -> int:
             log_fh.flush()
             link.send_actions(actions)
             n_windows += 1
+            if n_windows % max(1, round(5.0 / window)) == 0:
+                portas.conferir_execucao()
             n_props += len(proposals)
             n_actions += len(actions)
         if chain is not None:

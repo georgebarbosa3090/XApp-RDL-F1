@@ -12,6 +12,7 @@
 #   - DBaaS do RIC fora de Ready (reiniciar o pod pode apagar o estado da RDL e os tipos A1);
 #   - execução sem progresso há mais de VIGIA_SEM_PROGRESSO_MIN minutos (matar perde o que ela já simulou);
 #   - mais de VIGIA_MAX_RELANCES relançamentos de uma fila na última hora (a fila fica bloqueada até o autor liberar);
+#   - porta TCP com mais de um processo em escuta (as filas misturariam mensagens; docs/07, achado 87);
 #   - disco livre abaixo de VIGIA_DISCO_MIN_GB.
 # Aviso (registrado, sem pedir decisão): memória disponível baixa, execução que terminou sem SUCCESS, porta do
 # port-forward fechada com o laço vivo.
@@ -85,7 +86,7 @@ relancar_fila() {   # fila
 }
 
 verificar() {
-  local f run log idade ok falhas mem disco pronto
+  local f run log idade ok falhas mem disco pronto disputa
   # campanha concluída: o vigia encerra
   if fila_concluida impar && fila_concluida par; then
     alerta AVISO concluida "as duas filas concluíram; vigia encerrado"
@@ -123,6 +124,9 @@ verificar() {
   for man in $(grep -L '"run_status": "SUCCESS"' "$REPO"/experiments/runs/${PREFIX}_*/execution_manifest.json 2>/dev/null); do
     alerta AVISO "falha_$(basename "$(dirname "$man")")" "$(basename "$(dirname "$man")") terminou sem SUCCESS ($man)"
   done
+  # portas das duas filas
+  disputa=$(python3 "$REPO/scripts/closed_loop/portas.py") || \
+    alerta CRITICO portas "$disputa; as execuções simultâneas podem misturar mensagens"
   # recursos
   mem=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
   [ "$mem" -ge "$MEM_MIN_MB" ] || alerta AVISO memoria "memória disponível no WSL: $mem MB"
@@ -137,6 +141,7 @@ verificar() {
     for f in impar par; do
       echo "fila $f: $(fila_concluida "$f" && echo concluída || { fila_viva "$f" && echo viva || echo morta; }) $( [ -f "$LOGS/vigia_bloqueio_$f" ] && echo '(BLOQUEADA)') em $(run_atual "$f")"
     done
+    echo "$disputa"
     echo "DBaaS ready: ${pronto:-?}; memória disponível: $mem MB; disco livre: $disco GB"
   } >"$ESTADO"
   return 0
