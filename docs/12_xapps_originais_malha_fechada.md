@@ -725,7 +725,7 @@ Leitura: sem o falso positivo, o UE 2 vai para a célula 2 em t = 6,2 s, como no
 
 ### 10.15 S5 com UEs em movimento (proposta P3) e primeira rodada com RDL-N1 e RDL-N2 juntas (2026-11-21)
 
-Proposta P3: em vez de alargar a faixa (§10.14), fazer parte dos UEs andar entre as duas células, para que a borda mude com o tempo e transferir e devolver sejam ambos justificados em momentos diferentes. A mesma rodada estreia o baseline `N12` (RDL-N1 e RDL-N2 juntas, decisão do autor de 2026-11-20; docs/16 da Fase 2).
+Proposta P3: em vez de alargar a faixa (§10.14), fazer parte dos UEs andar entre as duas células, para que a borda mude com o tempo e transferir e devolver sejam ambos justificados em momentos diferentes. A mesma rodada estreia o baseline `N12` (RDL-N1 e RDL-N2 juntas, decisão do autor de 2026-11-20; docs/06 da Fase 2).
 
 **Mobilidade no cenário** (`simulations/ns3/scenario_rdl_temporal_pingpong.cc`). Opções novas: `--ueSpeed` (m/s; padrão 0), `--ueMovingFraction` (0,5), `--ueMoveXmin` (10) e `--ueMoveXmax` (140). Com `ueSpeed` ≤ 0 o cenário é o de antes (posição fixa). Com `ueSpeed` > 0, os primeiros `round(fração × N)` UEs recebem um `WaypointMobilityModel` e vão e voltam em x entre os dois limites até o fim da simulação, com y fixo; os de índice par começam indo para o gNB 2, os de índice ímpar para o gNB 1. O cenário imprime a trajetória de cada UE e a posição final (`[RDL-MOB]`).
 
@@ -753,7 +753,7 @@ Descrição: médias das 17 janelas de 0,2 s a partir de t = 26,6 s em `raw/clos
 
 **RDL-N1 e RDL-N2 juntas.** Os 13 conflitos da execução N12 foram indiretos (handover do TS contra o teto de PRB do Load Balancer na mesma célula), com C(c, s) = 2,2, e todos subiram à RDL-N2 (1 pela complexidade, 12 pela complexidade e pela recorrência no grafo, com 1 a 5 conflitos no mesmo alvo em 5 s). A RDL-N2 devolveu os 13 à RDL-N1 com o motivo `conflito INDIRECT fora do escopo do MAPPO`, e a decisão final foi a do B3. O Non-RT RIC entregou a A1 20002 uma vez e a 20001 três vezes; a governança não publicou A1 20000, porque não houve rejeição que mudasse o relatório.
 
-**Leitura.** Com UEs em movimento, o S5 volta a ter decisões de handover em sequência, todas justificadas pelas regras das xApps, mas o conflito entre xApps diferentes no mesmo UE (o da §10.14) não apareceu: as voltas foram do próprio TS, e o que as separou foi o limite de frequência do Safety Guard, que vale igual no B3 e no N12. Nesse único episódio, segurar a volta por 0,4 s e encerrar o vaivém deixou o UE 6 melhor e a rede igual ou melhor. Com uma semente e um episódio, é um caso. O N12 ficou idêntico ao B3, como esperado: o MAPPO só conhece disputas diretas de teto de PRB, e no S5 não houve nenhuma (docs/16 da Fase 2, §3). As rodadas não são evidência de publicação.
+**Leitura.** Com UEs em movimento, o S5 volta a ter decisões de handover em sequência, todas justificadas pelas regras das xApps, mas o conflito entre xApps diferentes no mesmo UE (o da §10.14) não apareceu: as voltas foram do próprio TS, e o que as separou foi o limite de frequência do Safety Guard, que vale igual no B3 e no N12. Nesse único episódio, segurar a volta por 0,4 s e encerrar o vaivém deixou o UE 6 melhor e a rede igual ou melhor. Com uma semente e um episódio, é um caso. O N12 ficou idêntico ao B3, como esperado: o MAPPO só conhece disputas diretas de teto de PRB, e no S5 não houve nenhuma (docs/06 da Fase 2, §3). As rodadas não são evidência de publicação.
 
 ### 10.16 Campanha `cl_n12` abortada e correções das xApps pelo comparativo (2026-11-21)
 
@@ -984,11 +984,11 @@ A xApp própria que faz o papel `xslice` (§10.16) passa a se chamar **qSlice**.
 **Descrição:** médias das 5 sementes de cada célula da tabela, calculadas do `painel.json` consolidado. "Recusadas pela RAN" são os handovers recusados pela atuação do ns-3 com o UE já em handover (§10.20); só aparecem no B0, porque a RDL junta os dois pedidos num conflito e aplica um.
 
 **Leitura.**
-- **N12 igual ao B3.** Nas 35 comparações (cenário, semente), o N12 e o B3 dão os mesmos valores em todas as métricas do painel, exceto as consultas e escritas no grafo de conhecimento, que o roteador da RDL-N2 faz. Nos logs do N12, 579 conflitos subiram à RDL-N2 e os 579 voltaram à RDL-N1: 531 indiretos e 47 entre células fora do escopo do MAPPO, 1 de parâmetro fora do escopo. Nesta campanha, portanto, a RDL-N2 não muda nenhuma decisão; a comparação N12 × B3 mede só o custo do roteamento. A ampliação do MAPPO às outras famílias (docs/17 §8 da Fase 2) é o que pode mudar isso.
+- **N12 igual ao B3.** Nas 35 comparações (cenário, semente), o N12 e o B3 dão os mesmos valores em todas as métricas do painel, exceto as consultas e escritas no grafo de conhecimento, que o roteador da RDL-N2 faz. Nos logs do N12, 579 conflitos subiram à RDL-N2 e os 579 voltaram à RDL-N1: 531 indiretos e 47 entre células fora do escopo do MAPPO, 1 de parâmetro fora do escopo. Nesta campanha, portanto, a RDL-N2 não muda nenhuma decisão; a comparação N12 × B3 mede só o custo do roteamento. A ampliação do MAPPO às outras famílias (docs/07 §8 da Fase 2) é o que pode mudar isso.
 - **Coordenação contra B0.** Onde há disputa por handover (S11 e S13), o B0 aplica handovers que a RAN não consegue executar (9 e 60 recusas por execução, em média) e, no S13, oscila mais (9,4 inversões de potência e teto por execução, contra 1,0 com a RDL). A vazão média fica praticamente igual nos três braços; o atraso médio do S11 sobe de 5,47 ms (B0) para 5,88 ms (B3 e N12).
 - **Cenários quase sem conflito.** S10, S12 e S14 têm poucas propostas (0,2 a 5 por execução) e os três braços coincidem. O atraso de 286 ms do S12 é do cenário (fatia URLLC sob a EnergySaver), igual nos três braços.
 
-**Limites.** Uma campanha de 5 sementes; sem teste de hipótese (o pré-registro dos braços é o da campanha S0–S8 × 30 sementes, docs/17 §8 da Fase 2). As 8 execuções B0 refeitas rodaram com a correção do §10.20, as outras 27 do B0 sem ela; nessas 27, nenhum segundo pedido de handover ocorreu com o primeiro em preparação (senão teriam abortado).
+**Limites.** Uma campanha de 5 sementes; sem teste de hipótese (o pré-registro dos braços é o da campanha S0–S8 × 30 sementes, docs/07 §8 da Fase 2). As 8 execuções B0 refeitas rodaram com a correção do §10.20, as outras 27 do B0 sem ela; nessas 27, nenhum segundo pedido de handover ocorreu com o primeiro em preparação (senão teriam abortado).
 
 **Limpeza (2026-11-24).** Depois desta campanha saíram os dados de malha fechada de antes das correções de 2026-11-21: `cl_n12` (fora do git, apagado) e `cl_s0s7`, `cl_s1245`, `cl_ajuste*`, `cl_p1x85`, `cl_lb3` e `S1_native_traffic` (removidos no commit `8763d71f`; ficam no histórico do git). `cl_piloto`, `nr_*` e `nori_*` continuam, porque os artigos e os docs ainda leem esses dados.
 
@@ -1038,7 +1038,7 @@ O QP original prevê o tráfego da célula inteira, e não a vazão que o UE ter
 
 ### 10.23 KPM da janela para a RDL-N2 e braço de exploração `N12X` (2026-11-25)
 
-Até aqui, na malha fechada, o raciocínio da RDL não recebia o KPM: o orquestrador só entregava as propostas ao `HrdlStream`. As políticas das famílias da RDL-N2 (docs/17 §8 da Fase 2) observam a célula, a vizinha e o UE do conflito, e sem o KPM ficariam com valores neutros. Mudanças no orquestrador:
+Até aqui, na malha fechada, o raciocínio da RDL não recebia o KPM: o orquestrador só entregava as propostas ao `HrdlStream`. As políticas das famílias da RDL-N2 (docs/07 §8 da Fase 2) observam a célula, a vizinha e o UE do conflito, e sem o KPM ficariam com valores neutros. Mudanças no orquestrador:
 
 - **KPM para a RDL-N2:** antes da decisão de cada janela, `WindowBaseline.observe_kpm` entrega o KPM e a taxa oferecida por UE ao raciocínio que os aceita (`CARDLReasoning.observe_kpm`). O B3 (só RDL-N1) não tem esse método e não muda.
 - **Proveniência:** o cabeçalho do log registra em `rdl_n2.families` as políticas de família carregadas (seleção e sha256) e em `rdl_n2.explore_epsilon` o ε da exploração.
