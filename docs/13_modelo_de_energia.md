@@ -1,6 +1,8 @@
 # 13 — Modelo de energia: instrumentação no ns-3, modelo de potência da estação base e métrica por cenário
 
-Status: **desenho**, escrito em 2026-11-12 durante a campanha 10. Nada aqui está implementado. Este arquivo só entra no git depois da campanha 10, porque o executor grava o HEAD em cada execução.
+> **Situação (2026-12-15): desenho; implementação fora do `main`.** O amostrador `RdlCellEnergySampler`, o `raw/rdl_cell_state.csv` e as métricas pelos modelos TR 38.864 e EARTH foram implementados no ramo `modelo-energia-c17` (três commits, até `a9d342bb`, 2026-11-13), que não foi integrado ao `main`. Nenhuma campanha usou o modelo, e o pré-registro 12 (§11) não foi registrado.
+
+Status original: **desenho**, escrito em 2026-11-12 durante a campanha 10.
 
 **Decisões do autor (2026-11-12):**
 - Aprovados, para depois da campanha 10:

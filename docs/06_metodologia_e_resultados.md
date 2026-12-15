@@ -255,13 +255,21 @@ O [pré-registro v7](preregistros/06_fase4_v7.md) testou a H6.4 reduzindo a band
 
 O [pré-registro da campanha do G5](preregistros/07_campanha_g5_s8.md) rodou o S8 com os quatro baselines e E2 real nas sementes 5001–5033. Três pares foram perdidos e repostos, declarados antes das execuções de reposição: um pela corrida no disparo da decisão do B0 (5012), dois pela perda de registro do E2Term no RIC (5028 e 5029). **G5 `CERTIFIED`, com 30 pares.** Todas as execuções válidas saíram `CONSISTENT` pela regra v6, com as cotas previstas: B0 com dois Controls e 25/75 final, B1 80/20, B2 25/75, B3 80/20. Na vazão total, o RDL-N1 e o FIFO dão 227,93 Mb/s, e o B0 e o B2 dão 246,73 Mb/s, sem hipótese de superioridade pré-registrada. Resumo em [`reports/nori/resumo_campanha_nori_20261109T130646Z.md`](../reports/nori/resumo_campanha_nori_20261109T130646Z.md); certificado `certificate_20261109T130613Z`: G0, G1 (249), G3 (230), G4 (84) e G5 `CERTIFIED`, G6 `NOT_CERTIFIED`.
 
-## 6. Achados sobre a RDL-N1
+### 5.9 Campanha S0–S8 com o SDL real (2026-12-02)
+
+Primeira campanha com a RDL guardando o estado no DBaaS do RIC, na Release J: 45 execuções `nori_S{0..8}_B3_seed950{1..5}` e 10 `nori_S8_B3_xapps_seed96{01..10}` (xApps em pods). O certificador aprovou G0, G1, G3 e G4 (30 cadeias) nas 55 ([certificado](../reports/certification/certificate_20261202T194028Z.md)). A demonstração passo a passo está em [21](21_demo_s8_validacao_sdl.md), e o que ela mostrou sobre o alcance do NORI em S0–S15, em [22](22_avaliacao_nori_s0_s15_oran.md).
+
+## 6. Malha fechada
+
+Desde 2026-11-18, os cenários também rodam em malha fechada: as propostas vêm das xApps em execução, que leem o KPM do ns-3 a cada janela, e não do catálogo. As rodadas exploratórias estão em [12](12_xapps_originais_malha_fechada.md). A campanha confirmatória, com S0–S15, G1 e G2 e os braços B0, B3, N12 e N12G, é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), em execução; os resultados entram aqui quando ela terminar.
+
+## 7. Achados sobre a RDL-N1
 
 1. **Veto por associação (corrigido).** No S7, uma proposta insegura no mesmo conflito indireto que uma legítima fazia a validação rejeitar a resolução inteira, bloqueando também a ação legítima. Correção: Safety Guard por proposta antes da arbitragem.
 2. **Conflitos entre células não eram detectados (corrigido em 2026-11-10, achado 52 de `docs/07`).** No S4 (handover para uma célula que o Energy Saving desliga) e no S5 (ping-pong entre duas células), as ações estão em nós diferentes e a percepção não as relacionava. As regras `HANDOVER_INTO_REDUCED_CELL`, `HANDOVER_PING_PONG` e `NEIGHBOR_SLEEP` (`src/core/inter_cell.py`) passaram a detectá-las e foram avaliadas no pré-registro 08 (§4.4). Os números da campanha C1 acima, de 2026-11-08, são anteriores à correção.
 3. **Efeitos de rede que não vêm da arbitragem.** No S7, a melhora de atraso após uma restrição de PRB vem da redução de interferência entre células. Antes de atribuir um efeito à decisão, compare com um controle (execução sem cronograma ou com a ação isolada).
 
-## 7. Ameaças à validade
+## 8. Ameaças à validade
 
 - Malha aberta: a decisão não reage ao estado da RAN durante o experimento.
 - As propostas do catálogo são estilizadas (valores e períodos fixos), não produzidas por xApps reais reagindo à rede.

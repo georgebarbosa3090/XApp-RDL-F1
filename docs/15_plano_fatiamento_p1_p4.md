@@ -132,7 +132,7 @@ Antes do testbed, na bancada do projeto (WSL, k3s, Helm), para não depender do 
 | gNB | srsRAN Project (ou OCUDU) na versão que o GERCOM confirmar em A0, com ZMQ (rádio por software) | `e2: enable_du_e2: true, e2sm_kpm_enabled: true, e2sm_rc_enabled: true`; duas fatias em `cell_cfg.slicing` (SST 1 e SST 2, com `sched_cfg.min_prb_policy_ratio` e `max_prb_policy_ratio`) ([referência de configuração][srs-cfg]; [exemplo de gNB com ZMQ][srs-zmq]) |
 | UEs | srsUE com ZMQ, um por fatia | os UEs pedem a sessão no S-NSSAI da sua fatia |
 | Núcleo | Open5GS com os dois S-NSSAI (a mesma peça do P1, portão C1) | sem a fatia no núcleo o UE não entra na fatia 2 ([discussão #602 do srsRAN][srs-602]) |
-| Near-RT RIC | a Release I que a bancada já usa; o `oran-sc-ric` da SRS (i-release) como referência se a Release I recusar o E2 Setup | a kpm-probe e a xApp RDL rodam na Release I |
+| Near-RT RIC | a Release J que a bancada usa desde 2026-11-27 (plano escrito com a Release I); o `oran-sc-ric` da SRS (i-release) como referência se o RIC recusar o E2 Setup | a kpm-probe e a xApp RDL rodam na Release I |
 | Captura | `tcpdump` na interface SCTP do E2 (porta 36421 do gNB e 36422 do E2Term) e dissecação com `tshark` | o mesmo procedimento da bancada NORI (doc 04) |
 
 Descrição: rodar tudo por ZMQ na bancada tira o rádio do caminho; o objetivo de A1 e A2 é ter o E2 do srsRAN funcionando com duas fatias e a xApp de exemplo mudando a cota, que é a referência do que o gNB aceita.
