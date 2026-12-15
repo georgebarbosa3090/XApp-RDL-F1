@@ -7,7 +7,7 @@
 #
 # Uso (Ubuntu do WSL, a partir da raiz do repositório ou de qualquer lugar):
 #   bash scripts/run_nori_scenario.sh S1 1001
-# RC_MODE=xapps: malha fechada com as xApps proponentes reais (docs/12 §10.2; kpm-probe implantada com
+# RC_MODE=xapps: malha fechada com as xApps proponentes reais (docs/08 §10.2; kpm-probe implantada com
 #   --set rc.decision=xapps --set proponentes.enabled=true). Padrão: catalog.
 # Pré-requisitos: RIC Release I, bancada NORI e xApp kpm-probe em modo catalog
 #   (bash scripts/deploy_kpm_probe.sh --set rc.decision=catalog).

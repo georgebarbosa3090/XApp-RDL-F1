@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Implanta o Non-RT RIC leve da bancada (A1-PMS do O-RAN SC) e registra os tipos de política
-# da RDL no A1 Mediator do Near-RT RIC (doc 09 §3). Uso, no Ubuntu do WSL:
+# da RDL no A1 Mediator do Near-RT RIC (doc 01 §A.3). Uso, no Ubuntu do WSL:
 #   bash scripts/smo/deploy_a1pms.sh            # instala/atualiza e verifica
 #   bash scripts/smo/deploy_a1pms.sh --uninstall
 set -euo pipefail

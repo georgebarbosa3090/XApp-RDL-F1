@@ -1,4 +1,4 @@
-/* Autor: George Barbosa — relógio simulado do libe42_shim (docs/16, E2). */
+/* Autor: George Barbosa — relógio simulado do libe42_shim (docs/08, E2). */
 #ifndef RDL_SIMCLOCK_H
 #define RDL_SIMCLOCK_H
 

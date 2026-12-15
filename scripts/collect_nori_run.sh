@@ -50,11 +50,11 @@ has_pod() {  # o deployment tem ao menos um pod pronto? (xApp escalada para zero
 if kubectl -n ricxapp get deploy kpm-probe >/dev/null 2>&1; then
   mkdir -p "$XLOG"
   cut_events kpm-probe /data/logs/kpm_probe_events.jsonl kpm_probe_events.jsonl
-  # malha fechada com xApps reais (docs/12 §10.2): eventos das proponentes (KPM, decisões, propostas, recusas)
+  # malha fechada com xApps reais (docs/08 §10.2): eventos das proponentes (KPM, decisões, propostas, recusas)
   if has_pod nori-proponentes; then
     cut_events nori-proponentes /data/logs/proponentes_events.jsonl proponentes_events.jsonl
   fi
-  # uma xApp por pod (docs/17 §5): chart xapps-proponentes e o pod AD/QP do TS original; eventos em
+  # uma xApp por pod (docs/01 §B.5): chart xapps-proponentes e o pod AD/QP do TS original; eventos em
   # /data/logs/<deploy>_events.jsonl no mesmo volume
   for d in $(kubectl -n ricxapp get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o name 2>/dev/null) \
            $(kubectl -n ricxapp get deploy xapp-ts-adqp -o name 2>/dev/null); do

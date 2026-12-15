@@ -87,7 +87,7 @@ Rancher (seção 2.8).
 ### 1.3 Painel da malha fechada nativa (8 abas)
 
 As 6 abas do painel padrão olham a bancada NORI (pod do NORI, stdout da kpm-probe, pods do RIC e do Non-RT RIC). Na
-malha fechada nativa (ns-3 com o orquestrador por socket, docs/12; pré-registro 11), nada disso entra no laço e
+malha fechada nativa (ns-3 com o orquestrador por socket, docs/08; pré-registro 11), nada disso entra no laço e
 elas ficam mudas. Este painel mostra os mesmos papéis a partir do que o orquestrador grava a cada janela
 (`raw/closed_loop_log.jsonl` e `raw/e2_chain.jsonl` das execuções em curso), mais o grafo de conhecimento e o RIC,
 cujo DBaaS é o SDL das execuções. As abas de visão só leem.
@@ -476,7 +476,7 @@ Quadro redesenhado a cada 2 s (`painel_kpm_cotas.py`) com todas as medidas do ev
 - por UE: RSRP por célula, RSRQ, SINR, vazão entregue, atraso e descarte do RLC.
 
 Mostra também as cotas de PRB por fatia em vigor na RAN, do último RIC Control com ACK. As medidas vêm do patch
-0005 do NORI (docs/23 §5).
+0005 do NORI (docs/09 §A.5).
 
 ### 2.11 rApps e A1 (Non-RT RIC)
 

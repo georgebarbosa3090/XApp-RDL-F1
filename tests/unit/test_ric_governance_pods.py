@@ -1,4 +1,4 @@
-"""ric-governance na bancada de pods (docs/18 §6.2): os rótulos das políticas batem com os dos pods."""
+"""ric-governance na bancada de pods (docs/04 §A.6.2): os rótulos das políticas batem com os dos pods."""
 
 from pathlib import Path
 

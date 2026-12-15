@@ -9,7 +9,7 @@ image: ubuntu:20.04          # mesma base do Dockerfile oficial do NORI
 #   ppa    — PPA ubuntu-toolchain-r/test, como no Dockerfile oficial (com image: ubuntu:20.04)
 #   distro — repositório da própria distribuição; use com image: ubuntu:22.04 (gcc-11 é o padrão),
 #            em redes sem acesso ao Launchpad. Desvio da receita oficial: BUILD_INFO.json registra
-#            gcc11_source, o SO e o compilador (docs/20 §8)
+#            gcc11_source, o SO e o compilador (docs/04 §C.8)
 toolchain:
   gcc11Source: ppa
 

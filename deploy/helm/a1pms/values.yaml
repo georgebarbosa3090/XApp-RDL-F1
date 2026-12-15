@@ -23,7 +23,7 @@ service:
 # A bancada tem 5 GB no WSL: limita o heap da JVM.
 # -XX:-UseContainerSupport: o JDK 17 da imagem aborta com NullPointerException em
 # CgroupV2Subsystem.getInstance no Kubernetes via kubeadm (containerd com cgroup systemd, cgroup v2
-# do WSL); no k3s não ocorre. O heap continua limitado por -Xmx (docs/20 §7).
+# do WSL); no k3s não ocorre. O heap continua limitado por -Xmx (docs/04 §C.7).
 javaOptions: "-Xms128m -Xmx384m -XX:-UseContainerSupport"
 resources:
   requests: {cpu: 100m, memory: 384Mi}

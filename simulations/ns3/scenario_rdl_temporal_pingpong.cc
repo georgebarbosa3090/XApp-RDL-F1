@@ -78,7 +78,7 @@ int main (int argc, char *argv[])
     cmd.AddValue ("kpiPeriod", "Periodo da serie temporal de KPIs por celula (s)", kpiPeriod);
     bool disableSrs = false;
     cmd.AddValue ("disableSrs", "Desativar SRS (contorno de falha do 5G-LENA em handover)", disableSrs);
-    // Malha fechada (docs/16 §10.8): opções com padrão igual ao comportamento anterior.
+    // Malha fechada (docs/08 §10.8): opções com padrão igual ao comportamento anterior.
     std::string channel = "";
     double udpIntervalMs = 10.0;
     double ueBoxXmin = 65.0;
@@ -87,7 +87,7 @@ int main (int argc, char *argv[])
     cmd.AddValue ("udpIntervalMs", "Intervalo entre pacotes de 512 B por UE (ms)", udpIntervalMs);
     cmd.AddValue ("ueBoxXmin", "Limite inferior de x dos UEs (m; gNBs em x=0 e x=150)", ueBoxXmin);
     cmd.AddValue ("ueBoxXmax", "Limite superior de x dos UEs (m)", ueBoxXmax);
-    // Proposta P3 do S5 (docs/16 §10.15): parte dos UEs anda em x entre as duas células, ida e volta,
+    // Proposta P3 do S5 (docs/08 §10.15): parte dos UEs anda em x entre as duas células, ida e volta,
     // a velocidade constante. ueSpeed = 0 (padrão) mantém todos os UEs fixos, como antes.
     double ueSpeed = 0.0;
     double ueMovingFraction = 0.5;
@@ -97,7 +97,7 @@ int main (int argc, char *argv[])
     cmd.AddValue ("ueMovingFraction", "Fração dos UEs que andam com ueSpeed > 0 (os de menor índice)", ueMovingFraction);
     cmd.AddValue ("ueMoveXmin", "Limite inferior de x do trajeto dos UEs que andam (m)", ueMoveXmin);
     cmd.AddValue ("ueMoveXmax", "Limite superior de x do trajeto dos UEs que andam (m)", ueMoveXmax);
-    // docs/16 §10.17: handover automático A3 com margem ajustável pela RDL (MRO); none (padrão) = só por pedido
+    // docs/08 §10.17: handover automático A3 com margem ajustável pela RDL (MRO); none (padrão) = só por pedido
     std::string handoverAlgo = "none";
     cmd.AddValue ("handoverAlgo", "Handover automático: none (só por pedido das xApps) ou mro (A3 com A3_OFFSET)", handoverAlgo);
     cmd.Parse (argc, argv);

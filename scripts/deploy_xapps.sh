@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Implanta as xApps proponentes, uma por pod (chart xapps-proponentes, docs/17 §5), com o src/ do repositório num
+# Implanta as xApps proponentes, uma por pod (chart xapps-proponentes, docs/01 §B.5), com o src/ do repositório num
 # commit exato, como a kpm-probe (scripts/deploy_kpm_probe.sh). Recusa src/ com alterações não commitadas.
 # A kpm-probe (RDL) precisa estar implantada antes: os pods usam o venv e o RMR do volume dela.
 # Uso (Ubuntu do WSL): bash scripts/deploy_xapps.sh [args extras do helm, ex.: --set xapps[3].enabled=false]

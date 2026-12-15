@@ -3,7 +3,7 @@
 # Implanta a bancada completa numa estação Linux (servidor), na ordem do docs/04 §7.0 (achado 75):
 # Near-RT RIC J com o RtMgr corrigido, Non-RT RIC (A1-PMS), RDL F1+F2 na kpm-probe, xApps proponentes,
 # TS original com AD/QP, rApps, observabilidade (InfluxDB e Grafana), grafo (Neo4j) e o NORI (ns-3 + 5G-LENA).
-# Guia completo: docs/18_implantacao_em_servidor.md.
+# Guia completo: docs/04_instalacao_e_operacao.md.
 #
 #   bash scripts/implantar_servidor.sh pre          # só confere a estação (não altera nada)
 #   bash scripts/implantar_servidor.sh tudo         # todas as fases, na ordem
@@ -26,7 +26,7 @@
 #
 # Variáveis: KUBECONFIG (padrão: o do cluster ativo, k3s ou k8s), F2_REPO (padrão ../XApp-RDL-F2), ORAN_DIR (padrão
 # ~/oran), XAPPS_ORIGINAIS (padrão ~/xapps-originais), VENV (padrão ~/.venvs/xapp-rdl), NORI_JOBS (padrão 2),
-# NORI_MEM (padrão 3584Mi), NORI_IMAGE, NORI_GCC11 (ppa|distro) e APT_MIRROR (chart nori-ns3; docs/20 §5),
+# NORI_MEM (padrão 3584Mi), NORI_IMAGE, NORI_GCC11 (ppa|distro) e APT_MIRROR (chart nori-ns3; docs/04 §C.5),
 # KG_FONTE (rdl|teste, padrão rdl), HEAD_ONLY (repassado aos scripts de xApps).
 # =============================================================================
 set -euo pipefail
@@ -74,11 +74,11 @@ fase_pre() {
   say "recursos"
   mem_gb="$(awk '/MemTotal/ {printf "%d", $2/1048576}' /proc/meminfo)"
   cpus="$(nproc)"
-  # dados do cluster: /var/lib/rancher no k3s; containerd do sistema no k8s (kubeadm, docs/16)
+  # dados do cluster: /var/lib/rancher no k3s; containerd do sistema no k8s (kubeadm, docs/08, Parte A)
   ddir=/var/lib/rancher; systemctl is-active --quiet kubelet 2>/dev/null && ddir=/var/lib/containerd
   [ -d "$ddir" ] || ddir=/
   disco_gb="$(df -BG --output=avail "$ddir" 2>/dev/null | tail -1 | tr -dc 0-9 || echo 0)"
-  [ "$mem_gb" -ge 16 ] && ok "memória ${mem_gb} GB" || aviso "memória ${mem_gb} GB (recomendado 16 GB ou mais; ver docs/18 §2)"
+  [ "$mem_gb" -ge 16 ] && ok "memória ${mem_gb} GB" || aviso "memória ${mem_gb} GB (recomendado 16 GB ou mais; ver docs/04 §A.2)"
   [ "$cpus" -ge 8 ] && ok "${cpus} CPUs" || aviso "${cpus} CPUs (recomendado 8 ou mais)"
   [ "${disco_gb:-0}" -ge 60 ] && ok "disco livre ${disco_gb} GB em $ddir" || aviso "disco livre ${disco_gb:-?} GB em $ddir (recomendado 60 GB ou mais)"
   say "repositórios"
@@ -90,9 +90,9 @@ fase_pre() {
     if git -C "$REPO" ls-files --error-unmatch "$f" >/dev/null 2>&1; then ok "$f no git"; else falha "$f fora do git (faça o commit e o push na estação de origem)"; fi
   done
   say "pacotes fora do git"
-  [ -x "$PYTHON" ] && ok "Python do venv $PYTHON" || falha "venv ausente em $VENV (docs/18 §3.4)"
+  [ -x "$PYTHON" ] && ok "Python do venv $PYTHON" || falha "venv ausente em $VENV (docs/04 §A.3.4)"
   [ -x "$RTMGR_BIN" ] && ok "RtMgr corrigido $(sha256sum "$RTMGR_BIN" | cut -c1-12)" || aviso "RtMgr corrigido ausente: a fase rtmgr compila"
-  [ -f "$TS_BUNDLE_DIR/MANIFEST.sha256" ] && ok "pacote do TS em $TS_BUNDLE_DIR" || aviso "pacote do TS ausente em $TS_BUNDLE_DIR (docs/18 §3.5); a fase ts vai falhar"
+  [ -f "$TS_BUNDLE_DIR/MANIFEST.sha256" ] && ok "pacote do TS em $TS_BUNDLE_DIR" || aviso "pacote do TS ausente em $TS_BUNDLE_DIR (docs/04 §A.3.5); a fase ts vai falhar"
   say "pre: $FALHAS falha(s), $AVISOS aviso(s)"
   [ "$FALHAS" -eq 0 ]
 }
@@ -122,14 +122,14 @@ fase_grafo() {
   case "$KG_FONTE" in
     teste)
       # Grafo do RDL-N1 decidindo o catálogo, sem ns-3, para conferir o Neo4j sem a RDL no ar. Não é evidência
-      # experimental (docs/10).
+      # experimental (docs/02, Parte B).
       local kg; kg="$(mktemp --suffix=.json)"
       "$PYTHON" scripts/kg/dump_catalog_kg.py --out "$kg"
       helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace \
         --set testSource.enabled=true --set-file testSource.kgJson="$kg"
       rm -f "$kg" ;;
     rdl)
-      # O CronJob lê GET /kg?full=true da RDL na kpm-probe (source.url do chart; docs/18 §6)
+      # O CronJob lê GET /kg?full=true da RDL na kpm-probe (source.url do chart; docs/04 §A.6)
       helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace ;;
     *) echo "KG_FONTE inválido: $KG_FONTE (rdl|teste)" >&2; return 64 ;;
   esac
@@ -138,7 +138,7 @@ fase_grafo() {
 
 fase_nori() {
   # NORI_IMAGE/NORI_GCC11/APT_MIRROR: base ubuntu:22.04 com gcc-11 da distribuição, para redes sem acesso
-  # ao PPA do Launchpad (docs/20 §5, achado 80). Vazias, valem os padrões do chart (20.04 + PPA).
+  # ao PPA do Launchpad (docs/04 §C.5, achado 80). Vazias, valem os padrões do chart (20.04 + PPA).
   local extra=()
   [ -n "${NORI_IMAGE:-}" ] && extra+=(--set image="$NORI_IMAGE")
   [ -n "${NORI_GCC11:-}" ] && extra+=(--set toolchain.gcc11Source="$NORI_GCC11")

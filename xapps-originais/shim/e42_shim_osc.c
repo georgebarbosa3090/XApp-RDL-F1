@@ -1,6 +1,6 @@
 /*
  * Autor: George Barbosa
- * libe42_shim, backend OSC (docs/16 §7.1 e docs/21 §5).
+ * libe42_shim, backend OSC (docs/08 §7.1 e docs/01 §B.5).
  *
  * Implementa a API E42 do FlexRIC (src/xApp/e42_xapp_api.h) sobre o Near-RT RIC do O-RAN SC (Release J),
  * para que as xApps originais do FlexRIC (xSlice, ES Orange) rodem sem alteração como pods no namespace
@@ -21,9 +21,9 @@
  *   - controle: o RC Control da xApp (rc_ctrl_req_data_t) é codificado em E2SM-RC pelo FlexRIC
  *     (rc_enc_ctrl_hdr_asn, rc_enc_ctrl_msg_asn) e sai como proposta à RDL pelo RMR 30000
  *     (RDL_ACTION_PROPOSAL, JSON com os bytes E2SM-RC em hexa), nunca direto ao E2Term pelo 12040: quem
- *     envia RIC Control é só a RDL (governança, doc 11).
+ *     envia RIC Control é só a RDL (governança, doc 10).
  *
- * Adaptações (documentadas em docs/16 §7.1):
+ * Adaptações (documentadas em docs/08 §7.1):
  *   - IDs de RAN Function: a xApp procura o KPM pelo ID 2 e o RC pelo 3 (IDs do FlexRIC); o shim apresenta
  *     as funções do nó com esses IDs e usa os IDs do nó no E2 (RDL_SHIM_KPM_RF_ID e RDL_SHIM_RC_RF_ID;
  *     200 e 300 no NORI);
@@ -606,7 +606,7 @@ static int poll_nodes(void)
 
 /* ============================================================================ AppMgr */
 static const char* RX_MSGS = "\"RIC_SUB_RESP\",\"RIC_SUB_FAILURE\",\"RIC_SUB_DEL_RESP\",\"RIC_INDICATION\",\"TS_QOE_PRED_REQ\"";
-/* No RtMgr 0.9.6 (Release I e J), 30000 e 30001 se chamam TS_UE_LIST e TS_QOE_PRED_REQ (docs/16 §4.3) */
+/* No RtMgr 0.9.6 (Release I e J), 30000 e 30001 se chamam TS_UE_LIST e TS_QOE_PRED_REQ (docs/08 §4.3) */
 static const char* TX_MSGS = "\"RIC_SUB_REQ\",\"RIC_SUB_DEL_REQ\",\"TS_UE_LIST\"";
 
 static char* xapp_config_json(void)
