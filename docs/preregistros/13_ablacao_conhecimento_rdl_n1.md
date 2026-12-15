@@ -1,0 +1,103 @@
+# Pré-registro 13 — ablação do conhecimento da RDL-N1
+
+Registrado em 2026-12-15, **antes** das execuções descritas aqui, no mesmo commit que cria os braços B3I, B3C e B3K. Qualquer desvio será relatado junto com os resultados, sem alterar o que está fixado. O número 12 fica reservado para a campanha de energia ([10 §A.11](../10_testbed_greenran_energia_fatiamento.md)).
+
+## 1. Pergunta
+
+A RDL-N1 decide com dois tipos de conhecimento declarado:
+
+- **dependências:** a tabela parâmetro → KPIs, que define o conflito indireto;
+- **regras entre células:** topologia e incompatibilidades entre células (handover para célula desligada ou com potência reduzida, ping-pong, vizinhas dormindo).
+
+Quanto cada um muda a decisão, e o que isso faz na RAN?
+
+O histórico gravado no grafo de conhecimento não entra aqui: a decisão por janela da RDL-N1 não o consulta. O uso dele no envio à RDL-N2 é a hipótese H12.5 do pré-registro 11.
+
+## 2. Braços
+
+| Braço | Dependências | Regras entre células |
+| :-- | :-: | :-: |
+| B3 | sim | sim |
+| B3I | não | sim |
+| B3C | sim | não |
+| B3K | não | não |
+
+O resto do pipeline é igual: conflito direto (TVS), Safety Guard, Refinement e EEVS aditivo. A ablação existe só no executor de experimentos (`ablate_knowledge`); a xApp não ganhou opção para desligar proteções.
+
+## 3. O que já se sabe (decisões, sem ns-3)
+
+**Catálogo, malha aberta, 18 cenários.**
+
+- **B3I = B3 em todos.** A tabela de dependências detecta conflitos indiretos, mas nenhuma ação muda.
+- **B3K = B3C em todos.**
+- **B3C difere do B3 em sete:**
+
+| Cenário | Ações no B3 | Ações no B3C | O que passa sem as regras |
+| :-- | --: | --: | :-- |
+| S4 | 1 | 10 | redução de potência da célula que recebeu o handover |
+| S5 | 4 | 8 | handovers de volta |
+| S9 | 1 | 10 | desligamento da célula que recebeu o handover |
+| S10 | 1 | 10 | redução de potência da célula que recebeu o handover |
+| S11 | 4 | 8 | handovers de volta |
+| S13 | 2 | 11 | desligamento da segunda célula |
+| G2 | 10 | 19 | desligamento da segunda célula |
+
+**Execuções reais em malha fechada** (`scripts/closed_loop/refazer_decisoes.py`). As propostas gravadas de 53 execuções do B3 foram decididas de novo: S9 a S15 da `cl_s9s15`, G1 e G2 do piloto, e S0 a S5 da `cl_pr11`, sementes 17001 e 17002. O B3 refeito é idêntico ao registro em 52; a outra (`cl_piloto_G2_B3_completo_seed16901`) fica fora.
+
+| Braço | Execuções com alguma decisão diferente (de 52) | Onde |
+| :-- | --: | :-- |
+| B3I | 1 | S13 (1) |
+| B3C | 10 | S15 (5 de 5), S11 (2 de 5), S13 (1 de 5), S4 (1 de 2), G2 (1 de 2) |
+| B3K | 11 | as do B3C e mais uma do S13 |
+
+Resultado completo: [`ablacao_conhecimento_replay_20261215.json`](../../reports/avaliacao/ablacao_conhecimento_replay_20261215.json). Só a primeira divergência de cada execução é exata, porque depois dela a rede reagiria de outro modo. Da `cl_pr11` foram lidas só as decisões do B3; nenhuma hipótese do pré-registro 11 foi avaliada.
+
+**Efeito na RAN já conhecido.** Campanhas anteriores mediram o B3 contra B0 a B2 nesses cenários, e em S5 e S11 o cronograma do B3C é igual ao do B1. Por isso a direção esperada abaixo não é uma previsão às cegas: em G2, S13, S11 e S5 o B3 foi melhor; em S9 e S10 teve atraso cerca de 3 vezes maior; no S4, vazão menor. A campanha mede esse efeito com a única diferença sendo o conhecimento, em sementes novas.
+
+## 4. Desenho
+
+Braços B3 e B3C, sementes 18001 a 18005, nunca rodadas, as mesmas para os dois braços.
+
+| Parte | Cenários | Execuções | CPU estimada |
+| :-- | :-- | --: | --: |
+| A. Malha aberta | S4, S5, S9, S10, S11, S13, G2 | 70 | ≈ 11 h |
+| B. Malha fechada (`--xapps completo`) | S11, S13, S15, G2 | 40 | ≈ 7 h |
+
+A estimativa usa as medianas já medidas por cenário; com duas filas, seriam cerca de 9 h de relógio. G2 em malha fechada foi estimado pela malha aberta.
+
+- **B3I e B3K não são simulados na parte A:** o cronograma é idêntico ao do B3 e ao do B3C.
+- **Na parte B também não:** o B3I mudou a decisão em 1 de 52 execuções. Isso é relatado como resultado.
+- **S4 fica fora da parte B pelo custo:** cerca de 3 h por execução, 30 h no total.
+- **Quando:** depois do fim da `cl_pr11`, na mesma pilha (ns-3.48 `d2add90`, 5G-LENA v5.1 `cedcead`).
+
+```bash
+# SDL: DBAAS_SERVICE_HOST e DBAAS_SERVICE_PORT apontando para o DBaaS do RIC
+# Parte A
+bash scripts/run_native_campaign.sh --scenarios "S4 S5 S9 S10 S11 S13 G2" --baselines "B3 B3C" --seeds 18001-18005 --jobs 2
+# Parte B
+for s in 18001 18002 18003 18004 18005; do
+  bash scripts/run_closed_loop_pilot.sh --scenarios "S15 G2 S11 S13" --baselines "B3 B3C" --seed $s --prefix cl_pr13
+done
+```
+
+## 5. Hipóteses e critérios
+
+Comparação pareada por semente, na janela de conflito do catálogo, com as métricas de `scripts/certification/analyze_conflict_runs.py`. "Confirmada" exige pelo menos 4 das 5 sementes em cada cenário citado.
+
+| Hipótese | Parte | Critério |
+| :-- | :-: | :-- |
+| **H14.1** Decisão | A | em todas as execuções, o número de ações é o da tabela da seção 3 |
+| **H14.2** Benefício das regras | A | em G2, S13, S11 e S5, `thp_conflict` maior no B3 que no B3C |
+| **H14.3** Custo das regras | A | em S9 e S10, `delay_conflict_ms` maior no B3 que no B3C |
+| **H14.4** Malha fechada | B | em cada cenário, a média pareada de `thp_conflict` do B3 não fica mais de 5 % abaixo da do B3C, e a de `delay_conflict_ms` não fica mais de 10 % acima |
+
+**Descritivo, sem hipótese:** S4; IC 95 %; vazão depois do conflito; handovers; na parte B, em quantas janelas uma regra entre células recusou ação.
+
+## 6. Regras de relato
+
+- H14.2 e H14.3 são relatadas juntas. O benefício não aparece sem o custo.
+- A contribuição da tabela de dependências é descrita como **detecção e explicação** do conflito, e não como mudança de decisão, salvo se a parte B trouxer evidência contrária.
+- "Decisão orientada por conhecimento" só é afirmado para as regras entre células, e só se H14.2 for confirmada em pelo menos 3 dos 4 cenários.
+- Sementes com resultado idêntico contam como uma observação, e isso é dito no texto (achado 70 de [07](../07_certificacao_e_achados.md)).
+- Execução com falha do ns-3 é repetida uma vez com a mesma semente; se falhar de novo, entra como falha.
+- Nada fixado aqui muda depois de ver os dados. Uma correção da regra que ignora a capacidade da célula de destino (S9 e S10) exige outro pré-registro.
