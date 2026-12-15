@@ -73,9 +73,16 @@ def parse_intent_text(text: str) -> Dict[str, Any]:
     return intent
 
 
+def embb_target_mbps(intent: Dict[str, Any]) -> float:
+    """Vazão-alvo da fatia eMBB: ``embb_target_mbps`` da intenção ou, sem ele, câmeras × vazão por câmera."""
+    if intent.get("embb_target_mbps") is not None:
+        return float(intent["embb_target_mbps"])
+    return float(intent["cameras"]) * float(intent["camera_mbps"])
+
+
 def sla_at_risk(kpi: Dict[str, Any], intent: Dict[str, Any]) -> bool:
     delay, thp = kpi.get("embb_delay_ms"), kpi.get("embb_thp_mbps")
-    target = float(intent["cameras"]) * float(intent["camera_mbps"])
+    target = embb_target_mbps(intent)
     return (isinstance(delay, (int, float)) and delay > float(intent["max_delay_ms"])) or \
         (isinstance(thp, (int, float)) and thp < target)
 
@@ -87,7 +94,7 @@ def plan(intent: Dict[str, Any], hour: int, report: Optional[Dict[str, Any]] = N
     report, kpi = report or {}, kpi or {}
     night = hour >= int(intent["night_start"]) or hour < int(intent["night_end"])
     rdl = dict(NIGHT if night else DAY)
-    target = float(intent["cameras"]) * float(intent["camera_mbps"])
+    target = embb_target_mbps(intent)
     slicer = {"embb_min_thp_mbps": max(1.0, target), "embb_max_delay_ms": float(intent["max_delay_ms"]),
               "mmtc_min_prb_pct": float(intent["mmtc_min_prb_pct"]), "slice_safety_margin": 0.15,
               "ranslicer_learned_policy": False}
@@ -111,7 +118,7 @@ def plan(intent: Dict[str, Any], hour: int, report: Optional[Dict[str, Any]] = N
         slicer["slice_safety_margin"] = 0.30
         saver.update(es_sleep_threshold_pct=min(saver["es_sleep_threshold_pct"], 5.0),
                      es_min_active_cells=max(saver["es_min_active_cells"], 2))
-        reasons.append("SLA da fatia de câmeras em risco: prioriza SLA")
+        reasons.append("SLA da fatia eMBB em risco: prioriza SLA")
     else:
         lost = ((report.get("rejections") or {}).get("by_xapp") or {}).get("energysaver_greenran") or {}
         total = sum(lost.values())

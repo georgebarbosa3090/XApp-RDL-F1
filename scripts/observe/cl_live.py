@@ -214,8 +214,9 @@ def aba_a1(seg: Seguidor, _cada: float):
             gov = a1.get("governanca") or {}
             if a1.get("delivered") and (antes is None or a1.get("reasons")):
                 print(f"{rotulo(d):<16} t={float(r['t']):6.1f}s  A1 entregue: {', '.join(a1['delivered'])}; "
-                      f"motivos: {', '.join(a1.get('reasons') or []) or '–'}; KPI câmeras "
-                      f"{fmt(kpi.get('camera_thp_mbps'))} Mb/s / {fmt(kpi.get('camera_delay_ms'), 1, ' ms')}", flush=True)
+                      f"motivos: {', '.join(a1.get('reasons') or []) or '–'}; KPI eMBB "
+                      f"{fmt(kpi.get('embb_thp_mbps', kpi.get('camera_thp_mbps')))} Mb/s / "
+                      f"{fmt(kpi.get('embb_delay_ms', kpi.get('camera_delay_ms')), 1, ' ms')}", flush=True)
             for rec in gov.get("recommendations") or []:
                 print(f"{rotulo(d):<16} t={float(r['t']):6.1f}s  governança recomenda: "
                       f"{json.dumps(rec, ensure_ascii=False)[:200]}", flush=True)

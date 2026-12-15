@@ -9,7 +9,11 @@ REPO="$(cd "$HERE/../.." && pwd)"
 SRCS="${XAPPS_ORIGINAIS:-$HOME/xapps-originais}"
 P="${TS_PREFIX:-$SRCS/install}"
 J="${JOBS:-1}"
-mkdir -p "$P"
+mkdir -p "$P/lib"
+# troca da porta RMR fixa (4560) por uma livre a cada execução, sem alterar o TS (porta_rmr.c)
+gcc -O2 -Wall -Wextra -shared -fPIC -o "$P/lib/librdl_porta.so" "$HERE/porta_rmr.c" -ldl
+echo "ok librdl_porta.so"
+[ "${SO_PORTA:-0}" = 1 ] && exit 0
 want=$(grep -F '`src/ts_xapp/ts_xapp.cpp`' "$REPO/third_party/xapps/ric-app-ts/SOURCE.md" | grep -oE '[0-9a-f]{64}')
 got=$(sha256sum "$SRCS/ric-app-ts/src/ts_xapp/ts_xapp.cpp" | cut -d' ' -f1)
 [ "$want" = "$got" ] || { echo "sha256 diverge: ts_xapp.cpp" >&2; exit 65; }

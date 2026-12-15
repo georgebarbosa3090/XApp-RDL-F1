@@ -19,7 +19,8 @@
     "rogue_xapp": {"module": "src.xapps.derivadas", "class": "RogueDerivada", "xapp_impl": "propria"},
     "fault_injector": {"replay_catalog": true}
   },
-  "defaults": {"hour": 2},
+  "_sla": "sla_offer_fraction: fração da taxa oferecida que a fatia eMBB precisa receber para o rApp Resource_Optimizer_GR considerar o SLA atendido",
+  "defaults": {"hour": 2, "sla_offer_fraction": 0.9},
   "scenarios": {
     "S1": {"ns3_args": ["--channel=UMa", "--urllcUes=6", "--scheduler=pf"], "ue_sst_counts": [[6, 2], [14, 1]],
            "extra_roles": ["ue_scheduler"],

@@ -262,10 +262,14 @@ CLOSED_LOOP_CFG = ROOT / "simulations" / "ns3" / "conflicts" / "closed_loop.json
 class RAppStep:
     """
     rApp Resource_Optimizer_GR na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
-    políticas (``rapps/resource_optimizer_gr.plan``) com a intenção do cenário e o KPI da fatia de
-    câmeras (SST 1) medido no KPM, e as entrega como chegariam pelo A1:
+    políticas (``rapps/resource_optimizer_gr.plan``) com a intenção do cenário, o relatório da RDL e o KPI da fatia
+    eMBB (SST 1), e as entrega como chegariam pelo A1:
       - 20001 (RDL): ao gerenciador A1 da xApp RDL (B3*), que reaplica pesos e regras;
       - 21000 / 21001: às xApps RANSlicer-GreenRAN e EnergySaver-GreenRAN (mensagem 20010).
+    O KPI é a média desde o passo anterior, sem a subida do tráfego (``min_observation_s``): sem medida, não há SLA a
+    julgar. A vazão-alvo é ``sla_offer_fraction`` × a taxa oferecida pelos UEs da fatia (HELLO do ns-3), porque a do
+    GreenRAN (6 câmeras × 5 Mb/s) não vale nos cenários sem câmeras. A intenção do cenário, se houver, tem precedência.
+    Sem RDL no laço (B0), não há relatório.
     """
 
     INSTANCES = {"20001": "greenran-rdl", "21000": "greenran-ranslicer", "21001": "greenran-energysaver"}
@@ -274,7 +278,8 @@ class RAppStep:
     MODEL_INSTANCE = "rdl-n2-model"
 
     def __init__(self, drivers: List[XAppDriver], baseline: "WindowBaseline", intent: Dict[str, Any], hour: int,
-                 ue_sst: Dict[int, int], period_s: float = 10.0, governance: bool = True):
+                 ue_sst: Dict[int, int], period_s: float = 10.0, governance: bool = True,
+                 sla_offer_fraction: float = 0.9, min_observation_s: float = 1.0):
         import importlib.util
         spec = importlib.util.spec_from_file_location("resource_optimizer_gr",
                                                       ROOT / "rapps" / "resource_optimizer_gr.py")
@@ -295,27 +300,57 @@ class RAppStep:
         self.apps = {getattr(d, "app", None).XAPP_ID: d.app for d in drivers if getattr(d, "app", None) is not None}
         self.baseline, self.intent, self.hour, self.ue_sst, self.period_s = baseline, intent, hour, ue_sst, period_s
         self.next_t = 0.0
+        self.sla_offer_fraction, self.min_observation_s = float(sla_offer_fraction), float(min_observation_s)
+        self.offered: Dict[int, float] = {}
+        self._reset_kpi()
 
-    def _kpi(self, kpm: Dict[str, Any]) -> Dict[str, Any]:
+    def on_hello(self, hello: Dict[str, Any]) -> None:
+        self.offered = {int(u): float(v) for u, v in (hello.get("ue_offered_mbps") or {}).items()}
+
+    def _reset_kpi(self) -> None:
+        self._thp: List[float] = []
+        self._delay_sum = self._delay_n = 0.0
+        self._embb_ues: set = set()
+
+    def _observe(self, kpm: Dict[str, Any]) -> None:
+        """Acumula a vazão e o atraso (ponderado pelos pacotes) da fatia eMBB. UE sem conexão conta na oferta."""
         from src.greenran.common import ue_slice
-        thp, delays = 0.0, []
-        for u in kpm.get("ues", []):
-            if u.get("connected") and ue_slice(u, self.ue_sst) == 1:
-                thp += float(u.get("thp_mbps") or 0.0)
-                if isinstance(u.get("delay_ms"), (int, float)):
-                    delays.append(float(u["delay_ms"]))
-        return {"camera_thp_mbps": thp, "camera_delay_ms": max(delays) if delays else None}
+        ues = [u for u in kpm.get("ues", []) if ue_slice(u, self.ue_sst) == 1]
+        medidos = [u for u in ues if u.get("connected") and u.get("thp_mbps") is not None]
+        self._embb_ues.update(int(u["ue"]) for u in ues)
+        if not ues or (not medidos and any(u.get("connected") for u in ues)):
+            return                                       # sem UE na fatia ou sem medida nesta janela
+        self._thp.append(sum(float(u["thp_mbps"]) for u in medidos))
+        for u in medidos:
+            if isinstance(u.get("delay_ms"), (int, float)):
+                n = float(u.get("rx_packets") or 0)
+                self._delay_sum += float(u["delay_ms"]) * n
+                self._delay_n += n
+
+    def _kpi(self) -> Dict[str, Any]:
+        return {"embb_thp_mbps": sum(self._thp) / len(self._thp) if self._thp else None,
+                "embb_delay_ms": self._delay_sum / self._delay_n if self._delay_n else None,
+                "embb_offered_mbps": sum(self.offered.get(u, 0.0) for u in self._embb_ues) or None}
+
+    def _intent(self, offered: Optional[float]) -> Dict[str, Any]:
+        if offered and not {"embb_target_mbps", "cameras", "camera_mbps"} & set(self.intent):
+            return {**self.intent, "embb_target_mbps": self.sla_offer_fraction * offered}
+        return dict(self.intent)
 
     def step(self, kpm: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         t = float(kpm["t"])
+        if t > self.min_observation_s + 1e-9:
+            self._observe(kpm)
         if t + 1e-9 < self.next_t:
             return None
         self.next_t = t + self.period_s
-        kpi = self._kpi(kpm)
-        out = self.rapp.plan(self.intent, self.hour, kpi={"thp_mbps": kpi["camera_thp_mbps"],
-                                                           "delay_ms": kpi["camera_delay_ms"]})
+        kpi = self._kpi()
+        self._reset_kpi()
         delivered = []
         stream = getattr(self.baseline, "stream", None)
+        report = stream.app._governance_view() if stream is not None else None
+        intent = self._intent(kpi["embb_offered_mbps"])
+        out = self.rapp.plan(intent, self.hour, report=report, kpi=kpi)
         for type_id, body in out["policies"].items():
             if type_id == "20001":
                 if stream is not None:
@@ -328,7 +363,7 @@ class RAppStep:
                 app.handle_a1(json.dumps({"operation": "CREATE", "policy_type_id": int(type_id),
                                           "policy_instance_id": self.INSTANCES[type_id], "payload": body}).encode())
                 delivered.append(f"{type_id}->{target}")
-        event = {"t": t, "kpi": kpi, "policies": out["policies"], "reasons": out["reasons"], "delivered": delivered}
+        event = {"t": t, "kpi": kpi, "intent": intent, "sla_at_risk": out["sla_at_risk"], "policies": out["policies"], "reasons": out["reasons"], "delivered": delivered}
         if self.governance_enabled and stream is not None:
             event["governanca"] = self._governance(stream.app, delivered)
         return event
@@ -562,7 +597,8 @@ def run(args) -> int:
         cfg = json.loads(CLOSED_LOOP_CFG.read_text(encoding="utf-8"))
         sc_cfg = {**cfg.get("defaults", {}), **cfg["scenarios"].get(args.scenario, {})}
         rapp = RAppStep(drivers, baseline, sc_cfg.get("intent", {}), int(sc_cfg.get("hour", 2)),
-                        ue_sst_map(spec, sc_cfg), governance=not args.sem_governanca)
+                        ue_sst_map(spec, sc_cfg), governance=not args.sem_governanca,
+                        sla_offer_fraction=sc_cfg.get("sla_offer_fraction", 0.9))
     log_fh = chain_fh = chain = None
     use_chain = args.cadeia_e2 == "on" or (args.cadeia_e2 == "auto" and args.xapps == "completo")
     n_windows = n_props = n_actions = 0
@@ -583,6 +619,8 @@ def run(args) -> int:
         for d in drivers:
             # o cenário vai junto ao HELLO para o AD/QP qualificarem as células (c1/S13; docs/08 §10.24)
             d.on_hello(dict(hello, scenario=args.scenario))
+        if rapp is not None:
+            rapp.on_hello(hello)
         run_dir.joinpath("raw").mkdir(parents=True, exist_ok=True)
         log_fh = open(run_dir / "raw" / "closed_loop_log.jsonl", "w", encoding="utf-8")
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
