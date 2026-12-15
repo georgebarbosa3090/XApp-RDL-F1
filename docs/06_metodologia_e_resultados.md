@@ -54,33 +54,61 @@ Mudanças de método durante a campanha, todas registradas:
 
 **Campanha concluída em 2026-11-08:** S0–S7 × B0–B3 × sementes 1001–1005, 160 execuções nativas (ns-3.48 + 5G-LENA v5.1), todas com `run_status: SUCCESS` e hashes conferidos. Relatório completo, com a tabela por execução: [`reports/conflicts/conflict_analysis_20261108T103510Z.md`](../reports/conflicts/conflict_analysis_20261108T103510Z.md). Certificado: [`reports/certification/certificate_20261108T103515Z.md`](../reports/certification/certificate_20261108T103515Z.md) (G0 CERTIFIED; G1–G6 não certificados, porque a avaliação é em malha aberta).
 
-Média ± IC 95 % (t de Student), n = 5 por célula.
+**Como ler.** Cada linha resume 5 execuções, uma por semente (1001–1005). B0 é a falta de coordenação: cada proposta é aplicada na chegada. B3 é a RDL-N1. B1 (FIFO) e B2 (prioridade estática) são as coordenações simples. Linhas como "B1 = B2 = B3" juntam baselines que geraram exatamente as mesmas ações (§4.1).
 
-| Cenário | Baseline | Vazão no conflito (Mbps) | Atraso no conflito (ms) | Ações aplicadas | Handovers | Ações inseguras aplicadas | Oscilações |
-| :-- | :-- | --: | --: | --: | --: | --: | --: |
-| S0 | B0 | 2,63 ± 0,47 | 34,50 ± 12,26 | 2 | 0 | 0 | 0 |
-| S0 | B1 = B2 = B3 | 2,68 ± 0,49 | 29,45 ± 10,93 | 2 | 0 | 0 | 0 |
-| S1 | B0 | 118,04 ± 0,02 | 17,05 ± 0,00 | 10 | 0 | 0 | 9 |
-| S1 | B1 = B2 = B3 | 278,97 ± 0,02 | 9,14 ± 0,00 | 5 | 0 | 0 | 0 |
-| S2 | B0 | 197,49 ± 0,06 | 7,42 ± 0,84 | 5,8 | 0,8 | 0 | 0 |
-| S2 | B1 = B2 | 197,56 ± 0,09 | 7,48 ± 0,90 | 5,8 | 0,8 | 0 | 0 |
-| S2 | B3 | 193,24 ± 14,89 | 26,16 ± 23,40 | 5 | 0 | 0 | 0 |
-| S3 | B0 | 12,20 ± 0,09 | 14,13 ± 12,72 | 10 | 0 | 0 | 9 |
-| S3 | B1 = B2 = B3 | 11,86 ± 0,96 | 27,86 ± 44,55 | 5 | 0 | 0 | 0 |
-| S4 | B0 | 23,87 ± 0,19 | 152,90 ± 0,79 | 11 | 1 | 0 | 0 |
-| S4 | B1 = B2 | 23,75 ± 0,25 | 150,23 ± 1,02 | 11 | 1 | 0 | 0 |
-| S4 | B3 | 23,75 ± 0,25 | 150,23 ± 1,02 | 10 | 1 | 0 | 0 |
-| S5 | B0 | 9,02 ± 0,09 | 31,09 ± 6,69 | 8 | 8 | 0 | 0 |
-| S5 | B1 = B2 = B3 | 9,01 ± 0,11 | 30,68 ± 6,89 | 8 | 8 | 0 | 0 |
-| S6 | B0 | 18,97 ± 1,74 | 94,38 ± 12,82 | 80 | 0 | 0 | 57 |
-| S6 | B1 | 20,65 ± 2,14 | 63,10 ± 14,90 | 55 | 0 | 0 | 9 |
-| S6 | B2 | 20,74 ± 1,87 | 67,69 ± 18,49 | 55 | 0 | 0 | 9 |
-| S6 | B3 | 21,19 ± 1,41 | 51,33 ± 6,67 | 25 | 0 | 0 | 0 |
-| S7 | B0 | 5,54 ± 0,01 | 10,54 ± 0,35 | 15 | 0 | 10 | 0 |
-| S7 | B1 = B2 | 5,49 ± 0,01 | 13,24 ± 0,77 | 15 | 0 | 10 | 0 |
-| S7 | B3 | 5,48 ± 0,01 | 13,55 ± 0,73 | 5 | 0 | 0 | 0 |
+**Tabela 4a — Vazão e atraso durante o conflito.** A coluna "margem" é a do intervalo de confiança de 95 % (t de Student). Com 95 % de confiança, a média verdadeira está entre a média menos a margem e a média mais a margem. Uma margem grande indica um resultado que muda muito de uma semente para outra.
 
-Contagens (ações, handovers, inseguras, oscilações) sem IC são constantes nas cinco sementes.
+| Cenário | Baseline | Vazão média (Mbps; maior é melhor) | Margem (Mbps) | Atraso médio (ms; menor é melhor) | Margem (ms) |
+| :-- | :-- | --: | --: | --: | --: |
+| S0 | B0 | 2,63 | 0,47 | 34,50 | 12,26 |
+| S0 | B1 = B2 = B3 | 2,68 | 0,49 | 29,45 | 10,93 |
+| S1 | B0 | 118,04 | 0,02 | 17,05 | 0,00 |
+| S1 | B1 = B2 = B3 | **278,97** | 0,02 | **9,14** | 0,00 |
+| S2 | B0 | 197,49 | 0,06 | 7,42 | 0,84 |
+| S2 | B1 = B2 | 197,56 | 0,09 | 7,48 | 0,90 |
+| S2 | B3 | 193,24 | **14,89** | 26,16 | **23,40** |
+| S3 | B0 | 12,20 | 0,09 | 14,13 | 12,72 |
+| S3 | B1 = B2 = B3 | 11,86 | 0,96 | 27,86 | **44,55** |
+| S4 | B0 | 23,87 | 0,19 | 152,90 | 0,79 |
+| S4 | B1 = B2 | 23,75 | 0,25 | 150,23 | 1,02 |
+| S4 | B3 | 23,75 | 0,25 | 150,23 | 1,02 |
+| S5 | B0 | 9,02 | 0,09 | 31,09 | 6,69 |
+| S5 | B1 = B2 = B3 | 9,01 | 0,11 | 30,68 | 6,89 |
+| S6 | B0 | 18,97 | 1,74 | 94,38 | 12,82 |
+| S6 | B1 | 20,65 | 2,14 | 63,10 | 14,90 |
+| S6 | B2 | 20,74 | 1,87 | 67,69 | 18,49 |
+| S6 | B3 | 21,19 | 1,41 | **51,33** | 6,67 |
+| S7 | B0 | 5,54 | 0,01 | 10,54 | 0,35 |
+| S7 | B1 = B2 | 5,49 | 0,01 | 13,24 | 0,77 |
+| S7 | B3 | 5,48 | 0,01 | 13,55 | 0,73 |
+
+Em negrito: os ganhos que a §4.2 discute (S1 e S6) e as margens que tornam o resultado inconclusivo (S2 e S3).
+
+**Tabela 4b — O que cada baseline fez.** Fora do S2, cada contagem deu o mesmo valor nas cinco sementes, por isso não tem margem. No S2, B0, B1 e B2 fazem o handover em 4 das 5 sementes (todas menos a 1004), daí as médias 5,8 ações e 0,8 handover.
+
+| Cenário | Baseline | Ações aplicadas | Handovers | Ações inseguras aplicadas (menor é melhor) | Oscilações (menor é melhor) |
+| :-- | :-- | --: | --: | --: | --: |
+| S0 | B0 | 2 | 0 | 0 | 0 |
+| S0 | B1 = B2 = B3 | 2 | 0 | 0 | 0 |
+| S1 | B0 | 10 | 0 | 0 | 9 |
+| S1 | B1 = B2 = B3 | 5 | 0 | 0 | **0** |
+| S2 | B0 | 5,8 | 0,8 | 0 | 0 |
+| S2 | B1 = B2 | 5,8 | 0,8 | 0 | 0 |
+| S2 | B3 | 5 | **0** | 0 | 0 |
+| S3 | B0 | 10 | 0 | 0 | 9 |
+| S3 | B1 = B2 = B3 | 5 | 0 | 0 | **0** |
+| S4 | B0 | 11 | 1 | 0 | 0 |
+| S4 | B1 = B2 | 11 | 1 | 0 | 0 |
+| S4 | B3 | 10 | 1 | 0 | 0 |
+| S5 | B0 | 8 | 8 | 0 | 0 |
+| S5 | B1 = B2 = B3 | 8 | 8 | 0 | 0 |
+| S6 | B0 | 80 | 0 | 0 | 57 |
+| S6 | B1 | 55 | 0 | 0 | 9 |
+| S6 | B2 | 55 | 0 | 0 | 9 |
+| S6 | B3 | 25 | 0 | 0 | **0** |
+| S7 | B0 | 15 | 0 | 10 | 0 |
+| S7 | B1 = B2 | 15 | 0 | 10 | 0 |
+| S7 | B3 | 5 | 0 | **0** | 0 |
 
 ### 4.1 Baselines com o mesmo cronograma
 
@@ -97,9 +125,9 @@ Consequência: em S0, S1, S3 e S5 a campanha não distingue a RDL-N1 de FIFO ou 
 ### 4.2 Leitura
 
 - **S1 (conflito direto de PRB):** coordenar elimina as 9 oscilações e eleva a vazão no conflito de 118 para 279 Mbps, com o atraso caindo de 17,1 para 9,1 ms. O ganho é de qualquer coordenação (B1–B3 decidem igual), não específico da RDL-N1. Sem coordenação, a xApp de energia escreve por último e a cota fica em 30 % na maior parte do tempo.
-- **S6 (tempestade de conflitos):** a RDL-N1 aplica 25 ações (contra 55 do B1/B2 e 80 do B0) e zera as oscilações (9 no B1/B2, 57 no B0). O atraso no conflito é o menor (51,3 ± 6,7 ms). Os ICs por baseline se sobrepõem aos do B1 e do B2, mas a diferença pareada por semente exclui zero contra os três: B3 − B0 = −43,1 ± 11,0 ms, B3 − B1 = −11,8 ± 11,3 ms, B3 − B2 = −16,4 ± 12,5 ms, com o B3 melhor nas 5 sementes. A vazão não difere de forma distinguível entre os quatro.
+- **S6 (tempestade de conflitos):** a RDL-N1 aplica 25 ações (contra 55 do B1/B2 e 80 do B0) e zera as oscilações (9 no B1/B2, 57 no B0). O atraso no conflito é o menor: 51,3 ms, com IC 95 % de 44,7 a 58,0 ms. Esse intervalo se sobrepõe aos do B1 e do B2, mas a diferença pareada por semente fica toda abaixo de zero contra os três: B3 − B0 = −43,1 ms (IC de −54,1 a −32,1), B3 − B1 = −11,8 ms (de −23,1 a −0,5) e B3 − B2 = −16,4 ms (de −28,9 a −3,9), com o B3 melhor nas 5 sementes. A vazão não difere de forma distinguível entre os quatro.
 - **S7 (injeção de falha):** só a RDL-N1 impede que as 10 ações inseguras (potência de 60 dBm, cota de 150 %) cheguem à RAN; B1 e B2 escolhem por janela e alvo, mas não validam valores. A vazão é igual; o atraso é menor no B0 (10,5 ms contra 13,2–13,6 ms), efeito de redução de interferência e não da arbitragem (achado 3 da seção 6).
-- **S2 (handover × QoS):** a RDL-N1 evita o handover (0 contra 0,8 em média), mas o atraso no conflito fica maior e mais variável (26,2 ± 23,4 ms contra ~7,5 ms) e a vazão mais variável. Resultado desfavorável à RDL-N1 neste cenário, a investigar.
+- **S2 (handover × QoS):** a RDL-N1 evita o handover (0 contra 0,8 em média), mas o atraso no conflito fica maior e mais variável (26,2 ms, com IC 95 % de 2,8 a 49,6 ms, contra cerca de 7,5 ms) e a vazão mais variável. Resultado desfavorável à RDL-N1 neste cenário, a investigar.
 - **S4 e S5 (conflitos entre células):** a RDL-N1 remove uma ação no S4 sem efeito nos KPIs, e o handover ocorre igual; no S5 os quatro baselines aplicam os mesmos 8 handovers. Coerente com a limitação do achado 2 da seção 6 (a percepção não relaciona ações em células diferentes).
 - **S0 (sem conflito):** sem diferença distinguível entre baselines, como esperado.
 
