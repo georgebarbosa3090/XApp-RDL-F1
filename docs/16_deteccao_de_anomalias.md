@@ -109,7 +109,7 @@ Isso indica alguém agindo por fora da RDL, como a xApp maliciosa (Rogue) dos ce
 **O MAPPO no lugar do AD: não.** Detecção de anomalia é classificação (o AD separa UE normal de UE degradado); o MAPPO com restrição resolve decisões sequenciais com recompensa e custo. Trocar o Isolation Forest por um agente de RL mudaria o problema e deixaria de ser o AD original.
 
 **O MAPPO usando o AD: sim, na RDL-N2.**
-- **Observação:** a marca do AD e o tipo de degradação (vazão, RSRP, RSRQ) do UE do handover podem entrar na observação das famílias com `HANDOVER` (C, D e M; docs/17 §8 da Fase 2). A política aprende a segurar o handover que o AD pediu quando o contexto indica risco, por exemplo destino com RSRP pior.
+- **Observação:** a marca do AD e o tipo de degradação (vazão, RSRP, RSRQ) do UE do handover podem entrar na observação das famílias com `HANDOVER` (C, D e M; docs/07 §8 da Fase 2). A política aprende a segurar o handover que o AD pediu quando o contexto indica risco, por exemplo destino com RSRP pior.
 - **Dados:** a rodada de exploração (`N12X`) mede o que acontece quando um handover do TS é segurado, que é o contrafactual que falta hoje.
 - **Limite:** a RDL-N2 só vê o handover do TS quando ele entra num conflito de alta complexidade. Um handover sem conflito vai direto pela RDL-N1 (Safety Guard e Refinement) e o MAPPO não o revisa. Fazer a RDL-N2 revisar toda ação de handover mudaria o papel da RDL, de árbitro de conflitos para revisor de ações; fica como decisão do autor.
 

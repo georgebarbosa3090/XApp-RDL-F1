@@ -67,7 +67,7 @@ Em 2026-11-30 os documentos foram renumerados em sequência, sem lacunas nem nú
 | 22 (comandos) | 19 | Comandos no servidor |
 | — | 20 | Clusters k3s e k8s (novo) |
 
-Os documentos de 01 a 07 não mudaram de número. A Fase 2 ([XApp-RDL-F2](https://github.com/georgebarbosa3090/XApp-RDL-F2)) tem numeração própria: citações como "docs/17 §8 da Fase 2" são de documentos daquele repositório e não foram alteradas.
+Os documentos de 01 a 07 não mudaram de número. A Fase 2 ([XApp-RDL-F2](https://github.com/georgebarbosa3090/XApp-RDL-F2)) tem numeração própria: citações como "docs/07 §8 da Fase 2" são de documentos daquele repositório e não foram alteradas.
 
 ## Glossário curto
 
