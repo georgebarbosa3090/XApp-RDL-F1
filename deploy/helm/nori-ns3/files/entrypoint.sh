@@ -222,6 +222,24 @@ for (( i=0; i<${#PATCHES[@]}; i++ )); do
     log "ERRO: patch ${name} não se aplica ao NORI ${NORI_COMMIT}"; exit 7
   fi
 done
+# 5G-LENA: quando um UE refaz o acesso e a ligação (célula, RNTI) já foi usada, o coletor de
+# estatísticas chama erase(end()). Só um NS_ASSERT protege esse caso, e ele não existe no perfil
+# optimized: a memória se corrompe e a simulação aborta com "free(): invalid pointer". Sem ligação
+# guardada não há o que conectar de novo, então o evento é ignorado.
+CONECTOR="$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc"
+if [ -f "$CONECTOR" ] && ! grep -q 'xapp-rdl' "$CONECTOR"; then
+  python3 - "$CONECTOR" <<'PY' || { log "ERRO: coletor de estatísticas do 5G-LENA mudou"; exit 7; }
+import sys
+s = open(sys.argv[1]).read()
+old = "    NS_ASSERT(it != m_ueManagerPathByCellIdRnti.end());\n"
+new = ("    if (it == m_ueManagerPathByCellIdRnti.end()) // [xapp-rdl] novo acesso, ligação já usada\n"
+       "    {\n        return;\n    }\n")
+assert s.count(old) == 1, "trecho não encontrado uma única vez"
+open(sys.argv[1], "w").write(s.replace(old, new))
+PY
+  log "5G-LENA: coletor de estatísticas corrigido (sha256 $(sha256sum "$CONECTOR" | cut -d' ' -f1))"
+  PATCHED=1
+fi
 if [ "$E2SIM_NOVO" = 1 ]; then      # a libns3 do NORI precisa ser ligada de novo ao e2sim
   touch "$NS3"/contrib/nori/{model,helper}/*.cc; PATCHED=1
 fi
@@ -414,6 +432,8 @@ info = {
     "nori_patches": [{"file": __import__("os").path.basename(p),
                       "sha256": __import__("hashlib").sha256(open(p, "rb").read()).hexdigest()}
                      for p in sorted(__import__("glob").glob("/scripts/*.patch"))],
+    "nr_stats_connector_corrigido": "xapp-rdl" in open("$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc").read()
+        if __import__("os").path.exists("$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc") else None,
     "build_profile": "${BUILD_PROFILE}",
     "compiler": first(["g++", "--version"]),
     "gcc11_source": "${GCC11_SOURCE:-ppa}",
