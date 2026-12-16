@@ -1,0 +1,309 @@
+{
+ "execucoes": [
+  {
+   "execucao": "s8mappo_S8_B3_seed17801",
+   "braco": "B3",
+   "semente": 17801,
+   "valida": true,
+   "modelo": null,
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 8
+   },
+   "motivo_rdl_n1": {},
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_B3_seed17802",
+   "braco": "B3",
+   "semente": 17802,
+   "valida": true,
+   "modelo": null,
+   "urllc_mbps": 80.81,
+   "embb_mbps": 147.01,
+   "total_mbps": 227.82,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.5,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.4,
+   "controles": 3,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 8
+   },
+   "motivo_rdl_n1": {},
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_B3_seed17803",
+   "braco": "B3",
+   "semente": 17803,
+   "valida": true,
+   "modelo": null,
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 8
+   },
+   "motivo_rdl_n1": {},
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_B3_seed17804",
+   "braco": "B3",
+   "semente": 17804,
+   "valida": true,
+   "modelo": null,
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 8
+   },
+   "motivo_rdl_n1": {},
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_B3_seed17805",
+   "braco": "B3",
+   "semente": 17805,
+   "valida": true,
+   "modelo": null,
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 8
+   },
+   "motivo_rdl_n1": {},
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_N12_seed17801",
+   "braco": "N12",
+   "semente": 17801,
+   "valida": true,
+   "modelo": "7321ecd0",
+   "urllc_mbps": 80.81,
+   "embb_mbps": 147.01,
+   "total_mbps": 227.82,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.5,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.4,
+   "controles": 3,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 1,
+    "MAPPO": 7
+   },
+   "motivo_rdl_n1": {
+    "baixa complexidade": 1
+   },
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_N12_seed17802",
+   "braco": "N12",
+   "semente": 17802,
+   "valida": true,
+   "modelo": "7321ecd0",
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 1,
+    "MAPPO": 7
+   },
+   "motivo_rdl_n1": {
+    "baixa complexidade": 1
+   },
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_N12_seed17803",
+   "braco": "N12",
+   "semente": 17803,
+   "valida": true,
+   "modelo": "7321ecd0",
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 1,
+    "MAPPO": 7
+   },
+   "motivo_rdl_n1": {
+    "baixa complexidade": 1
+   },
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_N12_seed17804",
+   "braco": "N12",
+   "semente": 17804,
+   "valida": true,
+   "modelo": "7321ecd0",
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 1,
+    "MAPPO": 7
+   },
+   "motivo_rdl_n1": {
+    "baixa complexidade": 1
+   },
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  },
+  {
+   "execucao": "s8mappo_S8_N12_seed17805",
+   "braco": "N12",
+   "semente": 17805,
+   "valida": true,
+   "modelo": "7321ecd0",
+   "urllc_mbps": 79.03,
+   "embb_mbps": 147.01,
+   "total_mbps": 226.05,
+   "embb_abaixo_do_alvo_pct": 0,
+   "urllc_atraso_ms": 3.52,
+   "embb_atraso_ms": 2.95,
+   "teto_medio_pct": 77.8,
+   "controles": 2,
+   "disputas": 8,
+   "decididas_por": {
+    "H_RDL": 1,
+    "MAPPO": 7
+   },
+   "motivo_rdl_n1": {
+    "baixa complexidade": 1
+   },
+   "escolhas": {
+    "ranslicer_greenran": 1,
+    "manteve o teto": 7
+   },
+   "segue_a_maior_prioridade": {
+    "igual": 8
+   }
+  }
+ ],
+ "por_teto": {
+  "35": {
+   "amostras_100ms": 150,
+   "embb_mbps": 130.6,
+   "urllc_mbps": 147.5,
+   "total_mbps": 278.0
+  },
+  "70": {
+   "amostras_100ms": 30,
+   "embb_mbps": 147.5,
+   "urllc_mbps": 110.9,
+   "total_mbps": 258.4
+  },
+  "79": {
+   "amostras_100ms": 3630,
+   "embb_mbps": 147.5,
+   "urllc_mbps": 77.2,
+   "total_mbps": 224.6
+  }
+ }
+}

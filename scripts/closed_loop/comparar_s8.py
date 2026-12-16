@@ -79,6 +79,23 @@ def analisa(run: Path, mostra: bool = False):
             "motivo_rdl_n1": dict(motivos), "escolhas": dict(escolhas), "segue_a_maior_prioridade": dict(prioridade)}
 
 
+def por_teto(runs):
+    """Vazão média por teto aplicado, sem os 0,25 s em volta de cada controle. Acrescentada depois das execuções."""
+    grupos = defaultdict(list)
+    for run in runs:
+        tetos = {e["t_ms"] / 1000: e["value"] for e in eventos(run) if e["event"] == "control_request"}
+        linhas = defaultdict(dict)
+        for r in csv.DictReader((run / "raw/rdl_kpi_por_ue.csv").open(encoding="utf-8")):
+            linhas[float(r["t_end_s"])][int(r["imsi"])] = float(r["throughput_mbps"])
+        for t, v in linhas.items():
+            antes = [x for x in tetos if x < t - 0.15]
+            if antes and not any(abs(t - x) < 0.25 for x in tetos):
+                grupos[tetos[max(antes)]].append((v[1], v[2]))
+    return {f"{k:g}": {"amostras_100ms": len(v), "embb_mbps": round(mean(a for a, _ in v), 1),
+                       "urllc_mbps": round(mean(b for _, b in v), 1), "total_mbps": round(mean(a + b for a, b in v), 1)}
+            for k, v in sorted(grupos.items())}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("execucoes", nargs="+")
@@ -90,10 +107,11 @@ def main() -> None:
         if a.linha_do_tempo:
             print(Path(x).name)
         out.append(analisa(Path(x), a.linha_do_tempo))
-    texto = json.dumps(out, ensure_ascii=False, indent=1)
+    tetos = por_teto([Path(x) for x in a.execucoes])
+    texto = json.dumps({"execucoes": out, "por_teto": tetos}, ensure_ascii=False, indent=1)
     if a.json:
         Path(a.json).write_text(texto + "\n", encoding="utf-8")
-    print("\n".join(json.dumps(r, ensure_ascii=False) for r in out))
+    print("\n".join(json.dumps(r, ensure_ascii=False) for r in [*out, tetos]))
 
 
 if __name__ == "__main__":

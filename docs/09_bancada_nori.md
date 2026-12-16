@@ -265,6 +265,12 @@ Cada execução começa com um decisor novo e um espaço próprio no SDL. Os eve
 
 > **Estado em 2026-12-15:** conferido fora do cluster com dados gravados. As propostas de uma execução nativa do S5 (B3) dão as mesmas decisões em todas as janelas; as do catálogo dão as mesmas decisões em S0–S8 (B1, B2, B3 e B3C); e as Indications capturadas numa execução do S8 geram os controles e os fins de decisão na ordem certa. Ainda não rodou com o NORI v3.00 conectado ao RIC. N12 e N12G também não foram exercitados neste modo. O Traffic Steering original e o AD/QP não enviam o aviso de fim de janela.
 
+**S8 com disputa de PRB.** Com as duas xApps de origem (`qslice` e `embb_throughput`), o S8 do NORI v3.00 não gera disputa: o atraso da URLLC fica perto de 3,6 ms, e a `qslice` só propõe acima de 10 ms. Por isso o `closed_loop.json` acrescenta a `isac_radar` e a `ranslicer` ao papel do S8. Em 2026-12-16, as dez execuções do [pré-registro 14](preregistros/14_s8_mappo_familia_a.md) rodaram assim no RIC real, com 8 disputas cada. A análise é:
+
+```bash
+python scripts/closed_loop/comparar_s8.py --linha-do-tempo experiments/runs/<execução> ...
+```
+
 As seções seguintes descrevem a bancada anterior (NORI `8a30867`, ns-3.42) e valem como histórico.
 
 ## 1. Veredito
