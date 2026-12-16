@@ -24,3 +24,4 @@ O resultado é anexado depois, sem alterar o que foi fixado. A ordem é cronoló
 | 11 | [Malha fechada S0–S15, G1 e G2](11_campanha_malha_fechada_s0_s15.md) | 17 cenários nativos × B0/B3/N12/N12G × sementes 17001–17005 (340) e S8 no NORI × B0/B3/N12 (15), H12.1–H12.6: segurança, efeito na RAN, RDL-N2 em operação, ablação do grafo, trava no tempo da RAN | registrado em 2026-12-14; em execução |
 | 12 | reservado | campanha de energia ([10 §A.11](../10_testbed_greenran_energia_fatiamento.md)) | não registrado |
 | 13 | [Ablação do conhecimento da RDL-N1](13_ablacao_conhecimento_rdl_n1.md) | B3 × B3C (sem regras entre células), sementes 18001–18005: 70 execuções em malha aberta e 40 em malha fechada, H14.1–H14.4 | registrado em 2026-12-15; roda depois da campanha 11 |
+| 14 | [S8 e o modelo retreinado da família A](14_s8_mappo_familia_a.md) | B3 × N12 com o modelo retreinado da RDL-N2, S8 no NORI v3.00, sementes 17801–17805 (10 execuções) | registrado em 2026-12-16 |
