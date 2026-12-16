@@ -51,6 +51,8 @@ for o in json.load(sys.stdin)["items"]:
             req = c.get("resources", {}).get("requests")
             if nome == "nori3" and req:
                 req["cpu"] = "500m"                # só a reserva do escalonador; sem limite de CPU
+            if nome == "deployment-ricplt-rtmgr":  # o AppMgr fixa ".ricxapp" no binário; o RtMgr troca o namespace
+                c["env"] = [e for e in c.get("env", []) if e["name"] != "XAPP_NS"] + [{"name": "XAPP_NS", "value": "ricxapp" + fila}]
     if o["kind"] == "Secret":
         o.pop("managedFields", None)
         itens.append(o)
@@ -133,7 +135,7 @@ conferir)
     # na fila F não pode haver endereço sem o sufixo; na fila 1, nenhum com o sufixo
     if kubectl -n "$n$F" get cm,deploy,sts,svc -o json | grep -nE '\.(ricplt|ricxapp|nonrtric|ricsim)([^A-Za-z0-9_-]|$)' | head -3 | cut -c1-200 | grep .; then
       echo "  FALHA $n$F aponta para a fila 1"; ruim=1; else echo "  OK    $n$F só usa endereços da fila $F"; fi
-    if kubectl -n "$n" get cm,deploy,sts,svc -o json | grep -qE "\.(ricplt|ricxapp|nonrtric|ricsim)$F([^A-Za-z0-9_-]|\$)"; then
+    if kubectl -n "$n" get cm,deploy,sts,svc -o json | grep -E "\.(ricplt|ricxapp|nonrtric|ricsim)$F([^A-Za-z0-9_-]|\$)" >/dev/null; then
       echo "  FALHA $n aponta para a fila $F"; ruim=1; else echo "  OK    $n só usa endereços da fila 1"; fi
     kubectl -n "$n$F" get svc -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.ports[*].nodePort}{"\n"}{end}' \
       | awk -v n="$n$F" 'NF>1{print "  FALHA " n ": porta no nó em " $0; r=1} END{exit r}' || ruim=1
@@ -141,8 +143,14 @@ conferir)
   # rotas que o RtMgr de cada fila distribui
   for par in "ricplt:2" "ricplt$F:1"; do
     n="${par%%:*}"; outro="$([ "$n" = ricplt ] && echo "ric(plt|xapp)$F:" || echo "\.ric(plt|xapp):")"
-    if kubectl -n "$n" logs deploy/deployment-ricplt-rtmgr --since=5m | grep -qE "$outro[0-9]"; then
-      echo "  FALHA rotas do $n citam a outra fila"; ruim=1; else echo "  OK    rotas do $n só da própria fila"; fi
+    seu="\.ricxapp${n#ricplt}:[0-9]"
+    # grep lê tudo: com "grep -q" e pipefail, achar a rota errada encerrava o kubectl e a falha saía como OK
+    rotas="$(kubectl -n "$n" logs deploy/deployment-ricplt-rtmgr --since=15m)"
+    if grep -E "$outro[0-9]" <<<"$rotas" >/dev/null; then
+      echo "  FALHA rotas do $n citam a outra fila"; ruim=1
+    elif ! grep -E "$seu" <<<"$rotas" >/dev/null; then
+      echo "  FALHA rotas do $n sem nenhuma xApp da própria fila"; ruim=1
+    else echo "  OK    rotas do $n só da própria fila"; fi
   done
   exit $ruim
   ;;
