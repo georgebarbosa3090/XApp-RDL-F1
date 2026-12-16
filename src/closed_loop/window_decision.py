@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 import os
 import time as _time
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple, cast
 
 from src.core import baselines as bl
 
@@ -150,7 +150,7 @@ class HrdlStream:
             }
             trace = getattr(self.app.reasoning, "trace_last", None)
             if callable(trace):                   # RDL hierárquica: nível, C(c, s), grafo, origem e reserva
-                record.update(trace())
+                record.update(cast(Dict[str, Any], trace()))
             self._resolutions.append(record)
             return resolution
 
