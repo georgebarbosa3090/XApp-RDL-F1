@@ -82,6 +82,10 @@ def check(run: Path) -> Dict[str, Any]:
     free = e2term_free_bytes(run / "raw/e2_sctp.pcap")
     if free is None or free < MAX_E2_MESSAGE:
         problems.append(f"a fila SCTP do E2Term encheu (menor espaço livre: {free} bytes)")
+    received = sum(1 for e in by("proposal") if e.get("accepted"))
+    decided = sum(len(d["proposals"]) + len(d.get("refused_at_entry") or []) for d in by("window_decision"))
+    if received != decided:
+        problems.append(f"a RDL recebeu {received} propostas e decidiu {decided}")
     starts = by("window_run_start")
     if len(starts) != 1:
         problems.append(f"{len(starts)} inícios de execução na RDL")

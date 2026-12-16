@@ -1116,8 +1116,10 @@ def main() -> int:
                 attempts.pop(meid, None)
                 CONTROL.pop(meid, None)   # próxima conexão (nova execução) recebe novo Control
                 XAPPS_CONTROLS.pop(meid, None)
-                if WINDOW is not None:
-                    WINDOW.drain()        # propostas da execução anterior não decidem a próxima
+                if WINDOW is not None and meid in ACTIVE_NODES:
+                    # propostas da execução anterior não decidem a próxima. Só na desconexão: um nó de outro cenário
+                    # fica DISCONNECTED no E2Mgr, e esvaziar a cada volta perdia propostas da execução em andamento
+                    WINDOW.drain()
                 LAST_KPM.pop(meid, None)
                 if meid in ACTIVE_NODES:
                     ACTIVE_NODES.discard(meid)
