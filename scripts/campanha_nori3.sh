@@ -4,6 +4,7 @@
 # Só começa um cenário com as duas filas em ordem. Uma execução inválida fica registrada e não é repetida.
 # Pré-requisito: bash scripts/fila_nori3.sh plataforma 2
 # Uso (Ubuntu do WSL): RDL_LEVEL=N12 bash scripts/campanha_nori3.sh <braço> <prefixo> "<cenários>" "<sementes>"
+#   escala do S6: cenários "S6Ex02 S6Ex04 S6Ex06 S6Ex08 S6Ex10 S6Ex12"
 #   ex.: bash scripts/campanha_nori3.sh N12 nori3 "S1 S2 S3 S4 S7" "9901 9902 9903 9904 9905"
 # Registro: experiments/campanhas_nori3/<prefixo>/estado.tsv (retoma pulando o que já tem evidência).
 set -uo pipefail

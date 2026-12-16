@@ -57,7 +57,7 @@ index 98e875b..8a10668 100644
      const double simTime = c.at("simTime").get<double>();
      const json radio = c.value("radio", json::object());
      Conferir(radio,
-@@ -470,6 +480,27 @@ main(int argc, char* argv[])
+@@ -470,6 +480,43 @@ main(int argc, char* argv[])
                    << NrHelper::GetGnbPhy(gnbDevs.Get(g), 0)->GetTxPower() << " dBm" << std::endl;
      }
  
@@ -68,7 +68,8 @@ index 98e875b..8a10668 100644
 +        NoriSlicingHelper::SetImsiSst(DynamicCast<NrUeNetDevice>(ueDevs.Get(u))->GetImsi(), ues[u].sst);
 +        ssts.insert(ues[u].sst);
 +    }
-+    if (c.value("fatiamento", false))
++    const json fatiamento = c.value("fatiamento", json(false));
++    if (fatiamento.is_object() || fatiamento.get<bool>())
 +    {
 +        NS_ABORT_MSG_IF(ssts.count(0), "fatiamento: todo perfil de UE precisa de sst");
 +        for (uint32_t g = 0; g < gnbDevs.GetN(); ++g)
@@ -77,6 +78,21 @@ index 98e875b..8a10668 100644
 +            auto esc = DynamicCast<NoriRdlSchedulerOfdma>(gnb->GetScheduler(0));
 +            NS_ABORT_MSG_UNLESS(esc, "fatiamento exige o escalonador ns3::NoriRdlSchedulerOfdma");
 +            esc->ConfigureSlices(std::vector<uint8_t>(ssts.begin(), ssts.end()));
++            // {"<sst>": teto em %}: divisão em vigor até o primeiro controle. Sem ela, todas têm teto de 100 % e, com
++            // a célula cheia, a fatia de menor SST leva todos os PRBs
++            std::map<std::string, long> tetos;
++            if (fatiamento.is_object())
++                fatiamento.get_to(tetos);
++            std::vector<SlicePRBQuota> cotas;
++            for (const auto& [sst, teto] : tetos)
++            {
++                SlicePRBQuota q{};
++                q.sliceId = std::stoi(sst);
++                q.maxPRBRatio = teto;
++                NS_ABORT_MSG_UNLESS(ssts.count(q.sliceId) && q.maxPRBRatio <= 100, "fatiamento: fatia ou teto inválido");
++                cotas.push_back(q);
++            }
++            esc->SetSlicingParameters(cotas);
 +            gnb->GetRrc()->TraceConnectWithoutContext("ConnectionEstablished", MakeBoundCallback(&UeNaCelula, esc));
 +            gnb->GetRrc()->TraceConnectWithoutContext("HandoverEndOk", MakeBoundCallback(&UeNaCelula, esc));
 +        }

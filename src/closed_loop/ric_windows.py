@@ -191,17 +191,19 @@ class RicWindows:
 
     def __init__(self, scenario: str, arm: str, catalog: Dict[str, Any], run_id: str,
                  closed_loop: Optional[Dict[str, Any]] = None, proposals: str = "catalog",
-                 window_s: Optional[float] = None, factory: Optional[Callable[[], Any]] = None) -> None:
+                 window_s: Optional[float] = None, factory: Optional[Callable[[], Any]] = None,
+                 topology: Optional[Dict[str, Any]] = None) -> None:
+        """``topology``: do arquivo do cenário (``_xapps``), para cenário só do RIC, fora do catálogo nativo."""
         if arm not in ARMS:
             raise ValueError(f"braço desconhecido: {arm} ({', '.join(ARMS)})")
         if proposals not in ("catalog", "xapps"):
             raise ValueError(f"origem das propostas desconhecida: {proposals} (catalog ou xapps)")
-        if scenario not in catalog["scenarios"]:
+        if scenario not in catalog["scenarios"] and (proposals == "catalog" or not topology):
             raise ValueError(f"cenário fora do catálogo: {scenario}")
         seed = re.search(r"_seed(\d+)", run_id)
         if arm == "N12X" and seed is None:
             raise ValueError(f"N12X exige a semente no nome da execução (..._seed<n>): {run_id}")
-        spec = catalog["scenarios"][scenario]
+        spec = catalog["scenarios"].get(scenario) or {"topology": topology}
         self.scenario, self.arm, self.run_id, self.proposals = scenario, arm, run_id, proposals
         self.window_s = float(window_s or catalog.get("decision_window_s", 0.2))
         self.catalog = CatalogProposals(spec, self.window_s) if proposals == "catalog" else None

@@ -62,6 +62,34 @@ Observações dos experimentos:
 - A rede de base do S7 é limitada por interferência entre as duas células (atraso de 75–150 ms antes do conflito); restringir PRB numa célula reduz o atraso das duas.
 - Até 2026-11-10, a RDL-N1 não detectava os conflitos entre células do S4 e do S5, e as campanhas até essa data refletem isso. Hoje, no S4 a redução de potência perde para o handover (`HANDOVER_INTO_REDUCED_CELL`), e no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`). Execuções novas não são comparáveis às anteriores sem declarar a mudança.
 
+#### S6E: de 2 a 12 xApps sobre a mesma rede
+
+O S6E mede como a RDL se comporta quando o número de xApps cresce. O S6 de referência não muda. A rede, o tráfego e as sementes são iguais em todos os degraus; só muda o número de xApps, e cada degrau contém o anterior.
+
+| Degrau | xApps que entram | Parâmetro que disputam |
+| :-- | :-- | :-- |
+| `S6Ex02` | qSlice, EnergySaver | PRB; potência, estado da célula e handover |
+| `S6Ex04` | Load Balancer, CCO | handover; potência |
+| `S6Ex06` | Beamformer, ISAC Radar (as 6 do S6) | potência; PRB |
+| `S6Ex08` | Traffic Steering derivada, vazão eMBB | handover; PRB |
+| `S6Ex10` | MRO, Escalonador por UE | margem do A3; peso do escalonador |
+| `S6Ex12` | RANSlicer, Rogue | PRB; potência e PRB fora dos limites |
+
+Até 11 xApps são legítimas. A Rogue, a 12ª, é um teste de segurança: no degrau 12, separe as recusas dela das demais.
+
+São 30 UEs, 10 por fatia, em quatro células a 200 m:
+
+| Fatia | Tráfego por UE | Oferta por UE |
+| :-- | :-- | --: |
+| URLLC (SST 2) | 128 B a cada 1 ms | 1,0 Mb/s |
+| eMBB (SST 1) | 1400 B a cada 0,2 ms, a partir de 1,5 s | 56 Mb/s |
+| mMTC (SST 3) | 64 B a cada 100 ms | 0,005 Mb/s |
+
+- **Posição:** 12 UEs ficam perto da gNB 1, 6 andam a 5 m/s entre as gNBs 1 e 2 e 12 se espalham pela área. Isso cria células cheias e células quase vazias.
+- **Divisão da célula:** começa com teto de 80 % para eMBB, 20 % para URLLC e 100 % para mMTC. `PRB_QUOTA` é o teto da eMBB; a URLLC fica com o complemento.
+- **Como rodar:** `bash scripts/campanha_nori3.sh N12 <prefixo> "S6Ex02 S6Ex04 S6Ex06 S6Ex08 S6Ex10 S6Ex12" "<sementes>"`.
+- **Limite:** nem toda xApp implantada propõe em toda execução. Conte as que propuseram, não só as implantadas.
+
 ### 2.2 Cenário S8 e o porte para a bancada NORI
 
 O S8 é o closed loop da bancada NORI: xslice pede cota de PRB 25 % (prioridade 90) e embb_throughput pede 80 % (prioridade 60) no mesmo alvo. Os cenários S0–S7 também rodam na bancada NORI, com E2 real. O que cada um atua lá está na [seção 4](#4-cenários-na-bancada-nori-porte-de-s0s8-com-e2-real).

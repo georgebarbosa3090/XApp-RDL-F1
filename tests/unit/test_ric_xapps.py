@@ -105,6 +105,28 @@ def test_sla_meter_uses_the_last_seconds(windows):
     assert meter.view()["windows"] == len(used)
 
 
+def _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod):
+    """S6E: cada degrau contém o anterior; o de 6 tem as xApps do S6 e o de 12, todas as do projeto com pod."""
+    previous = set()
+    for n in (2, 4, 6, 8, 10, 12):
+        v = mod.values(f"S6Ex{n:02d}", "xapps")
+        names = {x["name"] for x in v["xapps"]}
+        assert len(names) == n and previous < names and len({x["measPerm"] for x in v["xapps"]}) == n
+        assert mod.values(f"S6Ex{n:02d}", "assinaturas") == n + 1
+        sonda = mod.values(f"S6Ex{n:02d}", "sonda")["rc"]
+        assert sonda["scenario"] == "S6E" and len(sonda["window"]["xapps"]) == n
+        assert set(v["window"]["neighbors"]) == {"gnb_0", "gnb_1", "gnb_2", "gnb_3"}
+        previous = names
+        if n == 6:
+            assert names == {x["name"] for x in mod.values("S6", "xapps")["xapps"]}
+    assert previous == {p[0] for p in mod.PODS.values()}
+    for wrong in ("S6E", "S6Ex03", "S6x04"):
+        with pytest.raises(SystemExit):
+            mod.values(wrong, "xapps")
+    per_slice = [offered_mbps(scenario("S6E"), sst) for sst in (1, 2, 3)]
+    assert per_slice[0] > per_slice[1] > per_slice[2] > 0                                # três demandas diferentes
+
+
 def test_helm_values_list_the_xapps_of_the_native_loop():
     spec = importlib.util.spec_from_file_location("valores_ric", ROOT / "scripts/closed_loop/valores_ric.py")
     mod = importlib.util.module_from_spec(spec)
@@ -114,6 +136,7 @@ def test_helm_values_list_the_xapps_of_the_native_loop():
     assert s5["window"]["neighbors"] == {"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]} and s5["kpm"]["reportingPeriodMs"] == 200
     assert mod.values("S5", "sonda")["rc"]["window"]["xapps"] == ["load_balancer", "mro", "traffic_steering"]
     assert mod.values("S5", "assinaturas") == 4
+    _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod)
     for sc in ("S1", "S2", "S3", "S4", "S7"):
         perms = [x["measPerm"] for x in mod.values(sc, "xapps")["xapps"]]
         assert perms and len(perms) == len(set(perms))

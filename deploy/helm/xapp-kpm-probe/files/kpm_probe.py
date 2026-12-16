@@ -747,7 +747,8 @@ def start_window_run(scenario: dict):
     run = RicWindows(current_scenario(), _read_file(RC_BASELINE_FILE, "B3").upper(),
                      _app_json("ns3", "conflicts", "catalog.json"), run_id,
                      closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
-                     window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory)
+                     window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory,
+                     topology=(scenario.get("_xapps") or {}).get("topology"))
     RUN.update(state=RanState(scenario, ran_state_repo()), meter=SlaMeter(scenario),
                native=NativeKpm(scenario))
     rdl_pod.publish(run, run.info())
