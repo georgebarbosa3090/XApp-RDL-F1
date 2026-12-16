@@ -253,7 +253,7 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 **KPM para a RDL-N2.** Antes de cada decisão, o KPM da janela é convertido para o formato da malha nativa (`NativeKpm`, em [`ric_xapps.py`](../src/closed_loop/ric_xapps.py)) e entregue ao raciocínio. É o que as políticas das famílias B, C, D, E e M observam. Três diferenças para a malha nativa: a vazão é a da E2 sem os 30 bytes de cabeçalho por pacote; o atraso é o do RLC, menor que o fim a fim (achado 91); e o UE que sai de todas as células aparece como desconectado.
 
-**Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
+**Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. Se um lado já está em vigor, como a margem A3 aplicada antes, o sorteio é só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2, ramo `feat/n12x-sorteio-em-vigor`). A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
 
 **Registro por janela.** Ao fim de cada execução, `registro_nori3.py` grava `raw/closed_loop_log.jsonl` no formato da malha nativa, que o extrator da Fase 2 (`extrair_transicoes.py`) lê sem mudança. Ele também serve para execuções já gravadas:
 
