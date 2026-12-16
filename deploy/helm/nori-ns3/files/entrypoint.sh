@@ -84,12 +84,13 @@ update-alternatives --install /usr/bin/gcc gcc /usr/bin/gcc-11 20
 update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-11 20
 fi
 log "apt: pronto ($(du -sh "$APT_CACHE/archives" 2>/dev/null | cut -f1) em .deb no volume)"
+USUARIO=developer
 # O Ubuntu 24.04 já traz um usuário com UID 1000 (ubuntu): passa a se chamar developer, com o mesmo UID do volume
 if ! id developer >/dev/null 2>&1; then
   EXISTENTE="$(getent passwd 1000 | cut -d: -f1 || true)"
   if [ -n "$EXISTENTE" ]; then
     groupmod -n developer "$EXISTENTE" 2>/dev/null || true
-    usermod -l developer -d /home/developer -m -s /bin/bash "$EXISTENTE"
+    usermod -l "$USUARIO" -d "/home/${USUARIO}" -m -s /bin/bash "$EXISTENTE"
   else
     useradd -m -u 1000 -s /bin/bash developer
   fi

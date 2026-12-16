@@ -132,12 +132,6 @@ verificar() {
   else
     erro "E2Mgr sem instância de E2T (/v1/e2t/list vazio): o E2 Setup do NORI fica sem resposta; reinicie o E2Term"
   fi
-  # sem ela o E2Term lê no máximo 8192 bytes por vez e descarta o KPM com muitos UEs
-  if kubectl -n $RIC exec deploy/deployment-ricplt-e2term-alpha -- sh -c 'grep -q leitura_sctp.so /proc/$(pidof e2)/maps' 2>/dev/null; then
-    ok "E2Term com mensagens E2 de até 65536 bytes"
-  else
-    erro "E2Term limitado a mensagens E2 de 8192 bytes: rode scripts/deploy_ric.sh (deploy/ric/e2term-rdl)"
-  fi
   say "3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term"
   local t_last
   t_last=$(tabela_12001 30m)

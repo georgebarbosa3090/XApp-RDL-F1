@@ -155,19 +155,36 @@ def test_assembler_waits_for_the_xapps():
     t, kpm = round(w["t"] * 1000), kpm_of(w)
     xapps = sorted({p["xapp_id"] for p in w["proposals"]})
     asm = WindowAssembler(0.3, proposal_wait_s=2.0, proposers=xapps, wait_proposals=True)
-    with_ues = [m for m in kpm if kpm[m]["ues"]]
     for m, e in kpm.items():
         asm.add_kpm(m, t, "node", e["node"], "", 1.0)
         if e["ues"]:
             asm.add_kpm(m, t, "ues", e["ues"], "", 1.0)
     assert asm.ready(set(kpm), 1.5) is None
     for x in xapps:
-        for m in with_ues:
+        for m in kpm:
             asm.add_mark(x, m, t)
     assert asm.ready(set(kpm), 1.5) == t
     asm.marks.clear()                                  # sem os avisos, decide no limite e diz quem faltou
     assert asm.ready(set(kpm), 4.0) == t
-    assert asm.close(t)["missing_marks"] == [(x, m) for x in xapps for m in sorted(with_ues)]
+    assert asm.close(t)["missing_marks"] == [(x, m) for x in xapps for m in sorted(kpm)]
+
+
+def test_assembler_requires_every_declared_ue():
+    """O relatório por UE chega em partes; a janela só fecha com os UEs que a célula declara (RRC.ConnMean)."""
+    w = next(x for x in native_windows() if any(len(e["ues"]) > 1 for e in kpm_of(x).values()))
+    t = round(w["t"] * 1000)
+    meid, e = next((m, e) for m, e in kpm_of(w).items() if len(e["ues"]) > 1)
+    asm = WindowAssembler(ue_grace_s=0.3)
+    asm.add_kpm(meid, t, "node", {**e["node"], "RRC.ConnMean": len(e["ues"])}, "n", 1.0)
+    assert asm.ready({meid}, 100.0) is None            # sem KPM de UEs não é célula vazia: a janela não fecha
+    asm.add_kpm(meid, t, "ues", e["ues"][:1], "a", 1.1)
+    asm.add_kpm(meid, t, "ues", e["ues"][:1], "a", 1.2)                  # repetida não conta duas vezes
+    assert asm.ready({meid}, 100.0) is None
+    asm.add_kpm(meid, t, "ues", e["ues"][1:], "b", 1.3)
+    assert asm.ready({meid}, 1.3) == t
+    assert asm.close(t)["kpm"][meid]["ues"] == e["ues"]
+    asm.add_kpm(meid, t + 200, "node", {**e["node"], "RRC.ConnMean": 0}, "n", 2.0)
+    assert asm.ready({meid}, 2.0) == t + 200           # célula sem UE declarada: fecha na hora
 
 
 # --------------------------------------------------------------------------- kpm-probe, com Indications capturadas

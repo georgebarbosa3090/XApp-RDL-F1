@@ -370,7 +370,10 @@ def track_kpm(meid: str, payload: bytes, sha: str) -> None:
         # DRB.BufferSize.Qos) entram no registro e nos painéis (docs/09 §A.5)
         event("kpm", meid=meid, format=1, sha256=sha, node=dict(kpm["node"]), t_raw=kpm.get("collect_start_raw"))
     elif kpm["format"] == 3:
-        entry.update(ues=kpm["ues"], ues_sha256=sha, ues_at=time.monotonic())
+        ues, t_raw = kpm["ues"], kpm.get("collect_start_raw")
+        if t_raw is not None and t_raw == entry.get("ues_t_raw"):      # outra parte do mesmo relatório
+            ues = entry["ues"] + ues
+        entry.update(ues=ues, ues_sha256=sha, ues_at=time.monotonic(), ues_t_raw=t_raw)
         # Todas as medidas por UE (antes, 5 fixas): RSRP por célula, RSRQ, SINR L3, atraso do SDU no RLC, descarte
         # e fila do RLC do patch 0005 passam a ser registrados (docs/09 §A.5)
         event("kpm", meid=meid, format=3, sha256=sha,

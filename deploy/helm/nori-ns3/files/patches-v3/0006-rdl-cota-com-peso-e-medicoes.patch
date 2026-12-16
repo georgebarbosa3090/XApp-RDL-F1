@@ -21,7 +21,7 @@ index 77b523c..c1b97f5 100644
      model/ccc-indication-message.h
      model/ccc-control-message.h
 diff --git a/examples/nori-nli.cc b/examples/nori-nli.cc
-index ecd80ab..1e1f2f2 100644
+index 98e875b..8a10668 100644
 --- a/examples/nori-nli.cc
 +++ b/examples/nori-nli.cc
 @@ -27,6 +27,9 @@
@@ -149,7 +149,7 @@ index a18031a..1bc4509 100644
  
  } // namespace ns3
 diff --git a/model/E2-interface.cc b/model/E2-interface.cc
-index b9102eb..6975fac 100644
+index b9102eb..1bb38db 100644
 --- a/model/E2-interface.cc
 +++ b/model/E2-interface.cc
 @@ -838,8 +838,9 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
@@ -164,18 +164,37 @@ index b9102eb..6975fac 100644
  
          if (header != nullptr && nodeMsg != nullptr)
          {
-@@ -863,8 +864,8 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+@@ -863,11 +864,16 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
  
      // ---- UE-Level Message (Report Style 4, Format 3) ----
      {
 -        auto header = BuildRicIndicationHeader();
 -        auto ueMsg = BuildUeLevelIndicationMessage(plmId, m_cellId, granularityPeriodMs);
+-
+-        if (header != nullptr && ueMsg != nullptr)
 +        auto header = m_kpmCache.header;
-+        auto ueMsg = m_kpmCache.ue;
- 
-         if (header != nullptr && ueMsg != nullptr)
++        long seqNum = 2;
++        // [xapp-rdl 0006] uma Indication por grupo de UEs: o E2Term do O-RAN SC lê até 8192 bytes por mensagem. O total
++        // de UEs vai no relatório da célula (RRC.ConnMean): quem recebe sabe quando o relatório está completo.
++        for (const auto& ueMsg : m_kpmCache.ue)
          {
-@@ -893,6 +894,24 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
++            if (header == nullptr)
++            {
++                break;
++            }
+             NS_LOG_DEBUG("Send KPM v3 UE-Level");
+             auto pdu = new E2AP_PDU;
+             encoding::generate_e2apv1_indication_request_parameterized(
+@@ -876,7 +882,7 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+                 params.instanceId,
+                 params.ranFuncionId,
+                 params.actionId,
+-                2,
++                seqNum++,
+                 (uint8_t*)header->m_buffer,
+                 header->m_size,
+                 (uint8_t*)ueMsg->m_buffer,
+@@ -893,6 +899,24 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
                                     this,
                                     params);
  }
@@ -200,7 +219,7 @@ index b9102eb..6975fac 100644
  void E2Interface::BuildBwpReport(nlohmann::json& bwpList)
  {
      auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
-@@ -1346,6 +1365,27 @@ void E2Interface::BuildAndSendCccIndication(E2Termination::RicSubscriptionReques
+@@ -1346,6 +1370,27 @@ void E2Interface::BuildAndSendCccIndication(E2Termination::RicSubscriptionReques
      }
  
      std::string payload = CccIndicationMessage::BuildPayload(m_netDev, e2Term->GetPlmnId(), rlScheduler);
@@ -228,7 +247,7 @@ index b9102eb..6975fac 100644
      std::string header = "CCC";
  
      auto pdu = new E2AP_PDU;
-@@ -1497,6 +1537,26 @@ E2Interface::ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction)
+@@ -1497,6 +1542,26 @@ E2Interface::ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction)
      return req;
  }
  
@@ -255,7 +274,7 @@ index b9102eb..6975fac 100644
  void
  E2Interface::SendRicControlOutcome(const RdlControlRequest& req, const RdlControlOutcome& out)
  {
-@@ -1637,7 +1697,23 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+@@ -1637,7 +1702,23 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
              break;
          }
          uint16_t rnti = ue->GetRnti();
@@ -280,7 +299,7 @@ index b9102eb..6975fac 100644
          out.ok = true;
          d << "UE IMSI " << ueId << " RNTI " << rnti << ": célula " << gnb->GetCellId() << " -> " << targetCellId;
          out.detail = d.str();
-@@ -1657,7 +1733,10 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+@@ -1657,7 +1738,10 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
              out.detail = "parâmetro 1 (margem do A3, passos de 0,5 dB) ausente ou fora de 0..30";
              break;
          }
@@ -292,7 +311,7 @@ index b9102eb..6975fac 100644
          double db = p->second * 0.5;
          if (!algo || !algo->SetAttributeFailSafe("OffsetDb", DoubleValue(db)))
          {
-@@ -1720,10 +1799,58 @@ E2Interface::StartSctpQueueDrain()
+@@ -1720,10 +1804,58 @@ E2Interface::StartSctpQueueDrain()
          return;
      }
      m_rcControlDrainStarted = true;
@@ -351,7 +370,7 @@ index b9102eb..6975fac 100644
  void
  E2Interface::DrainSctpQueues()
  {
-@@ -1746,8 +1873,14 @@ E2Interface::DrainSctpQueues()
+@@ -1746,8 +1878,14 @@ E2Interface::DrainSctpQueues()
      for (const auto& params : subscriptions)
      {
          NS_LOG_INFO("Starting KPM reports for requestorId " << params.requestorId);
@@ -367,7 +386,7 @@ index b9102eb..6975fac 100644
                                         &E2Interface::BuildAndSendReportMessage,
                                         this,
                                         params);
-@@ -1777,6 +1910,17 @@ E2Interface::DrainSctpQueues()
+@@ -1777,6 +1915,17 @@ E2Interface::DrainSctpQueues()
                      << ctrl.ricRequestId.ricRequestorID << ", " << ctrl.quotas.size()
                      << " slice quotas)");
          bool applied = ApplySlicingControl(ctrl.quotas);
@@ -385,7 +404,7 @@ index b9102eb..6975fac 100644
          SendRcControlOutcome(ctrl.ricRequestId,
                               ctrl.ranFunctionId,
                               applied,
-@@ -1880,6 +2024,30 @@ E2Interface::SendRcControlOutcome(const RICrequestID_t& ricRequestId,
+@@ -1880,6 +2029,30 @@ E2Interface::SendRcControlOutcome(const RICrequestID_t& ricRequestId,
                                           << (success ? "" : std::to_string(ricRequestCause)));
  }
  
@@ -416,7 +435,7 @@ index b9102eb..6975fac 100644
  bool
  E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQuota>& quotas)
  {
-@@ -1895,10 +2063,11 @@ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQu
+@@ -1895,10 +2068,11 @@ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQu
      Ptr<NrMacScheduler> scheduler = gnbNode->GetScheduler(0);
      Ptr<NrRLMacSchedulerOfdma> rlScheduler = DynamicCast<NrRLMacSchedulerOfdma>(scheduler);
  
@@ -431,7 +450,7 @@ index b9102eb..6975fac 100644
      }
  
      std::vector<SlicePRBQuota> macQuotas;
-@@ -2175,6 +2344,12 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+@@ -2175,18 +2349,28 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
  
      helper->AddNodeMeasurementInteger("DRB.BufferSize.Qos", rlcBufferOccupCell);
  
@@ -444,7 +463,33 @@ index b9102eb..6975fac 100644
      NS_LOG_INFO(Simulator::Now().GetSeconds() << " " << m_cellId
                  << " cell, node-level message with " << ueManager.GetN() << " UEs");
  
-@@ -2210,7 +2385,12 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+     return helper->CreateIndicationMessage();
+ }
+ 
+-Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string plmId,
++std::vector<Ptr<KpmIndicationMessage>>E2Interface::BuildUeLevelIndicationMessage(std::string plmId,
+                                                                     uint16_t nrCellId,
+                                                                     unsigned long granularityPeriodMs){
+ 
+     auto helper = Create<NoriIndicationMessageHelper>(IndicationMessageHelper::IndicationMessageType::UeLevel, false, false);
+     helper->SetGranularityPeriod(granularityPeriodMs);
++    // [xapp-rdl 0006] UEs por Indication (cerca de 0,9 kB por UE)
++    static constexpr uint32_t kUesPerIndication = 6;
++    std::vector<Ptr<KpmIndicationMessage>> messages;
++    uint32_t uesInMessage = 0;
+ 
+     ObjectMapValue ueManager;
+     m_rrc->GetAttribute("UeMap", ueManager);
+@@ -2195,7 +2379,7 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+     // (ASN.1 Format 3 requires at least 1 UE in UEMeasurementReportList)
+     if (ueManager.GetN() == 0)
+     {
+-        return nullptr;
++        return messages;
+     }
+ 
+     m_cellId = nrCellId;
+@@ -2210,7 +2394,21 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
          }
          uint64_t imsi = ue->GetImsi();
          uint16_t rnti = ue->GetRnti();
@@ -455,13 +500,44 @@ index b9102eb..6975fac 100644
 +        {
 +            sst = NoriSlicingHelper::GetSstForRnti(rnti);
 +        }
++
++        if (uesInMessage == kUesPerIndication)
++        {
++            messages.push_back(helper->CreateIndicationMessage());
++            helper = Create<NoriIndicationMessageHelper>(IndicationMessageHelper::IndicationMessageType::UeLevel, false, false);
++            helper->SetGranularityPeriod(granularityPeriodMs);
++            uesInMessage = 0;
++        }
++        uesInMessage++;
  
          // Begin a new UE report (IMSI as AMF-UE-NGAP-ID for simulation)
          helper->BeginUeReport(imsi, plmId, 0, 0, 0);
+@@ -2350,7 +2548,11 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+     m_drbThrDlPdcpBasedComputationUeid.clear();
+     m_drbThrDlUeid.clear();
+ 
+-    return helper->CreateIndicationMessage();
++    if (uesInMessage > 0)
++    {
++        messages.push_back(helper->CreateIndicationMessage());
++    }
++    return messages;
+ }
+ 
+ void
 diff --git a/model/E2-interface.h b/model/E2-interface.h
-index c6fdb48..223e166 100644
+index c6fdb48..353bf18 100644
 --- a/model/E2-interface.h
 +++ b/model/E2-interface.h
+@@ -242,7 +242,7 @@ class E2Interface : public Object
+                                                               uint16_t nrCellId,
+                                                               unsigned long granularityPeriodMs);
+ 
+-    Ptr<KpmIndicationMessage> BuildUeLevelIndicationMessage(std::string plmId,
++    std::vector<Ptr<KpmIndicationMessage>> BuildUeLevelIndicationMessage(std::string plmId,
+                                                             uint16_t nrCellId,
+                                                             unsigned long granularityPeriodMs);
+ 
 @@ -293,6 +293,35 @@ class E2Interface : public Object
      inline static std::map<uint64_t, std::array<double, 4>> m_xappRdlRlcPrev;
      inline static std::map<uint64_t, std::pair<double, double>> m_xappRdlDelayPrev;
@@ -482,7 +558,7 @@ index c6fdb48..223e166 100644
 +        unsigned long granularityMs{0};
 +        Ptr<KpmIndicationHeader> header;
 +        Ptr<KpmIndicationMessage> node;
-+        Ptr<KpmIndicationMessage> ue;
++        std::vector<Ptr<KpmIndicationMessage>> ue; //!< uma mensagem por grupo de UEs
 +    };
 +
 +    KpmCache m_kpmCache;

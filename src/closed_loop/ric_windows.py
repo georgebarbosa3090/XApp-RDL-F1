@@ -31,6 +31,7 @@ from src.closed_loop.window_decision import EEVS, HIERARCHICAL, WindowBaseline, 
 
 # N12X (exploração para treino) fica de fora: só a malha nativa coleta
 ARMS = ("B0", "B1", "B2", *(a for a in EEVS if a != "N12X"))
+UES_DECLARED = "RRC.ConnMean"      # UEs conectados à célula (TS 28.552, 5.1.1.4.1)
 
 
 class WindowAssembler:
@@ -54,6 +55,11 @@ class WindowAssembler:
         if t_ms <= self.last_closed:
             return False
         entry = self.pending.setdefault(t_ms, {}).setdefault(meid, {})
+        if kind == "ues" and "ues" in entry:
+            # o relatório por UE vem em partes (o E2Term lê até 8192 bytes por mensagem): junta, sem repetir UE
+            known = {u.get("ue_id") for u in entry["ues"]}
+            data = entry["ues"] + [u for u in data if u.get("ue_id") not in known]
+            sha = f"{entry['ues_sha256']},{sha}"
         entry.update({kind: data, f"{kind}_sha256": sha, f"{kind}_at": now})
         return True
 
@@ -62,20 +68,29 @@ class WindowAssembler:
             self.marks.setdefault(t_ms, set()).add((xapp_id, meid))
 
     def missing_marks(self, t_ms: int) -> List[Tuple[str, str]]:
-        """Avisos que faltam: cada xApp esperada, em cada nó que mandou KPM de UEs (é ele que dispara a xApp)."""
+        """Avisos que faltam: cada xApp esperada, em cada nó da janela (elas avisam todos, com ou sem UE)."""
         have = self.marks.get(t_ms, set())
-        nodes = [m for m, e in self.pending.get(t_ms, {}).items() if "ues" in e]
+        nodes = list(self.pending.get(t_ms, {}))
         return [(x, m) for x in self.proposers for m in sorted(nodes) if (x, m) not in have]
 
     def _complete_at(self, t_ms: int, expected: Set[str], now: float) -> Optional[float]:
-        """Instante em que o KPM da janela ficou completo, ou None."""
+        """Instante em que o KPM da janela ficou completo, ou None.
+
+        Com ``RRC.ConnMean`` no relatório da célula (NORI v3.00), a janela só fecha com todos os UEs que ela declara:
+        um KPM perdido não pode passar por célula vazia. Sem essa medida, vale a espera ``ue_grace_s``.
+        """
         got = self.pending[t_ms]
         last = 0.0
         for meid in expected:
             e = got.get(meid, {})
             if "node" not in e:
                 return None
-            if "ues" in e:
+            declared = e["node"].get(UES_DECLARED)
+            if declared is not None:
+                if len(e.get("ues", ())) < int(declared):
+                    return None
+                last = max(last, e["node_at"], e.get("ues_at", 0.0))
+            elif "ues" in e:
                 last = max(last, e["node_at"], e["ues_at"])
             elif now - e["node_at"] >= self.ue_grace_s:
                 last = max(last, e["node_at"] + self.ue_grace_s)
