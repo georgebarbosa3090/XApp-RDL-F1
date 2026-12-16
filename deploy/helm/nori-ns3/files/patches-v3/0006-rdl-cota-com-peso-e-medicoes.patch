@@ -149,10 +149,10 @@ index a18031a..1bc4509 100644
  
  } // namespace ns3
 diff --git a/model/E2-interface.cc b/model/E2-interface.cc
-index b9102eb..1bb38db 100644
+index 2a17dca..57ac5cb 100644
 --- a/model/E2-interface.cc
 +++ b/model/E2-interface.cc
-@@ -838,8 +838,9 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+@@ -839,8 +839,9 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
  
      // ---- Node-Level Message (Report Style 1, Format 1) ----
      {
@@ -164,7 +164,7 @@ index b9102eb..1bb38db 100644
  
          if (header != nullptr && nodeMsg != nullptr)
          {
-@@ -863,11 +864,16 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+@@ -864,11 +865,16 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
  
      // ---- UE-Level Message (Report Style 4, Format 3) ----
      {
@@ -185,7 +185,7 @@ index b9102eb..1bb38db 100644
              NS_LOG_DEBUG("Send KPM v3 UE-Level");
              auto pdu = new E2AP_PDU;
              encoding::generate_e2apv1_indication_request_parameterized(
-@@ -876,7 +882,7 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+@@ -877,7 +883,7 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
                  params.instanceId,
                  params.ranFuncionId,
                  params.actionId,
@@ -194,7 +194,7 @@ index b9102eb..1bb38db 100644
                  (uint8_t*)header->m_buffer,
                  header->m_size,
                  (uint8_t*)ueMsg->m_buffer,
-@@ -893,6 +899,24 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+@@ -894,6 +900,24 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
                                     this,
                                     params);
  }
@@ -219,7 +219,7 @@ index b9102eb..1bb38db 100644
  void E2Interface::BuildBwpReport(nlohmann::json& bwpList)
  {
      auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
-@@ -1346,6 +1370,27 @@ void E2Interface::BuildAndSendCccIndication(E2Termination::RicSubscriptionReques
+@@ -1347,6 +1371,27 @@ void E2Interface::BuildAndSendCccIndication(E2Termination::RicSubscriptionReques
      }
  
      std::string payload = CccIndicationMessage::BuildPayload(m_netDev, e2Term->GetPlmnId(), rlScheduler);
@@ -247,7 +247,7 @@ index b9102eb..1bb38db 100644
      std::string header = "CCC";
  
      auto pdu = new E2AP_PDU;
-@@ -1497,6 +1542,26 @@ E2Interface::ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction)
+@@ -1498,6 +1543,26 @@ E2Interface::ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction)
      return req;
  }
  
@@ -274,7 +274,7 @@ index b9102eb..1bb38db 100644
  void
  E2Interface::SendRicControlOutcome(const RdlControlRequest& req, const RdlControlOutcome& out)
  {
-@@ -1637,7 +1702,23 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+@@ -1638,7 +1703,23 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
              break;
          }
          uint16_t rnti = ue->GetRnti();
@@ -299,7 +299,7 @@ index b9102eb..1bb38db 100644
          out.ok = true;
          d << "UE IMSI " << ueId << " RNTI " << rnti << ": célula " << gnb->GetCellId() << " -> " << targetCellId;
          out.detail = d.str();
-@@ -1657,7 +1738,10 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+@@ -1658,7 +1739,10 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
              out.detail = "parâmetro 1 (margem do A3, passos de 0,5 dB) ausente ou fora de 0..30";
              break;
          }
@@ -311,7 +311,7 @@ index b9102eb..1bb38db 100644
          double db = p->second * 0.5;
          if (!algo || !algo->SetAttributeFailSafe("OffsetDb", DoubleValue(db)))
          {
-@@ -1720,10 +1804,58 @@ E2Interface::StartSctpQueueDrain()
+@@ -1721,10 +1805,58 @@ E2Interface::StartSctpQueueDrain()
          return;
      }
      m_rcControlDrainStarted = true;
@@ -370,7 +370,7 @@ index b9102eb..1bb38db 100644
  void
  E2Interface::DrainSctpQueues()
  {
-@@ -1746,8 +1878,14 @@ E2Interface::DrainSctpQueues()
+@@ -1747,8 +1879,14 @@ E2Interface::DrainSctpQueues()
      for (const auto& params : subscriptions)
      {
          NS_LOG_INFO("Starting KPM reports for requestorId " << params.requestorId);
@@ -386,7 +386,7 @@ index b9102eb..1bb38db 100644
                                         &E2Interface::BuildAndSendReportMessage,
                                         this,
                                         params);
-@@ -1777,6 +1915,17 @@ E2Interface::DrainSctpQueues()
+@@ -1778,6 +1916,17 @@ E2Interface::DrainSctpQueues()
                      << ctrl.ricRequestId.ricRequestorID << ", " << ctrl.quotas.size()
                      << " slice quotas)");
          bool applied = ApplySlicingControl(ctrl.quotas);
@@ -404,7 +404,7 @@ index b9102eb..1bb38db 100644
          SendRcControlOutcome(ctrl.ricRequestId,
                               ctrl.ranFunctionId,
                               applied,
-@@ -1880,6 +2029,30 @@ E2Interface::SendRcControlOutcome(const RICrequestID_t& ricRequestId,
+@@ -1881,6 +2030,30 @@ E2Interface::SendRcControlOutcome(const RICrequestID_t& ricRequestId,
                                           << (success ? "" : std::to_string(ricRequestCause)));
  }
  
@@ -435,7 +435,7 @@ index b9102eb..1bb38db 100644
  bool
  E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQuota>& quotas)
  {
-@@ -1895,10 +2068,11 @@ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQu
+@@ -1896,10 +2069,11 @@ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQu
      Ptr<NrMacScheduler> scheduler = gnbNode->GetScheduler(0);
      Ptr<NrRLMacSchedulerOfdma> rlScheduler = DynamicCast<NrRLMacSchedulerOfdma>(scheduler);
  
@@ -450,7 +450,7 @@ index b9102eb..1bb38db 100644
      }
  
      std::vector<SlicePRBQuota> macQuotas;
-@@ -2175,18 +2349,28 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+@@ -2176,18 +2350,28 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
  
      helper->AddNodeMeasurementInteger("DRB.BufferSize.Qos", rlcBufferOccupCell);
  
@@ -480,7 +480,7 @@ index b9102eb..1bb38db 100644
  
      ObjectMapValue ueManager;
      m_rrc->GetAttribute("UeMap", ueManager);
-@@ -2195,7 +2379,7 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+@@ -2196,7 +2380,7 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
      // (ASN.1 Format 3 requires at least 1 UE in UEMeasurementReportList)
      if (ueManager.GetN() == 0)
      {
@@ -489,7 +489,7 @@ index b9102eb..1bb38db 100644
      }
  
      m_cellId = nrCellId;
-@@ -2210,7 +2394,21 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+@@ -2211,7 +2395,21 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
          }
          uint64_t imsi = ue->GetImsi();
          uint16_t rnti = ue->GetRnti();
@@ -512,7 +512,7 @@ index b9102eb..1bb38db 100644
  
          // Begin a new UE report (IMSI as AMF-UE-NGAP-ID for simulation)
          helper->BeginUeReport(imsi, plmId, 0, 0, 0);
-@@ -2350,7 +2548,11 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+@@ -2351,7 +2549,11 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
      m_drbThrDlPdcpBasedComputationUeid.clear();
      m_drbThrDlUeid.clear();
  

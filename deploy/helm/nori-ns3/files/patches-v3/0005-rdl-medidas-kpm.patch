@@ -1,5 +1,5 @@
 diff --git a/model/E2-interface.cc b/model/E2-interface.cc
-index 38e3075..b9102eb 100644
+index 38e3075..2a17dca 100644
 --- a/model/E2-interface.cc
 +++ b/model/E2-interface.cc
 @@ -45,8 +45,13 @@
@@ -16,7 +16,7 @@ index 38e3075..b9102eb 100644
  #include <sstream>
  
  extern "C"
-@@ -358,6 +363,317 @@ E2Interface::GetUePdcpUlRxBytes(Ptr<NrUeManager> ue) const
+@@ -358,6 +363,318 @@ E2Interface::GetUePdcpUlRxBytes(Ptr<NrUeManager> ue) const
      });
  }
  
@@ -70,7 +70,6 @@ index 38e3075..b9102eb 100644
 +// cheio). A área sob a fila no tempo dá a ocupação média da janela e, pela lei de Little, a espera média.
 +struct XappRdlRlcQueue
 +{
-+    Ptr<Object> rlc;      //!< mantém o objeto vivo (o endereço não é reaproveitado)
 +    uint64_t imsi{0};
 +    double maxBuf{0.0};   //!< MaxTxBufferSize do RLC (0 = sem limite, RLC AM)
 +    double q{0.0};        //!< ocupação estimada (bytes)
@@ -84,7 +83,9 @@ index 38e3075..b9102eb 100644
 +    bool current{true};   //!< DRB ainda existe neste gNB (falso depois do handover)
 +};
 +
-+std::map<const Object*, XappRdlRlcQueue> g_xappRdlRlcQ; //!< RLC -> fila
++// Chave do DRB: célula, RNTI e índice do DRB. Não se guarda o RLC: uma referência a mais o mantinha vivo depois da perda
++// do enlace, e o temporizador de BSR dele pedia banda para um UE já removido (unordered_map::at, simulação abortada).
++std::map<uint64_t, XappRdlRlcQueue> g_xappRdlRlcQ; //!< DRB -> fila
 +const double kXappRdlRlcHeaderBytes = 2.0;
 +
 +void
@@ -96,9 +97,9 @@ index 38e3075..b9102eb 100644
 +}
 +
 +void
-+XappRdlPdcpTxPdu(const Object* rlc, uint16_t /*rnti*/, uint8_t /*lcid*/, uint32_t size)
++XappRdlPdcpTxPdu(uint64_t drb, uint16_t /*rnti*/, uint8_t /*lcid*/, uint32_t size)
 +{
-+    auto& s = g_xappRdlRlcQ[rlc];
++    auto& s = g_xappRdlRlcQ[drb];
 +    XappRdlRlcAdvance(s);
 +    s.inBytes += size;
 +    s.inPk += 1;
@@ -106,9 +107,9 @@ index 38e3075..b9102eb 100644
 +}
 +
 +void
-+XappRdlRlcTxDrop(const Object* rlc, Ptr<const Packet> p)
++XappRdlRlcTxDrop(uint64_t drb, Ptr<const Packet> p)
 +{
-+    auto& s = g_xappRdlRlcQ[rlc];
++    auto& s = g_xappRdlRlcQ[drb];
 +    XappRdlRlcAdvance(s);
 +    s.dropBytes += p->GetSize();
 +    s.dropPk += 1;
@@ -116,9 +117,9 @@ index 38e3075..b9102eb 100644
 +}
 +
 +void
-+XappRdlRlcTxPdu(const Object* rlc, uint16_t /*rnti*/, uint8_t /*lcid*/, uint32_t size)
++XappRdlRlcTxPdu(uint64_t drb, uint16_t /*rnti*/, uint8_t /*lcid*/, uint32_t size)
 +{
-+    auto& s = g_xappRdlRlcQ[rlc];
++    auto& s = g_xappRdlRlcQ[drb];
 +    XappRdlRlcAdvance(s);
 +    s.outBytes += size;
 +    s.q = std::max(0.0, s.q - std::max(0.0, size - kXappRdlRlcHeaderBytes));
@@ -194,12 +195,12 @@ index 38e3075..b9102eb 100644
 +        {
 +            continue;
 +        }
-+        const Object* key = PeekPointer(rlc);
++        const uint64_t key = (static_cast<uint64_t>(m_cellId) << 32) |
++                             (static_cast<uint64_t>(ue->GetRnti()) << 16) | it->first;
 +        auto found = g_xappRdlRlcQ.find(key);
 +        if (found == g_xappRdlRlcQ.end())
 +        {
 +            auto& s = g_xappRdlRlcQ[key];
-+            s.rlc = rlc;
 +            s.imsi = imsi;
 +            s.lastT = Simulator::Now().GetSeconds();
 +            UintegerValue maxBuf;
@@ -334,7 +335,7 @@ index 38e3075..b9102eb 100644
  E2Interface::E2Interface()
  {
      NS_FATAL_ERROR("E2Interface must be created with a net device");
-@@ -1755,7 +2071,7 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+@@ -1755,7 +2072,7 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
      uint32_t mac64QamCellSpecific = 0;
      uint32_t macRetxCellSpecific = 0;
      uint32_t macVolumeCellSpecific = 0;
@@ -343,7 +344,7 @@ index 38e3075..b9102eb 100644
  
      uint32_t macSinrBin1Cell = 0, macSinrBin2Cell = 0, macSinrBin3Cell = 0,
               macSinrBin4Cell = 0, macSinrBin5Cell = 0, macSinrBin6Cell = 0,
-@@ -1800,6 +2116,7 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+@@ -1800,6 +2117,7 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
  
          double macPrb = GetUePrbUsedDl(rnti, prbGeometry);
          macPrbsCellSpecific += macPrb;
@@ -351,7 +352,7 @@ index 38e3075..b9102eb 100644
  
          macMac04Cell   += m_e2DuCalculator->GetMacMcs04UeSpecific(rnti, m_cellId);
          macMac59Cell   += m_e2DuCalculator->GetMacMcs59UeSpecific(rnti, m_cellId);
-@@ -1823,7 +2140,11 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+@@ -1823,7 +2141,11 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
  
      // ===== Add all node-level metrics =====
      helper->AddNodeMeasurementInteger("DRB.PdcpSduVolumeDL", (unsigned long)cellDlTxVolume);
@@ -364,7 +365,7 @@ index 38e3075..b9102eb 100644
      helper->AddNodeMeasurementInteger("RRU.PrbAvailDl", (unsigned long)dlAvailablePrbs);
      helper->AddNodeMeasurementInteger("RRU.PrbAvailUl", (unsigned long)ulAvailablePrbs);
      helper->AddNodeMeasurementInteger("TB.TotNbrDlInitial", macPduInitialCellSpecific);
-@@ -1966,7 +2287,8 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+@@ -1966,7 +2288,8 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
                                          m_e2DuCalculator->GetMacSinrBin7UeSpecific(rnti, m_cellId));
  
          // Buffer + slice
@@ -374,7 +375,7 @@ index 38e3075..b9102eb 100644
          helper->AddUeMeasurementInteger("DRB.NetworkSlicing.SST", (unsigned long)sst);
  
          // --- CU-CP per-UE: L3 SINR serving ---
-@@ -1974,6 +2296,45 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+@@ -1974,6 +2297,45 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
          double convertedSinr = L3RrcMeasurements::ThreeGppMapSinr(sinrThisCell);
          helper->AddUeMeasurementReal("HO.SrcCellQual.RS-SINR", convertedSinr);
  
