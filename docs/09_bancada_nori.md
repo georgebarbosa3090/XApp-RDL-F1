@@ -226,6 +226,34 @@ kubectl -n ricsim exec -it deploy/nori3 -- bash /scripts/run.sh nori-nli nori3_S
 
 As evidências (manifesto, log, PCAP da E2 e saídas da simulação) ficam em `/workspace/runs/<execução>`. Com `janelaDecisao` maior que zero no arquivo, a simulação só avança quando a RDL responde; para testar sem a RDL, acrescente `--janela=0`.
 
+### Decisão da RDL a cada janela
+
+Com o patch 0007, a simulação para no fim de cada janela e espera a RDL. A `kpm-probe` (a xApp em que a RDL roda) responde no modo `window`:
+
+1. junta o KPM de todos os gNBs com o mesmo instante simulado;
+2. com xApps reais, espera cada uma avisar que terminou a janela;
+3. decide com o mesmo código da malha nativa ([`window_decision.py`](../src/closed_loop/window_decision.py));
+4. envia os controles e, por último, o fim de decisão de cada gNB, que libera a simulação.
+
+Se a decisão falhar, o fim de decisão não é enviado: a simulação encerra pelo tempo-limite e a execução é inválida (evento `window_error`).
+
+```bash
+bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-window.yaml
+# antes de iniciar cada simulação: cenário, braço e nome da execução
+kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario; echo B3 > /data/rdl_baseline; echo nori3_S0_B3_seed1 > /data/rdl_run_id'
+```
+
+| Escolha | Como |
+| :-- | :-- |
+| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12` ou `N12G` em `/data/rdl_baseline`. Os dois últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
+| Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
+| Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |
+
+Cada execução começa com um decisor novo e um espaço próprio no SDL. Os eventos `window_decision`, `control_request` e `decision_end` registram o que foi decidido e enviado em cada janela.
+
+> **Estado em 2026-12-15:** conferido fora do cluster com dados gravados. As propostas de uma execução nativa do S5 (B3) dão as mesmas decisões em todas as janelas; as do catálogo dão as mesmas decisões em S0–S8 (B1, B2, B3 e B3C); e as Indications capturadas numa execução do S8 geram os controles e os fins de decisão na ordem certa. Ainda não rodou com o NORI v3.00 conectado ao RIC. N12 e N12G também não foram exercitados neste modo. O Traffic Steering original e o AD/QP não enviam o aviso de fim de janela.
+
 As seções seguintes descrevem a bancada anterior (NORI `8a30867`, ns-3.42) e valem como histórico.
 
 ## 1. Veredito

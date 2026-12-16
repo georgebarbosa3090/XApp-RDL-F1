@@ -42,6 +42,10 @@ kpm:
 srcCommit: ""
 srcSha256: ""
 
+# true com a kpm-probe em rc.decision: window: a xApp decide no tempo simulado e avisa a RDL quando termina a janela.
+# Os períodos do kpm acima têm de ser iguais à janela (200 ms; 1000 ms no S8)
+windowMarks: false
+
 # Recursos padrão de cada pod (limite a partir do memory.current medido; docs/01 §B.7)
 resources:
   requests:

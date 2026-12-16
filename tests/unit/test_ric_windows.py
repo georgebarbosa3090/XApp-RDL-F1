@@ -1,0 +1,276 @@
+"""Decisão por janela no RIC real (``src/closed_loop/ric_windows.py`` e modo window da kpm-probe).
+
+Os dados são de execuções gravadas: o registro por janela da malha nativa (``experiments/runs``) e os bytes das
+Indications capturadas na E2 (``experiments/e2_dissection``)."""
+
+import hashlib
+import importlib.util
+import json
+import os
+import sys
+from pathlib import Path
+
+import pytest
+
+from src.closed_loop.ric_windows import CatalogProposals, RicWindows, WindowAssembler, gnb_of_node_id
+from src.e2.v3 import codec
+
+ROOT = Path(__file__).resolve().parents[2]
+for p in (ROOT, ROOT / "scripts" / "certification"):
+    if str(p) not in sys.path:
+        sys.path.insert(0, str(p))
+import run_conflict_experiment as rce  # noqa: E402
+from scripts.closed_loop.drivers import ReplayDriver  # noqa: E402
+from scripts.closed_loop.orchestrator import WindowBaseline  # noqa: E402
+
+CATALOG = rce.load_catalog()
+CLOSED_LOOP = json.loads((ROOT / "simulations/ns3/conflicts/closed_loop.json").read_text(encoding="utf-8"))
+NATIVE = ROOT / "experiments/runs/cl_p3v5_S5_B3_completo_seed16907/raw/closed_loop_log.jsonl"
+E2_RUN = ROOT / "experiments/e2_dissection/nori_S8_B3_seed9501"
+E2_PDUS = ROOT / "tests/fixtures/e2/nori_S8_B3_seed9501_indications.jsonl"
+
+
+@pytest.fixture(autouse=True)
+def clean_sdl(monkeypatch):
+    """Cada execução de teste apaga o próprio namespace do SDL ao fechar."""
+    original = RicWindows.close
+
+    def close(self):
+        original(self)
+        from src.infrastructure.sdl_repository import SdlRepository
+        sdl = SdlRepository(namespace=self.sdl_namespace)
+        sdl.clear()
+        sdl.close()
+
+    monkeypatch.setattr(RicWindows, "close", close)
+
+
+def meid_of(gnb: int) -> str:
+    return f"gnb_001_001_{gnb + 1:08x}"          # nome do nó no E2Mgr: gNB ID igual ao ID da célula
+
+
+def kpm_of(window) -> dict:
+    """KPM nativo gravado no formato do montador: a célula e os UEs dela, com o UE pelo IMSI."""
+    return {meid_of(c["gnb"]): {"node": c, "ues": [{"ue_id": u["ue"] + 1} for u in window["kpm"]["ues"]
+                                                  if u["gnb"] == c["gnb"]]} for c in window["kpm"]["cells"]}
+
+
+def native_windows():
+    with open(NATIVE, encoding="utf-8") as fh:
+        rows = [json.loads(line) for line in fh]
+    return [r for r in rows if r["type"] == "window"]
+
+
+def key(p):
+    return (p["xapp_id"], p["gnb"], p["parameter"], p["value"], p["ue"])
+
+
+def test_node_names():
+    assert gnb_of_node_id("gnb_1") == 1 and gnb_of_node_id(meid_of(1)) == 1
+    assert gnb_of_node_id("gnb_001_001_00000000") is None and gnb_of_node_id(None) is None
+
+
+def test_recorded_native_run_gives_the_same_decisions():
+    """As propostas gravadas, entregues como mensagens 30000, têm a mesma decisão da execução nativa."""
+    run = RicWindows("S5", "B3", CATALOG, "teste-ric-windows", closed_loop=CLOSED_LOOP, proposals="xapps")
+    handovers = 0
+    try:
+        for w in native_windows():
+            a1 = w.get("a1") or {}
+            policies = {"20001:greenran-rdl": p for p in [(a1.get("policies") or {}).get("20001")] if p}
+            gov = (a1.get("governanca") or {}).get("20000")
+            if gov and gov.get("accepted"):
+                policies["20000:rdl-governance"] = gov["body"]
+            sent = [{"xapp_id": p["xapp_id"], "node_id": meid_of(p["gnb"]), "parameter": p["parameter"],
+                     "value": p["value"], "priority": p["priority"], "ue": p["ue"] + 1 if p["ue"] >= 0 else -1,
+                     **{k: p[k] for k in ("ad", "qp") if p.get(k)}} for p in w["proposals"]]
+            out = run.decide(round(w["t"] * 1000), kpm_of(w), sent, policies)
+            selected = set(w["decision"].get("selected") or [])
+            expected = sorted((x, g, par, v, u + 1 if u >= 0 else u)
+                              for x, g, par, v, u in (key(p) for p in w["proposals"] if p["id"] in selected))
+            chosen = set(out["decision"]["selected"])
+            assert sorted(key(p) for p in out["proposals"] if p["id"] in chosen) == expected, w["t"]
+            for c in out["controls"]:
+                if c["parameter"] == "HANDOVER":
+                    handovers += 1
+                    assert c["meid"] == meid_of(c["gnb"]) and c["target_cell_id"] == int(c["value"]) + 1
+    finally:
+        run.close()
+    assert handovers > 0
+
+
+@pytest.mark.parametrize("arm", ["B1", "B2", "B3", "B3C"])
+@pytest.mark.parametrize("scenario", [f"S{i}" for i in range(9)])
+def test_catalog_proposals_give_the_native_decisions(scenario, arm):
+    """Mesmas propostas e janelas da malha fechada nativa (``ReplayDriver`` e ``WindowBaseline`` do orquestrador)."""
+    run = RicWindows(scenario, arm, CATALOG, f"teste-ric-{scenario}-{arm}".lower())
+    native = WindowBaseline(arm)
+    replay = ReplayDriver(rce.expand_proposals(CATALOG["scenarios"][scenario]), run.window_s)
+    nodes = {meid_of(g): {} for g in range(8)}
+    decided = 0
+    try:
+        for k in range(1, max(run.catalog.by_window) + 2):
+            t_ms = round(k * run.window_s * 1000)
+            group = sorted(replay.on_kpm({"t": t_ms / 1000}), key=lambda e: (e["t"], e["id"]))
+            _, entry = native.decide(group, t_ms / 1000)
+            out = run.decide(t_ms, nodes)
+            assert out["decision"]["proposal_ids"] == entry["proposal_ids"]
+            assert out["decision"]["selected"] == entry["selected"], t_ms
+            decided += len(entry["selected"])
+        assert not run.catalog.by_window and decided > 0
+    finally:
+        native.close()
+        run.close()
+
+
+def test_unknown_arm_and_missing_n2_are_refused():
+    with pytest.raises(ValueError, match="braço"):
+        RicWindows("S1", "N12X", CATALOG, "x")
+    with pytest.raises(RuntimeError, match="N12"):
+        RicWindows("S1", "N12", CATALOG, "teste-ric-sem-n2")
+
+
+# --------------------------------------------------------------------------- montador, com os instantes gravados
+def test_assembler_waits_for_every_node():
+    w1, w2 = native_windows()[:2]
+    t1, t2 = round(w1["t"] * 1000), round(w2["t"] * 1000)
+    k1, k2 = kpm_of(w1), kpm_of(w2)
+    nodes = set(k1)
+    a, b = sorted(nodes)
+    asm = WindowAssembler(ue_grace_s=0.3)
+    asm.add_kpm(a, t1, "node", k1[a]["node"], "", 10.0)
+    asm.add_kpm(a, t1, "ues", k1[a]["ues"], "", 10.0)
+    assert asm.ready(nodes, 20.0) is None             # falta o segundo gNB
+    asm.add_kpm(b, t1, "node", k1[b]["node"], "", 20.0)
+    assert asm.ready(nodes, 20.1) is None             # o segundo ainda pode mandar o KPM de UEs
+    assert asm.ready(nodes, 20.31) == t1              # não mandou: célula sem UE
+    closed = asm.close(t1)
+    assert closed["kpm"][b]["ues"] == [] and closed["skipped"] == []
+    assert not asm.add_kpm(a, t1, "node", k1[a]["node"], "", 21.0)      # atrasado: janela já fechada
+    assert asm.add_kpm(a, t2, "node", k2[a]["node"], "", 21.0)
+
+
+def test_assembler_waits_for_the_xapps():
+    w = next(x for x in native_windows() if x["proposals"])
+    t, kpm = round(w["t"] * 1000), kpm_of(w)
+    xapps = sorted({p["xapp_id"] for p in w["proposals"]})
+    asm = WindowAssembler(0.3, proposal_wait_s=2.0, proposers=xapps, wait_proposals=True)
+    with_ues = [m for m in kpm if kpm[m]["ues"]]
+    for m, e in kpm.items():
+        asm.add_kpm(m, t, "node", e["node"], "", 1.0)
+        if e["ues"]:
+            asm.add_kpm(m, t, "ues", e["ues"], "", 1.0)
+    assert asm.ready(set(kpm), 1.5) is None
+    for x in xapps:
+        for m in with_ues:
+            asm.add_mark(x, m, t)
+    assert asm.ready(set(kpm), 1.5) == t
+    asm.marks.clear()                                  # sem os avisos, decide no limite e diz quem faltou
+    assert asm.ready(set(kpm), 4.0) == t
+    assert asm.close(t)["missing_marks"] == [(x, m) for x in xapps for m in sorted(with_ues)]
+
+
+# --------------------------------------------------------------------------- kpm-probe, com Indications capturadas
+class Rmr:
+    RMR_OK, RMR_ERR_RETRY = 0, 10
+
+    def __init__(self, fail=False):
+        self.sent, self.fail = [], fail
+
+    def rmr_alloc_msg(self, ctx, size, payload=None, gen_transaction_id=True, mtype=None, meid=None):
+        return type("M", (), {"payload": payload, "mtype": mtype, "meid": meid,
+                              "contents": type("C", (), {"state": 12 if self.fail else 0})()})()
+
+    def rmr_send_msg(self, ctx, sbuf):
+        self.sent.append(sbuf)
+        return sbuf
+
+    def rmr_free_msg(self, sbuf):
+        pass
+
+
+def captured():
+    """Doze primeiras Indications da subscrição da kpm-probe, extraídas de raw/e2_sctp.pcap da execução gravada; o
+    sha256 de cada uma é conferido com o índice da captura versionado em experiments/e2_dissection."""
+    index = {}
+    rows = [r.split("\t") for r in (E2_RUN / "messages.tsv").read_text(encoding="utf-8").splitlines()]
+    for r in rows[1:]:
+        index[int(r[0])] = dict(zip(rows[0], r))
+    out = []
+    for line in E2_PDUS.read_text(encoding="utf-8").splitlines():
+        rec = json.loads(line)
+        pdu = bytes.fromhex(rec["pdu_hex"])
+        assert hashlib.sha256(pdu).hexdigest() == index[rec["index"]]["sha256"]
+        out.append(pdu)
+    return out
+
+
+@pytest.fixture()
+def probe(tmp_path, monkeypatch):
+    asn = os.environ.get("XAPP_RDL_ASN1_DIR")
+    for k, v in {"XAPP_HTTP_HOST": "h", "XAPP_RMR_HOST": "r", "E2MGR_URL": "http://e", "SUBMGR_URL": "http://s",
+                 "APPMGR_URL": "http://a", "EVENTS_FILE": str(tmp_path / "events.jsonl"), "RC_DECISION": "window",
+                 "RC_CONTROL_ENABLED": "true", "KPM_REPORTING_PERIOD_MS": "1000", "XAPP_RDL_APP_DIR": str(ROOT),
+                 "ASN_DIR": asn or str(tmp_path / "asn"), "RC_SCENARIO_FILE": str(tmp_path / "scenario"),
+                 "RC_BASELINE_FILE": str(tmp_path / "baseline"), "RC_RUN_ID_FILE": str(tmp_path / "run_id")}.items():
+        monkeypatch.setenv(k, v)
+    (tmp_path / "scenario").write_text("S8")
+    (tmp_path / "baseline").write_text("B3")
+    (tmp_path / "run_id").write_text("teste-probe-window")
+    files = ROOT / "deploy/helm/xapp-kpm-probe/files"
+    monkeypatch.syspath_prepend(str(files))
+    spec = importlib.util.spec_from_file_location("kpm_probe_window", files / "kpm_probe.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    mod.E2SM = codec.E2smCodec(asn) if asn else codec.E2smCodec()
+    mod.test_events = lambda: [json.loads(x) for x in (tmp_path / "events.jsonl").read_text("utf-8").splitlines()]
+    yield mod
+    if mod.RUN["windows"] is not None:
+        mod.end_window_run()
+
+
+def feed(mod, meid, pdus):
+    """Entrega as Indications, uma a uma, e roda o laço a cada uma, como no pod."""
+    rmr = Rmr()
+    for p in pdus:
+        mod.track_kpm(meid, p, "")
+        mod.window_tick(rmr, None)
+    return rmr
+
+
+def test_probe_decides_every_window_and_releases_the_simulation(probe):
+    meid = meid_of(0)
+    pdus = captured()
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    rmr = feed(probe, meid, pdus)
+    ev = probe.test_events()
+    assert not [e for e in ev if e["event"] == "window_error"], [e for e in ev if e["event"] == "window_error"]
+    decisions = [e for e in ev if e["event"] == "window_decision"]
+    ends = [e for e in ev if e["event"] == "decision_end"]
+    controls = [e for e in ev if e["event"] == "control_request"]
+    assert len(decisions) > 1 and [e["t_ms"] for e in ends] == [d["t_ms"] for d in decisions]
+    assert len(rmr.sent) == len(ends) + len(controls) and all(m.mtype == 12040 for m in rmr.sent)
+    assert controls and {c["parameter"] for c in controls} == {"PRB_QUOTA"}
+    order = [(e["t_ms"], e["event"]) for e in ev if e["event"] in ("control_request", "decision_end")]
+    assert order == sorted(order, key=lambda x: (x[0], x[1] == "decision_end"))   # o fim sai depois dos controles
+    assert probe.RUN["windows"].app is not None
+    probe.RUN["reset"] = True                          # os nós saíram: a execução seguinte começa do zero
+    probe.window_tick(rmr, None)
+    assert probe.RUN["windows"] is None and probe.ASSEMBLER.last_closed == -1
+
+
+def test_probe_does_not_release_the_simulation_when_the_decision_fails(probe, tmp_path):
+    (tmp_path / "baseline").write_text("N12")          # sem o pacote da Fase 2 no pod
+    meid = meid_of(0)
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    rmr = feed(probe, meid, captured())
+    ev = probe.test_events()
+    assert rmr.sent == [] and len([e for e in ev if e["event"] == "window_error"]) == 1
+
+
+def test_catalog_numbers_ues_by_imsi():
+    for spec in CATALOG["scenarios"].values():
+        for group in CatalogProposals(spec, 0.2).by_window.values():
+            assert all(p["ue"] == -1 or p["ue"] >= 1 for p in group)

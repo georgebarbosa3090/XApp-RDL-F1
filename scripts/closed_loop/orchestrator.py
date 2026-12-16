@@ -42,23 +42,12 @@ for p in (ROOT, ROOT / "scripts" / "certification"):
         sys.path.insert(0, str(p))
 
 import run_conflict_experiment as rce  # noqa: E402
-from src.core import baselines as bl  # noqa: E402
+from src.closed_loop import window_decision  # noqa: E402
+from src.closed_loop.window_decision import EEVS, HIERARCHICAL, KG_ABLATION, KG_DISABLED_THRESHOLD, SLEW_RATE  # noqa: E402,F401
 from scripts.closed_loop import portas  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
-EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
-        "N12G": "additive", **{b: "additive" for b in rce.KNOWLEDGE_ABLATION}}
-# N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
-# trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
-# na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
-# o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12", "N12X", "N12G"}
-# N12G: ablação do grafo de conhecimento (2026-12-14). Igual ao N12, mas o roteador não usa o critério do grafo
-# (conflito recorrente no mesmo alvo dentro de RDL_KG_LOOKBACK_S): só C(c, s) >= RDL_COMPLEXITY_THRESHOLD leva à
-# RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
-KG_ABLATION = {"N12G"}
-KG_DISABLED_THRESHOLD = 10 ** 9
 
 
 def registrar_hash(run_dir: Path, arquivo: Path) -> None:
@@ -136,69 +125,14 @@ def hierarchical_factory():
             "min_confidence": float(os.getenv("CARDL_MIN_CONFIDENCE", "0.5")),
             "time_budget_ms": float(os.getenv("CARDL_TIME_BUDGET_MS", "20"))}
     return attach_hierarchical, info
-# B3S: ablação do slew-rate (docs/08, item 6a): o B3 com o Refinement limitando o passo em relação ao último
-# valor aplicado (3 dB de potência, 30 pontos de PRB). Desligado no B3 porque muda a semântica pré-registrada.
-SLEW_RATE = {"B3S"}
 
 
 # --------------------------------------------------------------------------- baselines por janela
-class WindowBaseline:
-    """Decide as propostas de uma janela. B0/B1/B2 como no executor; B3* pelo pipeline real."""
+class WindowBaseline(window_decision.WindowBaseline):
+    """O decisor por janela (src/closed_loop/window_decision.py) com a RDL-N2 do checkout da Fase 2."""
 
-    def __init__(self, baseline: str):
-        self.baseline = baseline
-        self.stream = None
-        self.n2_info = None
-        self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
-        self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
-        if baseline in KG_ABLATION:            # lido pelo roteador da Fase 2 ao montar o raciocínio (abaixo)
-            os.environ["RDL_KG_RECENT_THRESHOLD"] = str(KG_DISABLED_THRESHOLD)
-        if baseline in EEVS:
-            os.environ["RDL_EEVS_AGGREGATION"] = EEVS[baseline]
-            factory = None
-            if baseline in HIERARCHICAL:
-                factory, self.n2_info = hierarchical_factory()
-            self.stream = rce.HrdlStream(reasoning_factory=factory,
-                                         knowledge_ablation=rce.KNOWLEDGE_ABLATION.get(baseline, ()))
-            if self.n2_info is not None:
-                reasoning = self.stream.app.reasoning
-                self.n2_info["policy_loaded_sha256"] = getattr(reasoning, "policy_sha256", None)
-                # políticas das famílias B, D, E e M da RDL-N2 (docs/07 §8 da Fase 2): seleção e sha256 carregados
-                self.n2_info["families"] = getattr(reasoning, "families_info", None) or None
-                # N12X: ε da exploração (0 nos demais braços); a probabilidade de cada ação vai no traço da resolução
-                self.n2_info["explore_epsilon"] = float(getattr(reasoning, "explore_epsilon", 0.0) or 0.0)
-            if baseline in SLEW_RATE:
-                self.stream.app.refinement.config["enforce_slew_rate"] = True
-
-    def observe_kpm(self, kpm: Dict[str, Any], offered: Dict[str, float] | None) -> None:
-        """KPM da janela ao raciocínio que o aceita (RDL-N2: observação das políticas das famílias; docs/08 §10.23).
-        O B3 (RDL-N1) não tem ``observe_kpm`` e não muda."""
-        reasoning = getattr(getattr(self.stream, "app", None), "reasoning", None) if self.stream is not None else None
-        fn = getattr(reasoning, "observe_kpm", None)
-        if callable(fn):
-            fn(kpm, offered)
-
-    def decide(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-        if not group:
-            return [], {"t_close": round(t_close, 6), "proposal_ids": [], "selected": [], "rule": "empty"}
-        if self.stream is not None:
-            ids, entry = self.stream.decide(group, t_close)
-            by_id = {e["id"]: e for e in group}
-            return [by_id[i] for i in ids if i in by_id], entry
-        winners = bl.select(group, self.baseline, rce._target, rce._arrival, lambda e: e["priority"])
-        rule = bl.B0_AT_WINDOW_CLOSE if self.baseline == "B0" else bl.RULES[self.baseline]
-        return winners, {"t_close": round(t_close, 6), "proposal_ids": [e["id"] for e in group],
-                         "selected": [w["id"] for w in winners], "rule": rule}
-
-    def close(self) -> None:
-        if self.stream is not None:
-            self.stream.close()
-        for name, previous in (("RDL_EEVS_AGGREGATION", self._previous_eevs),
-                               ("RDL_KG_RECENT_THRESHOLD", self._previous_kg)):
-            if previous is None:
-                os.environ.pop(name, None)
-            else:
-                os.environ[name] = previous
+    def hierarchical_factory(self):
+        return hierarchical_factory()
 
 
 # --------------------------------------------------------------------------- socket com o ns-3

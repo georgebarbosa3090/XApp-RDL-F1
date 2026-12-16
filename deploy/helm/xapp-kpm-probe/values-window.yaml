@@ -1,0 +1,10 @@
+# Decisão a cada janela com o NORI v3.00 (release nori3). Uso:
+#   bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-window.yaml
+# No S8 a janela é de 1 s: acrescente --set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000.
+# O período do KPM diferente da janela do cenário invalida a execução (evento window_error).
+kpm:
+  reportingPeriodMs: 200
+  granularityPeriodMs: 200
+rc:
+  enabled: true
+  decision: window

@@ -91,6 +91,10 @@ def meas_names():
 
 
 MEAS_NAMES = meas_names()
+# Decisão por janela (kpm-probe com rc.decision: window): a xApp decide no tempo simulado do KPM e avisa, depois das
+# propostas, que terminou a janela daquele nó; a RDL só decide com o aviso de todas as xApps esperadas.
+WINDOW_MARKS = os.environ.get("XAPP_WINDOW_MARKS", "false").lower() == "true"
+RAN_NOW = [0.0]
 
 sys.path.insert(0, APP_DIR)
 from src.e2.v3 import codec  # noqa: E402
@@ -231,7 +235,7 @@ def build_app():
     global APP
     module, cls = CLASSES[KIND]
     klass = getattr(importlib.import_module(module), cls)
-    app = klass(transport=QueueTransport(klass.XAPP_ID), clock=lambda: time.monotonic() - T0)
+    app = klass(transport=QueueTransport(klass.XAPP_ID), clock=(lambda: RAN_NOW[0]) if WINDOW_MARKS else (lambda: time.monotonic() - T0))
     if APP is not None:
         for key, body in APP.a1.active_policies.items():
             type_id, _, instance_id = key.partition(":")
@@ -294,9 +298,13 @@ def on_indication(meid, sub_id, payload, sha):
     report = {"node": kpm["node"]} if kpm["format"] == 1 else {"ues": kpm.get("ues") or []}
     event("kpm", meid=meid, sub_id=sub_id, format=kpm["format"], sha256=sha, n_ues=len(report.get("ues", [])) or None)
     app = APP
+    if WINDOW_MARKS:
+        RAN_NOW[0] = kpm["collect_start_raw"] / 1000.0
     sample = app.observe_kpm(meid, report)
     if kpm["format"] != 1:      # depois da Indication de UEs: amostra da célula completa, a xApp decide
-        props = app.step(now=time.monotonic() - T0)
+        props = app.step(now=RAN_NOW[0] if WINDOW_MARKS else time.monotonic() - T0)
+        if WINDOW_MARKS:          # mesma fila das propostas: chega depois delas
+            OUTBOX.put({"window_done": {"xapp_id": app.XAPP_ID, "meid": meid, "t_ms": kpm["collect_start_raw"]}})
         event("decision", meid=meid, load_pct=sample.load_pct, proposals=len(props),
               slices={k: {"ues": v.ues, "thp_mbps": v.thp_mbps, "delay_ms": v.delay_ms} for k, v in sample.slices.items()})
 
@@ -358,6 +366,9 @@ def rmr_loop():
             if "relay_control_outcome" in p:
                 event("control_outcome_relayed", rmr_ok=state == rmr.RMR_OK, rmr_state=state,
                       mtype=p["relay_control_outcome"]["mtype"], sha256=p["relay_control_outcome"]["sha256"])
+                continue
+            if "window_done" in p:
+                event("window_done", rmr_ok=state == rmr.RMR_OK, rmr_state=state, **p["window_done"])
                 continue
             with _lock:
                 STATS["proposals_sent" if state == rmr.RMR_OK else "proposals_failed"] += 1

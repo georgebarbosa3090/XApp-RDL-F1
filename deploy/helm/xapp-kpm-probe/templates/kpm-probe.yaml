@@ -115,6 +115,10 @@ spec:
             - { name: RC_SLICE_QUOTAS, value: {{ .Values.rc.sliceQuotas | quote }} }
             - { name: RC_DECISION, value: {{ .Values.rc.decision | quote }} }
             - { name: RC_SCENARIO, value: {{ .Values.rc.scenario | default "S8" | quote }} }
+            - { name: RC_PROPOSALS, value: {{ .Values.rc.window.proposals | quote }} }
+            - { name: RC_WINDOW_XAPPS, value: {{ join "," .Values.rc.window.xapps | quote }} }
+            - { name: RC_PROPOSAL_WAIT_S, value: {{ .Values.rc.window.proposalWaitS | quote }} }
+            - { name: RC_UE_GRACE_S, value: {{ .Values.rc.window.ueGraceS | quote }} }
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
             - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
