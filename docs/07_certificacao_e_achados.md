@@ -155,6 +155,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 87 | Duas execuções simultâneas com o Traffic Steering misturavam mensagens: o `ts_xapp` usa a porta RMR 4560 fixa, e as duas filas da `cl_pr11` rodavam na mesma rede. Atingiu as 22 execuções com o TS (S2, S4 e S5). Nenhuma campanha anterior teve execuções simultâneas com o TS | corrigido (2026-12-15): porta própria por execução, trocada no `bind()` por `xapps-originais/ts/porta_rmr.c`, sem alterar o original; o driver recusa porta com mais de um processo em escuta. As 22 execuções não servem para comparar braços ([pré-registro 11 §7](preregistros/11_campanha_malha_fechada_s0_s15.md)) |
 | 88 | Na malha fechada, a regra de SLA do rApp RO nunca atuava: o orquestrador passava `thp_mbps`/`delay_ms`, e o rApp lia `embb_thp_mbps`/`embb_delay_ms`. O relatório da RDL não era entregue, o que também desligava as regras de arbitragem perdida e de conflito implícito. O alvo fixo de 30 Mb/s não valia nos cenários sem câmeras | corrigido (2026-12-15): nomes, relatório, alvo de 90 % da oferta e KPI médio do período ([10 §4](10_testbed_greenran_energia_fatiamento.md)). Execuções anteriores têm o rApp no perfil fixo da noite e não são comparáveis às novas sem declarar a mudança |
 | 89 | No RIC, a RDL esvaziava a fila de pedidos das xApps a cada segundo quando o E2Mgr ainda listava como desconectada uma célula de outro cenário; o pedido que chegasse nesse instante se perdia, sem recusa registrada. Ocorre em cenário com menos células que o anterior. Na campanha `nori3`, perdeu 1 pedido da qSlice no S1, semente 9901 (2 recebidos, 1 decidido); nas outras 16 execuções conferidas, recebidos = decididos | **código corrigido (2026-12-16), falta implantar e refazer:** a fila só é esvaziada quando a célula em uso desconecta (`kpm_probe.py`), e `conferir_nori3.py` invalida a execução em que recebidos ≠ decididos. Pendente: atualizar a RDL nas duas filas ao fim da campanha e repetir o S1 9901 |
+| 90 | EnergySaver: quando a RDL recusa o pedido de **restaurar** a potência (histerese de 1 s), `on_result` apaga a potência anterior (`tx_before`), e a xApp não tenta restaurar de novo. Cada ciclo de carga baixa desce mais 3 dB. Na campanha `nori3`, no S1, a potência foi de 4 para −2 dBm (semente 9902) e para −8 dBm (9904 e 9905) | **aberto (2026-12-16):** guardar a potência anterior quando a recusa for da restauração, para a xApp repetir o pedido. Muda o comportamento da xApp: não aplicar no meio de uma campanha, e repetir as execuções afetadas depois |
 
 ## 5. Pendências para interoperabilidade
 
@@ -167,6 +168,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 7. Governança (achado 62): verificar a interceptação com RMR real e exportar as recusas ao SMO por O1/VES ou R1.
 8. Migrar o despacho da `RDLxApp` para o codec v3 (§1) e verificar na bancada a RDL do chart em modo `GOVERNANCE` (achado 67).
 9. Implantar nas duas filas a correção da fila de pedidos e repetir o S1 com a semente 9901 (achado 89).
+10. EnergySaver: repetir a restauração da potência recusada pela RDL (achado 90).
 
 ---
 
