@@ -114,7 +114,7 @@ make -C "$SRC/asn1c" install >/dev/null && ldconfig
 
 log "e2sim ${E2SIM_COMMIT} com ASN.1 v3.01 do NORI"
 E2SIM="$SRC/e2-interface"
-STAMP_E2SIM="$W/.stamp-e2sim-${E2SIM_COMMIT}-${NORI_COMMIT}-ind"     # -ind: com a correção do tamanho da Indication
+STAMP_E2SIM="$W/.stamp-e2sim-${E2SIM_COMMIT}-${NORI_COMMIT}-ind-fluxo"     # com as correções de tamanho da Indication e de fluxo
 E2SIM_NOVO=0
 if [ ! -f "$STAMP_E2SIM" ]; then
   pin "$E2SIM" "$E2SIM_REPO" "$E2SIM_COMMIT"
@@ -157,6 +157,26 @@ PY
   # e o envio e a leitura SCTP cortam em MAX_SCTP_BUFFER (10000): passa a 256 KiB, o mesmo da leitura do E2Term
   grep -q '^#define MAX_SCTP_BUFFER  *10000$' src/DEF/e2sim_defs.h || { log "ERRO: MAX_SCTP_BUFFER ausente no e2sim"; exit 4; }
   sed -i 's/^#define MAX_SCTP_BUFFER  *10000$/#define MAX_SCTP_BUFFER     262144/' src/DEF/e2sim_defs.h
+  # Rajada: no S4 uma célula envia ~150 KB por janela, mais que a fila de recepção do E2Term (~106 KB). Com ela cheia o
+  # SCTP entrega a mensagem em pedaços, o E2Term não a decodifica e para de ler (epoll por borda): o resto da rajada se
+  # perde e a RDL fica sem a janela. Antes de cada envio espera a fila ter espaço. Só gasta relógio de parede.
+  python3 - src/SCTP/e2sim_sctp.cpp <<'PY' || { log "ERRO: envio SCTP do e2sim mudou"; exit 4; }
+import sys
+s = open(sys.argv[1]).read()
+old = "  int sent_len = send(socket_fd, (void*)(&(data.buffer[0])), data.len, 0);"
+new = """  // [xapp-rdl] controle de fluxo: espera ate 5 s por 60000 bytes livres na fila do E2Term
+  for (int espera = 0; espera < 25000; espera++) {
+    struct sctp_status st;
+    socklen_t st_len = sizeof(st);
+    memset(&st, 0, sizeof(st));
+    if (getsockopt(socket_fd, IPPROTO_SCTP, SCTP_STATUS, &st, &st_len) != 0 || st.sstat_rwnd >= 60000) break;
+    if (espera == 24999) fprintf(stderr, "[SCTP] fila do E2Term cheia por 5 s (%u bytes livres)\\n", st.sstat_rwnd);
+    usleep(200);
+  }
+"""
+assert s.count(old) == 1, "envio não encontrado uma única vez"
+open(sys.argv[1], "w").write(s.replace(old, new + old))
+PY
   E2SIM_NOVO=1
   mkdir -p build && cd build && cmake .. -DDEV_PKG=1 >/dev/null && make package -j"$JOBS" >/dev/null
   touch "$STAMP_E2SIM"

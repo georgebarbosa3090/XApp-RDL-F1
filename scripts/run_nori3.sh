@@ -63,6 +63,9 @@ for p in governance kpi "kg?full=true" rdl; do
 done
 for d in $RAPPS; do kubectl -n "nonrtric$F" logs "$d" > "$OUT/ric/${d##*/}.log"; done
 e2mgr curl -s "http://a1pms.nonrtric$F:8081/a1-policy/v2/policy-instances" > "$OUT/ric/a1_politicas.json"
+# mensagens do E2 que o E2Term não conseguiu ler (fila cheia, mensagem cortada): a conferência exige nenhuma
+kubectl -n "ricplt$F" logs deploy/deployment-ricplt-e2term-alpha --since-time="${INI}Z" \
+  | grep -E 'Decoding \(unpack\)|Read error' > "$OUT/ric/e2term_erros.log"
 "$PY" scripts/closed_loop/conferir_nori3.py "$OUT"; CF=$?
 say "$RUN: simulação=$RC conferência=$CF"
 [ "$RC" = 0 ] && [ "$CF" = 0 ]

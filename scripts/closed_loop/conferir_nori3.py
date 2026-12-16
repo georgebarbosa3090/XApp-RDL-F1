@@ -4,7 +4,7 @@
 """Confere uma execução do NORI v3.00 (scripts/run_nori3.sh) e grava ``ric/conferencia.json``.
 
 Válida: a simulação terminou, todas as janelas foram decididas na ordem, com o aviso de todas as xApps, nenhum fim de
-decisão faltou e todo controle teve resposta. Uma recusa da RAN (Failure) não invalida: fica contada.
+decisão faltou, todo controle teve resposta e o E2Term leu todas as mensagens. Uma recusa da RAN (Failure) não invalida: fica contada.
 
     python scripts/closed_loop/conferir_nori3.py experiments/runs/<execução>
 """
@@ -49,6 +49,9 @@ def check(run: Path) -> Dict[str, Any]:
     for name in ("window_error", "kpm_outside_window", "kpm_decode_error", "control_outcome_foreign"):
         if by(name):
             problems.append(f"{len(by(name))} evento(s) {name}")
+    lost = run / "ric/e2term_erros.log"           # execuções de antes de 16/12/2026 não têm o arquivo
+    if lost.exists() and (n := len(lost.read_text(encoding="utf-8", errors="replace").splitlines())):
+        problems.append(f"{n} mensagem(ns) do E2 que o E2Term não conseguiu ler")
     starts = by("window_run_start")
     if len(starts) != 1:
         problems.append(f"{len(starts)} inícios de execução na RDL")

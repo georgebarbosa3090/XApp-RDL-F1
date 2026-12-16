@@ -56,6 +56,12 @@ tabela_12001() {  # epoch da última tabela completa (com 12001 -> E2Mgr) empurr
   [ -n "$t" ] && date -d "${t}Z" +%s
 }
 
+rtmgr_log_desde() {  # epoch da primeira linha que o log do RtMgr ainda guarda (o kubelet o rotaciona em 10 MB); 0 sem log
+  local t
+  t=$(kubectl -n $RIC logs deploy/deployment-ricplt-rtmgr 2>/dev/null | head -200 | grep -o '"time":"[^"]*"' | head -1 | cut -d'"' -f4)
+  if [ -n "$t" ]; then date -d "${t}Z" +%s; else echo 0; fi
+}
+
 e2t_registrado() {  # o E2Mgr tem ao menos uma instância de E2T (achado 49: a lista esvazia e o E2 Setup
   # fica sem resposta; o keep-alive 1101 do E2Mgr para o E2Term depende da rota que o RtMgr monta a partir
   # dessa mesma lista, e sem ela o E2Mgr dá o E2Term por morto)
@@ -134,9 +140,11 @@ verificar() {
   fi
   say "3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term"
   local t_last
-  t_last=$(tabela_12001 30m)
+  t_last=$(tabela_12001 30m); [ -n "$t_last" ] || t_last=$(tabela_12001 48h)
   if [ -n "$t_last" ] && [ "$t_last" -ge "${t_e2t:-0}" ]; then
     ok "tabela de $(date -d @"$t_last" +%T) com 12001 -> E2Mgr"
+  elif [ -n "$t_e2t" ] && [ "$(rtmgr_log_desde)" -gt "$t_e2t" ] && e2term_rmr_pronto; then
+    ok "o log do RtMgr já descartou o início do E2Term, que está com RMR pronto"
   else
     erro "nenhuma tabela com 12001 -> E2Mgr depois do início do E2Term (espere a distribuição do RtMgr)"
   fi
@@ -169,10 +177,11 @@ except Exception:
 cd /workspace/src/e2-interface/e2sim/src || exit 1
 grep -Eq '^#define MAX_SCTP_BUFFER +262144$' DEF/e2sim_defs.h &&
   grep -q 'RICindicationMessage.buf = (uint8_t\*)calloc(1, message_length);' encoding/encode_e2apv1.cpp &&
-  ls /workspace/.stamp-e2sim-*-ind >/dev/null
+  grep -q 'sstat_rwnd >= 60000' SCTP/e2sim_sctp.cpp &&
+  ls /workspace/.stamp-e2sim-*-ind-fluxo >/dev/null
 EOF
-  then ok "e2sim com os limites de mensagem corrigidos"
-  else erro "e2sim sem a correção dos limites de 8192 e 10000 bytes: atualize o chart nori-ns3 e recrie o pod do NORI"; fi
+  then ok "e2sim com os limites de mensagem e o controle de fluxo corrigidos"
+  else erro "e2sim sem a correção dos limites de 8192 e 10000 bytes ou do controle de fluxo: atualize o chart nori-ns3 e recrie o pod do NORI"; fi
   # ignora processos zumbis (<defunct>) que sobram de execuções interrompidas
   local vivos
   vivos=$(kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
