@@ -267,6 +267,26 @@ def test_energysaver_never_raises_power_when_it_reduces():
     assert [q["value"] for q in es.decide(12.0) if q["parameter"] == "TX_POWER"] == [4.0]   # restaura a medida
 
 
+def test_energysaver_asks_again_after_refused_restore():
+    """docs/07, achado 90: a restauração recusada por histerese apagava a potência anterior, e a xApp não pedia de
+    novo; no S1 a potência só descia, de 4 para -8 dBm."""
+    from src.greenran.energysaver_greenran import EnergySaver
+    es = EnergySaver(transport=_T(), neighbors={}, hour_of=lambda t: 12)
+    tx = lambda t: [q["value"] for q in es.decide(t) if q["parameter"] == "TX_POWER"]  # noqa: E731
+    for t in (0.0, 10.0):
+        es.observe(CellSample("gnb_0", t, load_pct=20.0, tx_power_dbm=4.0))
+    assert tx(10.0) == [1.0]
+    es.observe(CellSample("gnb_0", 10.2, load_pct=40.0, tx_power_dbm=1.0))
+    assert tx(10.2) == [4.0]
+    es.on_result({"node_id": "gnb_0", "parameter": "TX_POWER", "reason": "HYSTERESIS"})
+    es.observe(CellSample("gnb_0", 10.4, load_pct=20.0, tx_power_dbm=1.0))
+    assert tx(10.4) == []                       # carga baixa de novo: já está reduzida, não desce outro passo
+    es.observe(CellSample("gnb_0", 11.2, load_pct=40.0, tx_power_dbm=1.0))
+    assert tx(11.2) == [4.0]                    # pede de novo, com o valor de antes da redução
+    es.observe(CellSample("gnb_0", 11.4, load_pct=20.0, tx_power_dbm=4.0))
+    assert tx(11.4) == [1.0]                    # aceita: o próximo ciclo parte da potência restaurada
+
+
 def test_ranslicer_treats_zero_throughput_with_prb_in_use_as_missing_measure():
     """NORI S8 (docs/08 §10.6): o KPM traz vazão por UE sempre 0, e a RANSlicer se via sempre em risco e pedia o
     máximo. Vazão 0 com PRB em uso é medida ausente: a célula não é decidida."""
