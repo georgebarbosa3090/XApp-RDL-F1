@@ -26,7 +26,8 @@
 # =============================================================================
 set -uo pipefail
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
-RIC=ricplt; XNS=ricxapp; SIM=ricsim; NORI="${NORI:-nori-ns3}"   # bancada conferida (NORI=nori3 para a v3.00)
+F="${FILA:-}"; [ "$F" = 1 ] && F=""      # FILA=2: segunda fila (scripts/fila_nori3.sh)
+RIC="ricplt$F"; XNS="ricxapp$F"; SIM="ricsim$F"; NORI="${NORI:-nori-ns3}"   # bancada conferida (NORI=nori3 para a v3.00)
 PLAT=(dbaas-server appmgr rtmgr e2mgr e2term-alpha submgr a1mediator)
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 FALHAS=0
@@ -67,7 +68,7 @@ except Exception:
 }
 
 A1_URL=http://service-ricplt-a1mediator-http.$RIC:10000
-NRT=nonrtric
+NRT="nonrtric$F"
 REPO="${REPO:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)}"
 nonrt_implantado() { kubectl -n $NRT get deploy a1pms >/dev/null 2>&1; }
 a1_tipos_esperados() {  # tipos da RDL e do GreenRAN (src/interfaces/a1_rmr.py) e 20008 se o pod AD/QP do TS existe
@@ -162,10 +163,20 @@ except Exception:
   done
   say "5. NORI pronto e sem simulação em andamento"
   if kubectl -n $SIM exec "deploy/$NORI" -- test -f /workspace/READY 2>/dev/null; then ok "NORI pronto"; else erro "NORI sem /workspace/READY"; fi
+  # o e2sim de origem reserva 8192 B para a Indication e corta o envio em 10000 B: um KPM com muitos UEs (20 no S1)
+  # corrompe a memória e derruba a simulação na primeira janela. O entrypoint do chart corrige; aqui se confere.
+  if kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
+cd /workspace/src/e2-interface/e2sim/src || exit 1
+grep -Eq '^#define MAX_SCTP_BUFFER +262144$' DEF/e2sim_defs.h &&
+  grep -q 'RICindicationMessage.buf = (uint8_t\*)calloc(1, message_length);' encoding/encode_e2apv1.cpp &&
+  ls /workspace/.stamp-e2sim-*-ind >/dev/null
+EOF
+  then ok "e2sim com os limites de mensagem corrigidos"
+  else erro "e2sim sem a correção dos limites de 8192 e 10000 bytes: atualize o chart nori-ns3 e recrie o pod do NORI"; fi
   # ignora processos zumbis (<defunct>) que sobram de execuções interrompidas
   local vivos
   vivos=$(kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
-ps -eo stat=,args= | awk '$1 !~ /^Z/' | grep -E "nori-rc|nori-rdl|ns3 run" | grep -v grep
+ps -eo stat=,args= | awk '$1 !~ /^Z/' | grep -E "nori-rc|nori-rdl|nori-nli|ns3 run" | grep -v grep
 EOF
 )
   if [ -n "$vivos" ]; then

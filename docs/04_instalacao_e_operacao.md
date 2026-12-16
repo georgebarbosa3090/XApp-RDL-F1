@@ -912,6 +912,7 @@ Ordem usada em 2026-12-16 na estação local, nos dois clusters. É a da §C.9.1
 | instalação do `r4-submgr` recusada no k3s | serviços de uma instalação antiga com o mesmo nome: guarde o YAML deles e apague-os |
 | xApp parada em `aguardando o venv da kpm-probe` | a imagem dela tinha outra versão do Python; o `deploy_xapps.sh` agora usa a imagem da kpm-probe implantada |
 | `certificate signed by unknown authority` | `KUBECONFIG` do outro cluster: k3s em `~/.kube/k3s.yaml`, Kubernetes em `~/.kube/config` |
+| `malloc(): invalid size` e queda da simulação na primeira janela | o `e2sim` reserva 8.192 bytes para a Indication e corta o envio em 10.000; o KPM de 20 UEs passa dos dois. O chart `nori-ns3` corrige os dois limites ao compilar. **Regra:** nenhuma simulação com E2 roda sem essa correção; o `bancada_ordem.sh verificar` confere e o `run_nori3.sh` para se ela faltar |
 | `nori-nli` aborta no S2 e no S3 com `type must be string, but is null` | erro do leitor de cenários (patch 0003), corrigido; recompile o `nori-nli` |
 
 **xApp que assina o KPM mas não avisa o fim da janela** (TS original e AD/QP): não pode propor durante a campanha, porque a RDL decidiria sem esperar por ela.
