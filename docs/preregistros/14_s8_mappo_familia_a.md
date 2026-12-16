@@ -33,3 +33,20 @@ Registrado em 2026-12-16, antes da primeira execução. Comparação pequena, pa
 - Escolher sempre a maior prioridade (B2) pode dar o mesmo resultado. A escolha da B2 será refeita sobre as propostas gravadas e informada ao lado.
 - Duas UEs em posição fixa: as sementes variam pouco a rede. Cinco sementes não bastam para inferência estatística.
 - Uma execução inválida na conferência é repetida uma vez; a inválida fica guardada e é informada.
+
+## Emenda 1 (2026-12-16, antes das execuções com as sementes 17801 a 17805)
+
+**Motivo.** A validação com a semente 17800, fora da comparação, mostrou que o desenho acima não produz disputa. No NORI v3.00 o atraso da URLLC fica em 3,6 ms, a qSlice nunca propõe, e a xApp eMBB age uma única vez. Os dois braços seriam iguais por construção.
+
+**Mudança de xApps.** O S8 passa a ter as quatro xApps das disputas gravadas na bancada anterior: `qslice`, `embb_throughput`, `isac_radar` (teto de 40 %, prioridade 85, a cada 5 s, só com a célula até 80 % de carga) e `ranslicer` (teto calculado para dar 30 Mb/s à eMBB, prioridade 75, ou 90 com SLA em risco). A rede, o tráfego, as sementes e os braços não mudam. Commit da Fase 1 nos pods: `640502f0` mais a mudança em `closed_loop.json`.
+
+**Mudança de medidas.** O atraso da URLLC não separa os braços, porque fica sempre abaixo de 10 ms. Passam a valer, do segundo 2 ao fim:
+
+1. **Principal:** vazão da URLLC, a fatia que fica com o complemento do teto.
+2. **Proteção da outra fatia:** vazão eMBB média e parcela das janelas abaixo de 30 Mb/s, o alvo da RANSlicer.
+3. Vazão total, atraso por fatia, teto em vigor e número de controles.
+4. Disputas decididas pelo MAPPO e motivo das que voltaram à RDL-N1.
+
+**Leitura.** O modelo novo é melhor se a vazão da URLLC subir nas cinco sementes, sem janelas eMBB abaixo de 30 Mb/s e sem queda da vazão total. Se a URLLC subir e a vazão total cair, é uma troca entre fatias.
+
+**O que já se sabia ao escrever a emenda.** Com o teto em 80 %, a validação deu cerca de 147 Mb/s para a eMBB e 74 Mb/s para a URLLC. Nas 22 disputas gravadas, a RDL-N1 fica quase sempre com o maior teto.
