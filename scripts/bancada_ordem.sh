@@ -26,7 +26,7 @@
 # =============================================================================
 set -uo pipefail
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
-RIC=ricplt; XNS=ricxapp; SIM=ricsim
+RIC=ricplt; XNS=ricxapp; SIM=ricsim; NORI="${NORI:-nori-ns3}"   # bancada conferida (NORI=nori3 para a v3.00)
 PLAT=(dbaas-server appmgr rtmgr e2mgr e2term-alpha submgr a1mediator)
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 FALHAS=0
@@ -161,10 +161,10 @@ except Exception:
     if [ -n "$t_x" ] && [ -n "$t_rt" ] && [ "$t_x" -lt "$t_rt" ]; then erro "$d subiu antes do RtMgr: reinicie a xApp"; fi
   done
   say "5. NORI pronto e sem simulação em andamento"
-  if kubectl -n $SIM exec deploy/nori-ns3 -- test -f /workspace/READY 2>/dev/null; then ok "NORI pronto"; else erro "NORI sem /workspace/READY"; fi
+  if kubectl -n $SIM exec "deploy/$NORI" -- test -f /workspace/READY 2>/dev/null; then ok "NORI pronto"; else erro "NORI sem /workspace/READY"; fi
   # ignora processos zumbis (<defunct>) que sobram de execuções interrompidas
   local vivos
-  vivos=$(kubectl -n $SIM exec -i deploy/nori-ns3 -- sh -s 2>/dev/null <<'EOF'
+  vivos=$(kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
 ps -eo stat=,args= | awk '$1 !~ /^Z/' | grep -E "nori-rc|nori-rdl|ns3 run" | grep -v grep
 EOF
 )

@@ -362,7 +362,7 @@ index 0000000..ecd80ab
 +    RngSeedManager::SetRun(execucao);
 +
 +    // Atributos de qualquer classe do ns-3 (texto), antes de criar os objetos
-+    for (const auto& [nome, valor] : c.value("atributos", json::object()).items())
++    for (const auto& [nome, valor] : c.value("atributos", json::object()).get<std::map<std::string, json>>())
 +    {
 +        Config::SetDefault(nome, StringValue(valor.get<std::string>()));
 +    }
@@ -426,14 +426,14 @@ index 0000000..ecd80ab
 +    {
 +        nr->SetSchedulerTypeId(TypeId::LookupByName(escalonador.at("tipo").get<std::string>()));
 +    }
-+    for (const auto& [nome, valor] : escalonador.value("atributos", json::object()).items())
++    for (const auto& [nome, valor] : escalonador.value("atributos", json::object()).get<std::map<std::string, json>>())
 +    {
 +        nr->SetSchedulerAttribute(nome, StringValue(valor.get<std::string>()));
 +    }
 +    if (handover.contains("tipo"))
 +    {
 +        nr->SetHandoverAlgorithmType(handover.at("tipo").get<std::string>());
-+        for (const auto& [nome, valor] : handover.value("atributos", json::object()).items())
++        for (const auto& [nome, valor] : handover.value("atributos", json::object()).get<std::map<std::string, json>>())
 +        {
 +            nr->SetHandoverAlgorithmAttribute(nome, StringValue(valor.get<std::string>()));
 +        }
