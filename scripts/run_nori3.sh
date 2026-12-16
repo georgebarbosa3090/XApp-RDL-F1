@@ -4,10 +4,12 @@
 # As xApps do cenário têm de estar implantadas (scripts/closed_loop/valores_ric.py).
 # FILA=2: usa a segunda fila (scripts/fila_nori3.sh), com RIC, xApps, rApps e NORI próprios.
 # ASSINATURAS_EXTRA: outras xApps implantadas que também assinam o KPM, fora das do cenário.
+# Cenário com escala de xApps: o degrau vai no nome (S6Ex02, S6Ex04 ... S6Ex12); a rede é a do S6E.json.
 # Uso (Ubuntu do WSL, sem sudo): bash scripts/run_nori3.sh <cenário> <braço> <semente> [prefixo] [args do nori-nli]
 set -uo pipefail
 [ $# -ge 3 ] || { grep -m1 "^# Uso" "$0" >&2; exit 64; }
 SC="$1"; ARM="$2"; SEED="$3"; PRE="${4:-nori3}"; shift 3; [ $# -gt 0 ] && shift
+BASE="${SC%x[0-9][0-9]}"                        # S6Ex04 -> S6E: arquivo da rede e cenário da RDL
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; cd "$REPO"
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"
 PY="${PYTHON:-python3}"; RUN="${PRE}_${SC}_${ARM}_seed${SEED}"; OUT="experiments/runs/$RUN"
@@ -30,19 +32,19 @@ for s in RO GO; do
   e2mgr curl -s -o /dev/null -w "  A1-PMS: políticas de $s retiradas: HTTP %{http_code}\n" \
     -X DELETE "http://a1pms.nonrtric$F:8081/a1-policy/v2/services/$s"
 done
-no "ricxapp$F" kpm-probe sh -c "echo $SC > /data/rdl_scenario; echo $ARM > /data/rdl_baseline; echo $RUN > /data/rdl_run_id"
+no "ricxapp$F" kpm-probe sh -c "echo $BASE > /data/rdl_scenario; echo $ARM > /data/rdl_baseline; echo $RUN > /data/rdl_run_id"
 INI="$(date -u +%Y-%m-%dT%H:%M:%S)"
 for d in $RAPPS; do kubectl -n "nonrtric$F" scale "$d" --replicas=1 >/dev/null; done
 for d in $RAPPS; do kubectl -n "nonrtric$F" rollout status "$d" --timeout=180s >/dev/null || exit 7; done
 sleep 12                                        # as políticas chegam à RDL antes de a simulação começar
-kubectl -n "ricsim$F" exec -i deploy/nori3 -- sh -c "mkdir -p /workspace/cenarios; cat > /workspace/cenarios/$SC.json" \
-  < "simulations/nori/cenarios/$SC.json"
+kubectl -n "ricsim$F" exec -i deploy/nori3 -- sh -c "mkdir -p /workspace/cenarios; cat > /workspace/cenarios/$BASE.json" \
+  < "simulations/nori/cenarios/$BASE.json"
 
 say "simulação ($ASSIN assinaturas por gNB)"
 SRC="$(kubectl -n "ricxapp$F" get deploy kpm-probe -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="XAPP_RDL_SRC_COMMIT")].value}')"
 kubectl -n "ricsim$F" exec deploy/nori3 -- env RDL_SCENARIO="$SC" RDL_BASELINE="$ARM" RDL_XAPP_SRC_COMMIT="$SRC" \
   RDL_REPO_GIT_SHA="$(git rev-parse HEAD)" bash /scripts/run.sh nori-nli "$RUN" --seed "$SEED" -- \
-  "--arquivo=/workspace/cenarios/$SC.json" "--assinaturas=$((ASSIN + ${ASSINATURAS_EXTRA:-0}))" "$@"
+  "--arquivo=/workspace/cenarios/$BASE.json" "--assinaturas=$((ASSIN + ${ASSINATURAS_EXTRA:-0}))" "$@"
 RC=$?
 sleep 15                                        # a RDL fecha a execução quando os nós saem
 

@@ -130,6 +130,21 @@ def test_unknown_arm_and_missing_n2_are_refused():
         RicWindows("S1", "N12", CATALOG, "teste-ric-sem-n2")
 
 
+def test_scenario_only_in_the_ric_takes_the_topology_from_its_file():
+    """S6E não está no catálogo da pilha nativa: só aceita propostas das xApps e leva a vizinhança no arquivo."""
+    from src.core.inter_cell import InterCellRules
+    topology = json.loads((ROOT / "simulations/nori/cenarios/S6E.json").read_text(encoding="utf-8"))["_xapps"]["topology"]
+    for args in ({"proposals": "catalog", "topology": topology}, {"proposals": "xapps"}):
+        with pytest.raises(ValueError, match="catálogo"):
+            RicWindows("S6E", "B3", CATALOG, "x", **args)
+    run = RicWindows("S6E", "B3", CATALOG, "teste-ric-s6e", closed_loop=CLOSED_LOOP, proposals="xapps", topology=topology)
+    try:
+        seen = InterCellRules.from_config(json.loads(Path(run._topology_file).read_text(encoding="utf-8")))
+        assert seen.are_neighbors("gnb_0", "gnb_1") and not seen.are_neighbors("gnb_0", "gnb_3")
+    finally:
+        run.close()
+
+
 # --------------------------------------------------------------------------- montador, com os instantes gravados
 def test_assembler_waits_for_every_node():
     w1, w2 = native_windows()[:2]
