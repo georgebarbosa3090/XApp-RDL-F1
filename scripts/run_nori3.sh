@@ -52,14 +52,29 @@ say "evidências em $OUT"
 mkdir -p experiments/runs
 kubectl -n "ricsim$F" exec deploy/nori3 -- tar -C /workspace/runs -czf - "$RUN" | tar -xz -C experiments/runs
 mkdir -p "$OUT/ric"; cp "/tmp/$RUN.ordem" "$OUT/ric/ordem.txt"
+# registro <arquivo no pod> <destino>: o "kubectl exec" às vezes corta o fim da saída sem erro (visto em 16/12,
+# nori3_S7_N12_seed9902: 114 de 124 janelas); confere o número de bytes e repete.
+registro() {
+  local n t
+  for t in 1 2 3 4 5; do
+    n="$(kubectl -n "ricxapp$F" exec deploy/kpm-probe -- sh -c "wc -c < '$1'" | tr -d '[:space:]')"
+    if [ -n "$n" ]; then
+      kubectl -n "ricxapp$F" exec deploy/kpm-probe -- head -c "$n" "$1" > "$2"
+      [ "$(wc -c < "$2" | tr -d '[:space:]')" = "$n" ] && return 0
+    fi
+    say "registro $1 veio cortado (tentativa $t)"; sleep 3
+  done
+  return 1
+}
 for d in $(kubectl -n "ricxapp$F" get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o jsonpath='{.items[*].metadata.name}') kpm-probe; do
   f=/data/logs/${d}_events.jsonl; [ "$d" = kpm-probe ] && f=/data/logs/kpm_probe_events.jsonl
   # só os eventos desta execução
-  kubectl -n "ricxapp$F" exec deploy/kpm-probe -- cat "$f" \
-    | "$PY" -c 'import json,sys
+  registro "$f" "/tmp/$RUN.registro" || { say "registro de $d incompleto"; exit 8; }
+  "$PY" -c 'import json,sys
 for x in sys.stdin:
-    if json.loads(x)["t_utc"] >= sys.argv[1]: sys.stdout.write(x)' "$INI" | gzip -9 > "$OUT/ric/${d}_events.jsonl.gz"
+    if json.loads(x)["t_utc"] >= sys.argv[1]: sys.stdout.write(x)' "$INI" < "/tmp/$RUN.registro" | gzip -9 > "$OUT/ric/${d}_events.jsonl.gz"
 done
+rm -f "/tmp/$RUN.registro"
 for p in governance kpi "kg?full=true" rdl; do
   e2mgr curl -s "http://service-ricxapp-kpm-probe-http.ricxapp$F:8080/$p" > "$OUT/ric/${p%%\?*}.json"
 done
