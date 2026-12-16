@@ -514,3 +514,32 @@ index f7e37be..a26a48c 100644
  
      /** ID da célula NR de destino (NR CGI do parâmetro 1 > 2 > 3 > 4 do Handover Control), ou -1 */
      long GetTargetNrCellId() const
+--- a/model/e2sim-mod.h
++++ b/model/e2sim-mod.h
+@@ -175,6 +175,26 @@ public:
+             }
+             return false;
+         }
++        // [xapp-rdl] Flow control: the E2Term queue holds ~106 kB and a cell may report more than
++        // that per window. With the queue full SCTP delivers a message in pieces, the E2Term cannot
++        // decode it and stops reading. Wait (wall clock only, up to 5 s) for 60000 free bytes.
++        for (int i = 0; i < 25000; i++)
++        {
++            struct sctp_status st;
++            socklen_t len = sizeof(st);
++            memset(&st, 0, sizeof(st));
++            if (getsockopt(fd, IPPROTO_SCTP, SCTP_STATUS, &st, &len) != 0 ||
++                st.sstat_rwnd >= 60000)
++            {
++                break;
++            }
++            if (i == 24999)
++            {
++                LOG_E("[E2SimMod-gNB%s] E2Term queue still full after 5 s (%u free bytes)",
++                      mod_gnb_id.c_str(), st.sstat_rwnd);
++            }
++            usleep(200);
++        }
+         ssize_t sent = send(fd, data.buffer, data.len, MSG_NOSIGNAL);
+         if (sent == -1)
+         {

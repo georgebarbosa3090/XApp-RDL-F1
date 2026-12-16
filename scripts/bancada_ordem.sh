@@ -177,11 +177,11 @@ except Exception:
 cd /workspace/src/e2-interface/e2sim/src || exit 1
 grep -Eq '^#define MAX_SCTP_BUFFER +262144$' DEF/e2sim_defs.h &&
   grep -q 'RICindicationMessage.buf = (uint8_t\*)calloc(1, message_length);' encoding/encode_e2apv1.cpp &&
-  grep -q 'sstat_rwnd >= 60000' SCTP/e2sim_sctp.cpp &&
-  ls /workspace/.stamp-e2sim-*-ind-fluxo >/dev/null
+  grep -q 'sstat_rwnd >= 60000' /workspace/ns-3-dev/contrib/nori/model/e2sim-mod.h &&
+  ls /workspace/.stamp-e2sim-*-ind >/dev/null
 EOF
-  then ok "e2sim com os limites de mensagem e o controle de fluxo corrigidos"
-  else erro "e2sim sem a correção dos limites de 8192 e 10000 bytes ou do controle de fluxo: atualize o chart nori-ns3 e recrie o pod do NORI"; fi
+  then ok "limites de mensagem do e2sim corrigidos e envio do NORI com controle de fluxo"
+  else erro "e2sim sem a correção dos limites de 8192 e 10000 bytes, ou NORI sem o controle de fluxo: atualize o chart nori-ns3 e recrie o pod do NORI"; fi
   # ignora processos zumbis (<defunct>) que sobram de execuções interrompidas
   local vivos
   vivos=$(kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
