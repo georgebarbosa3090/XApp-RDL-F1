@@ -1,0 +1,19 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0008, local).
+
+O RtMgr só distribui ao E2Term as rotas das assinaturas depois que elas são aceitas. Sem esperar por isso, o KPM da
+primeira janela é descartado (RMR_ERR_NOENDPT) e a execução sai inválida. A simulação passa a esperar 10 s
+no relógio de parede, com o relógio simulado parado, antes de começar.
+
+--- a/model/nori-rdl-sync.cc
++++ b/model/nori-rdl-sync.cc
+@@ -131,6 +131,9 @@
+     NS_ABORT_MSG_UNLESS(ok,
+                         "menos de " << m_minSubscriptions << " assinatura(s) KPM por gNB em "
+                                     << m_setupTimeout.GetSeconds() << " s");
++    // As rotas RMR das assinaturas chegam ao E2Term depois da resposta delas; antes disso o KPM seria descartado
++    WaitUntil([]() { return false; }, Seconds(10));
++    std::cout << "[RDL-SYNC] rotas RMR: 10 s de espera cumpridos" << std::endl;
+     std::cout << "[RDL-SYNC] assinaturas KPM prontas; janela de " << m_window.GetSeconds() << " s" << std::endl;
+ }
+ 

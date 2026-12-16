@@ -19,6 +19,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0005 — Medidas do KPM | 2026-12-03 (`34d64465`) | Portado; em validação | Acrescenta ao KPM RSRP e RSRQ, SINR em dB, fila, atraso e descarte do RLC, ocupação de PRB em % e potência média da célula. |
 | 0006 — Cota com peso e medições | 2026-12-15 | Escrito; em validação | Cota de PRB e peso do escalonador ativos ao mesmo tempo; contadores de handover; estado real da célula no CCC; relatórios KPM alinhados ao período. |
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
+| 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 92](07_certificacao_e_achados.md)). |
 
 ## Como instalar a bancada
 
