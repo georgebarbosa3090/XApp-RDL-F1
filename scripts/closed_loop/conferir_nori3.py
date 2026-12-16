@@ -89,9 +89,15 @@ def check(run: Path) -> Dict[str, Any]:
     starts = by("window_run_start")
     if len(starts) != 1:
         problems.append(f"{len(starts)} inícios de execução na RDL")
+    n2 = (starts[0].get("rdl_n2") if starts else None) or {}
+    if starts and (starts[0]["arm"] == "N12X") != bool(n2.get("explore_epsilon")):
+        problems.append(f"braço {starts[0]['arm']} com sorteio ε = {n2.get('explore_epsilon')}")
+    resolved = [r for d in dec for r in d["decision"].get("resolutions") or []]
     ms = sorted(d["decision_ms"] for d in dec)
     return {"run_id": run.name, "valida": not problems, "problemas": problems, "janelas": len(t),
             "rdl_n2": starts[0].get("rdl_n2") if starts else None,
+            "conflitos": dict(Counter(f"{r['conflict_type']}:{r.get('family') or '-'}:{r.get('source') or r['strategy']}"
+                                      for r in resolved)),
             "propostas": dict(Counter(p["xapp_id"] for d in dec for p in d["proposals"])),
             "janelas_com_acao": sum(bool(d["decision"].get("selected")) for d in dec),
             "controles": dict(Counter(c["parameter"] for c in controls)),

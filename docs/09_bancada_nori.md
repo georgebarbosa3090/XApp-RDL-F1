@@ -246,10 +246,20 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 | Escolha | Como |
 | :-- | :-- |
-| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12` ou `N12G` em `/data/rdl_baseline`. Os dois últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G` ou `N12X` em `/data/rdl_baseline`. Os três últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
 | Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
 | Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
 | Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |
+
+**KPM para a RDL-N2.** Antes de cada decisão, o KPM da janela é convertido para o formato da malha nativa (`NativeKpm`, em [`ric_xapps.py`](../src/closed_loop/ric_xapps.py)) e entregue ao raciocínio. É o que as políticas das famílias B, C, D, E e M observam. Três diferenças para a malha nativa: a vazão é a da E2 sem os 30 bytes de cabeçalho por pacote; o atraso é o do RLC, menor que o fim a fim (achado 91); e o UE que sai de todas as células aparece como desconectado.
+
+**Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
+
+**Registro por janela.** Ao fim de cada execução, `registro_nori3.py` grava `raw/closed_loop_log.jsonl` no formato da malha nativa, que o extrator da Fase 2 (`extrair_transicoes.py`) lê sem mudança. Ele também serve para execuções já gravadas:
+
+```bash
+python scripts/closed_loop/registro_nori3.py experiments/runs/<execução>
+```
 
 Cada execução começa com um decisor novo e um espaço próprio no SDL. Os eventos `window_decision`, `control_request` e `decision_end` registram o que foi decidido e enviado em cada janela.
 

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from src.closed_loop.ric_xapps import RanState, SlaMeter, offered_mbps, samples_from_nori
+from src.closed_loop.ric_xapps import NativeKpm, RanState, SlaMeter, offered_mbps, samples_from_nori
 from src.e2.v3 import codec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -60,6 +60,32 @@ def test_ran_state_changes_only_with_the_ack_and_goes_to_the_sdl():
         repo.clear()
         repo.close()
     assert RanState(scenario("S1")).cells["gnb_0"]["a3_offset_db"] is None    # sem handover de margem ajustável
+
+
+def test_native_kpm_matches_the_samples_of_the_xapps(windows):
+    native = NativeKpm(scenario("S8"))
+    for t, entry in windows.items():
+        out = native.convert({MEID: entry}, t / 1000.0, RanState(scenario("S8")).cells)
+        sample, cell = samples_from_nori({MEID: entry}, t / 1000.0)["gnb_0"], out["cells"][0]
+        # a captura é anterior à medida RRU.PrbTotDl: carga ausente nos dois formatos
+        assert cell["prb_util"] is None and sample.load_pct is None and cell["n_ues"] == len(sample.ues)
+        assert cell["cell_id"] == 1 and cell["tx_power_dbm"] == 4.0 and cell["prb_quota"] == 100.0
+        assert {u["ue"]: (u["sst"], u["sinr_db"]) for u in out["ues"]} == {int(u.ue_id): (u.sst, u.sinr_db) for u in sample.ues}
+
+
+def test_native_kpm_offer_by_imsi_headers_and_lost_ue():
+    s5, node = scenario("S5"), {"RRU.PrbTotDl": 50}
+    ue = lambda i, kbps=4336.0: {"ue_id": i, "measurements": {"DRB.UEThpDl": kbps, "DRB.RlcSduDelayDl": 43.0,  # noqa: E731
+                                                              "RF.RSRP.cell.1": -100.0, "RF.RSRP.cell.9": -90.0}}
+    native = NativeKpm(s5)
+    native.convert({MEID: {"node": node, "ues": [ue(i) for i in range(2, 25)]}}, 0.2)
+    assert native.offered() == {}                                   # falta um UE: não dá para saber quem é quem
+    out = native.convert({MEID: {"node": node, "ues": [ue(i) for i in range(2, 26)]}}, 0.4)   # o NORI começa no IMSI 2
+    assert native.offered() == {i: pytest.approx(4.096) for i in range(2, 26)}
+    assert out["ues"][0]["thp_mbps"] == pytest.approx(4.096) and out["ues"][0]["delay_ms"] == pytest.approx(4.3)
+    assert out["ues"][0]["rsrp_dbm"] == {"1": -100.0}               # célula que não é da execução fica de fora
+    out = native.convert({MEID: {"node": node, "ues": [ue(i) for i in range(3, 26)]}}, 0.6)
+    assert [u["ue"] for u in out["ues"] if not u["connected"]] == [2] and out["cells"][0]["n_ues"] == 23
 
 
 def test_offer_of_the_slice_comes_from_the_scenario():

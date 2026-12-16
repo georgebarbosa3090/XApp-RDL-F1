@@ -45,6 +45,14 @@ if [ "${RDL_LEVEL:-N1}" = "N12" ]; then
   F2_PATHS=(cardl experiments/training/selection.json)
   SELECTED="$(git -C "$F2_REPO" show HEAD:experiments/training/selection.json | python3 -c 'import json,sys; s=json.load(sys.stdin).get("selected"); print(s["checkpoint"] if s else "")')"
   [ -n "$SELECTED" ] && F2_PATHS+=("$SELECTED")
+  # Políticas das famílias, quando houver (docs/07 §8 da Fase 2): a seleção e os checkpoints escolhidos
+  FAM=experiments/training/familias/selection.json
+  if git -C "$F2_REPO" cat-file -e "HEAD:$FAM" 2>/dev/null; then
+    mapfile -t FAM_CKPT < <(git -C "$F2_REPO" show "HEAD:$FAM" | python3 -c 'import json,sys
+for f in (json.load(sys.stdin).get("families") or {}).values():
+    if f.get("selected"): print(f["selected"]["checkpoint"])')
+    F2_PATHS+=("$FAM" "${FAM_CKPT[@]}")
+  fi
   if [ -n "$(git -C "$F2_REPO" -c core.autocrlf=true status --porcelain -- "${F2_PATHS[@]}")" ]; then
     echo "XApp-RDL-F2 tem alterações não commitadas em ${F2_PATHS[*]}; faça o commit antes de implantar" >&2
     exit 3

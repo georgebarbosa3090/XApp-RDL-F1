@@ -43,7 +43,8 @@ for p in (ROOT, ROOT / "scripts" / "certification"):
 
 import run_conflict_experiment as rce  # noqa: E402
 from src.closed_loop import window_decision  # noqa: E402
-from src.closed_loop.window_decision import EEVS, HIERARCHICAL, KG_ABLATION, KG_DISABLED_THRESHOLD, SLEW_RATE  # noqa: E402,F401
+from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, KG_ABLATION,  # noqa: E402,F401
+                                             KG_DISABLED_THRESHOLD, SLEW_RATE)
 from scripts.closed_loop import portas  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
@@ -70,7 +71,6 @@ def sdl_namespace_for(run_id: str) -> str:
 # N12X: rodada de exploração (docs/08 §10.23; docs/07 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
 # B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
 # probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
-EXPLORE_EPSILON = 0.5
 F2_ROOT = Path(os.environ.get("RDL_F2_ROOT", str(ROOT.parent / "XApp-RDL-F2")))
 
 

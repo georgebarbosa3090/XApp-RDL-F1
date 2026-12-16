@@ -31,6 +31,10 @@ EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
 HIERARCHICAL = {"N12", "N12X", "N12G"}
+# N12X: coleta para o treino (docs/07 §8 e §10 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias B, C, D, E
+# e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a probabilidade. Nunca
+# entra em comparação de braços.
+EXPLORE_EPSILON = 0.5
 # N12G: ablação do grafo de conhecimento (2026-12-14). Igual ao N12, mas o roteador não usa o critério do grafo
 # (conflito recorrente no mesmo alvo dentro de RDL_KG_LOOKBACK_S): só C(c, s) >= RDL_COMPLEXITY_THRESHOLD leva à
 # RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.

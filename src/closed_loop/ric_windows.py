@@ -22,15 +22,16 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_actions, gnb_index_of_cell, nodes_by_gnb
-from src.closed_loop.window_decision import EEVS, HIERARCHICAL, WindowBaseline, expand_proposals
+from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline,
+                                             expand_proposals)
 
-# N12X (exploração para treino) fica de fora: só a malha nativa coleta
-ARMS = ("B0", "B1", "B2", *(a for a in EEVS if a != "N12X"))
+ARMS = ("B0", "B1", "B2", *EEVS)
 UES_DECLARED = "RRC.ConnMean"      # UEs conectados à célula (TS 28.552, 5.1.1.4.1)
 
 
@@ -197,6 +198,9 @@ class RicWindows:
             raise ValueError(f"origem das propostas desconhecida: {proposals} (catalog ou xapps)")
         if scenario not in catalog["scenarios"]:
             raise ValueError(f"cenário fora do catálogo: {scenario}")
+        seed = re.search(r"_seed(\d+)", run_id)
+        if arm == "N12X" and seed is None:
+            raise ValueError(f"N12X exige a semente no nome da execução (..._seed<n>): {run_id}")
         spec = catalog["scenarios"][scenario]
         self.scenario, self.arm, self.run_id, self.proposals = scenario, arm, run_id, proposals
         self.window_s = float(window_s or catalog.get("decision_window_s", 0.2))
@@ -205,7 +209,12 @@ class RicWindows:
         if not topology and proposals == "xapps":
             topology = ((closed_loop or {}).get("scenarios", {}).get(scenario) or {}).get("topology")
         self._topology_file = None
-        self._saved = {k: os.environ.get(k) for k in ("RDL_TOPOLOGY_FILE", "RDL_SDL_NAMESPACE")}
+        self._saved = {k: os.environ.get(k) for k in ("RDL_TOPOLOGY_FILE", "RDL_SDL_NAMESPACE", "CARDL_EXPLORE",
+                                                        "CARDL_EXPLORE_SEED")}
+        # só o N12X sorteia, com a semente da simulação, qualquer que seja o ambiente do pod
+        os.environ.pop("CARDL_EXPLORE", None)
+        if arm == "N12X" and seed is not None:
+            os.environ.update(CARDL_EXPLORE=str(EXPLORE_EPSILON), CARDL_EXPLORE_SEED=seed[1])
         if topology:
             fd, self._topology_file = tempfile.mkstemp(suffix=".json", prefix="rdl_topology_")
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -224,10 +233,12 @@ class RicWindows:
         self.windows = 0
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
-        if any(((self.baseline.n2_info or {}).get("families") or {}).get("families", {}).values()):
-            # essas políticas observam o KPM no formato da malha nativa, que o RIC ainda não fornece
+        info = self.baseline.n2_info or {}
+        # essas políticas observam o KPM da janela: sem ele, a RDL-N2 cairia na reserva sem avisar
+        self.needs_kpm = any((info.get("families") or {}).get("families", {}).values())
+        if arm == "N12X" and not info.get("explore_epsilon"):
             self.close()
-            raise RuntimeError("políticas das famílias da RDL-N2 ainda não são aceitas na decisão por janela no RIC")
+            raise RuntimeError("N12X sem sorteio: o pacote da Fase 2 no pod não tem a exploração")
 
     @property
     def app(self) -> Any:
@@ -240,8 +251,15 @@ class RicWindows:
                 "rdl_n2": self.baseline.n2_info, "engine": "src/closed_loop/window_decision.py WindowBaseline"}
 
     def decide(self, t_ms: int, kpm: Dict[str, Dict[str, Any]], messages: Sequence[Dict[str, Any]] = (),
-               a1_policies: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
-        """Decisão da janela que terminou em ``t_ms``; ``controls`` já por nó E2, na ordem de envio."""
+               a1_policies: Optional[Dict[str, Dict[str, Any]]] = None, native: Optional[Dict[str, Any]] = None,
+               offered: Optional[Dict[int, float]] = None) -> Dict[str, Any]:
+        """Decisão da janela que terminou em ``t_ms``; ``controls`` já por nó E2, na ordem de envio.
+
+        ``native`` e ``offered``: KPM da janela e oferta por UE de ``ric_xapps.NativeKpm``, para a RDL-N2."""
+        if native is not None:
+            self.baseline.observe_kpm(native, offered)
+        elif self.needs_kpm:
+            raise RuntimeError("políticas das famílias da RDL-N2 sem o KPM da janela")
         t_s = t_ms / 1000.0
         refused: List[Dict[str, Any]] = []
         if self.catalog is not None:

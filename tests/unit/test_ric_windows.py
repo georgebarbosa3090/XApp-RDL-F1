@@ -3,6 +3,7 @@
 Os dados são de execuções gravadas: o registro por janela da malha nativa (``experiments/runs``) e os bytes das
 Indications capturadas na E2 (``experiments/e2_dissection``)."""
 
+import gzip
 import hashlib
 import importlib.util
 import json
@@ -13,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from src.closed_loop.ric_windows import CatalogProposals, RicWindows, WindowAssembler, gnb_of_node_id
+from src.closed_loop.ric_xapps import NativeKpm, RanState
 from src.e2.v3 import codec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -21,7 +23,8 @@ for p in (ROOT, ROOT / "scripts" / "certification"):
         sys.path.insert(0, str(p))
 import run_conflict_experiment as rce  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver  # noqa: E402
-from scripts.closed_loop.orchestrator import WindowBaseline  # noqa: E402
+from scripts.closed_loop.orchestrator import F2_ROOT, WindowBaseline  # noqa: E402
+from scripts.closed_loop import registro_nori3  # noqa: E402
 
 CATALOG = rce.load_catalog()
 CLOSED_LOOP = json.loads((ROOT / "simulations/ns3/conflicts/closed_loop.json").read_text(encoding="utf-8"))
@@ -125,9 +128,105 @@ def test_catalog_proposals_give_the_native_decisions(scenario, arm):
 
 def test_unknown_arm_and_missing_n2_are_refused():
     with pytest.raises(ValueError, match="braço"):
+        RicWindows("S1", "N99", CATALOG, "x")
+    with pytest.raises(ValueError, match="semente"):
         RicWindows("S1", "N12X", CATALOG, "x")
     with pytest.raises(RuntimeError, match="N12"):
         RicWindows("S1", "N12", CATALOG, "teste-ric-sem-n2")
+
+
+# --------------------------------------------------------------------------- RDL-N2 da Fase 2 (repositório ao lado)
+needs_f2 = pytest.mark.skipif(not (F2_ROOT / "cardl" / "hierarchy.py").exists(), reason="repositório da Fase 2 ausente")
+
+
+def n2_factory():
+    if str(F2_ROOT) not in sys.path:
+        sys.path.insert(0, str(F2_ROOT))
+    from cardl.hierarchy import attach_hierarchical
+    return attach_hierarchical, {"checkpoint": None}
+
+
+def mobility_conflicts(arm, run_id, n=30):
+    """Margem do A3 em vigor e, a cada 0,4 s, o handover de outro UE na mesma célula (o conflito do S5)."""
+    run = RicWindows("S5", arm, CATALOG, run_id, closed_loop=CLOSED_LOOP, proposals="xapps", factory=n2_factory)
+    kpm = {meid_of(g): {"node": {}, "ues": []} for g in (0, 1)}
+    found = []
+    try:
+        for k in range(n + 1):
+            p = {"xapp_id": "mro", "node_id": meid_of(0), "parameter": "A3_OFFSET", "value": 4.0, "priority": 60} if not k \
+                else {"xapp_id": "load_balancer", "node_id": meid_of(0), "parameter": "HANDOVER", "value": 1.0,
+                      "priority": 70, "ue": k + 1}
+            out = run.decide(1000 + 400 * k, kpm, [p], native={"cells": [], "ues": []}, offered={})
+            found += [(r, out["decision"]["selected"]) for r in out["decision"].get("resolutions") or []]
+    finally:
+        run.close()
+    return run, found
+
+
+@needs_f2
+def test_n12x_draws_with_the_seed_of_the_run(monkeypatch):
+    monkeypatch.delenv("CARDL_SELECTION", raising=False)
+    monkeypatch.setenv("CARDL_FAMILIES_SELECTION", "off")
+    monkeypatch.setenv("CARDL_EXPLORE", "0.9")                       # valor do pod: não pode valer para braço nenhum
+    run, drawn = mobility_conflicts("N12X", "teste-ric_S5_N12X_seed7")
+    assert run.info()["rdl_n2"]["explore_epsilon"] == 0.5 and os.environ["CARDL_EXPLORE"] == "0.9"
+    assert drawn and all(r["family"] == "M" and r["propensity"] > 0 for r, _ in drawn)
+    held = [(r, s) for r, s in drawn if not any("HANDOVER" in w for w in r["winners"])]
+    assert held and all(s == [] for _, s in held)                    # o handover segurado não chega à RAN
+    again = mobility_conflicts("N12X", "teste-ric2_S5_N12X_seed7")[1]
+    assert [r["family_action"] for r, _ in again] == [r["family_action"] for r, _ in drawn]
+    run, plain = mobility_conflicts("N12", "teste-ric_S5_N12_seed7")
+    assert run.info()["rdl_n2"]["explore_epsilon"] == 0.0 and plain and not any("propensity" in r for r, _ in plain)
+
+
+@needs_f2
+def test_family_policy_decides_with_the_kpm_of_the_e2(monkeypatch):
+    """Uma política da família M (modelo de teste, que segura o handover) decide com o KPM convertido da E2."""
+    monkeypatch.delenv("CARDL_SELECTION", raising=False)
+    monkeypatch.setenv("CARDL_FAMILIES_SELECTION", "off")
+    attach, info = n2_factory()
+    from cardl.families import HOLD_SECOND, FamilyPolicy
+    from cardl.marl import env_familias as ef
+    seen = []
+
+    class Model:
+        dims = type("D", (), {"obs": ef.OBS_DIM, "actions": ef.ACTION_DIM})()
+
+        def probabilities(self, obs, mask):
+            seen.append(obs)
+            return [float(a == HOLD_SECOND) for a in range(ef.ACTION_DIM)]
+
+    def with_policy(app, clock):
+        reasoning = attach(app, clock)
+        reasoning.families.register(FamilyPolicy(family="M", model=Model(), sha256="teste", max_candidates=2,
+                                                 observe=ef.make_observe("M", ef.OBS_DIM), order=ef.order_actions,
+                                                 mask=ef.mask_actions))
+        reasoning.families_info = {"families": {"M": {"sha256": "teste"}}}
+        return reasoning
+
+    scenario = json.loads((ROOT / "simulations/nori/cenarios/S5.json").read_text(encoding="utf-8"))
+    native, state = NativeKpm(scenario), RanState(scenario)
+    kpm = {meid_of(g): {"node": {"RRU.PrbTotDl": load}, "ues": [
+        {"ue_id": i, "measurements": {"DRB.UEThpDl": 4336.0, "RF.serving.RSSINR": 5.0, "RF.RSRP.cell.1": -100.0,
+                                      "RF.RSRP.cell.2": -97.0}} for i in ids]}
+           for g, load, ids in ((0, 86, range(2, 20)), (1, 40, range(20, 26)))}
+    run = RicWindows("S5", "N12", CATALOG, "teste-ric-familia", closed_loop=CLOSED_LOOP, proposals="xapps",
+                     factory=lambda: (with_policy, info))
+    sent = [{"xapp_id": "mro", "node_id": meid_of(0), "parameter": "A3_OFFSET", "value": 4.0, "priority": 60},
+            {"xapp_id": "load_balancer", "node_id": meid_of(0), "parameter": "HANDOVER", "value": 1.0, "priority": 70,
+             "ue": 7}]
+    try:
+        with pytest.raises(RuntimeError, match="sem o KPM"):
+            run.decide(800, kpm, [])
+        for t, p in ((1000, sent[0]), (2000, sent[1])):
+            out = run.decide(t, kpm, [p], native=native.convert(kpm, t / 1000.0, state.cells), offered=native.offered())
+    finally:
+        run.close()
+    r = out["decision"]["resolutions"][0]
+    assert (r["source"], r["family"], r["family_action"]) == ("MAPPO", "M", HOLD_SECOND) and out["controls"] == []
+    obs = dict(zip(ef.OBS_FEATURES, seen[-1]))
+    assert (obs["carga"], obs["carga_destino"], obs["satisfacao"]) == pytest.approx((0.86, 0.40, 1.0))
+    assert obs["gap_rsrp"] == pytest.approx((3.0 + 20) / 40) and obs["sinr_ue"] == pytest.approx((5.0 + 10) / 40)
 
 
 # --------------------------------------------------------------------------- montador, com os instantes gravados
@@ -275,6 +374,37 @@ def test_probe_decides_every_window_and_releases_the_simulation(probe):
     probe.RUN["reset"] = True                          # os nós saíram: a execução seguinte começa do zero
     probe.window_tick(rmr, None)
     assert probe.RUN["windows"] is None and probe.ASSEMBLER.last_closed == -1
+
+
+def test_recorded_log_has_the_kpm_the_decision_saw(probe, tmp_path):
+    """O registro por janela, refeito dos eventos, traz o KPM e a decisão do laço ao vivo."""
+    meid, live = meid_of(0), []
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    original = probe.RicWindows.decide
+
+    def decide(self, t_ms, kpm, messages=(), a1=None, native=None, offered=None):
+        live.append((native, offered))
+        return original(self, t_ms, kpm, messages, a1, native, offered)
+
+    probe.RicWindows.decide = decide
+    try:
+        for p in captured():
+            probe.track_kpm(meid, p, hashlib.sha256(p).hexdigest())
+            probe.window_tick(Rmr(), None)
+    finally:
+        probe.RicWindows.decide = original
+    run = tmp_path / "x_S8_B3_seed1"
+    (run / "raw").mkdir(parents=True)
+    (run / "ric").mkdir()
+    (run / "ric/kpm-probe_events.jsonl.gz").write_bytes(gzip.compress((tmp_path / "events.jsonl").read_bytes()))
+    (run / "raw/cenario_resolvido.json").write_text((ROOT / "simulations/nori/cenarios/S8.json").read_text("utf-8"), "utf-8")
+    (run / "execution_manifest.json").write_text(json.dumps({"seed": 1, "backend": "NORI_NS3"}))
+    assert registro_nori3.write(run) == len(live) > 1
+    header, *rows = [json.loads(x) for x in (run / "raw/closed_loop_log.jsonl").read_text("utf-8").splitlines()]
+    assert [r["kpm"] for r in rows] == [json.loads(json.dumps(n)) for n, _ in live]
+    assert header["hello"]["ue_offered_mbps"] == json.loads(json.dumps(live[-1][1])) and header["seed"] == 1
+    assert [a["id"] for r in rows for a in r["actions"]] == [i for r in rows for i in r["decision"]["selected"]]
 
 
 def test_probe_does_not_release_the_simulation_when_the_decision_fails(probe, tmp_path):

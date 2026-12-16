@@ -22,6 +22,13 @@ ASSIN="$("$PY" scripts/closed_loop/valores_ric.py "$SC" assinaturas)"
 COM_POD="$(kubectl -n "ricxapp$F" get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o name | wc -l)"
 [ "$COM_POD" = $((ASSIN - 1)) ] || { echo "$COM_POD xApps implantadas; o $SC usa $((ASSIN - 1))" >&2; exit 5; }
 
+# N12X só coleta dados de treino: o código da RDL-N2 no pod tem de estar num ramo publicado, para ser auditável
+if [ "$ARM" = N12X ]; then
+  F2="$(kubectl -n "ricxapp$F" get deploy kpm-probe -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="RDL_F2_COMMIT")].value}')"
+  [ -n "$F2" ] && [ -n "$(git -C "${F2_REPO:-$REPO/../XApp-RDL-F2}" branch -r --contains "$F2" 2>/dev/null)" ] \
+    || { echo "N12X recusado: commit da Fase 2 no pod (${F2:-nenhum}) não está em nenhum ramo remoto" >&2; exit 6; }
+fi
+
 say "$RUN: rApps parados, políticas A1 retiradas"
 RAPPS="$(kubectl -n "nonrtric$F" get deploy -l app.kubernetes.io/part-of=rdl-rapps -o name)"
 for d in $RAPPS; do kubectl -n "nonrtric$F" scale "$d" --replicas=0 >/dev/null; done
@@ -66,6 +73,7 @@ e2mgr curl -s "http://a1pms.nonrtric$F:8081/a1-policy/v2/policy-instances" > "$O
 # mensagens do E2 que o E2Term não conseguiu ler (fila cheia, mensagem cortada): a conferência exige nenhuma
 kubectl -n "ricplt$F" logs deploy/deployment-ricplt-e2term-alpha --since-time="${INI}Z" \
   | grep -E 'Decoding \(unpack\)|Read error' > "$OUT/ric/e2term_erros.log"
+"$PY" scripts/closed_loop/registro_nori3.py "$OUT"    # registro por janela, para o treino da RDL-N2
 "$PY" scripts/closed_loop/conferir_nori3.py "$OUT"; CF=$?
 say "$RUN: simulação=$RC conferência=$CF"
 [ "$RC" = 0 ] && [ "$CF" = 0 ]

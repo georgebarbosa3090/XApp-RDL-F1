@@ -388,6 +388,7 @@ O QP por UE é o padrão do `closed_loop.json` desde 2026-11-24 (`qp_mode: ue`).
 - **KPM para a RDL-N2:** antes de cada decisão, o orquestrador entrega o KPM e a taxa oferecida por UE ao raciocínio que os aceita (`CARDLReasoning.observe_kpm`). O B3 não muda.
 - **Proveniência:** o cabeçalho do log registra as políticas de família carregadas e o ε da exploração.
 - **`N12X`:** igual ao N12, mas sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M, e registra a ação e a probabilidade. Só coleta dados para o treino; nunca entra em comparação de braços.
+- **No RIC real (2026-12-16):** a kpm-probe faz a mesma entrega na decisão por janela e aceita o `N12X` e as políticas de família ([09](09_bancada_nori.md#decisão-da-rdl-a-cada-janela)).
 - **Marca do AD:** a proposta do TS leva a degradação apontada pelo AD até a observação das famílias com handover.
 
 ### 10.24 Aquecimento do AD e do QP com subida, rótulo real e os cenários do TS (2026-11-25)

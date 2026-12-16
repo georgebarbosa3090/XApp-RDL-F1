@@ -376,7 +376,7 @@ def track_kpm(meid: str, payload: bytes, sha: str) -> None:
         entry.update(ues=ues, ues_sha256=sha, ues_at=time.monotonic(), ues_t_raw=t_raw)
         # Todas as medidas por UE (antes, 5 fixas): RSRP por célula, RSRQ, SINR L3, atraso do SDU no RLC, descarte
         # e fila do RLC do patch 0005 passam a ser registrados (docs/09 §A.5)
-        event("kpm", meid=meid, format=3, sha256=sha,
+        event("kpm", meid=meid, format=3, sha256=sha, t_raw=t_raw,
               ues=[{"ue_id": u.get("ue_id"), **(u.get("measurements") or {})} for u in kpm["ues"]])
 
 
@@ -700,10 +700,10 @@ def _relayed_outcome(payload: bytes):
 
 ASSEMBLER = None
 ACTIVE_NODES = set()         # nós com subscrição desta xApp: a janela fecha com o KPM de todos eles
-RUN = {"windows": None, "reset": False, "failed": False, "state": None, "meter": None}
+RUN = {"windows": None, "reset": False, "failed": False, "state": None, "meter": None, "native": None}
 if RC_DECISION == "window":
     from src.closed_loop.ric_windows import RicWindows, WindowAssembler, expected_gnbs  # noqa: E402
-    from src.closed_loop.ric_xapps import RanState, SlaMeter  # noqa: E402
+    from src.closed_loop.ric_xapps import NativeKpm, RanState, SlaMeter  # noqa: E402
     ASSEMBLER = WindowAssembler(RC_UE_GRACE_S, RC_PROPOSAL_WAIT_S, RC_WINDOW_XAPPS, wait_proposals=RC_PROPOSALS == "xapps")
 
 
@@ -748,7 +748,8 @@ def start_window_run(scenario: dict):
                      _app_json("ns3", "conflicts", "catalog.json"), run_id,
                      closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
                      window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory)
-    RUN.update(state=RanState(scenario, ran_state_repo()), meter=SlaMeter(scenario))
+    RUN.update(state=RanState(scenario, ran_state_repo()), meter=SlaMeter(scenario),
+               native=NativeKpm(scenario))
     rdl_pod.publish(run, run.info())
     event("window_run_start", ran_state=RUN["state"].cells, embb_offered_mbps=RUN["meter"].offered, src_commit=SRC_COMMIT, nodes=sorted(ACTIVE_NODES), **run.info())
     return run
@@ -794,8 +795,9 @@ def window_tick(rmr, ctx) -> None:
         run = RUN["windows"]
         RUN["meter"].add(t_ms / 1000.0, kpm)
         sliced = bool(scenario.get("fatiamento"))
+        native = RUN["native"].convert(kpm, t_ms / 1000.0, RUN["state"].cells)
         decision = run.decide(t_ms, kpm, WINDOW.drain() if WINDOW is not None else (),
-                              dict(A1.active_policies) if A1 is not None else None)
+                              dict(A1.active_policies) if A1 is not None else None, native, RUN["native"].offered())
         # o registro vem antes do envio: a simulação anda assim que recebe o último fim de decisão
         event("window_decision", src_commit=SRC_COMMIT, run_id=run.run_id,
               decision_ms=round((time.monotonic() - started) * 1000, 3), missing_marks=closed["missing_marks"],
