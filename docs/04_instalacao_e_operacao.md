@@ -188,6 +188,7 @@ bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 ant
 - `verificar` só lê e termina com código 0 quando os nove passos estão em ordem. `reparar` reinicia, na ordem, só o que estiver fora dela.
 - O [`run_nori_scenario.sh`](../scripts/run_nori_scenario.sh) chama o `verificar` e para com código 5 se a bancada estiver fora de ordem (`SKIP_ORDER_CHECK=1` pula).
 - **Tudo de uma vez:** [`implantar_servidor.sh`](../scripts/implantar_servidor.sh) ([Parte A](#parte-a--implantação-da-bancada-completa-em-servidor)).
+- **Laço completo com o NORI v3.00, no k3s ou no Kubernetes:** [§C.9.4](#c94-laço-completo-com-o-nori-v300-ordem-de-subida-no-k3s-e-no-kubernetes).
 - **Comando, espera e erros de cada item:** [§C.9](#c9-ordem-de-subida-comando-espera-e-erros-por-item).
 
 ### 7.1 Cluster: k3s nativo ou Kubernetes (kubeadm)
@@ -878,3 +879,39 @@ Com a bancada completa e o NORI sem simulação (2026-12-01):
 | Memória | 9,6 GiB | 3,8 GiB (39 %) | 9,2 GiB (95 %) | 2,9 GiB (29 %) |
 
 O que limita é a CPU durante a simulação: com 4 CPUs, a `nori_S8_B3_seed9401` terminou 71 s atrás do tempo real. A soma dos limites de memória já chega a 95 % do nó; ao acrescentar xApps, acompanhe `kubectl top pods -A`.
+
+#### C.9.4 Laço completo com o NORI v3.00: ordem de subida no k3s e no Kubernetes
+
+Ordem usada em 2026-12-16 na estação local, nos dois clusters. É a da §C.9.1 com a decisão por janela (NORI v3.00, um nó E2 por gNB). Os dois clusters nunca ligam ao mesmo tempo (§C.3.1).
+
+| Ordem | O que sobe | Comando | Pronto quando |
+| --: | :-- | :-- | :-- |
+| 1 | Sessão do Ubuntu aberta | PowerShell: `wsl -d Ubuntu -- sleep infinity` | `wsl -l -v` mostra `Running` |
+| 2 | Cluster (um só) | PowerShell: `wsl -d Ubuntu -u root -- bash <repo>/scripts/cluster_mode.sh k3s` (ou `k8s`) | nó em `Ready` |
+| 3 | Near-RT RIC: DBaaS, AppMgr, RtMgr, E2Mgr, E2Term, SubMgr e A1 Mediator | `bash scripts/deploy_ric.sh` | 7 pods em 1/1 |
+| 4 | Non-RT RIC (A1-PMS) e tipos de política A1 | `bash scripts/smo/deploy_a1pms.sh` | `ric1` em `AVAILABLE` |
+| 5 | NORI v3.00 (compila na primeira vez) | `helm -n ricsim upgrade --install nori3 deploy/helm/nori-ns3 -f deploy/helm/nori-ns3/values-v3.yaml` | `/workspace/READY` no pod |
+| 6 | Valores do cenário | `python scripts/closed_loop/valores_ric.py S5 sonda > sonda.yaml` e `... S5 xapps > xapps.yaml` | dois arquivos |
+| 7 | RDL-N1 + RDL-N2 (kpm-probe) | `RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml -f deploy/helm/xapp-kpm-probe/values-window.yaml -f sonda.yaml` | pod em 1/1 |
+| 8 | xApps do cenário | `bash scripts/deploy_xapps.sh -f xapps.yaml` | pods em 1/1 |
+| 9 | rApps RO e GO | `bash scripts/deploy_rapps.sh -f deploy/helm/rapps/values-window.yaml` | pods em 1/1 |
+| 10 | Conferência da ordem | `NORI=nori3 bash scripts/bancada_ordem.sh reparar` e depois `verificar` | código 0 |
+| 11 | Uma execução | `bash scripts/run_nori3.sh S5 N12 <semente> <prefixo>` | `ric/conferencia.json` com `"valida": true` |
+
+**Por que nesta ordem:**
+
+- A RDL sobe antes das xApps: elas usam o ambiente Python que a kpm-probe cria no volume, na mesma versão (3.12 com a RDL-N2).
+- As xApps mudam com o cenário. Ao trocar de cenário, repita os passos 6, 7, 8 e 10.
+- No passo 3, num cluster novo, o RtMgr reinicia até o SubMgr existir. Como isso o deixa mais novo que o E2Term, o passo 10 é obrigatório.
+
+**Erros vistos nesta subida:**
+
+| Sintoma | Causa e correção |
+| :-- | :-- |
+| `kubectl` sem permissão em `/etc/rancher/k3s/k3s.yaml` | o arquivo é do root: copie para `~/.kube/k3s.yaml` (modo 600) e exporte `KUBECONFIG` |
+| instalação do `r4-submgr` recusada no k3s | serviços de uma instalação antiga com o mesmo nome: guarde o YAML deles e apague-os |
+| xApp parada em `aguardando o venv da kpm-probe` | a imagem dela tinha outra versão do Python; o `deploy_xapps.sh` agora usa a imagem da kpm-probe implantada |
+| `certificate signed by unknown authority` | `KUBECONFIG` do outro cluster: k3s em `~/.kube/k3s.yaml`, Kubernetes em `~/.kube/config` |
+| `nori-nli` aborta no S2 e no S3 com `type must be string, but is null` | erro do leitor de cenários (patch 0003), corrigido; recompile o `nori-nli` |
+
+**xApp que assina o KPM mas não avisa o fim da janela** (TS original e AD/QP): não pode propor durante a campanha, porque a RDL decidiria sem esperar por ela.

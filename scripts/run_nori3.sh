@@ -2,9 +2,10 @@
 # Uma execução do NORI v3.00 com o laço completo: RAN simulada (nori-nli) -> E2 -> RDL e xApps no Near-RT RIC -> rApps
 # no Non-RT RIC. Cada execução parte do zero: rApps parados e políticas A1 retiradas antes, decisor e xApps novos.
 # As xApps do cenário têm de estar implantadas (scripts/closed_loop/valores_ric.py).
+# ASSINATURAS_EXTRA: outras xApps implantadas que também assinam o KPM, fora das do cenário.
 # Uso (Ubuntu do WSL, sem sudo): bash scripts/run_nori3.sh <cenário> <braço> <semente> [prefixo] [args do nori-nli]
 set -uo pipefail
-[ $# -ge 3 ] || { sed -n 5p "$0" >&2; exit 64; }
+[ $# -ge 3 ] || { grep -m1 "^# Uso" "$0" >&2; exit 64; }
 SC="$1"; ARM="$2"; SEED="$3"; PRE="${4:-nori3}"; shift 3; [ $# -gt 0 ] && shift
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; cd "$REPO"
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"
@@ -39,7 +40,7 @@ say "simulação ($ASSIN assinaturas por gNB)"
 SRC="$(kubectl -n ricxapp get deploy kpm-probe -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="XAPP_RDL_SRC_COMMIT")].value}')"
 kubectl -n ricsim exec deploy/nori3 -- env RDL_SCENARIO="$SC" RDL_BASELINE="$ARM" RDL_XAPP_SRC_COMMIT="$SRC" \
   RDL_REPO_GIT_SHA="$(git rev-parse HEAD)" bash /scripts/run.sh nori-nli "$RUN" --seed "$SEED" -- \
-  "--arquivo=/workspace/cenarios/$SC.json" "--assinaturas=$ASSIN" "$@"
+  "--arquivo=/workspace/cenarios/$SC.json" "--assinaturas=$((ASSIN + ${ASSINATURAS_EXTRA:-0}))" "$@"
 RC=$?
 sleep 15                                        # a RDL fecha a execução quando os nós saem
 
