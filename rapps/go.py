@@ -132,11 +132,22 @@ def main(argv=None) -> int:
     p.add_argument("--interval-s", type=float, default=30.0)
     p.add_argument("--once", action="store_true")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--n2-min-confidence", type=float,
+                   help="publica também a política do modelo da RDL-N2 (A1 20002), com esta confiança mínima")
     args = p.parse_args(argv)
 
+    model_pending = args.n2_min_confidence is not None and not args.dry_run
     previous: Dict[str, Any] = {}
     last_policy: Optional[Dict[str, Any]] = None
     while True:
+        if model_pending:
+            body = {"ric_id": args.ric_id, "policy_id": "rdl-n2-model", "service_id": args.service_id,
+                    "policytype_id": "20002",
+                    "policy_data": {"marl_enabled": True, "min_confidence": args.n2_min_confidence}}
+            try:
+                model_pending = publish(args.pms_url, body) not in (200, 201)
+            except Exception as exc:
+                print(f"A1-PMS inacessível: {exc}", flush=True)
         if args.report:
             with open(args.report, "r", encoding="utf-8") as fh:
                 report = json.load(fh)

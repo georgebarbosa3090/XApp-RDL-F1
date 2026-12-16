@@ -150,6 +150,13 @@ class SdlRepository:
     def get_rollback(self, control_id: str) -> Optional[dict]:
         return self._get(f"control_rollbacks:{control_id}")
 
+    # Estado em vigor das células (closed_loop/ric_xapps.py): a RDL grava, as xApps leem
+    def save_ran_state(self, cells: Dict[str, Any]) -> None:
+        self._set("ran_state", cells)
+
+    def load_ran_state(self) -> Dict[str, Any]:
+        return self._get("ran_state") or {}
+
     # Grafo de conhecimento: uma chave por evento (proposta, conflito ou decisão), com as arestas dele
     KG_PREFIX = "kg:"
     KG_BATCH = 500

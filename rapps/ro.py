@@ -169,7 +169,9 @@ def main(argv=None) -> int:
     p.add_argument("--interval-s", type=float, default=60.0)
     p.add_argument("--once", action="store_true")
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--hour", type=int, help="força a hora (teste)")
+    p.add_argument("--hour", type=int, help="força a hora (simulação e teste)")
+    p.add_argument("--sla-offer-fraction", type=float, default=0.0,
+                   help="sem vazão-alvo na intenção: alvo = fração da oferta medida da fatia (embb_offered_mbps do KPI)")
     args = p.parse_args(argv)
 
     intent: Dict[str, Any] = {}
@@ -195,7 +197,11 @@ def main(argv=None) -> int:
         if not args.kpi_url and args.kpi_file:
             with open(args.kpi_file, "r", encoding="utf-8") as fh:
                 kpi = json.load(fh)
-        result = plan(intent, hour, report, kpi)
+        goal = dict(intent)
+        if args.sla_offer_fraction > 0 and kpi.get("embb_offered_mbps") \
+                and not {"embb_target_mbps", "cameras", "camera_mbps"} & set(intent):
+            goal["embb_target_mbps"] = args.sla_offer_fraction * kpi["embb_offered_mbps"]
+        result = plan(goal, hour, report, kpi)
         bodies = [policy_body(args.ric_id, args.service_id, INSTANCES[t], data, t) for t, data in result["policies"].items()]
         if args.dry_run:
             print(json.dumps({"reasons": result["reasons"], "sla_at_risk": result["sla_at_risk"], "policies": bodies},

@@ -26,6 +26,8 @@ ric:
   e2mgrUrl: http://service-ricplt-e2mgr-http.ricplt:3800
   submgrUrl: http://service-ricplt-submgr-http.ricplt:8088
   appmgrUrl: http://service-ricplt-appmgr-http.ricplt:8080
+  dbaasHost: service-ricplt-dbaas-tcp.ricplt     # SDL: estado em vigor das células, gravado pela RDL (modo window)
+  dbaasPort: "6379"
 
 kpm:
   ranFunctionId: 200
@@ -45,6 +47,11 @@ srcSha256: ""
 # true com a kpm-probe em rc.decision: window: a xApp decide no tempo simulado e avisa a RDL quando termina a janela.
 # Os períodos do kpm acima têm de ser iguais à janela (200 ms; 1000 ms no S8)
 windowMarks: false
+# Só com windowMarks. hour: hora do dia fixa da EnergySaver (vazia = relógio); neighbors: vizinhança das células.
+# Gerados por cenário por scripts/closed_loop/valores_ric.py
+window:
+  hour: ""
+  neighbors: {}
 
 # Recursos padrão de cada pod (limite a partir do memory.current medido; docs/01 §B.7)
 resources:

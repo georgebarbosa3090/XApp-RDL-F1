@@ -95,9 +95,19 @@ MEAS_NAMES = meas_names()
 # propostas, que terminou a janela daquele nó; a RDL só decide com o aviso de todas as xApps esperadas.
 WINDOW_MARKS = os.environ.get("XAPP_WINDOW_MARKS", "false").lower() == "true"
 RAN_NOW = [0.0]
+HOUR = os.environ.get("XAPP_HOUR", "")                       # hora do dia fixa (EnergySaver), como na malha nativa
+NEIGHBORS = json.loads(os.environ.get("XAPP_NEIGHBORS", "") or "{}")     # {"gnb_0": ["gnb_1"], ...}
+UE_GRACE_S = float(os.environ.get("XAPP_UE_GRACE_S", "0.3"))
+NODES = set()            # nós com subscrição desta xApp: a janela fecha com o KPM de todos eles
+RESET = threading.Event()   # um nó saiu: o laço RMR descarta as janelas em aberto
 
 sys.path.insert(0, APP_DIR)
 from src.e2.v3 import codec  # noqa: E402
+ASSEMBLER, RAN_REPO = None, None
+if WINDOW_MARKS:
+    from src.closed_loop.ric_windows import WindowAssembler  # noqa: E402
+    from src.closed_loop.ric_xapps import RanState, samples_from_nori  # noqa: E402
+    ASSEMBLER = WindowAssembler(UE_GRACE_S)
 
 STOP, READY = threading.Event(), threading.Event()
 OUTBOX: "queue.Queue[dict]" = queue.Queue()
@@ -235,7 +245,12 @@ def build_app():
     global APP
     module, cls = CLASSES[KIND]
     klass = getattr(importlib.import_module(module), cls)
-    app = klass(transport=QueueTransport(klass.XAPP_ID), clock=(lambda: RAN_NOW[0]) if WINDOW_MARKS else (lambda: time.monotonic() - T0))
+    extra = {}
+    if KIND in ("energysaver", "load_balancer") and NEIGHBORS:
+        extra["neighbors"] = NEIGHBORS
+    if KIND == "energysaver" and HOUR:
+        extra["hour_of"] = lambda t: int(HOUR)
+    app = klass(**extra, transport=QueueTransport(klass.XAPP_ID), clock=(lambda: RAN_NOW[0]) if WINDOW_MARKS else (lambda: time.monotonic() - T0))
     if APP is not None:
         for key, body in APP.a1.active_policies.items():
             type_id, _, instance_id = key.partition(":")
@@ -297,16 +312,50 @@ def on_indication(meid, sub_id, payload, sha):
         return
     report = {"node": kpm["node"]} if kpm["format"] == 1 else {"ues": kpm.get("ues") or []}
     event("kpm", meid=meid, sub_id=sub_id, format=kpm["format"], sha256=sha, n_ues=len(report.get("ues", [])) or None)
+    if ASSEMBLER is not None:
+        kind = "node" if kpm["format"] == 1 else "ues"
+        if not ASSEMBLER.add_kpm(meid, kpm["collect_start_raw"], kind, report[kind], sha, time.monotonic()):
+            event("kpm_outside_window", meid=meid, t_ms=kpm["collect_start_raw"], last_closed_ms=ASSEMBLER.last_closed)
+        return
     app = APP
-    if WINDOW_MARKS:
-        RAN_NOW[0] = kpm["collect_start_raw"] / 1000.0
     sample = app.observe_kpm(meid, report)
     if kpm["format"] != 1:      # depois da Indication de UEs: amostra da célula completa, a xApp decide
-        props = app.step(now=RAN_NOW[0] if WINDOW_MARKS else time.monotonic() - T0)
-        if WINDOW_MARKS:          # mesma fila das propostas: chega depois delas
-            OUTBOX.put({"window_done": {"xapp_id": app.XAPP_ID, "meid": meid, "t_ms": kpm["collect_start_raw"]}})
+        props = app.step(now=time.monotonic() - T0)
         event("decision", meid=meid, load_pct=sample.load_pct, proposals=len(props),
               slices={k: {"ues": v.ues, "thp_mbps": v.thp_mbps, "delay_ms": v.delay_ms} for k, v in sample.slices.items()})
+
+
+def ran_state():
+    """Estado em vigor das células, que a RDL grava no SDL a cada ACK."""
+    global RAN_REPO
+    if RAN_REPO is None:
+        from src.infrastructure.sdl_repository import SdlRepository
+        RAN_REPO = SdlRepository(namespace=RanState.NAMESPACE)
+    return RAN_REPO.load_ran_state()
+
+
+def window_tick():
+    """Uma decisão por janela, com as amostras de todas as células, como na malha nativa. Depois das propostas, o aviso
+    de cada nó (mesma fila: a RDL recebe as propostas antes)."""
+    if RESET.is_set():
+        RESET.clear()
+        ASSEMBLER.reset()
+    if not ASSEMBLER.pending:
+        return
+    t_ms = ASSEMBLER.ready(set(NODES), time.monotonic())
+    if t_ms is None:
+        return
+    closed = ASSEMBLER.close(t_ms)
+    app, RAN_NOW[0] = APP, t_ms / 1000.0
+    cells = ran_state()
+    samples = samples_from_nori(closed["kpm"], RAN_NOW[0], cells)
+    for sample in samples.values():
+        app.observe(sample)
+    props = app.step(now=RAN_NOW[0])
+    for meid in sorted(closed["kpm"]):
+        OUTBOX.put({"window_done": {"xapp_id": app.XAPP_ID, "meid": meid, "t_ms": t_ms}})
+    event("decision", t_ms=t_ms, proposals=len(props), skipped_windows=closed["skipped"], ran_state=cells,
+          cells={n: {"load_pct": s.load_pct, "ues": len(s.ues)} for n, s in samples.items()})
 
 
 def on_result(payload):
@@ -374,7 +423,11 @@ def rmr_loop():
                 STATS["proposals_sent" if state == rmr.RMR_OK else "proposals_failed"] += 1
             event("proposal", rmr_ok=state == rmr.RMR_OK, rmr_state=state, sha256=hashlib.sha256(body).hexdigest(),
                   **{k: p.get(k) for k in ("xapp_id", "node_id", "parameter", "value", "priority")})
-        mbuf = rmr.rmr_torcv_msg(ctx, mbuf, 100)
+        if ASSEMBLER is not None:
+            window_tick()
+            if not OUTBOX.empty():
+                continue
+        mbuf = rmr.rmr_torcv_msg(ctx, mbuf, 10 if ASSEMBLER is not None and ASSEMBLER.pending else 100)
         if not mbuf:
             mbuf = rmr.rmr_alloc_msg(ctx, 4096)
             continue
@@ -439,8 +492,11 @@ def main():
                     sub = subscribe(meid, trigger, action)
                     if sub:
                         subs[meid] = sub
+                        NODES.add(meid)
                 elif state != "CONNECTED" and meid in subs:
                     unsubscribe(subs.pop(meid), meid)
+                    NODES.discard(meid)
+                    RESET.set()
                     build_app()      # nova execução: xApp sem estado da anterior
         STOP.wait(1)
     for meid, sub in subs.items():

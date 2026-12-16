@@ -181,6 +181,9 @@ class Handler(BaseHTTPRequestHandler):
             self._reply(200 if READY.is_set() else 503)
         elif self.path.startswith("/ric/v1/config"):
             self._reply(200, json.dumps([xapp_config()]).encode())
+        elif self.path == "/kpi" and ASSEMBLER is not None:
+            # KPI da fatia eMBB da execução corrente, para o SLA do rApp RO
+            self._reply(200, json.dumps({} if RUN["meter"] is None or previous_run_report() else RUN["meter"].view()).encode())
         elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg"):
             # Visões da RDL (doc 02, Parte B; lidas pelos rApps no nonrtric e, o /kg, pelo CronJob do kg-neo4j): as mesmas da
             # RDLxApp, do decisor persistente
@@ -191,6 +194,8 @@ class Handler(BaseHTTPRequestHandler):
                 body = rdl_pod.info()
             elif url.path == "/governance":
                 body = rdl_pod.governance()
+                if ASSEMBLER is not None and (body is None or previous_run_report()):
+                    body = {}         # execução nova: os rApps não podem agir pelo relatório da anterior
             elif url.path == "/kg":
                 body = rdl_pod.knowledge_graph(parse_qs(url.query))
             else:
@@ -692,9 +697,10 @@ def _relayed_outcome(payload: bytes):
 
 ASSEMBLER = None
 ACTIVE_NODES = set()         # nós com subscrição desta xApp: a janela fecha com o KPM de todos eles
-RUN = {"windows": None, "reset": False, "failed": False}
+RUN = {"windows": None, "reset": False, "failed": False, "state": None, "meter": None}
 if RC_DECISION == "window":
     from src.closed_loop.ric_windows import RicWindows, WindowAssembler, expected_gnbs  # noqa: E402
+    from src.closed_loop.ric_xapps import RanState, SlaMeter  # noqa: E402
     ASSEMBLER = WindowAssembler(RC_UE_GRACE_S, RC_PROPOSAL_WAIT_S, RC_WINDOW_XAPPS, wait_proposals=RC_PROPOSALS == "xapps")
 
 
@@ -716,6 +722,18 @@ def nori_scenario(name: str) -> dict:
     return _app_json("nori", "cenarios", f"{name}.json")
 
 
+def previous_run_report() -> bool:
+    """As visões ainda mostram a execução anterior, mas a próxima já foi anunciada em ``RC_RUN_ID_FILE``?"""
+    import rdl_pod
+    info = rdl_pod.info()
+    return bool(info.get("finished")) and info["run_id"].rsplit("-", 1)[0] != _read_file(RC_RUN_ID_FILE, "exec")
+
+
+def ran_state_repo():
+    from src.infrastructure.sdl_repository import SdlRepository
+    return SdlRepository(namespace=RanState.NAMESPACE)
+
+
 def start_window_run(scenario: dict):
     """Decisor novo para a execução que começou. Configuração errada levanta exceção (a janela não é liberada)."""
     import rdl_pod
@@ -727,8 +745,9 @@ def start_window_run(scenario: dict):
                      _app_json("ns3", "conflicts", "catalog.json"), run_id,
                      closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
                      window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory)
+    RUN.update(state=RanState(scenario, ran_state_repo()), meter=SlaMeter(scenario))
     rdl_pod.publish(run, run.info())
-    event("window_run_start", src_commit=SRC_COMMIT, nodes=sorted(ACTIVE_NODES), **run.info())
+    event("window_run_start", ran_state=RUN["state"].cells, embb_offered_mbps=RUN["meter"].offered, src_commit=SRC_COMMIT, nodes=sorted(ACTIVE_NODES), **run.info())
     return run
 
 
@@ -737,6 +756,10 @@ def end_window_run() -> None:
     run, RUN["windows"] = RUN["windows"], None
     failed = RUN["failed"]
     RUN.update(reset=False, failed=False)
+    if RUN["state"] is not None:          # a próxima execução não pode ler o estado desta
+        RUN["state"].repo.clear()
+        RUN["state"].repo.close()
+        RUN["state"] = None
     ASSEMBLER.reset()
     if run is not None:
         # as visões (/governance, /rejections, /kg) seguem mostrando esta execução até a próxima começar: a cópia do
@@ -766,6 +789,7 @@ def window_tick(rmr, ctx) -> None:
         if RUN["windows"] is None:
             RUN["windows"] = start_window_run(scenario)
         run = RUN["windows"]
+        RUN["meter"].add(t_ms / 1000.0, kpm)
         sliced = bool(scenario.get("fatiamento"))
         decision = run.decide(t_ms, kpm, WINDOW.drain() if WINDOW is not None else (),
                               dict(A1.active_policies) if A1 is not None else None)
@@ -828,7 +852,7 @@ def _send_window_control(rmr, ctx, t_ms: int, ctl, sliced: bool, order: int, tot
     _control_seq[0] += 1
     entry = {"requestor": built["requestor"], "instance": instance, "ran_function_id": built["ran_function_id"],
              "sent_at": time.monotonic(), "outcome": None, "seq": _control_seq[0], "parameter": ctl["parameter"],
-             "t_ms": t_ms}
+             "t_ms": t_ms, "gnb": ctl.get("gnb"), "value": ctl["value"]}
     PENDING.setdefault(meid, []).append(entry)
     sbuf = rmr.rmr_alloc_msg(ctx, len(pdu), payload=pdu, gen_transaction_id=True, mtype=12040, meid=meid.encode())
     state = None
@@ -897,6 +921,9 @@ def handle_control_outcome(meid: str, mtype: int, payload: bytes, relayed_by=Non
     pending = queue.pop(idx)
     latency = round((time.monotonic() - pending["sent_at"]) * 1000, 3)
     pending["outcome"] = out["outcome"]
+    if RUN["state"] is not None and out["outcome"] == "ACK" and pending.get("gnb") is not None \
+            and RUN["state"].acknowledged(pending["gnb"], pending["parameter"], pending["value"]):
+        event("ran_state", t_ms=pending["t_ms"], cells=RUN["state"].cells)
     event("decision_end_outcome" if pending.get("parameter") == "DECISION_END" else "control_outcome",
           meid=meid, mtype=mtype, outcome=out["outcome"], t_ms=pending.get("t_ms"),
           control_seq=pending.get("seq"), parameter=pending.get("parameter"),
