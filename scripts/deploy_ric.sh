@@ -127,7 +127,7 @@ else
   unset RIC_RTMGR_BINARY
   say "RtMgr: binário da imagem oficial (RTMGR_PATCHED=0)"
 fi
-# E2Term: lê mensagens SCTP inteiras (KPM com muitos UEs); compila na hora se faltar
+# E2Term: aceita mensagens E2 acima de 8192 bytes (KPM com muitos UEs); compila na hora se faltar
 E2TERM_RDL_DIR="${E2TERM_RDL_DIR:-$ORAN_DIR/e2term-rdl}"; export E2TERM_RDL_DIR
 bash "$(dirname "$POST_RENDERER_DIR")/e2term-rdl/compilar.sh"
 export RIC_E2TERM_SCTP_LIB="$E2TERM_RDL_DIR/leitura_sctp.so"

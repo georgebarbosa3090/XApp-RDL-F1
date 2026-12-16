@@ -13,9 +13,9 @@ deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh, o Deployment do RtMgr continua com a im
 recebe esse binário montado sobre /rtmgr (hostPath, só leitura). O sha256 dele vai numa anotação do
 pod, para o Kubernetes recriar o pod quando o binário mudar. Sem a variável, nada muda.
 
-E2Term com leitura de mensagens SCTP inteiras: com RIC_E2TERM_SCTP_LIB apontando para a biblioteca compilada por
+E2Term com mensagens E2 acima de 8192 bytes: com RIC_E2TERM_SCTP_LIB apontando para a biblioteca compilada por
 deploy/ric/e2term-rdl/compilar.sh, o Deployment do E2Term continua com a imagem oficial e a carrega com LD_PRELOAD.
-Sem ela, o KPM com muitos UEs chega em partes e o E2Term descarta a Indication. Sem a variável, nada muda.
+Sem ela, o E2Term corta o KPM com muitos UEs em pedaços e descarta a Indication. Sem a variável, nada muda.
 
 DBaaS persistente (gate GA1, docs/07): com RIC_DBAAS_PERSIST_SIZE (ex.: 1Gi), o StatefulSet do DBaaS
 (modo autônomo) ganha um PVC em /data (volumeClaimTemplates; StorageClass padrão do cluster ou

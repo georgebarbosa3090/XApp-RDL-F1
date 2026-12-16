@@ -2,60 +2,71 @@
  * Autor: George Barbosa
  * Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
  *
- * Leitura de mensagens SCTP inteiras no E2Term oficial, sem recompilá-lo (carregada com LD_PRELOAD).
+ * Mensagens E2 maiores que 8192 bytes no E2Term oficial, sem recompilá-lo (carregada com LD_PRELOAD).
  *
- * O E2Term chama read() no soquete SCTP e trata cada retorno como um E2AP PDU completo. Com mensagens grandes em
- * rajada (o KPM de 20 UEs tem 17 kB e sai uma cópia por assinante) o kernel entrega a mensagem em partes, e só a
- * última traz MSG_EOR (RFC 6458, 5.3). O E2Term tentava decodificar cada parte e descartava a Indication.
- * Aqui o read() de um soquete SCTP só volta com a mensagem inteira. Os demais descritores não mudam.
- * O buffer de recepção também cresce, para a entrega em partes ser rara.
+ * O E2Term (6.0.6) chama sctp_recvmsg() com 8192 bytes fixos, direto no payload de uma mensagem do RMR reservada com
+ * os mesmos 8192, e trata cada retorno como um E2AP PDU completo. O KPM de 20 UEs tem 17180 bytes: chegava como três
+ * pedaços, nenhum decodificável ("Error 1/2 Decoding (unpack) E2AP PDU"), e a Indication se perdia.
+ * Aqui as duas pontas crescem juntas para 64 KiB, o máximo que as xApps recebem (RMR_MAX_RCV_BYTES):
+ *   - rmr_init() e rmr_alloc_msg(): toda mensagem do RMR é reservada com pelo menos 64 KiB;
+ *   - sctp_recvmsg(): lê até 64 KiB e só volta com a mensagem inteira (MSG_EOR, RFC 6458, 5.3).
+ * A leitura só passa de 8192 depois de o RMR estar ampliado; sem isso ela escreveria fora do buffer.
  *
  * Compilar: bash deploy/ric/e2term-rdl/compilar.sh
  */
 #define _GNU_SOURCE
+#include <dlfcn.h>
 #include <errno.h>
-#include <netinet/in.h>
 #include <poll.h>
+#include <stddef.h>
 #include <sys/socket.h>
-#include <sys/syscall.h>
-#include <sys/types.h>
-#include <sys/uio.h>
 #include <unistd.h>
 
-#ifndef SO_PROTOCOL
-#define SO_PROTOCOL 38
-#endif
+#define ORIGINAL 8192
+#define MAXIMO 65536
 #define ESPERA_MS 1000              /* o resto da mensagem já está a caminho */
-#define BUFFER_RECEPCAO (2 * 1024 * 1024)
 
-static void aviso(const char *texto, size_t n)
+typedef void *(*fn_init)(char *, int, int);
+typedef void *(*fn_alloc)(void *, int);
+typedef int (*fn_recv)(int, void *, size_t, struct sockaddr *, socklen_t *, void *, int *);
+
+static volatile int rmr_ampliado = 0;
+
+#define AVISO(t) do { ssize_t r_ = write(2, t, sizeof(t) - 1); (void)r_; } while (0)
+
+void *rmr_init(char *porta, int maximo, int opcoes)
 {
-    (void)!syscall(SYS_write, 2, texto, n);
+    static fn_init original;
+    if (!original)
+        *(void **)&original = dlsym(RTLD_NEXT, "rmr_init");
+    void *ctx = original(porta, maximo < MAXIMO ? MAXIMO : maximo, opcoes);
+    rmr_ampliado = 1;
+    AVISO("leitura_sctp: mensagens E2 de ate 65536 bytes\n");
+    return ctx;
 }
-#define AVISO(t) aviso(t, sizeof(t) - 1)
 
-ssize_t read(int fd, void *buf, size_t tamanho)
+void *rmr_alloc_msg(void *ctx, int tamanho)
 {
-    int erro = errno, protocolo = 0;
-    socklen_t l = sizeof(protocolo);
-    if (getsockopt(fd, SOL_SOCKET, SO_PROTOCOL, &protocolo, &l) != 0 || protocolo != IPPROTO_SCTP) {
-        errno = erro;               /* a consulta não altera o errno de quem chamou */
-        return syscall(SYS_read, fd, buf, tamanho);
-    }
-    int atual = 0;
-    l = sizeof(atual);
-    if (getsockopt(fd, SOL_SOCKET, SO_RCVBUF, &atual, &l) == 0 && atual < BUFFER_RECEPCAO) {
-        int novo = BUFFER_RECEPCAO;
-        setsockopt(fd, SOL_SOCKET, SO_RCVBUF, &novo, sizeof(novo));
-    }
-    errno = erro;
-    size_t lido = 0;
+    static fn_alloc original;
+    if (!original)
+        *(void **)&original = dlsym(RTLD_NEXT, "rmr_alloc_msg");
+    return original(ctx, tamanho < MAXIMO ? MAXIMO : tamanho);
+}
+
+int sctp_recvmsg(int fd, void *msg, size_t tamanho, struct sockaddr *de, socklen_t *de_len, void *info, int *flags)
+{
+    static fn_recv original;
+    if (!original)
+        *(void **)&original = dlsym(RTLD_NEXT, "sctp_recvmsg");
+    if (tamanho != ORIGINAL || !rmr_ampliado)
+        return original(fd, msg, tamanho, de, de_len, info, flags);
+    int lido = 0, f, sem_flags = 0;
+    if (!flags)
+        flags = &sem_flags;
+    const int pedidas = *flags;
     for (;;) {
-        struct iovec v = {(char *)buf + lido, tamanho - lido};
-        struct msghdr m = {0};
-        m.msg_iov = &v;
-        m.msg_iovlen = 1;
-        ssize_t n = recvmsg(fd, &m, 0);
+        f = pedidas;
+        int n = original(fd, (char *)msg + lido, (size_t)(MAXIMO - lido), de, de_len, info, &f);
         if (n < 0) {
             if (errno == EINTR)
                 continue;
@@ -68,14 +79,14 @@ ssize_t read(int fd, void *buf, size_t tamanho)
             errno = EIO;
             return -1;
         }
+        *flags = f;
         if (n == 0)
             return 0;               /* associação encerrada */
-        lido += (size_t)n;
-        if (m.msg_flags & MSG_EOR)
-            return (ssize_t)lido;
-        if (lido == tamanho) {
-            AVISO("leitura_sctp: mensagem maior que o buffer do E2Term\n");
-            return (ssize_t)lido;
+        lido += n;
+        if ((f & MSG_EOR) || lido == MAXIMO) {
+            if (!(f & MSG_EOR))
+                AVISO("leitura_sctp: mensagem E2 maior que 65536 bytes\n");
+            return lido;
         }
     }
 }
