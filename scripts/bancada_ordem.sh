@@ -242,7 +242,8 @@ for d in json.load(sys.stdin):
   parados=$(rapps_sem_pod)
   if [ -n "$parados" ]; then
     say "reiniciando os rApps parados: $(echo $parados)"
-    for d in $parados; do kubectl -n $NRT rollout restart "deploy/$d"; done
+    # um rApp em zero réplicas é de execução interrompida no meio (run_nori3.sh)
+    for d in $parados; do kubectl -n $NRT scale "deploy/$d" --replicas=1; kubectl -n $NRT rollout restart "deploy/$d"; done
     for d in $parados; do kubectl -n $NRT rollout status "deploy/$d" --timeout=300s; done
   fi
 }
