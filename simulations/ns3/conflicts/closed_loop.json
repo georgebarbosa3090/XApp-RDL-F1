@@ -39,6 +39,8 @@
            "_mro": "docs/08 §10.17: metade dos UEs anda a 5 m/s entre as células (P3, §10.15) e o handover automático A3 com margem ajustável (A3_OFFSET) dá à MRO o que ajustar; ela disputa com o Load Balancer e o TS",
            "_fonte": "docs/08 §10.8-10.9: canal 3GPP, 24 UEs a 512 B/1 ms concentrados perto da gNB0 (x de 10 a 60 m; gNBs em 0 e 150 m): a gNB0 satura e a gNB1 fica quase vazia, e o Load Balancer (diferença de 30 pontos) disputa com o Traffic Steering. Com x de 20 a 90 m, as duas células saturaram (100 % e 92 %) e o Load Balancer não propôs"},
     "S6": {"extra_roles": ["cco"], "_fonte": "docs/08 §10.17: CCO como contraparte da EnergySaver em TX_POWER na tempestade"},
+    "S8": {"extra_roles": ["isac_radar", "ranslicer"],
+           "_fonte": "docs/preregistros/14: no NORI v3.00 o atraso da URLLC fica abaixo do limite da qSlice e o S8 de duas xApps não tem disputa; estas são as quatro xApps das disputas de PRB gravadas no S8 da bancada anterior"},
     "S9": {"ue_sst_groups": [1, 1]},
     "S10": {"ue_sst_groups": [1, 1]},
     "S11": {"ue_sst_groups": [1, 1]},
