@@ -113,7 +113,8 @@ make -C "$SRC/asn1c" install >/dev/null && ldconfig
 
 log "e2sim ${E2SIM_COMMIT} com ASN.1 v3.01 do NORI"
 E2SIM="$SRC/e2-interface"
-STAMP_E2SIM="$W/.stamp-e2sim-${E2SIM_COMMIT}-${NORI_COMMIT}"
+STAMP_E2SIM="$W/.stamp-e2sim-${E2SIM_COMMIT}-${NORI_COMMIT}-ind"     # -ind: com a correção do tamanho da Indication
+E2SIM_NOVO=0
 if [ ! -f "$STAMP_E2SIM" ]; then
   pin "$E2SIM" "$E2SIM_REPO" "$E2SIM_COMMIT"
   cd "$E2SIM/e2sim/asn1c"
@@ -140,6 +141,22 @@ assert marker in s, "marcador DEV_PKG ausente no CMakeLists do e2sim"
 s = s.replace(marker, block + marker, 1)
 open(path, "w").write(s)
 PY
+  # O e2sim reserva sempre 8192 bytes para a RIC Indication Message e copia message_length por cima: o KPM com muitos
+  # UEs (20 no S1) corrompia a memória ("malloc(): invalid size"). Reserva o tamanho real.
+  IND=src/encoding/encode_e2apv1.cpp
+  [ "$(grep -c 'RICindicationMessage.buf = (uint8_t\*)calloc(1,8192);' "$IND")" -ge 1 ] || { log "ERRO: ponto da correção da Indication ausente no e2sim"; exit 4; }
+  python3 - "$IND" <<'PY'
+import sys
+s = open(sys.argv[1]).read()
+i = s.index("void encoding::generate_e2apv1_indication_request_parameterized(")
+old = "RICindicationMessage.buf = (uint8_t*)calloc(1,8192);"
+assert s[i:].count(old) == 1, "a função de Indication parametrizada do e2sim mudou"
+open(sys.argv[1], "w").write(s[:i] + s[i:].replace(old, "RICindicationMessage.buf = (uint8_t*)calloc(1, message_length);"))
+PY
+  # e o envio e a leitura SCTP cortam em MAX_SCTP_BUFFER (10000): passa a 256 KiB, o mesmo da leitura do E2Term
+  grep -q '^#define MAX_SCTP_BUFFER  *10000$' src/DEF/e2sim_defs.h || { log "ERRO: MAX_SCTP_BUFFER ausente no e2sim"; exit 4; }
+  sed -i 's/^#define MAX_SCTP_BUFFER  *10000$/#define MAX_SCTP_BUFFER     262144/' src/DEF/e2sim_defs.h
+  E2SIM_NOVO=1
   mkdir -p build && cd build && cmake .. -DDEV_PKG=1 >/dev/null && make package -j"$JOBS" >/dev/null
   touch "$STAMP_E2SIM"
 fi
@@ -204,6 +221,9 @@ for (( i=0; i<${#PATCHES[@]}; i++ )); do
     log "ERRO: patch ${name} não se aplica ao NORI ${NORI_COMMIT}"; exit 7
   fi
 done
+if [ "$E2SIM_NOVO" = 1 ]; then      # a libns3 do NORI precisa ser ligada de novo ao e2sim
+  touch "$NS3"/contrib/nori/{model,helper}/*.cc; PATCHED=1
+fi
 if [ "$PATCHED" = 1 ]; then
   # Reconfigura antes: um patch pode criar exemplo novo (0003: nori-rdl-multicell), e o ./ns3 só
   # conhece os alvos registrados na última configuração.
