@@ -13,6 +13,10 @@ deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh, o Deployment do RtMgr continua com a im
 recebe esse binário montado sobre /rtmgr (hostPath, só leitura). O sha256 dele vai numa anotação do
 pod, para o Kubernetes recriar o pod quando o binário mudar. Sem a variável, nada muda.
 
+E2Term com leitura de mensagens SCTP inteiras: com RIC_E2TERM_SCTP_LIB apontando para a biblioteca compilada por
+deploy/ric/e2term-rdl/compilar.sh, o Deployment do E2Term continua com a imagem oficial e a carrega com LD_PRELOAD.
+Sem ela, o KPM com muitos UEs chega em partes e o E2Term descarta a Indication. Sem a variável, nada muda.
+
 DBaaS persistente (gate GA1, docs/07): com RIC_DBAAS_PERSIST_SIZE (ex.: 1Gi), o StatefulSet do DBaaS
 (modo autônomo) ganha um PVC em /data (volumeClaimTemplates; StorageClass padrão do cluster ou
 RIC_DBAAS_STORAGECLASS), o redis.conf passa a ser lido de /conf e o AOF é ligado (appendonly yes,
@@ -34,6 +38,8 @@ import sys
 RBAC_OLD = "rbac.authorization.k8s.io/v1beta1"
 RBAC_NEW = "rbac.authorization.k8s.io/v1"
 RTMGR_DEPLOYMENT = "deployment-ricplt-rtmgr"
+E2TERM_DEPLOYMENT = "deployment-ricplt-e2term-alpha"
+E2TERM_LIB = "/opt/rdl/leitura_sctp.so"
 DBAAS_STATEFULSET = "statefulset-ricplt-dbaas-server"
 DBAAS_CONFIGMAP = "configmap-ricplt-dbaas-config"
 
@@ -70,6 +76,22 @@ def mount_rtmgr_binary(body: str, path: str):
                               ["mountPath: /rtmgr", "name: rtmgr-rdl-binary", "readOnly: true"], "volumeMounts")
     body = _prepend_list_item(body, "volumes",
                               ["name: rtmgr-rdl-binary", "hostPath:", f"  path: {path}", "  type: File"], "volumes")
+    return body, sha
+
+
+def preload_e2term_lib(body: str, path: str):
+    """Carrega a biblioteca de leitura SCTP no E2Term oficial (LD_PRELOAD, hostPath só leitura)."""
+    with open(path, "rb") as fh:
+        sha = hashlib.sha256(fh.read()).hexdigest()
+    m = _one_match(r"^  template:\n([ ]*)metadata:\n", body, "template.metadata")
+    ind = m.group(1)
+    body = (body[:m.end()] + f"{ind}  annotations:\n{ind}    rdl.oran/e2term-sctp-lib-sha256: \"{sha}\"\n"
+            + body[m.end():])
+    body = _prepend_list_item(body, "env", ["name: LD_PRELOAD", f"value: {E2TERM_LIB}"], "env")
+    body = _prepend_list_item(body, "volumeMounts",
+                              [f"mountPath: {E2TERM_LIB}", "name: e2term-sctp-lib", "readOnly: true"], "volumeMounts")
+    body = _prepend_list_item(body, "volumes",
+                              ["name: e2term-sctp-lib", "hostPath:", f"  path: {path}", "  type: File"], "volumes")
     return body, sha
 
 
@@ -110,6 +132,7 @@ def persist_dbaas_config(body: str) -> str:
 def transform(manifest: str):
     kept, log = [], []
     rtmgr_binary = os.environ.get("RIC_RTMGR_BINARY", "").strip()
+    e2term_lib = os.environ.get("RIC_E2TERM_SCTP_LIB", "").strip()
     dbaas_size = os.environ.get("RIC_DBAAS_PERSIST_SIZE", "").strip()
     dbaas_sc = os.environ.get("RIC_DBAAS_STORAGECLASS", "").strip()
     for doc in re.split(r"(?m)^---[ \t]*$", manifest):
@@ -128,6 +151,9 @@ def transform(manifest: str):
         if rtmgr_binary and kind and kind.group(1) == "Deployment" and name and name.group(1) == RTMGR_DEPLOYMENT:
             body, sha = mount_rtmgr_binary(body, rtmgr_binary)
             log.append(f"binário do RtMgr com patch montado sobre /rtmgr em {label} (sha256 {sha[:12]})")
+        if e2term_lib and kind and kind.group(1) == "Deployment" and name and name.group(1) == E2TERM_DEPLOYMENT:
+            body, sha = preload_e2term_lib(body, e2term_lib)
+            log.append(f"leitura SCTP inteira carregada em {label} (sha256 {sha[:12]})")
         if dbaas_size and kind and name and name.group(1) == DBAAS_STATEFULSET and kind.group(1) == "StatefulSet":
             if re.search(r"(?m)^[ ]*- /data/conf/redis\.conf$", body):
                 log.append(f"AVISO: {label} em alta disponibilidade; persistência não aplicada")

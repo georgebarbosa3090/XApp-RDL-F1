@@ -127,6 +127,10 @@ else
   unset RIC_RTMGR_BINARY
   say "RtMgr: binário da imagem oficial (RTMGR_PATCHED=0)"
 fi
+# E2Term: lê mensagens SCTP inteiras (KPM com muitos UEs); compila na hora se faltar
+E2TERM_RDL_DIR="${E2TERM_RDL_DIR:-$ORAN_DIR/e2term-rdl}"; export E2TERM_RDL_DIR
+bash "$(dirname "$POST_RENDERER_DIR")/e2term-rdl/compilar.sh"
+export RIC_E2TERM_SCTP_LIB="$E2TERM_RDL_DIR/leitura_sctp.so"
 if [ "$RIC_DBAAS_PERSIST" = 1 ]; then
   export RIC_DBAAS_PERSIST_SIZE="${RIC_DBAAS_PERSIST_SIZE:-1Gi}"
   export RIC_DBAAS_STORAGECLASS="${RIC_DBAAS_STORAGECLASS:-}"

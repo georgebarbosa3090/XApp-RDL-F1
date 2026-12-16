@@ -142,7 +142,7 @@ class HrdlStream:
 
         def capture_resolve(conflict):
             resolution = original_resolve(conflict)
-            record = {
+            record: Dict[str, Any] = {
                 "conflict_type": conflict.conflict_type.name,
                 "involved": [a.action_id for a in conflict.involved_xapps],
                 "winners": [a.action_id for a in resolution.winning_actions],

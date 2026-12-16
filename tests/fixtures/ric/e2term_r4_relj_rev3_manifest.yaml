@@ -1,0 +1,282 @@
+---
+# Source: e2term/templates/configmap-loglevel.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-ricplt-e2term-loglevel-configmap
+  namespace: ricplt
+data:
+  log-level: |
+    log-level: 3
+
+---
+# Source: e2term/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-ricplt-e2term-router-configmap
+  namespace: ricplt
+data:
+  rmr_verbose: |
+    0
+  router.txt: |
+    newrt|start
+    rte|1080|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|1090|service-ricplt-e2term-rmr-alpha.ricplt:38000
+    rte|1100|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10020|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10060|service-ricplt-e2term-rmr-alpha.ricplt:38000
+    rte|10061|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10062|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10030|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10070|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10071|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10080|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10091|service-ricplt-rsm-rmr.ricplt:4801
+    rte|10092|service-ricplt-rsm-rmr.ricplt:4801
+    rte|10360|service-ricplt-e2term-rmr-alpha.ricplt:38000
+    rte|10361|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10362|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10370|service-ricplt-e2mgr-rmr.ricplt:3801
+    rte|10371|service-ricplt-e2term-rmr-alpha.ricplt:38000
+    rte|12010|service-ricplt-e2term-rmr-alpha.ricplt:38000
+    rte|12020|service-ricplt-e2term-rmr-alpha.ricplt:38000
+    rte|20001|service-ricplt-a1mediator-rmr.ricplt:4562
+    rte|12011|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12050|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12012|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12021|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12022|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12041|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12042|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|12050|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    rte|20000|service-ricxapp-ueec-rmr.ricxapp:4560;service-admission-ctrl-xapp-rmr.ricxapp:4560
+    newrt|end
+
+---
+# Source: e2term/templates/env.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: configmap-ricplt-e2term-env-alpha
+data:
+  RMR_SRC_ID: service-ricplt-e2term-rmr-alpha.ricplt
+  RMR_RTG_SVC: "4561"
+  RMR_SEED_RT: "router.txt"
+  RMR_VCTL_FILE: "/tmp/rmr_verbose"
+  sctp: "36422"
+  nano: "38000"
+  print: "1"
+  volume: "/data/outgoing/"
+
+---
+# Source: e2term/templates/pv.yaml
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-ricplt-e2term-alpha
+  labels:
+    type: local
+spec:
+  storageClassName: local-storage
+  capacity:
+    storage: 100Mi
+  accessModes:
+  - ReadWriteOnce
+  hostPath:
+    path: /mnt/pv-ricplt-e2term-alpha
+
+---
+# Source: e2term/templates/pvc.yaml
+kind: PersistentVolumeClaim
+apiVersion: v1
+metadata:
+  name: pvc-ricplt-e2term-alpha
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Mi
+  storageClassName: local-storage
+  #volumeName: pv-ricplt-e2term
+
+---
+# Source: e2term/templates/service-prometheus.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ricplt-e2term-prometheus-alpha
+  namespace: ricplt
+  labels:
+    app: ricplt-e2term-alpha
+    chart: e2term-3.0.0
+    release: r4-e2term
+    heritage: Helm
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/path: "/metrics"
+    prometheus.io/port: "8088"
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8088
+    protocol: "TCP"
+    targetPort: "prmts-alpha"
+    name: "prmts-alpha"
+  selector:
+    app: ricplt-e2term-alpha
+    release: r4-e2term
+
+---
+# Source: e2term/templates/service-rmr.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ricplt-e2term-rmr-alpha
+  namespace: ricplt
+  labels:
+    app: ricplt-e2term-alpha
+    chart: e2term-3.0.0
+    release: r4-e2term
+    heritage: Helm
+spec:
+  type: ClusterIP
+  ports:
+  - port: 4561
+    protocol: "TCP"
+    targetPort: "rmrroute-alpha"
+    name: "rmrroute-alpha"
+  - port: 38000
+    protocol: "TCP"
+    targetPort: "rmrdata-alpha"
+    name: "rmrdata-alpha"
+  selector:
+    app: ricplt-e2term-alpha
+    release: r4-e2term
+
+---
+# Source: e2term/templates/service-sctp.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-ricplt-e2term-sctp-alpha
+  namespace: ricplt
+  labels:
+    app: ricplt-e2term-alpha
+    chart: e2term-3.0.0
+    release: r4-e2term
+    heritage: Helm
+spec:
+  type: NodePort
+  ports:
+  - port: 36422
+    nodePort: 32222
+    protocol: "SCTP"
+    targetPort: 36422
+    name: "sctp-alpha"
+  selector:
+    app: ricplt-e2term-alpha
+    release: r4-e2term
+
+---
+# Source: e2term/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deployment-ricplt-e2term-alpha
+  namespace: ricplt
+  labels:
+    app: ricplt-e2term-alpha
+    chart: e2term-3.0.0
+    release: r4-e2term
+    heritage: Helm
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ricplt-e2term-alpha
+      release: r4-e2term
+  template:
+    metadata:
+      labels:
+        app: ricplt-e2term-alpha
+        release: r4-e2term
+    spec:
+      hostname: e2term-alpha
+      hostNetwork: false
+      dnsPolicy: ClusterFirstWithHostNet
+      imagePullSecrets:
+      - name: secret-nexus3-o-ran-sc-org-10002-o-ran-sc
+      containers:
+      - name: container-ricplt-e2term
+        image: nexus3.o-ran-sc.org:10002/o-ran-sc/ric-plt-e2:6.0.6
+        imagePullPolicy: IfNotPresent
+        volumeMounts:
+        - mountPath: /opt/e2/router.txt
+          name: local-router-file
+          subPath: router.txt
+        - mountPath: /tmp/rmr_verbose
+          name: local-router-file
+          subPath: rmr_verbose
+        - mountPath: /etc/config
+          name: local-loglevel-file
+        - mountPath: "/data/outgoing/"
+          name: vol-shared
+          readOnly: false
+        envFrom:
+        - configMapRef:
+            name: configmap-ricplt-e2term-env-alpha
+        env:
+        - name: SYSTEM_NAME
+          value: "SEP"
+        - name: CONFIG_MAP_NAME
+          value: "/etc/config/log-level"
+        - name: HOST_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: spec.nodeName
+        - name: SERVICE_NAME
+          value: "RIC_E2_TERM"
+        - name: CONTAINER_NAME
+          value: "container-ricplt-e2term"
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        ports:
+        - name: "rmrroute-alpha"
+          containerPort: 4561
+        - name: "rmrdata-alpha"
+          containerPort: 38000
+        - name: "sctp-alpha"
+          containerPort: 36422
+          protocol: SCTP
+        - name: "prmts-alpha"
+          containerPort: 8088
+        stdin: true
+        tty: true
+        securityContext:
+          privileged: false
+        readinessProbe:
+          exec:
+            command: ["/bin/sh", "-c", "ip=`hostname -i`;export RMR_SRC_ID=$ip;/opt/e2/rmr_probe -h $ip:38000"]
+          initialDelaySeconds: 120
+          periodSeconds: 60
+        livenessProbe:
+          exec:
+            command: ["/bin/sh", "-c", "ip=`hostname -i`;export RMR_SRC_ID=$ip;/opt/e2/rmr_probe -h $ip:38000"]
+          initialDelaySeconds: 10
+          periodSeconds: 10
+      volumes:
+      - name: local-router-file
+        configMap:
+          name: configmap-ricplt-e2term-router-configmap
+      - name: local-loglevel-file
+        configMap:
+          name: configmap-ricplt-e2term-loglevel-configmap
+      - name: vol-shared
+        persistentVolumeClaim:
+          claimName: pvc-ricplt-e2term-alpha
+
+
