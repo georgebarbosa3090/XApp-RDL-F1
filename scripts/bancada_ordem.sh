@@ -106,16 +106,19 @@ e2term_rmr_pronto() {  # o E2Term atual já recebeu mensagem RMR de outro compon
   # E2_TERM_INIT") e, depois disso, não registrou "GOT No messages" nem RMR_ERR_NOENDPT para o 12001. Antes
   # disso ele aceita o SCTP do NORI mas descarta o E2 Setup (visto em 3/12, nori_S8_B3_p5e_seed9705: conexão
   # às 13:10:03, RMR pronto só às 13:10:35). O /v1/e2t/list sozinho não basta: o endereço é o IP do serviço,
-  # que continua registrado no RNIB depois de o E2Term reiniciar.
+  # que continua registrado no RNIB depois de o E2Term reiniciar. O kubelet descarta o começo do log (10 MB): se a
+  # primeira linha guardada é de mais de 2 min depois do início do E2Term, a ausência do aviso não é falha.
   kubectl -n $RIC logs deploy/deployment-ricplt-e2term-alpha 2>/dev/null | grep -v 'RMR \[INFO\]' | python3 -c '
 import re, sys
-ok = False
+ok, inicio, primeira = False, int(sys.argv[1]), True
 for linha in sys.stdin:
+    if primeira and (m := re.match(r"\{\"ts\":(\d+)", linha)):
+        ok, primeira = int(m[1]) / 1000 > inicio + 120, False
     if "stop sending E2_TERM_INIT" in linha:
         ok = True
     elif "GOT No messages from any xApp" in linha or ("RMR_ERR_NOENDPT" in linha and "12001" in linha):
         ok = False
-sys.exit(0 if ok else 1)'
+sys.exit(0 if ok else 1)' "$(started $RIC ricplt-e2term-alpha || echo 9999999999)"
 }
 
 verificar() {

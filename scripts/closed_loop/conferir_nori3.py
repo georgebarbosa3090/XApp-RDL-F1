@@ -12,10 +12,37 @@ decisão faltou, todo controle teve resposta e o E2Term leu todas as mensagens. 
 import gzip
 import json
 import re
+import struct
 import sys
 from collections import Counter
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, Optional
+
+
+MAX_E2_MESSAGE = 6000          # bytes: a maior Indication do NORI (KPM por UE em grupos de 6)
+
+
+def e2term_free_bytes(pcap: Path) -> Optional[int]:
+    """Menor espaço livre que o E2Term anunciou na fila SCTP (a_rwnd dos SACK). Se a fila enche, o SCTP corta a mensagem
+    e o E2Term para de ler. Vem da captura porque o log do E2Term é descartado a cada 10 MB numa execução longa."""
+    low = None
+    with pcap.open("rb") as fh:
+        header = {113: 16, 276: 20, 1: 14}[struct.unpack("<I", fh.read(24)[20:24])[0]]
+        while len(rec := fh.read(16)) == 16:
+            ip = fh.read(struct.unpack("<IIII", rec)[2])[header:]
+            if len(ip) < 20 or ip[0] >> 4 != 4 or ip[9] != 132:
+                continue
+            sctp = ip[(ip[0] & 15) * 4:]
+            chunk = sctp[12:]
+            while struct.unpack(">H", sctp[:2])[0] == 36422 and len(chunk) >= 12:
+                kind, _, size = struct.unpack(">BBH", chunk[:4])
+                if size < 4:
+                    break
+                if kind == 3:
+                    free = struct.unpack(">I", chunk[8:12])[0]
+                    low = free if low is None else min(low, free)
+                chunk = chunk[(size + 3) // 4 * 4:]
+    return low
 
 
 def check(run: Path) -> Dict[str, Any]:
@@ -52,6 +79,9 @@ def check(run: Path) -> Dict[str, Any]:
     lost = run / "ric/e2term_erros.log"           # execuções de antes de 16/12/2026 não têm o arquivo
     if lost.exists() and (n := len(lost.read_text(encoding="utf-8", errors="replace").splitlines())):
         problems.append(f"{n} mensagem(ns) do E2 que o E2Term não conseguiu ler")
+    free = e2term_free_bytes(run / "raw/e2_sctp.pcap")
+    if free is None or free < MAX_E2_MESSAGE:
+        problems.append(f"a fila SCTP do E2Term encheu (menor espaço livre: {free} bytes)")
     starts = by("window_run_start")
     if len(starts) != 1:
         problems.append(f"{len(starts)} inícios de execução na RDL")
@@ -62,6 +92,7 @@ def check(run: Path) -> Dict[str, Any]:
             "janelas_com_acao": sum(bool(d["decision"].get("selected")) for d in dec),
             "controles": dict(Counter(c["parameter"] for c in controls)),
             "respostas": dict(Counter(f"{o['parameter']}:{o['outcome']}" for o in outcomes)),
+            "fila_e2term_livre_min": free,
             "recusas_as_xapps": len(by("action_result")), "politicas_a1": len(by("a1_policy")),
             "decisao_ms": {"mediana": ms[len(ms) // 2], "maximo": ms[-1]} if ms else None}
 
