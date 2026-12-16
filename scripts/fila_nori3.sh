@@ -100,7 +100,7 @@ json.dump({"apiVersion": "v1", "kind": "PersistentVolume", "metadata": {"name": 
   copia nonrtric cm,svc,deploy 'kg-neo4j|rapp'
   espera "nonrtric$F" deploy/a1pms
   say "NORI: copia o volume da fila 1 (fontes e compilação, sem as execuções)"
-  kubectl -n ricsim exec deploy/nori3 -- sh -c '! pgrep -f nori-nli-optimized >/dev/null' \
+  kubectl -n ricsim exec deploy/nori3 -- sh -c '! pgrep -f "[n]ori-nli-optimized" >/dev/null' \
     || { echo "há simulação na fila 1: espere terminar" >&2; exit 6; }
   copia ricsim cm,pvc nori-ns3
   IMG="$(kubectl -n ricsim get deploy nori3 -o jsonpath='{.spec.template.spec.containers[0].image}')"
