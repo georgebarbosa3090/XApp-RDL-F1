@@ -108,12 +108,17 @@ e2term_rmr_pronto() {  # o E2Term atual já recebeu mensagem RMR de outro compon
   # às 13:10:03, RMR pronto só às 13:10:35). O /v1/e2t/list sozinho não basta: o endereço é o IP do serviço,
   # que continua registrado no RNIB depois de o E2Term reiniciar. O kubelet descarta o começo do log (10 MB): se a
   # primeira linha guardada é de mais de 2 min depois do início do E2Term, a ausência do aviso não é falha.
-  kubectl -n $RIC logs deploy/deployment-ricplt-e2term-alpha 2>/dev/null | grep -v 'RMR \[INFO\]' | python3 -c '
-import re, sys
+  # A hora vem do kubelet (--timestamps): depois de uma troca do arquivo, o log pode ter só linhas "RMR [INFO]".
+  kubectl -n $RIC logs --timestamps deploy/deployment-ricplt-e2term-alpha 2>/dev/null | python3 -c '
+import sys
+from datetime import datetime
 ok, inicio, primeira = False, int(sys.argv[1]), True
 for linha in sys.stdin:
-    if primeira and (m := re.match(r"\{\"ts\":(\d+)", linha)):
-        ok, primeira = int(m[1]) / 1000 > inicio + 120, False
+    if primeira:
+        hora = linha.split(" ", 1)[0].replace("Z", "+00:00")
+        ok, primeira = datetime.fromisoformat(hora[:19] + hora[-6:]).timestamp() > inicio + 120, False
+    if "RMR [INFO]" in linha:
+        continue
     if "stop sending E2_TERM_INIT" in linha:
         ok = True
     elif "GOT No messages from any xApp" in linha or ("RMR_ERR_NOENDPT" in linha and "12001" in linha):
