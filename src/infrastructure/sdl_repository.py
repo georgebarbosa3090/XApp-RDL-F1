@@ -4,7 +4,8 @@
 variáveis do próprio ``ricsdl`` (``DBAAS_SERVICE_HOST`` e ``DBAAS_SERVICE_PORT``); no cluster, o serviço
 ``service-ricplt-dbaas-tcp.ricplt:6379``. Sem DBaaS acessível, a criação do repositório falha.
 """
-from typing import Any, List, Optional
+from typing import Any, Dict, List, Optional
+import hashlib
 import json
 import os
 import time
@@ -148,6 +149,35 @@ class SdlRepository:
 
     def get_rollback(self, control_id: str) -> Optional[dict]:
         return self._get(f"control_rollbacks:{control_id}")
+
+    # Grafo de conhecimento: uma chave por evento (proposta, conflito ou decisão), com as arestas dele
+    KG_PREFIX = "kg:"
+    KG_BATCH = 500
+
+    @classmethod
+    def _kg_key(cls, node_id: str) -> str:
+        return cls.KG_PREFIX + hashlib.sha256(node_id.encode("utf-8")).hexdigest()[:32]
+
+    def save_graph_events(self, changed: Dict[str, Dict[str, Any]], gone: List[str]) -> None:
+        """Grava os eventos alterados numa só ida ao SDL e apaga os que saíram do grafo."""
+        try:
+            if changed:
+                self._storage.set(self.namespace, {self._kg_key(n): _encode(r) for n, r in changed.items()})
+            if gone:
+                self._storage.remove(self.namespace, {self._kg_key(n) for n in gone})
+        except Exception as exc:
+            raise SdlIndisponivel(f"falha ao gravar o grafo no SDL ({self.namespace}): {exc}") from exc
+
+    def load_graph_events(self) -> List[Dict[str, Any]]:
+        keys = self.keys(f"{self.KG_PREFIX}*")
+        out: List[Dict[str, Any]] = []
+        try:
+            for i in range(0, len(keys), self.KG_BATCH):
+                found = self._storage.get(self.namespace, set(keys[i:i + self.KG_BATCH]))
+                out += [json.loads(v.decode("utf-8")) for v in found.values()]
+        except Exception as exc:
+            raise SdlIndisponivel(f"falha ao ler o grafo do SDL ({self.namespace}): {exc}") from exc
+        return out
 
     def add_action(self, action):
         self._recent_actions.append(action)

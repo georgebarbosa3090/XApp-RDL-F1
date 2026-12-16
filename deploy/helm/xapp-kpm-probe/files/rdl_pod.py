@@ -104,6 +104,8 @@ def build(clock: Optional[Callable[[], float]] = None):
             reasoning.resolve = capture
         elif LEVEL != "N1":
             raise ValueError(f"RDL_LEVEL desconhecido: {LEVEL} (N1 ou N12)")
+        # o decisor do pod continua de onde parou: o grafo volta do SDL depois de uma queda ou reinício
+        _info["knowledge_graph"] = decider.app.persist_knowledge_graph(restore=True, clock=clock)
         _info["engine"] = "src/rdl_xapp.py RDLxApp.process_actions" + (" + cardl.hierarchy (N2)" if LEVEL == "N12" else "")
         _info["reasoning"] = type(decider.app.reasoning).__name__
         _decider = decider

@@ -207,6 +207,8 @@ class RicWindows:
             sdl.close()
         self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None)
         self.windows = 0
+        if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
+            self.app.persist_knowledge_graph(restore=False)
         if any(((self.baseline.n2_info or {}).get("families") or {}).get("families", {}).values()):
             # essas políticas observam o KPM no formato da malha nativa, que o RIC ainda não fornece
             self.close()

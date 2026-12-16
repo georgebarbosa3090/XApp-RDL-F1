@@ -976,6 +976,8 @@ class RDLxApp:
             self.implicit_findings.append(record)
             logger.warning("Conflito implícito", **{k: v for k, v in record.items() if k != "observed"})
             out.append(record)
+        if out:
+            self._save_knowledge_graph()
         return out
 
     # ------------------------------------------------------------------ nível 4: relatório ao SMO
@@ -1374,6 +1376,38 @@ class RDLxApp:
         for act, reason, detail, winner in not_served.values():
             self._reject(act, reason, detail, decision_id=decision.decision_id, winner=winner)
 
+        # 7. Grafo no SDL, depois do despacho: não atrasa o controle
+        self._save_knowledge_graph()
+
+    # ------------------------------------------------------------------ grafo de conhecimento no SDL
+    def persist_knowledge_graph(self, restore: bool, clock=time.time) -> Dict[str, Any]:
+        """Liga a gravação do grafo no SDL. ``restore``: remonta antes os eventos que já estão no namespace (volta de
+        uma queda). Quem decide execuções independentes (experimentos) não liga a recarga, para uma execução não
+        influenciar a outra. ``clock``: relógio do roteador da RDL-N2."""
+        info: Dict[str, Any] = {"sdl_namespace": self.memory.namespace, "restore": bool(restore), "events": 0}
+        if restore:
+            try:
+                info.update(self.knowledge_graph.restore(self.memory.load_graph_events(), clock=clock))
+                logger.info("Grafo de conhecimento recarregado do SDL", **info)
+            except Exception as exc:  # o grafo nunca impede a RDL de decidir: segue vazio e registra o motivo
+                info["error"] = f"{type(exc).__name__}: {exc}"
+                logger.error("Grafo de conhecimento não recarregado do SDL", **info)
+        self.knowledge_graph.track_changes()
+        self._kg_persist = True
+        return info
+
+    def _save_knowledge_graph(self) -> None:
+        if not getattr(self, "_kg_persist", False):
+            return
+        changed, gone = self.knowledge_graph.take_changes()
+        if not changed and not gone:
+            return
+        try:
+            self.memory.save_graph_events(changed, gone)
+        except Exception as exc:  # o grafo nunca bloqueia a decisão; a próxima gravação leva estas mudanças
+            self.knowledge_graph.return_changes(changed, gone)
+            logger.warning("Grafo de conhecimento não gravado no SDL", error=str(exc))
+
     def cleanup_expired_transactions(self, timeout_s: float = 5.0) -> int:
         """Limpa correlações de request expiradas; status de controle é gerido pelo dispatcher."""
         return self.allocator.cleanup_expired(timeout_s)
@@ -1452,6 +1486,7 @@ class RDLxApp:
 
 if __name__ == "__main__":
     app = RDLxApp()
+    app.persist_knowledge_graph(restore=True)
     try:
         app.start()
     except KeyboardInterrupt:
