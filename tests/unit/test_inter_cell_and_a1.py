@@ -60,6 +60,25 @@ def test_low_power_threshold():
     assert rules.pair_conflict(ho, act("es", "gnb_1", "TX_POWER", 20, 65)) is None
 
 
+def test_only_a_power_reduction_conflicts_with_a_handover():
+    """Achado 92 (S4, semente 9902): aumento de potência até o limiar não é redução."""
+    rules = InterCellRules(low_power_threshold_dbm=10.0, initial_power_dbm={"gnb_0": 4.0})
+    p = Perception(inter_cell_rules=rules)
+    p.commit_actions([act("ts", "gnb_1", "HANDOVER", 0, 80)])
+    def power(xapp, value):
+        action = act(xapp, "gnb_0", "TX_POWER", value, 75)
+        conflict = [c for c in p.detect_action_group([action]) if c.conflict_type == ConflictType.INTER_CELL]
+        p.commit_actions([action])
+        return bool(conflict)
+    assert [power("cco", 7), power("cco", 10)] == [False, False]      # 4 -> 7 -> 10 dBm
+    assert power("es", 7) is True                                     # 10 -> 7 dBm: reduz a potência atual
+    ho = act("ts", "gnb_1", "HANDOVER", 0, 80)
+    assert rules.pair_conflict(ho, p.get_committed_action("gnb_0", "TX_POWER")) is None   # 7 acima da inicial, 4
+    assert power("es", 1) is True
+    assert rules.pair_conflict(ho, p.get_committed_action("gnb_0", "TX_POWER")) == HANDOVER_INTO_REDUCED_CELL
+    assert power("es", 4) is False                                    # restauração
+
+
 # --- percepção ----------------------------------------------------------------------
 
 def test_detects_handover_into_cell_being_switched_off():

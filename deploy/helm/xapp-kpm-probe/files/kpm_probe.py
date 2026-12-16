@@ -744,12 +744,14 @@ def start_window_run(scenario: dict):
         raise ValueError(f"período do KPM ({REPORTING_PERIOD_MS} ms) diferente da janela do cenário "
                          f"({scenario['janelaDecisao']} s): ajuste kpm.reportingPeriodMs")
     run_id = _read_file(RC_RUN_ID_FILE, "exec") + datetime.now(timezone.utc).strftime("-%Y%m%dT%H%M%S%fZ")
+    state = RanState(scenario, ran_state_repo())
     run = RicWindows(current_scenario(), _read_file(RC_BASELINE_FILE, "B3").upper(),
                      _app_json("ns3", "conflicts", "catalog.json"), run_id,
                      closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
                      window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory,
-                     topology=(scenario.get("_xapps") or {}).get("topology"))
-    RUN.update(state=RanState(scenario, ran_state_repo()), meter=SlaMeter(scenario))
+                     topology=(scenario.get("_xapps") or {}).get("topology"),
+                     initial_power_dbm={g: cell["tx_power_dbm"] for g, cell in state.cells.items()})
+    RUN.update(state=state, meter=SlaMeter(scenario))
     rdl_pod.publish(run, run.info())
     event("window_run_start", ran_state=RUN["state"].cells, embb_offered_mbps=RUN["meter"].offered, src_commit=SRC_COMMIT, nodes=sorted(ACTIVE_NODES), **run.info())
     return run

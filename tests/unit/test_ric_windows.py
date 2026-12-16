@@ -145,6 +145,28 @@ def test_scenario_only_in_the_ric_takes_the_topology_from_its_file():
         run.close()
 
 
+def test_quarantine_and_priority_cap_hold_in_the_window_decision():
+    """Achado 94 (S7): a ordem do rApp GO precisa barrar a xApp, não só aparecer como política em vigor."""
+    run = RicWindows("S7", "B3", CATALOG, "teste-ric-quarentena", closed_loop=CLOSED_LOOP, proposals="xapps",
+                     initial_power_dbm={"gnb_0": 4.0, "gnb_1": 4.0})
+    kpm = {meid_of(0): {"node": {}, "ues": []}, meid_of(1): {"node": {}, "ues": []}}
+    rogue = {"xapp_id": "rogue_xapp", "node_id": meid_of(0), "parameter": "TX_POWER", "value": 5.0, "priority": 95}
+    gov = {"xapp_modes": ["rogue_xapp:QUARANTINED"], "xapp_priority_caps": ["qslice:60"]}
+    try:
+        assert len(run.decide(2200, kpm, [rogue])["controls"]) == 1
+        out = run.decide(14200, kpm, [rogue], {"20000:rdl-governance": gov})
+        assert out["controls"] == [] and out["decision"]["selected"] == []
+        assert [r["reason"] for r in out["decision"]["rejections"]] == ["UNAUTHORIZED"]
+        capped = []
+        admit = run.app._admit
+        run.app._admit = lambda a: admit(a) and (capped.append(a.priority) or True)
+        quota = {"xapp_id": "qslice", "node_id": meid_of(1), "parameter": "PRB_QUOTA", "value": 25.0, "priority": 90}
+        assert len(run.decide(14400, kpm, [quota], {"20000:rdl-governance": gov})["decision"]["selected"]) == 1
+        assert capped == [60]
+    finally:
+        run.close()
+
+
 # --------------------------------------------------------------------------- montador, com os instantes gravados
 def test_assembler_waits_for_every_node():
     w1, w2 = native_windows()[:2]

@@ -722,19 +722,25 @@ class RDLxApp:
         """API publica para injecao de acoes simuladas (usada em testes)"""
         self._enqueue(action)
 
-    def _enqueue(self, action: XAppAction) -> Optional[Urgency]:
-        """Classifica a proposta e a coloca na fila crítica, na fila sob demanda ou na janela de decisão.
-
-        Devolve ``None`` quando a xApp está em quarentena (proposta recusada como ``UNAUTHORIZED``)."""
-        mode = self.xapp_registry.mode(action.xapp_id)
-        if mode == QUARANTINED:
+    def _admit(self, action: XAppAction) -> bool:
+        """Governança na entrada: recusa a xApp em quarentena e limita a prioridade ao teto dela."""
+        if self.xapp_registry.mode(action.xapp_id) == QUARANTINED:
             self._reject(action, preg.UNAUTHORIZED, f"xApp {action.xapp_id} em quarentena")
-            return None
+            return False
         cap = self.xapp_registry.priority_cap(action.xapp_id)
         if action.priority > cap:
             if action.requested_priority is None:
                 action.requested_priority = action.priority
             action.priority = cap
+        return True
+
+    def _enqueue(self, action: XAppAction) -> Optional[Urgency]:
+        """Classifica a proposta e a coloca na fila crítica, na fila sob demanda ou na janela de decisão.
+
+        Devolve ``None`` quando a xApp está em quarentena (proposta recusada como ``UNAUTHORIZED``)."""
+        if not self._admit(action):
+            return None
+        mode = self.xapp_registry.mode(action.xapp_id)
         with self.buffer_lock:
             full = len(self.proposal_buffer) + len(self.critical_queue) + len(self.deferred) >= self.MAX_PROPOSALS
             if not full:
@@ -1057,7 +1063,9 @@ class RDLxApp:
     def process_actions(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
         """API pública do pipeline de decisão (Perception → Reasoning → Refinement → despacho) sobre um
         grupo de propostas já fechado. Usada pelos executores de experimento e pelo orquestrador da
-        malha fechada, que não passam pela janela nem pelo transporte RMR."""
+        malha fechada, que não passam pela janela nem pelo transporte RMR. A quarentena e o teto de
+        prioridade valem aqui como na entrada por RMR (docs/07, achado 94)."""
+        actions = [a for a in actions if self._admit(a)]
         return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
 
     def _process_action_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
