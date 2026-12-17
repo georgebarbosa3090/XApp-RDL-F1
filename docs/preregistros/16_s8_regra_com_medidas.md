@@ -79,6 +79,48 @@ A conta está em `scripts/closed_loop/comparar_s8_regras.py`, com testes, escrit
 
 **2026-12-17, validação interrompida por falha da bancada.** As primeiras tentativas com a semente 18100 (`S8Dx04` e `S8Ex04`) pararam no E2 Setup, sem nenhuma janela decidida: o E2Term não tinha aceitado a tabela de rotas do RtMgr (achado 105). Nenhum resultado foi visto. Mudou só a infraestrutura: a conferência e a recuperação da bancada, e uma opção do chart para RAN real, que fica vazia aqui. Braços, cargas, sementes e critério são os mesmos. A validação recomeça com a mesma semente.
 
+**2026-12-17, 16:57, desvio: terceira tentativa da `s8rm_S8_N12RM_seed18104`.** O notebook suspendeu das 14:43 às 15:46 (tampa ou botão) e a simulação abortou na janela de 38 s, sem resposta em 30 s. A repetição prevista terminou, mas só 2 das 39 janelas foram decididas: um KPM atrasado da execução morta entrou nela como primeira janela, e a sonda recusou as anteriores (achado 106, no ramo `feat/etapa1-escala`). A conferência reprovou as duas, e elas ficam guardadas em `runs_failed`.
+
+O desenho permite repetir uma vez só. O autor aprovou **uma tentativa a mais, e só uma**, para essa execução: carga S8, braço `N12RM`, semente 18104. A causa foi a máquina, e não o braço. A decisão foi tomada com o teste em andamento e sem nenhuma comparação entre os braços feita ou consultada. Ela roda depois das outras 49, fora da ordem alternada, com o mesmo código, sem a correção do achado 106. Se sair inválida, o teste fica sem resposta, como previsto. A análise que o roteiro faz ao terminar as outras não vale, por ter uma execução a menos. O resultado será informado com este desvio.
+
+## Resultado (2026-12-17)
+
+**Pelo critério: propor a regra com medidas (`N12RM`).** Ela superou a regra em uso na S8D, caso em que esta errava, e na S8E, carga nova que não serviu ao desenvolvimento. Nenhuma carga piorou. As 50 execuções contadas são válidas, uma delas por desvio (acima). A RDL-N2 decidiu em todas. A troca depende do autor.
+
+| Carga | Regra em uso (`N12R`) | Regra com medidas (`N12RM`) | Veredito | Diferença por semente, 18101 a 18105 |
+| :-- | --: | --: | :-- | :-- |
+| S8 | 0,44 (142 / 127) | 0,47 (141 / 139) | melhor (+0,02) | 0,00; 0,00; 0,00; 0,12; 0,00 |
+| S8B | 0,74 (141 / 91) | 0,73 (141 / 91) | igual (0,00) | 0,00; 0,00; −0,01; 0,00; 0,00 |
+| S8C | 0,97 (221 / 60) | 0,97 (222 / 60) | igual (0,00) | 0,00; 0,00; 0,00; 0,01; 0,00 |
+| S8D | 0,48 (142 / 24) | 0,60 (88 / 45) | melhor (+0,12) | 0,16; 0,15; 0,15; 0,11; 0,02 |
+| S8E | 0,46 (152 / 38) | 0,55 (98 / 62) | melhor (+0,09) | 0,00; 0,17; 0,17; 0,00; 0,10 |
+
+Descrição: satisfação ponderada média das cinco sementes e, entre parênteses, vazão da eMBB / da URLLC em Mb/s. No veredito, a diferença média. Fonte: [`experiments/s8_regra_medidas/resultado.json`](../../experiments/s8_regra_medidas/resultado.json), de `scripts/closed_loop/comparar_s8_regras.py`.
+
+| Semente | S8D, em uso | S8D, com medidas | S8E, em uso | S8E, com medidas |
+| :-: | --: | --: | --: | --: |
+| 18101 | 0,49 (90 %) | 0,65 (40 %) | 0,48 (40 %) | 0,48 (40 %) |
+| 18102 | 0,45 (90 %) | 0,60 (40 %) | 0,33 (90 %) | 0,49 (40 %) |
+| 18103 | 0,44 (90 %) | 0,59 (40 %) | 0,57 (90 %) | 0,74 (40 %) |
+| 18104 | 0,49 (90 %) | 0,59 (40 %) | 0,48 (40 %) | 0,48 (40 %) |
+| 18105 | 0,54 (85 %) | 0,56 (40 %) | 0,43 (90 %) | 0,53 (40 %) |
+
+Descrição: satisfação ponderada e, entre parênteses, o teto que ficou mais tempo em vigor.
+
+**1. O ganho vem de baixar o teto.** Na S8D, a regra em uso manteve um teto de 85 % ou mais nas cinco sementes, e a URLLC recebeu 41 % do que pedia. A regra com medidas foi a 40 %, e a URLLC passou a 75 %. Na S8E aconteceu o mesmo nas três sementes em que a regra em uso não baixou sozinha; nas outras duas, as duas regras fizeram a mesma escolha.
+
+**2. A eMBB paga a conta.** Na S8D, ela caiu de 142 para 88 Mb/s, e a vazão total, 20 %. Na S8E, caiu de 152 para 98, e a total, 16 %. O ganho existe porque a medida dá peso 0,6 à URLLC e 0,4 à eMBB, como fixado antes. Para quem quer a maior vazão total, o resultado seria o contrário.
+
+**3. O "melhor" do S8 depende de uma semente só, a 18104.** Nela, a regra em uso manteve 79 % e a nova foi a 40 %. É também a semente da execução repetida por desvio. Sem ela, o S8 fica igual (média 0,001), e a S8D e a S8E continuam melhores, sem carga pior: a conclusão não muda. A tentativa interrompida pela suspensão tinha feito as mesmas escolhas de teto que a válida até parar.
+
+**Limites.**
+
+- Uma terceira tentativa foi feita fora do que o desenho previa, com aprovação do autor e registro antes da análise. Seguido à risca, o teste ficaria sem resposta.
+- O roteiro fez uma análise com 49 execuções às 17:24, antes da repetição. Ela não foi consultada e foi substituída.
+- Uma célula, UEs parados e uma família de conflito. Nada se conclui para mobilidade nem para várias células.
+- Na S8D e na S8E, a URLLC ainda fica com 69 a 75 % do que pede. A regra escolhe entre os tetos propostos pelas xApps e não cria outros.
+- Em parte das sementes, as duas regras empatam porque a rede quase não varia (S8, S8B e S8C).
+
 ## Execução
 
 Em primeiro plano, com a bancada em ordem e sem commits nos clones do WSL até o fim:
