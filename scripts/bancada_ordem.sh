@@ -62,6 +62,12 @@ rtmgr_log_desde() {  # epoch da primeira linha que o log do RtMgr ainda guarda (
   if [ -n "$t" ]; then date -d "${t}Z" +%s; else echo 0; fi
 }
 
+e2t_anterior_ao_e2mgr() {  # o E2Mgr reiniciou depois do E2Term: o RMR do E2Term fica preso à ligação antiga, e o
+  # E2 Setup das gNBs não chega ao E2Mgr, embora ele liste a instância lida do SDL (docs/07, achado 99)
+  local a b; a=$(started $RIC ricplt-e2mgr); b=$(started $RIC ricplt-e2term-alpha)
+  [ -n "$a" ] && [ -n "$b" ] && [ "$a" -gt "$b" ]
+}
+
 e2t_registrado() {  # o E2Mgr tem ao menos uma instância de E2T (achado 49: a lista esvazia e o E2 Setup
   # fica sem resposta; o keep-alive 1101 do E2Mgr para o E2Term depende da rota que o RtMgr monta a partir
   # dessa mesma lista, e sem ela o E2Mgr dá o E2Term por morto)
@@ -145,6 +151,12 @@ verificar() {
     ok "E2Mgr conhece o E2Term: $(e2mgr_get http://localhost:3800/v1/e2t/list | head -c 160)"
   else
     erro "E2Mgr sem instância de E2T (/v1/e2t/list vazio): o E2 Setup do NORI fica sem resposta; reinicie o E2Term"
+  fi
+  say "2c. E2Term subiu depois do E2Mgr (achado 99)"
+  if e2t_anterior_ao_e2mgr; then
+    erro "E2Mgr reiniciou às $(date -d @"$(started $RIC ricplt-e2mgr)" +%T), depois do E2Term: o E2 Setup não chega a ele; reinicie o E2Term"
+  else
+    ok "E2Mgr não reiniciou depois do E2Term"
   fi
   say "3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term"
   local t_last
@@ -269,8 +281,8 @@ reparar() {
   local t_rt t_e2t agora
   t_rt=$(started $RIC ricplt-rtmgr); t_e2t=$(started $RIC ricplt-e2term-alpha)
   if [ -z "$t_rt" ]; then say "RtMgr sem pod pronto: rode bash scripts/deploy_ric.sh"; return 1; fi
-  if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || ! e2t_registrado; then
-    say "E2Term anterior ao RtMgr ou sem registro no E2Mgr: reiniciando o E2Term"
+  if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || e2t_anterior_ao_e2mgr || ! e2t_registrado; then
+    say "E2Term anterior ao RtMgr ou ao E2Mgr, ou sem registro no E2Mgr: reiniciando o E2Term"
     agora=$(date +%s)
     # Recria em vez de rollout restart: com o pod antigo vivo, o novo pode cair com "Failed to init
     # inotify (inotify_init1) Too many open files" (fs.inotify.max_user_instances=128 do WSL).
