@@ -38,6 +38,7 @@ kpm:
   reportStyle: 1              # "E2 Node Measurement", Action Format 1
   reportingPeriodMs: 1000
   granularityPeriodMs: 1000
+  subscribeDelayS: 0          # espera (s), após a última conexão de gNB, para a sonda assinar (docs/07, achado 101)
   measNames:                  # anunciadas pelo NORI no estilo 1 (kpm-function-description.cc)
     - RRU.PrbUsedDl
     - RRU.PrbAvailDl

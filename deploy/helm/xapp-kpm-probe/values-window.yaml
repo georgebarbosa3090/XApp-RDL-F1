@@ -5,6 +5,7 @@
 kpm:
   reportingPeriodMs: 200
   granularityPeriodMs: 200
+  subscribeDelayS: 5         # a sonda assina por último: as rotas das xApps já estão no E2Term quando a simulação começa
 rc:
   enabled: true
   decision: window

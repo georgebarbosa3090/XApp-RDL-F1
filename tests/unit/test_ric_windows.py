@@ -328,3 +328,17 @@ def test_catalog_numbers_ues_by_imsi():
     for spec in CATALOG["scenarios"].values():
         for group in CatalogProposals(spec, 0.2).by_window.values():
             assert all(p["ue"] == -1 or p["ue"] >= 1 for p in group)
+
+
+def test_probe_subscribes_only_after_the_last_node_settles(probe):
+    """docs/07, achado 101: com 12 xApps, a simulação começava antes de o E2Term ter as rotas das últimas assinaturas,
+    e o primeiro KPM era descartado. A sonda, cuja assinatura libera a simulação, espera a última gNB e mais 5 s."""
+    s = probe.Settling(5.0)
+    s.seen("g1", True, 100.0)
+    assert not s.ready(104.0)
+    s.seen("g2", True, 104.0)                  # a última conexão recomeça a espera
+    s.seen("g1", True, 106.0)                  # nó já visto não recomeça
+    assert not s.ready(108.9) and s.ready(109.0)
+    s.seen("g1", False, 200.0)
+    s.seen("g1", True, 210.0)                  # nova execução: espera de novo
+    assert not s.ready(214.0) and s.ready(215.0)
