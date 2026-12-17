@@ -1,0 +1,149 @@
+{
+ "natureza": "carga sintética, só processamento",
+ "ambiente": "WSL2 da bancada de casa, 8 núcleos, prioridade mínima (nice 19), com a campanha do pré-registro 16 em andamento; SDL em memória na decisão",
+ "codigo": "a1134e4a com o grafo de estado",
+ "decisao": [
+  {
+   "celulas": 1,
+   "por_celula": 4,
+   "xapps": 100,
+   "propostas_janela": 4,
+   "janelas": 10,
+   "decisao_ms_mediana": 1.56,
+   "decisao_ms_p95": 2.39,
+   "resolucoes_mediana": 5,
+   "idas_sdl_mediana": 19.5
+  },
+  {
+   "celulas": 7,
+   "por_celula": 4,
+   "xapps": 100,
+   "propostas_janela": 28,
+   "janelas": 10,
+   "decisao_ms_mediana": 8.53,
+   "decisao_ms_p95": 9.11,
+   "resolucoes_mediana": 35,
+   "idas_sdl_mediana": 137
+  },
+  {
+   "celulas": 19,
+   "por_celula": 4,
+   "xapps": 100,
+   "propostas_janela": 76,
+   "janelas": 10,
+   "decisao_ms_mediana": 20.02,
+   "decisao_ms_p95": 24.66,
+   "resolucoes_mediana": 80.5,
+   "idas_sdl_mediana": 364.5
+  },
+  {
+   "celulas": 57,
+   "por_celula": 4,
+   "xapps": 100,
+   "propostas_janela": 228,
+   "janelas": 10,
+   "decisao_ms_mediana": 71.56,
+   "decisao_ms_p95": 80.95,
+   "resolucoes_mediana": 255,
+   "idas_sdl_mediana": 1097.5
+  },
+  {
+   "celulas": 100,
+   "por_celula": 4,
+   "xapps": 100,
+   "propostas_janela": 400,
+   "janelas": 10,
+   "decisao_ms_mediana": 128.63,
+   "decisao_ms_p95": 190.23,
+   "resolucoes_mediana": 438.5,
+   "idas_sdl_mediana": 1919.5
+  },
+  {
+   "celulas": 1,
+   "por_celula": 20,
+   "xapps": 100,
+   "propostas_janela": 20,
+   "janelas": 8,
+   "decisao_ms_mediana": 3.78,
+   "decisao_ms_p95": 5.68,
+   "resolucoes_mediana": 8.5,
+   "idas_sdl_mediana": 56
+  },
+  {
+   "celulas": 7,
+   "por_celula": 20,
+   "xapps": 100,
+   "propostas_janela": 140,
+   "janelas": 8,
+   "decisao_ms_mediana": 20.01,
+   "decisao_ms_p95": 31.34,
+   "resolucoes_mediana": 51.5,
+   "idas_sdl_mediana": 392
+  },
+  {
+   "celulas": 19,
+   "por_celula": 20,
+   "xapps": 100,
+   "propostas_janela": 380,
+   "janelas": 8,
+   "decisao_ms_mediana": 55.36,
+   "decisao_ms_p95": 85.15,
+   "resolucoes_mediana": 139.5,
+   "idas_sdl_mediana": 1069
+  },
+  {
+   "celulas": 1,
+   "por_celula": 100,
+   "xapps": 100,
+   "propostas_janela": 100,
+   "janelas": 8,
+   "decisao_ms_mediana": 14.85,
+   "decisao_ms_p95": 16.17,
+   "resolucoes_mediana": 10,
+   "idas_sdl_mediana": 216
+  },
+  {
+   "celulas": 7,
+   "por_celula": 100,
+   "xapps": 100,
+   "propostas_janela": 700,
+   "janelas": 8,
+   "decisao_ms_mediana": 68.09,
+   "decisao_ms_p95": 119.83,
+   "resolucoes_mediana": 70,
+   "idas_sdl_mediana": 1523
+  },
+  {
+   "celulas": 19,
+   "por_celula": 100,
+   "xapps": 100,
+   "propostas_janela": 1900,
+   "janelas": 8,
+   "decisao_ms_mediana": 228.1,
+   "decisao_ms_p95": 450.81,
+   "resolucoes_mediana": 190,
+   "idas_sdl_mediana": 4145
+  }
+ ],
+ "consulta_grafo": [
+  {
+   "conflitos_na_celula": 100,
+   "consulta_ms": 0.4086
+  },
+  {
+   "conflitos_na_celula": 500,
+   "consulta_ms": 2.3972
+  },
+  {
+   "conflitos_na_celula": 1600,
+   "consulta_ms": 9.9379
+  }
+ ],
+ "sdl_ms": {
+  "uma_chave_mediana": 0.155,
+  "uma_chave_p95": 0.445,
+  "lote_300_mediana": 1.688,
+  "lote_300_p95": 4.074,
+  "nota": "DBaaS do RIC, lido do host do k3s"
+ }
+}
