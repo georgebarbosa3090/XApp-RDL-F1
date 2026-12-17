@@ -21,6 +21,19 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
 
+### Onde a NLI entra
+
+![Onde a NLI entra no ns-3 com o NORI](figures/01_arquitetura_e_modelagem/nli_no_nori_ns3.svg)
+
+**Descrição:** a Network Layout Interface (NLI) é o programa principal da simulação (`contrib/nori/examples/nori-nli.cc`, patch 0003). Ela fica dentro do ns-3, acima do NORI e do módulo NR.
+
+1. **Lê o arquivo do cenário:** posições, UEs, fatias, tráfego, canal, antenas e escalonador.
+2. **Monta o módulo NR:** gNBs, canal de rádio e UEs.
+3. **Aciona o NORI:** chama `InstallE2Term`, que instala o E2Term em cada gNB com o endereço do RIC. Com `--e2=false`, este passo não ocorre.
+4. **Inicia a simulação:** o KPM e o RIC Control passam pelo E2, entre a gNB e o E2Term do RIC. A NLI não participa das decisões.
+
+O desenho mostra uma gNB e simplifica o RIC. Os campos do arquivo estão em [`simulations/nori/cenarios/LEIAME.md`](../simulations/nori/cenarios/LEIAME.md).
+
 ## Como instalar a bancada
 
 Há três caminhos. Os três usam os mesmos commits e os mesmos patches; muda só quem executa os passos.

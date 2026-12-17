@@ -23,6 +23,12 @@ Descritas no [doc 02, Parte B](../02_modelo_de_decisao_h_rdl.md#parte-b--governa
 | [`01_arquitetura_e_modelagem/governanca_4_niveis_arquitetura.svg`](01_arquitetura_e_modelagem/governanca_4_niveis_arquitetura.svg) | onde ficam os níveis 1 a 4: SMO/Non-RT RIC, Near-RT RIC com a RDL, NetworkPolicy no E2Term, RAN |
 | [`01_arquitetura_e_modelagem/governanca_caminho_da_proposta.svg`](01_arquitetura_e_modelagem/governanca_caminho_da_proposta.svg) | caminho de uma proposta: autorização, teto, sob demanda, janela, arbitragem, RIC Control, KPM |
 
+### NLI no NORI (2026-12-17)
+
+| Arquivo | Conteúdo |
+| :-- | :-- |
+| [`01_arquitetura_e_modelagem/nli_no_nori_ns3.svg`](01_arquitetura_e_modelagem/nli_no_nori_ns3.svg) | onde a NLI entra no ns-3: arquivo do cenário, NLI, módulo NR, NORI e o caminho E2 até o RIC ([doc 09](../09_bancada_nori.md#onde-a-nli-entra)) |
+
 ## Topologias de cenários
 
 `02_cenarios_e_topologias/` contém as topologias dos cenários, em tema claro, geradas em 2026-12-04 por [`scripts/figuras_topologia_cenarios.py`](../../scripts/figuras_topologia_cenarios.py) a partir da configuração do projeto. Elas substituem as ilustrações antigas, que tinham numeração e temas trocados (o "S2" mostrava o conflito de energia do S3, com gNBs fora das coordenadas do código) e cenas sem relação com a simulação (aviões, drones e xApps que não existem no projeto).
