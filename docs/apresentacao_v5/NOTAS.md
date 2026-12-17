@@ -31,7 +31,7 @@ Ativas no A1 Mediator às 14:10 (`experiments/campanha_sdl_20261202/estado_antes
 
 | Tipo | Instância (publicada por) | Valores | O que faz |
 | :-- | :-- | :-- | :-- |
-| 20000 Governança da RDL | `rdl-governance` (rApp de governança) | `xapp_modes: []`, `xapp_priority_caps: []` | modo restrito por xApp e teto de prioridade; vazia, sem efeito |
+| 20000 Governança da RDL | `rdl-governance` (rApp GO) | `xapp_modes: []`, `xapp_priority_caps: []` | modo restrito por xApp e teto de prioridade; vazia, sem efeito |
 | 20001 Pesos da RDL | `greenran-rdl` (rApp GreenRAN) | SLA 0,6; energia 0,1; `allow_neighbor_sleep` false; `low_power_threshold_dbm` 10 | perfil diurno; à noite (22–6 h) SLA 0,35 e energia 0,45 |
 | 20002 Modelo da RDL-N2 | nenhuma | — | sem instância |
 | 21000 Intenção do RANSlicer | `greenran-ranslicer` (rApp GreenRAN) | eMBB ≥ 30 Mb/s e ≤ 100 ms; margem 15 %; piso mMTC 10 %; política aprendida desligada | teto de PRB da eMBB; o piso mMTC limita o teto a 90 % (o 90 % da S8 9402) |

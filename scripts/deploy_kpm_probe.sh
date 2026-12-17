@@ -9,12 +9,16 @@ set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
 cd "$REPO"
+# reference-xapps/common: transporte RMR das proponentes; simulations/: catálogo, topologias da malha fechada e cenários do
+# NORI (quantos gNBs esperar e se a célula divide os PRBs entre fatias); configs/testbed_ufpa/backends: perfis da RAN real
+SRC_PATHS=(src simulations/ns3/conflicts/catalog.json simulations/ns3/conflicts/closed_loop.json
+           simulations/nori/cenarios reference-xapps/common configs/testbed_ufpa/backends)
 # core.autocrlf=true: no checkout do Windows a cópia de trabalho tem CRLF e o índice LF; sem isso,
 # o git do WSL veria todos os arquivos como modificados. O pacote sai do commit (LF).
 # O pacote sai sempre do commit HEAD. HEAD_ONLY=1 implanta o HEAD mesmo com alterações não commitadas no checkout
 # (de outra frente de trabalho); elas não entram no pod e ficam listadas na saída.
-if [ -n "$(git -c core.autocrlf=true status --porcelain -- src simulations/ns3/conflicts/catalog.json reference-xapps/common)" ]; then
-  git -c core.autocrlf=true status --short -- src simulations/ns3/conflicts/catalog.json reference-xapps/common >&2
+if [ -n "$(git -c core.autocrlf=true status --porcelain -- "${SRC_PATHS[@]}")" ]; then
+  git -c core.autocrlf=true status --short -- "${SRC_PATHS[@]}" >&2
   if [ "${HEAD_ONLY:-0}" != 1 ]; then
     echo "src/ ou o catálogo têm alterações não commitadas; faça o commit antes de implantar (ou HEAD_ONLY=1)" >&2
     exit 3
@@ -24,8 +28,7 @@ fi
 COMMIT="$(git rev-parse HEAD)"
 BUNDLE="$(mktemp)"
 trap 'rm -f "$BUNDLE"' EXIT
-# reference-xapps/common: transporte RMR 30000/30001 das xApps proponentes (docs/08 §10.2)
-git archive "$COMMIT" src simulations/ns3/conflicts/catalog.json reference-xapps/common | gzip -9 -n | base64 -w0 > "$BUNDLE"
+git archive "$COMMIT" "${SRC_PATHS[@]}" | gzip -9 -n | base64 -w0 > "$BUNDLE"
 SRC_SHA="$(sha256sum "$BUNDLE" | cut -d' ' -f1)"
 echo "[$(date +%H:%M:%S)] kpm-probe com src/ do commit ${COMMIT} ($(wc -c < "$BUNDLE") B em base64, sha256 ${SRC_SHA:0:12})"
 
@@ -42,6 +45,14 @@ if [ "${RDL_LEVEL:-N1}" = "N12" ]; then
   F2_PATHS=(cardl experiments/training/selection.json)
   SELECTED="$(git -C "$F2_REPO" show HEAD:experiments/training/selection.json | python3 -c 'import json,sys; s=json.load(sys.stdin).get("selected"); print(s["checkpoint"] if s else "")')"
   [ -n "$SELECTED" ] && F2_PATHS+=("$SELECTED")
+  # Políticas das famílias, quando houver (docs/07 §8 da Fase 2): a seleção e os checkpoints escolhidos
+  FAM=experiments/training/familias/selection.json
+  if git -C "$F2_REPO" cat-file -e "HEAD:$FAM" 2>/dev/null; then
+    mapfile -t FAM_CKPT < <(git -C "$F2_REPO" show "HEAD:$FAM" | python3 -c 'import json,sys
+for f in (json.load(sys.stdin).get("families") or {}).values():
+    if f.get("selected"): print(f["selected"]["checkpoint"])')
+    F2_PATHS+=("$FAM" "${FAM_CKPT[@]}")
+  fi
   if [ -n "$(git -C "$F2_REPO" -c core.autocrlf=true status --porcelain -- "${F2_PATHS[@]}")" ]; then
     echo "XApp-RDL-F2 tem alterações não commitadas em ${F2_PATHS[*]}; faça o commit antes de implantar" >&2
     exit 3

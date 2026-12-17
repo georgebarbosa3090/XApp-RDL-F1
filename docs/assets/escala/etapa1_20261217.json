@@ -1,0 +1,92 @@
+{
+ "natureza": "carga sintética, só processamento da RDL-N1 e gravação no Redis (DBaaS) do cluster local; não é evidência de rede",
+ "ambiente": "WSL2 da bancada de casa, na bateria, prioridade mínima, com a campanha do pré-registro 16 ao lado; mediana de 3 rodadas alternadas de 12 janelas",
+ "antes": "fe13366a",
+ "depois": "feat/etapa1-escala",
+ "decisao": [
+  {
+   "celulas": 1,
+   "por_celula": 4,
+   "antes_ms": 8.7,
+   "antes_p95_ms": 13.4,
+   "depois_ms": 1.8,
+   "depois_p95_ms": 4.8,
+   "gravacao_depois_ms": 0.5,
+   "idas_antes": 19.5,
+   "idas_depois": 0.0
+  },
+  {
+   "celulas": 7,
+   "por_celula": 4,
+   "antes_ms": 62.2,
+   "antes_p95_ms": 80.7,
+   "depois_ms": 11.3,
+   "depois_p95_ms": 14.9,
+   "gravacao_depois_ms": 1.4,
+   "idas_antes": 136.0,
+   "idas_depois": 0.0
+  },
+  {
+   "celulas": 19,
+   "por_celula": 4,
+   "antes_ms": 163.7,
+   "antes_p95_ms": 212.4,
+   "depois_ms": 27.9,
+   "depois_p95_ms": 88.0,
+   "gravacao_depois_ms": 2.5,
+   "idas_antes": 364.5,
+   "idas_depois": 0.0
+  },
+  {
+   "celulas": 1,
+   "por_celula": 20,
+   "antes_ms": 24.9,
+   "antes_p95_ms": 33.1,
+   "depois_ms": 4.6,
+   "depois_p95_ms": 6.9,
+   "gravacao_depois_ms": 0.8,
+   "idas_antes": 56.0,
+   "idas_depois": 0.0
+  },
+  {
+   "celulas": 7,
+   "por_celula": 20,
+   "antes_ms": 159.2,
+   "antes_p95_ms": 209.8,
+   "depois_ms": 36.1,
+   "depois_p95_ms": 47.2,
+   "gravacao_depois_ms": 3.1,
+   "idas_antes": 391.0,
+   "idas_depois": 0.0
+  },
+  {
+   "celulas": 19,
+   "por_celula": 20,
+   "antes_ms": 491.9,
+   "antes_p95_ms": 644.2,
+   "depois_ms": 84.8,
+   "depois_p95_ms": 185.0,
+   "gravacao_depois_ms": 7.3,
+   "idas_antes": 1069.0,
+   "idas_depois": 0.0
+  }
+ ],
+ "consulta_grafo": [
+  {
+   "conflitos_na_celula": 100,
+   "consulta_ms_antes": 0.528,
+   "contexto_ms_antes": 1.1091,
+   "consulta_ms_depois": 0.0242,
+   "contexto_ms_depois": 0.0924,
+   "recentes_ms_depois": 0.0035
+  },
+  {
+   "conflitos_na_celula": 1600,
+   "consulta_ms_antes": 12.8077,
+   "contexto_ms_antes": 32.3251,
+   "consulta_ms_depois": 1.0774,
+   "contexto_ms_depois": 1.7652,
+   "recentes_ms_depois": 0.0041
+  }
+ ]
+}

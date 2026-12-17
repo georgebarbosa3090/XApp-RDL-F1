@@ -253,7 +253,7 @@ Primeira campanha com a RDL guardando o estado no DBaaS do RIC, na Release J: 45
 
 ## 6. Malha fechada
 
-Desde 2026-11-18, os cenários também rodam em malha fechada: as propostas vêm das xApps em execução, que leem o KPM do ns-3 a cada janela, e não do catálogo. As rodadas exploratórias estão em [08](08_malha_fechada.md). A campanha confirmatória, com S0–S15, G1 e G2 e os braços B0, B3, N12 e N12G, é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), em execução; os resultados entram aqui quando ela terminar.
+Desde 2026-11-18, os cenários também rodam em malha fechada: as propostas vêm das xApps em execução, que leem o KPM do ns-3 a cada janela, e não do catálogo. O desenho está em [08](08_malha_fechada.md). A campanha confirmatória, com S0–S15, G1 e G2 e os braços B0, B3, N12 e N12G, é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), interrompida em 2026-12-15 por dois defeitos ([achados 87 e 88](07_certificacao_e_achados.md)). Execuções anteriores às correções não entram como resultado; só entram aqui as da campanha corrigida, com pré-registro próprio.
 
 ## 7. Achados sobre a RDL-N1
 

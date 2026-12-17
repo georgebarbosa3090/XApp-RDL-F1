@@ -1,0 +1,13 @@
+# rApps com a decisão por janela e o NORI v3.00, com as regras da malha nativa (scripts/closed_loop/orchestrator.py,
+# RAppStep): hora fixa (2), vazão-alvo de 90 % da oferta da fatia eMBB e KPI lido da RDL. O período aqui é de relógio
+# de parede (a malha nativa usa 10 s simulados). Uso: bash scripts/deploy_rapps.sh -f deploy/helm/rapps/values-window.yaml
+rapps:
+  - name: ro
+    script: ro.py
+    args: ["--service-id", "RO", "--interval-s", "10", "--hour", "2", "--sla-offer-fraction", "0.9",
+           "--kpi-url", "http://service-ricxapp-kpm-probe-http.ricxapp:8080/kpi"]
+    enabled: true
+  - name: go
+    script: go.py
+    args: ["--service-id", "GO", "--policy-id", "rdl-governance", "--interval-s", "10", "--n2-min-confidence", "0.5"]
+    enabled: true

@@ -4,7 +4,8 @@ Este documento reúne: [Parte A — Detecção de anomalias no projeto](#parte-a
 
 > **Situação em 2026-12-15.**
 >
-> - **Em uso:** a malha fechada roda pelo orquestrador (`scripts/closed_loop/orchestrator.py --xapps completo`) nos cenários nativos, com o SDL do RIC real. A campanha confirmatória é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), em execução, com os braços B0, B3, N12 e N12G; o S8 roda na bancada NORI com E2 real.
+> - **Em uso:** a malha fechada roda pelo orquestrador (`scripts/closed_loop/orchestrator.py --xapps completo`) nos cenários nativos, com o SDL do RIC real. A campanha do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) foi interrompida em 2026-12-15 (§7 dele), e a próxima terá pré-registro próprio; o S8 roda na bancada NORI com E2 real.
+> - **Sem resultados anteriores às correções** (decisão do autor, 2026-12-15): as execuções do orquestrador feitas antes da correção da porta do TS e do rApp (achados 87 e 88) não valem como resultado e saíram deste documento. Os registros ficam em `experiments/runs/`, para auditoria e treino. Aqui ficam o desenho, as decisões e os defeitos corrigidos.
 > - **xApps:** uma só xApp original de terceiros, o Traffic Steering do O-RAN SC (`ric-app-ts`), com o AD e o QP originais treinados no aquecimento do ns-3 (§10.18 e §10.24). As demais são próprias ou derivadas.
 > - **Pendente:** trocar o orquestrador por um nó E2 por gNB no NORI ([01 §B.4](01_componentes_e_fluxos.md)).
 > - **Texto resumido em 2026-12-15.** Os números de seção não mudaram. O diário completo está no histórico do git (`docs/08_malha_fechada.md`, commit `9b153425`).
@@ -53,7 +54,7 @@ As xApps recebem o tempo simulado. As originais do FlexRIC rodam com a pré-carg
 
 A janela fecha quando todas as xApps responderam ou quando vence o prazo de parede de cada uma (2 s; registrado como `xapp_timeout`).
 
-**Resultado (semente 16904, B3, 2026-11-18):** os nove cenários do piloto (G1, G2, S9–S15) rodaram duas vezes e deram **9 de 9 pares idênticos** em KPM, propostas, decisão e ações, byte a byte. A variância vem só das sementes. Relatório em `reports/avaliacao/determinismo_seed16904/`. O xSlice original não entrou nessa medida.
+A repetição com a mesma semente é conferida byte a byte em KPM, propostas, decisão e ações por `scripts/closed_loop/comparar_determinismo.py`. A variância vem só das sementes.
 
 ## 4. Adaptador de cada original
 
@@ -159,12 +160,11 @@ A derivada em Python (`reference-xapps/energy-saving`) só propõe `TX_POWER` pe
 
 ### 8.1 Piloto exploratório (sementes 16901 e 16902, 2026-11-13/14)
 
-Nove cenários (G1, G2, S9–S15) × B0/B3. Painéis em `reports/avaliacao/piloto_malha_fechada_seed16901/` e `painel_cl_piloto_16902/`.
+Nove cenários (G1, G2, S9–S15) × B0/B3. Resultados retirados (ver a situação no início). O que ficou em uso:
 
-- **Conflito direto quase ausente, indireto presente.** No 16901, nenhuma janela teve duas xApps no mesmo recurso; a RDL resolveu 20 conflitos pelo EEVS (17 indiretos e 3 entre células). Em S9, S10, S11, S12 e S14, B0 e B3 coincidiram. Isso é resultado, e o cenário não é ajustado para forçar conflito.
-- **RANSlicer oscilava** no G1/B0: de 151 propostas no 16901 para 16 no 16902, depois da banda morta, do intervalo mínimo e da histerese.
+- **Sem ajuste para forçar conflito:** cenário em que os braços coincidem é relatado assim.
+- **RANSlicer:** banda morta, intervalo mínimo e histerese, porque oscilava.
 - **Regra do AD emulado** (decisão do autor, 14/11): taxa oferecida, 50 % em 1 s. O limiar absoluto marcava todos os UEs do S9 em toda janela.
-- **S13 e S15:** no B3 a RDL recusa a maior parte dos handovers do TS, e ele os repete (197 e 162 propostas, contra 35 e 33 no B0).
 
 ## 9. Rascunho do pré-registro 11
 
@@ -213,7 +213,7 @@ A primeiro, depois C. As duas estão concluídas (§10.5 e §10.6).
 | :-- | :-- | :-- |
 | Execuções | cenário × baseline × semente, status, duração, commits | manifesto |
 | Rede | gNBs, UEs registrados (conectados), handovers observados no KPM, ping-pong (volta à célula em ≤ 5 s), janelas com célula dormindo, mudanças de potência | `closed_loop_log.jsonl` (KPM) |
-| Mensagens | Indications KPM, propostas das xApps (RMR 30000) por xApp e parâmetro, recusas devolvidas, políticas A1 por tipo e caminho (rApp Resource_Optimizer_GR → A1 → RDL, RANSlicer, EnergySaver, TS) | `closed_loop_log.jsonl` |
+| Mensagens | Indications KPM, propostas das xApps (RMR 30000) por xApp e parâmetro, recusas devolvidas, políticas A1 por tipo e caminho (rApp RO → A1 → RDL, RANSlicer, EnergySaver, TS) | `closed_loop_log.jsonl` |
 | Cadeia E2 | E2 Setup, subscrições, KPM_t0, decisões, RIC Control Request, ACK, Failure (por causa), timeout, KPM_t1 e veredito | `e2_chain.jsonl` + `verificar_cadeia.py` |
 | Conflitos | mesma janela e em sequência, pares e recursos, resoluções da RDL por estratégia (TVS/EEVS) e por tipo (direto, indireto, entre células), oscilações (inversões em TX_POWER e PRB_QUOTA) | log de janelas e de atuação |
 | Controle da RAN | ações por parâmetro e status, ajustes por gNB | `rdl_actuation_log.csv` |
@@ -223,7 +223,6 @@ A primeiro, depois C. As duas estão concluídas (§10.5 e §10.6).
 
 ### 10.5 Estado em 2026-11-14
 
-- **Gate da forma A** (semente 16903): G2/B3 e S15/B0 com `CADEIA_COMPLETA`, 47 Control Requests, 47 ACK e 47 KPM_t1 com o efeito confirmado. Painel em `reports/avaliacao/gate_cadeia_e2_seed16903/`.
 - **Ação que o codec não codifica não é despachada:** volta à xApp como recusa (`control_failure`, causa `codec`). É o caso das propostas da Rogue a 45 dBm, porque o perfil RC vai até 43 dBm.
 - **Grafo de conhecimento:** nas decisões por janela, a RDL-N1 grava no grafo, mas só o caminho sob demanda o consulta.
 
@@ -243,13 +242,10 @@ Execuções `nori_S8_B0_xapps_seed9205` e `nori_S8_B3_xapps_seed9206` (commit `0
 
 - **Taxa oferecida** por UE no HELLO do ns-3 (`ue_offered_mbps`), somada dos `UdpClient` de cada UE.
 - **B3S** no orquestrador (`--baseline B3S`, §9).
-- **Resultado (semente 16905):** 16 de 16 execuções com `SUCCESS` e cadeia completa, mas **nenhuma proposta em S0, S1, S4 e S5**. Em malha fechada, o conflito do catálogo só aparece onde o tráfego e a topologia fazem as xApps agirem.
-  - **S6:** com a RDL, 16 conflitos resolvidos, 0 oscilações contra 3 e vazão de 15,3 para 17,7 Mb/s.
-  - **S7:** as 9 propostas da Rogue fora dos limites foram barradas, pelo codec no B0 e pelo Safety Guard no B3.
 
 ### 10.8 Tráfego e canal de S1, S2, S4 e S5 para a malha fechada (2026-11-18)
 
-**Causa da falta de propostas:** no canal padrão do 5G-LENA, todo UE mede a mesma RSRP em todas as células (−34,06 dBm). Também não havia sobrecarga, classe URLLC nem vizinhas declaradas.
+**Por que as xApps não propunham:** no canal padrão do 5G-LENA, todo UE mede a mesma RSRP em todas as células (−34,06 dBm). Também não havia sobrecarga, classe URLLC nem vizinhas declaradas.
 
 O ajuste vale só na malha fechada (`ns3_args` e `topology` no `closed_loop.json`); a malha aberta não muda:
 
@@ -260,110 +256,46 @@ O ajuste vale só na malha fechada (`ns3_args` e `topology` no `closed_loop.json
 | S4 | `scenario_rdl_ts_vs_energy.cc` | `--channel=UMa --heavyIntervalMs=1 --ueRhoMax=170 --simTime=60`; vizinhas | macro sobrecarregada (30 UEs a 1024 B/1 ms), UEs ao alcance da small cell (a 200 m) e tempo para a permanência mínima da EnergySaver |
 | S5 | `scenario_rdl_temporal_pingpong.cc` | `--channel=UMa --udpIntervalMs=1 --ueBoxXmin=20 --ueBoxXmax=90`; vizinhas | 24 UEs a 512 B/1 ms concentrados perto da gNB0 (gNBs em x = 0 e 150 m), para haver desequilíbrio de carga |
 
-O S5 mudou depois: UEs entre x = 10 e 60 m (§10.9), metade andando a 5 m/s e `--handoverAlgo=mro` (§10.15 e §10.17). Com o ajuste, as xApps passaram a agir nos quatro cenários.
+O S5 mudou depois: UEs entre x = 10 e 60 m (§10.9), metade andando a 5 m/s e `--handoverAlgo=mro` (§10.15 e §10.17).
 
 ### 10.9 Alvo por UE no handover e segundo ajuste do S5 (2026-11-19)
 
 - **Problema:** o TS pede um handover por UE, e a RDL arbitrava por (nó, parâmetro). Só um pedido por célula passava, e a histerese barrava os seguintes. O B1 e o B2 já usavam o UE no alvo.
 - **Correção:** o handover de um UE identificado tem alvo próprio (`HANDOVER#ue<i>`), da Percepção ao Refinement. Sem UE, o alvo é o parâmetro. O catálogo não traz UE, então a malha aberta decide como antes.
-- **S5 com UEs entre x = 10 e 60 m:** o Load Balancer passou a agir. Houve 18 voltas à célula de origem em até 5 s, com B0 e B3 iguais: o EEVS ponderava só a prioridade e deixava o TS (80) desfazer o handover do Load Balancer (70).
+- **Arbitragem do S5:** o EEVS ponderava só a prioridade e deixava o TS (80) desfazer o handover do Load Balancer (70). O §10.10 trata isso.
 
 ### 10.10 Proteção da ação recente no ping-pong (2026-11-19)
 
 - **Regra:** a volta de um handover confirmado há menos de 5 s é recusada, salvo se a prioridade dela superar a do confirmado em pelo menos 20 pontos (`pingpong_override_margin`). A recusa entra no log como `PINGPONG_GUARD`.
 - **Handover confirmado é evento, não estado:** não forma mais conflito indireto com propostas posteriores do mesmo nó.
 - **Malha aberta:** os 36 cronogramas do B3 e do B3A ficaram idênticos.
-- **Limite encontrado:** a proteção também segura a ação de uma xApp mal calibrada. No S5, o Load Balancer movia **todos** os UEs da célula, e a vazão do B3 caiu para 73,1 Mb/s, contra 79,9 no B0.
+- **Limite encontrado:** a proteção também segura a ação de uma xApp mal calibrada, como o Load Balancer antes do §10.11.
 
 ### 10.11 Load Balancer transfere só parte dos UEs (2026-11-19)
 
-Com mais de 30 pontos de diferença de carga, ele escolhe os UEs de menor diferença de RSRP, move metade da diferença de carga (de 1 a 4 UEs) e faz um pedido por UE. No S5 (semente 16906), as voltas em até 5 s caíram de 18 para 0, e a vazão subiu para 84,0 Mb/s (B0) e 84,3 Mb/s (B3).
+Com mais de 30 pontos de diferença de carga, ele escolhe os UEs de menor diferença de RSRP, move metade da diferença de carga (de 1 a 4 UEs) e faz um pedido por UE.
 
 ### 10.12 Rodada S1, S2, S4 e S5 com B0 e B3 (semente 16907, 2026-11-20)
 
-Commit `725889f`, 8 execuções com `SUCCESS`; painel `reports/avaliacao/painel_cl_s1245_16907/`.
-
-| cenário | propostas B0/B3 | ações B0/B3 | vazão B0/B3 (Mb/s) | atraso B0/B3 (ms) | resoluções da RDL no B3 |
-|---|---|---|---|---|---|
-| S1 | 3/3 | 3/3 | 140,703/140,703 | 10,982/10,982 | 2 EEVS (indiretos, as duas ações mantidas) |
-| S2 | 8/8 | 8/8 | 131,024/131,024 | 12,508/12,508 | 2 EEVS (indiretos, as duas ações mantidas) |
-| S4 | 7/7 | 7/7 | 167,411/167,411 | 8,110/8,110 | nenhuma |
-| S5 | 21/129 | 21/14 | 93,385/93,173 | 7,569/9,092 | 64 `PINGPONG_GUARD` |
-
-- **S1, S2 e S4:** as xApps não disputaram o mesmo recurso, e a RDL aplicou o mesmo que o B0.
-- **S5:** a proteção segurou dois UEs numa célula pior (RSRP até 6,5 dB abaixo), e o atraso médio subiu 20 %. A origem era o Load Balancer, que aceitava vizinha até 10 dB mais fraca.
+Resultados retirados. A rodada mostrou que o Load Balancer aceitava vizinha até 10 dB mais fraca, corrigido no §10.13.
 
 ### 10.13 Load Balancer não transfere UE para vizinha muito mais fraca (2026-11-20)
 
 O limite `lb_max_rsrp_gap_db` passou de 10 para 3 dB, na ordem do offset usual do evento A3; é escolha do projeto, não de norma.
 
-<table>
-<thead>
-<tr><th rowspan="2">S5, semente 16907</th><th colspan="2">Vazão (Mb/s)</th><th colspan="2">Atraso (ms)</th><th colspan="2">Ações aplicadas</th><th colspan="2">Propostas</th></tr>
-<tr><th>B0</th><th>B3</th><th>B0</th><th>B3</th><th>B0</th><th>B3</th><th>B0</th><th>B3</th></tr>
-</thead>
-<tbody>
-<tr><td>antes (§10.12, limite de 10 dB)</td><td align="right">93,385</td><td align="right">93,173</td><td align="right">7,569</td><td align="right">9,092</td><td align="right">21</td><td align="right">14</td><td align="right">21</td><td align="right">129</td></tr>
-<tr><td>depois (limite de 3 dB)</td><td align="right">94,771</td><td align="right">94,771</td><td align="right">5,429</td><td align="right">5,429</td><td align="right">2</td><td align="right">2</td><td align="right">2</td><td align="right">2</td></tr>
-</tbody>
-</table>
-
-O ciclo ruim desapareceu, mas, com o Load Balancer bem calibrado, o S5 deixou de produzir o ping-pong que estuda.
-
 ### 10.14 S5 com as duas células carregadas: varredura da faixa dos UEs (2026-11-20)
 
 **Critério de conflito legítimo** (`avaliar_pingpong.py`): ao menos uma volta do mesmo UE em até 5 s em que as duas ações eram justificadas pela regra de quem as pediu, e nenhuma perda de conexão em até 3 s.
 
-**Varredura com B0** (semente 16907, commit `fdfc9e9`):
-
-<table>
-<thead>
-<tr><th rowspan="2">Faixa x (m)</th><th rowspan="2">Handovers aplicados</th><th rowspan="2">Voltas justificadas</th><th rowspan="2">Perdas de conexão após handover</th><th colspan="2">Uso de PRB (%)</th><th rowspan="2">Vazão (Mb/s)</th><th rowspan="2">Atraso (ms)</th><th rowspan="2">Cumpre o critério?</th></tr>
-<tr><th>célula 1</th><th>célula 2</th></tr>
-</thead>
-<tbody>
-<tr><td>10–70</td><td align="right">3</td><td align="right">0</td><td align="right">1</td><td align="right">96,6</td><td align="right">49,5</td><td align="right">95,472</td><td align="right">5,741</td><td>não</td></tr>
-<tr><td>10–75</td><td align="right">13</td><td align="right">0</td><td align="right">11</td><td align="right">96,6</td><td align="right">45,3</td><td align="right">94,425</td><td align="right">5,775</td><td>não</td></tr>
-<tr><td>10–80</td><td align="right">5</td><td align="right">0</td><td align="right">0</td><td align="right">89,5</td><td align="right">73,4</td><td align="right">93,552</td><td align="right">5,756</td><td>não</td></tr>
-<tr><td>10–85</td><td align="right">14</td><td align="right">8</td><td align="right">0</td><td align="right">87,1</td><td align="right">53,3</td><td align="right">92,057</td><td align="right">6,643</td><td><b>sim</b></td></tr>
-</tbody>
-</table>
-
-Mudar o limite muda a posição sorteada de todos os UEs: as linhas são distribuições diferentes, não uma escala de carga. Na faixa 10–85 m, o Load Balancer transfere o UE 14 a cada ~5 s, e o TS o devolve 0,2 s depois, porque decide pela vazão média do último 1 s, que ainda é da célula antiga.
+A varredura da faixa de posição dos UEs (10–70 a 10–85 m) levou à escolha de 10–85 m. Os resultados foram retirados.
 
 **Defeito encontrado e corrigido:** a regra `HANDOVER_PING_PONG` comparava só o par de células, e recusava a transferência de um UE por causa do handover de outro. Agora exige o mesmo UE quando os dois handovers trazem o UE (`src/core/inter_cell.py`, `pair_conflict`). A malha aberta não muda.
-
-<table>
-<thead>
-<tr><th rowspan="2">S5, faixa 10–85 m</th><th rowspan="2">Propostas</th><th rowspan="2">Ações</th><th colspan="2">Rede</th><th rowspan="2"><code>PINGPONG_GUARD</code></th><th colspan="3">UE 14</th><th colspan="2">UE 2, a partir de 6,4 s</th></tr>
-<tr><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>vazão (Mb/s)</th><th>atraso (ms)</th><th>janelas sem conexão</th><th>vazão (Mb/s)</th><th>atraso (ms)</th></tr>
-</thead>
-<tbody>
-<tr><td>B0</td><td align="right">15</td><td align="right">15</td><td align="right">92,057</td><td align="right">6,643</td><td align="right">0</td><td align="right">1,331</td><td align="right">64,1</td><td align="right">0</td><td align="right">4,095</td><td align="right">4,5</td></tr>
-<tr><td>B3, regra por célula</td><td align="right">12</td><td align="right">9</td><td align="right">93,049</td><td align="right">6,441</td><td align="right">2</td><td align="right">2,758</td><td align="right">27,7</td><td align="right">7</td><td align="right">3,723</td><td align="right">11,6</td></tr>
-<tr><td>B3, regra por UE</td><td align="right">11</td><td align="right">10</td><td align="right">93,517</td><td align="right">6,318</td><td align="right">1</td><td align="right">3,159</td><td align="right">17,7</td><td align="right">9</td><td align="right">4,095</td><td align="right">4,7</td></tr>
-</tbody>
-</table>
-
-Descrição: UE 14 a partir de t = 1 s e UE 2 a partir de t = 6,4 s, em `raw/closed_loop_log.jsonl`. Uma execução por linha, mesma semente.
-
-A proteção favoreceu a ação certa: a vazão do UE 14 mais que dobrou, ao custo de perdas de conexão curtas. Com uma semente, é um caso, não uma estimativa.
 
 ### 10.15 S5 com UEs em movimento e primeira rodada com RDL-N1 e RDL-N2 juntas (2026-11-21)
 
 **Mobilidade** (`scenario_rdl_temporal_pingpong.cc`): `--ueSpeed`, `--ueMovingFraction`, `--ueMoveXmin` e `--ueMoveXmax`. Com velocidade 0, a saída é idêntica byte a byte à anterior. O cenário contorna um defeito do ns-3.48, em que chamar `GetPosition` antes de inserir os pontos desloca o início da trajetória.
 
-**Rodada** (5 m/s, metade dos UEs andando, semente 16907; painel `reports/avaliacao/painel_cl_p3v5_16907/`):
-
-| S5, P3 | propostas | ações | handovers pedidos | voltas em 5 s (justificadas) | perdas de conexão após handover | vazão (Mb/s) | atraso (ms) | resoluções da RDL |
-|---|---|---|---|---|---|---|---|---|
-| B0 | 32 | 32 | 28 | 12 (12) | 0 | 90,039 | 10,317 | nenhuma |
-| B3 | 26 | 25 | 22 | 8 (8) | 0 | 90,320 | 9,227 | 13 EEVS (indiretos) |
-| N12 | 26 | 25 | 22 | 8 (8) | 0 | 90,320 | 9,227 | 13 EEVS (indiretos), todos pela RDL-N2 |
-
-- **Origem da diferença:** um vaivém do UE 6 pedido pelo próprio TS. No B3 e no N12, a volta foi recusada pelo limite de frequência do Safety Guard (1 s no mesmo alvo), e o vaivém parou. A partir daí, o UE 6 teve 1,216 Mb/s, contra 0,434 no B0.
-- **N12 igual ao B3:** os 13 conflitos eram indiretos, subiram à RDL-N2 e voltaram, por estarem fora do escopo do MAPPO.
-- Uma semente e um episódio: é um caso.
+Os resultados da rodada (semente 16907) foram retirados.
 
 ### 10.16 Campanha `cl_n12` abortada e correções das xApps (2026-11-21)
 
@@ -445,35 +377,7 @@ Só o nome mudou: `UrllcSliceGuard`, `urllc_slice_guard` e `usg_*` viraram `QSli
 
 ### 10.21 Campanha `cl_s9s15`: S9–S15 × N12, B3 e B0 × 5 sementes (2026-11-22 a 2026-11-24)
 
-Sementes 16911 a 16915, commits `696e554` (97 execuções) e `23920ee` (8 refeitas, §10.20). 105 de 105 com `SUCCESS` e cadeia completa. Painel em `reports/avaliacao/painel_cl_s9s15/`.
-
-**Médias das 5 sementes.** O N12 deu os mesmos valores do B3 em todas as linhas, então só o B3 aparece:
-
-| cenário | braço | propostas | aplicadas | recusadas pela RAN | handovers | ping-pong | oscilações | vazão Mb/s | atraso ms |
-|---|---|---|---|---|---|---|---|---|---|
-| S9 | B3 | 15.6 | 8.0 | 0.0 | 9.6 | 2.6 | 0.0 | 0.617 | 15.71 |
-| S9 | B0 | 15.6 | 8.0 | 7.6 | 9.6 | 2.6 | 0.0 | 0.617 | 15.71 |
-| S10 | B3 | 0.2 | 0.2 | 0.0 | 0.2 | 0.0 | 0.0 | 34.811 | 5.83 |
-| S10 | B0 | 0.2 | 0.2 | 0.0 | 0.2 | 0.0 | 0.0 | 34.811 | 5.83 |
-| S11 | B3 | 41.8 | 2.4 | 0.0 | 1.6 | 0.0 | 0.0 | 20.454 | 5.88 |
-| S11 | B0 | 13.0 | 4.0 | 9.0 | 3.2 | 0.0 | 0.0 | 20.477 | 5.47 |
-| S12 | B3 | 2.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 | 7.017 | 286.26 |
-| S12 | B0 | 2.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 | 7.017 | 286.26 |
-| S13 | B3 | 225.4 | 53.4 | 0.0 | 43.4 | 14.4 | 1.0 | 30.397 | 6.11 |
-| S13 | B0 | 109.4 | 49.2 | 60.2 | 28.8 | 7.8 | 9.4 | 30.546 | 6.13 |
-| S14 | B3 | 5.0 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 49.142 | 7.88 |
-| S14 | B0 | 5.0 | 5.0 | 0.0 | 0.0 | 0.0 | 0.0 | 49.142 | 7.88 |
-| S15 | B3 | 41.2 | 26.4 | 0.0 | 20.0 | 0.0 | 0.0 | 0.611 | 7.93 |
-| S15 | B0 | 35.0 | 31.0 | 0.0 | 20.0 | 0.0 | 0.2 | 0.614 | 7.94 |
-
-"Recusadas pela RAN" são handovers de UE já em handover (§10.20); só aparecem no B0.
-
-- **N12 igual ao B3:** 579 conflitos subiram à RDL-N2 e os 579 voltaram, por estarem fora do escopo do MAPPO (531 indiretos, 47 entre células, 1 de parâmetro).
-- **Contra o B0:** onde há disputa por handover (S11 e S13), o B0 pede handovers que a RAN recusa e, no S13, oscila mais (9,4 contra 1,0). A vazão é praticamente igual; o atraso do S11 sobe de 5,47 para 5,88 ms com a RDL.
-- **S10, S12 e S14:** quase sem conflito; os braços coincidem.
-- **Limites:** 5 sementes, sem teste de hipótese.
-
-Os dados de malha fechada anteriores a 2026-11-21 saíram do repositório no commit `8763d71f` e ficam no histórico do git.
+Resultados retirados. Os registros servem ao treino e à auditoria. Os anteriores a 2026-11-21 saíram do repositório no commit `8763d71f` e ficam no histórico do git.
 
 ### 10.22 Traffic Steering com o QP por UE (2026-11-24)
 
@@ -483,7 +387,8 @@ O QP por UE é o padrão do `closed_loop.json` desde 2026-11-24 (`qp_mode: ue`).
 
 - **KPM para a RDL-N2:** antes de cada decisão, o orquestrador entrega o KPM e a taxa oferecida por UE ao raciocínio que os aceita (`CARDLReasoning.observe_kpm`). O B3 não muda.
 - **Proveniência:** o cabeçalho do log registra as políticas de família carregadas e o ε da exploração.
-- **`N12X`:** igual ao N12, mas sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M, e registra a ação e a probabilidade. Só coleta dados para o treino; nunca entra em comparação de braços.
+- **`N12X`:** igual ao N12, mas sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M, e registra a ação e a probabilidade. Se um lado do conflito já está em vigor, sorteia só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2). Só coleta dados para o treino; nunca entra em comparação de braços.
+- **No RIC real (2026-12-16):** a kpm-probe faz a mesma entrega na decisão por janela e aceita o `N12X` e as políticas de família ([09](09_bancada_nori.md#decisão-da-rdl-a-cada-janela)).
 - **Marca do AD:** a proposta do TS leva a degradação apontada pelo AD até a observação das famílias com handover.
 
 ### 10.24 Aquecimento do AD e do QP com subida, rótulo real e os cenários do TS (2026-11-25)
@@ -547,8 +452,6 @@ Modelo não supervisionado, treinado com o próprio código original (commit `35
 4. o TS decide pelo limiar da A1 20008, e o pedido vira proposta de `HANDOVER` para a RDL, com prioridade 80;
 5. a RDL arbitra a proposta com as das outras xApps.
 
-Na `cl_s9s15`, o TS recebeu 4.896 anomalias e fez 3.765 pedidos de handover.
-
 #### A.2.1 AD emulado (controle pareado)
 
 Modos do `anomaly_mode`: `oferta` (vazão abaixo de uma fração da taxa oferecida), `absoluto` (limiar fixo), `relativo` (queda contra a média móvel do UE) e `ad_original`, o padrão desde 2026-11-22.
@@ -564,15 +467,6 @@ O KPM contradiz a ação que a RDL confirmou (`src/core/implicit_conflict.py`, [
 - Nenhuma detecção usa ML dentro da RDL.
 
 ### A.5 O que pode melhorar, e o papel do MAPPO (2026-11-24)
-
-**Efeito medido na `cl_s9s15`:**
-
-| Braço | Handovers do TS | Perda de conexão em até 3 s | Satisfação do UE, mediana antes → depois | Satisfação piorou |
-| :-- | :-- | :-- | :-- | :-- |
-| N12 e B3 | 396 | 50 (13 %) | 0,80 → 0,99 | 33 de 391 |
-| B0 | 739 | 123 (17 %) | 0,80 → 0,99 | 86 de 733 |
-
-Cada linha soma 35 execuções; N12 e B3 deram os mesmos handovers. Satisfação é a vazão do UE sobre a taxa oferecida, no segundo antes e no segundo depois. Dos 1.531 handovers com RSRP medido nas duas células, 1.089 (71 %) foram para célula com RSRP pior, e 208 desses perderam a conexão. O gargalo é o QP sem modelo, não o AD.
 
 - **Melhorias aplicadas** (§10.24): subida no aquecimento, rótulo real e aquecimento nos cenários do TS.
 - **MAPPO no lugar do AD: não.** Detectar anomalia é classificação; o MAPPO resolve decisão sequencial.
@@ -603,32 +497,16 @@ Nenhuma página oficial lida registra os pontos 1 e 2 como limitação conhecida
 
 **Treino** (`aq_adqp`, validação na 16805): 63.625 amostras de treino e 15.932 de validação na servidora (erro médio 0,63 Mb/s, R² 0,85); 85 handovers de treino e 13 de validação (erro médio 1,78 Mb/s).
 
-**Avaliação contra os handovers da `cl_s9s15`** (limiar de 5 % da A1 20008):
-
-| Handovers do TS | Quantos | Perda em até 3 s | RSRP destino − origem (mediana) | Satisfação piorou |
-| :-- | :-- | :-- | :-- | :-- |
-| o QP por UE pediria | 184 | 17 (9,2 %) | +8,6 dB | 8 de 184 (4,3 %) |
-| o QP por UE seguraria | 1.347 | 206 (15,3 %) | −14,0 dB | 144 de 1.331 (10,8 %) |
-
-**Limites:** a avaliação é por observação, e o que teria acontecido com os handovers segurados não foi medido. A prova é a comparação pareada em malha fechada (`qp_mode` `original` × `ue`). Há só 98 handovers no aquecimento.
+**Limites:** o treino é por observação, e o que teria acontecido com os handovers segurados não foi medido. A prova é a comparação pareada em malha fechada (`qp_mode` `original` × `ue`). Há só 98 handovers no aquecimento.
 
 ### A.7 Previsão com margem e previsão na RDL-N2 (2026-11-26)
 
 **Alternativa 1: limite inferior conformal** (`qp_margem: conformal`). O adaptador entrega ao TS, nas vizinhas, o limite inferior da previsão, calibrado em execuções fora do treino (split conformal unilateral de nível α). O TS só pede o handover quando até esse limite supera a servidora. Calibração por `qp_ue.py calibrar`, gravada no manifesto do modelo.
 
-**Teste com dados gravados** (calibração na semente 16914, n = 219; avaliação nos 312 handovers da 16915):
-
-| Modelo e α | q (fração da oferta) | Cobertura no destino (16915) | Pediria sem margem | Pediria com margem | Barrados pela margem |
-| :-- | --: | --: | :-- | :-- | :-- |
-| v1, α = 0,1 | −0,145 | 85,6 % | 50 (+0,32) | 0 | 50 (+0,32) |
-| v1, α = 0,2 | −0,115 | 76,0 % | 50 (+0,32) | 20 (+0,63) | 30 (+0,12) |
-| v3, α = 0,1 | −0,145 | 90,4 % | 27 (+0,18) | 0 | 27 (+0,18) |
-| v3, α = 0,2 | −0,115 | 80,8 % | 27 (+0,18) | 6 (+0,40) | 21 (+0,12) |
-
-Entre parênteses, o ganho médio de satisfação do UE. A margem deixa passar os handovers de maior ganho, mas quase desliga o TS fora do S15. A cobertura da v1 (76 %) ficou abaixo dos 80 % prometidos, porque as sementes diferem. A decisão depende da execução pareada.
+Os resultados do teste com dados gravados foram retirados; a decisão depende da execução pareada.
 
 **Alternativa 2: a previsão do QP vai à RDL-N2.** Cada proposta do TS leva o campo `qp` (vazão prevista na origem e no destino, limite inferior e oferta), que entra na observação das famílias. Para execuções gravadas antes, `qp_ue.py anotar` recalcula a previsão.
 
 **Execução pareada:** `orchestrator.py --arg-xapp PAPEL.CHAVE=VALOR` (ou `RDL_ARG_XAPP`) sobrepõe argumentos do driver e fica no cabeçalho do log.
 
-**Próximos passos:** um modelo de efeito do handover com correção pelas propensões do `N12X`, e a calibração do limiar da A1 20008 pelo rApp de governança.
+**Próximos passos:** um modelo de efeito do handover com correção pelas propensões do `N12X`, e a calibração do limiar da A1 20008 pelo rApp GO (governança).

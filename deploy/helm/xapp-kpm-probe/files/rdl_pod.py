@@ -104,10 +104,41 @@ def build(clock: Optional[Callable[[], float]] = None):
             reasoning.resolve = capture
         elif LEVEL != "N1":
             raise ValueError(f"RDL_LEVEL desconhecido: {LEVEL} (N1 ou N12)")
+        # o decisor do pod continua de onde parou: o grafo volta do SDL depois de uma queda ou reinício
+        _info["knowledge_graph"] = decider.app.persist_knowledge_graph(restore=True, clock=clock)
         _info["engine"] = "src/rdl_xapp.py RDLxApp.process_actions" + (" + cardl.hierarchy (N2)" if LEVEL == "N12" else "")
         _info["reasoning"] = type(decider.app.reasoning).__name__
         _decider = decider
         return decider
+
+
+def hierarchical_factory():
+    """Modo window: (fábrica do raciocínio N1 + N2, proveniência), a partir do pacote da Fase 2 do pod."""
+    if LEVEL != "N12" or not F2_DIR or not os.path.isdir(os.path.join(F2_DIR, "cardl")):
+        raise RuntimeError(f"braço com a RDL-N2 exige RDL_LEVEL=N12 e o pacote da Fase 2 (RDL_LEVEL={LEVEL}, "
+                           f"RDL_F2_DIR={F2_DIR!r})")
+    if F2_DIR not in sys.path:
+        sys.path.insert(1, F2_DIR)
+    os.environ.setdefault("CARDL_SELECTION", os.path.join(F2_DIR, "experiments", "training", "selection.json"))
+    from cardl.engine import selected_checkpoint
+    from cardl.hierarchy import attach_hierarchical
+    checkpoint, sha256 = selected_checkpoint()
+    return attach_hierarchical, {
+        "f2_git_sha": F2_COMMIT, "checkpoint": os.path.relpath(checkpoint, F2_DIR) if checkpoint else None,
+        "checkpoint_sha256": sha256,
+        "complexity_threshold": float(os.getenv("RDL_COMPLEXITY_THRESHOLD", "1.8")),
+        "kg_recent_threshold": int(os.getenv("RDL_KG_RECENT_THRESHOLD", "1")),
+        "kg_lookback_s": float(os.getenv("RDL_KG_LOOKBACK_S", "5")),
+        "min_confidence": float(os.getenv("CARDL_MIN_CONFIDENCE", "0.5")),
+        "time_budget_ms": float(os.getenv("CARDL_TIME_BUDGET_MS", "20"))}
+
+
+def publish(run, details: Dict[str, Any]) -> None:
+    """Modo window: a RDL da execução corrente (objeto com ``.app``) responde /governance, /rejections e /kg."""
+    global _decider, _info
+    with _lock:
+        _decider = run if getattr(run, "app", None) is not None else None
+        _info = {"level": LEVEL, **details}
 
 
 def decider():
@@ -145,6 +176,20 @@ def knowledge_graph(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
                 raise
             time.sleep(0.05)
     return None
+
+
+def state_graph(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
+    """``GET /state``: contagens do estado da última janela; ``full=true``: o grafo dele; ``history=true``: os estados das
+    janelas com decisão, que o CronJob do kg-neo4j grava no Neo4j (``since``, em ms, e ``limit`` pedem em lotes). Só no
+    modo window."""
+    graph = getattr(_decider, "state_graph", None)
+    if graph is None:
+        return None
+    on = {k for k, v in query.items() if v[0].strip().lower() in ("1", "true", "yes")}
+    if "history" in on:
+        one = {k: int(v[0]) for k, v in query.items() if k in ("since", "limit")}
+        return graph.history(one.get("since", -1), one.get("limit"))
+    return (graph.current() or {}) if "full" in on else graph.stats()
 
 
 def rejections(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:

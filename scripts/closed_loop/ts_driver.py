@@ -35,9 +35,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from scripts.closed_loop.drivers import XAppDriver
+from scripts.closed_loop.portas import em_escuta
 from scripts.closed_loop.qp_ue import qp_context
 
-TS_PORT = 4560
+TS_PORT = 4560    # fixa no ts_xapp; cada execução usa outra, trocada no bind() por librdl_porta.so
 TS_ANOMALY_UPDATE, TS_QOE_PREDICTION, A1_POLICY_REQ, TS_UE_LIST, TS_ANOMALY_ACK = 30003, 30002, 20010, 30000, 30004
 
 
@@ -220,7 +221,7 @@ class TsOriginalDriver(XAppDriver):
             def log_message(self, *a):
                 pass
 
-        http_port, rmr_port = _free_port(), _free_port()
+        http_port, rmr_port, ts_port = _free_port(), _free_port(), _free_port()
         self.http = HTTPServer(("127.0.0.1", http_port), H)
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
         # descritor original com o destino do controle REST apontando para o adaptador
@@ -231,11 +232,16 @@ class TsOriginalDriver(XAppDriver):
         ts_rt = self.workdir / "ts_routes.rt"
         ts_rt.write_text(f"newrt|start\nrte|{TS_UE_LIST}|127.0.0.1:{rmr_port}\nnewrt|end\n", encoding="utf-8")
         ad_rt = self.workdir / "adapter_routes.rt"
-        ad_rt.write_text("newrt|start\n" + "".join(f"rte|{m}|127.0.0.1:{TS_PORT}\n" for m in
+        ad_rt.write_text("newrt|start\n" + "".join(f"rte|{m}|127.0.0.1:{ts_port}\n" for m in
                                                    (TS_ANOMALY_UPDATE, TS_QOE_PREDICTION, A1_POLICY_REQ)) +
                          "newrt|end\n", encoding="utf-8")
         env = dict(os.environ, RMR_SEED_RT=str(ts_rt), RMR_RTG_SVC="-1", XAPP_DESCRIPTOR_PATH=str(self.workdir),
                    LD_LIBRARY_PATH=f"{self.prefix / 'lib'}:{os.environ.get('LD_LIBRARY_PATH', '')}")
+        so_porta = self.prefix / "lib" / "librdl_porta.so"
+        if not so_porta.exists():
+            raise FileNotFoundError(f"{so_porta} não encontrada (rode SO_PORTA=1 bash xapps-originais/ts/build.sh): sem ela, "
+                                    "execuções simultâneas misturam as mensagens do TS")
+        env.update(LD_PRELOAD=str(so_porta), RDL_PORTA_DE=str(TS_PORT), RDL_PORTA_PARA=str(ts_port))
         self.proc = subprocess.Popen([str(self.binary)], cwd=self.workdir, env=env,
                                      stdout=open(self.workdir / "ts_stdout.log", "w"), stderr=subprocess.STDOUT)
         lib = next((p for p in (self.prefix / "lib" / "librmr_si.so", self.binary.parents[3] / "build-rmr" / "librmr_si.so")
@@ -243,7 +249,13 @@ class TsOriginalDriver(XAppDriver):
         if lib is None:
             raise FileNotFoundError("librmr_si.so não encontrada (rode xapps-originais/ts/build.sh)")
         self.rmr = Rmr(str(lib), rmr_port, str(ad_rt))
-        time.sleep(1.0)  # o TS sobe o listener RMR
+        prazo = time.time() + 15.0  # o TS sobe o listener RMR
+        while not em_escuta(ts_port) and time.time() < prazo and self.proc.poll() is None:
+            time.sleep(0.1)
+        time.sleep(1.0)
+        for nome, porta in (("TS", ts_port), ("adaptador", rmr_port)):
+            if em_escuta(porta) != 1:
+                raise RuntimeError(f"porta RMR {porta} ({nome}) com {em_escuta(porta)} processos em escuta; esperado 1")
         policy = {"operation": "CREATE", "policy_type_id": 20008, "policy_instance_id": "ts-limiar",
                   "payload": {"threshold": self.threshold_pct}}
         self.rmr.send(A1_POLICY_REQ, json.dumps(policy).encode())

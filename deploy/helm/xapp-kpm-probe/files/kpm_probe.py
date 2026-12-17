@@ -43,6 +43,9 @@ HTTP_HOST = ENV["XAPP_HTTP_HOST"]
 RMR_HOST = ENV["XAPP_RMR_HOST"]
 HTTP_PORT, RMR_PORT = 8080, 4560
 E2MGR, SUBMGR, APPMGR = ENV["E2MGR_URL"], ENV["SUBMGR_URL"], ENV["APPMGR_URL"]
+# No modo window a simulação começa quando a última assinatura chega à gNB. A sonda assina por último, este tempo (s)
+# depois da última conexão, para o E2Term já ter carregado as rotas das xApps (docs/07, achado 101)
+SUBSCRIBE_DELAY_S = float(ENV.get("SUBSCRIBE_DELAY_S") or 0)
 RAN_FUNCTION_ID = int(ENV.get("KPM_RAN_FUNCTION_ID", "200"))
 REPORT_STYLE = int(ENV.get("KPM_REPORT_STYLE", "1"))
 REPORTING_PERIOD_MS = int(ENV.get("KPM_REPORTING_PERIOD_MS", "1000"))
@@ -80,6 +83,15 @@ RC_PAIR_WINDOW_S = float(ENV.get("RC_PAIR_WINDOW_S", "0.5"))
 # propostas do cenário do catálogo.
 RC_EXPECTED_NODES = int(ENV.get("RC_EXPECTED_NODES", "1"))
 RC_FIXED_ACTIONS = ENV.get("RC_FIXED_ACTIONS", "")
+# Modo window (NORI v3.00, um nó E2 por gNB): uma decisão a cada janela, com a simulação parada até o "fim de decisão"
+# de cada nó (src/closed_loop/ric_windows.py). O período do KPM tem de ser igual à janela. Cenário, braço e execução
+# são lidos dos arquivos a cada nova execução; as propostas vêm do catálogo ou das xApps reais (RMR 30000).
+RC_PROPOSALS = ENV.get("RC_PROPOSALS", "catalog").lower()                        # catalog | xapps
+RC_WINDOW_XAPPS = [x for x in ENV.get("RC_WINDOW_XAPPS", "").split(",") if x]    # xapp_id das que avisam o fim da janela
+RC_PROPOSAL_WAIT_S = float(ENV.get("RC_PROPOSAL_WAIT_S", "2"))
+RC_UE_GRACE_S = float(ENV.get("RC_UE_GRACE_S", "0.3"))
+RC_RUN_ID_FILE = ENV.get("RC_RUN_ID_FILE", "/data/rdl_run_id")
+REAL_XAPPS = RC_DECISION == "xapps" or (RC_DECISION == "window" and RC_PROPOSALS == "xapps")
 APP_DIR = ENV.get("XAPP_RDL_APP_DIR", "/data/app")
 SRC_COMMIT = ENV.get("XAPP_RDL_SRC_COMMIT", "")
 
@@ -108,9 +120,9 @@ RMR_TYPES = {12010: "RIC_SUB_REQ", 12011: "RIC_SUB_RESP", 12012: "RIC_SUB_FAILUR
 # quem manda Control sem subscrição (a ric-app-rc).
 RX = ["RIC_SUB_RESP", "RIC_SUB_FAILURE", "RIC_SUB_DEL_RESP", "RIC_INDICATION"] \
     + (["A1_POLICY_REQ"] if A1 is not None else []) \
-    + (["TS_UE_LIST"] if RC_DECISION == "xapps" else [])
+    + (["TS_UE_LIST"] if REAL_XAPPS else [])
 TX = ["RIC_SUB_REQ", "RIC_SUB_DEL_REQ", "RIC_CONTROL_REQ"] + (["A1_POLICY_RESP", "A1_POLICY_QUERY"] if A1 is not None else []) \
-    + (["TS_QOE_PRED_REQ"] if RC_DECISION == "xapps" else [])
+    + (["TS_QOE_PRED_REQ"] if REAL_XAPPS else [])
 # O RtMgr do Release I conhece 30000 e 30001 pelos nomes do Traffic Steering (TS_UE_LIST, TS_QOE_PRED_REQ): é a
 # colisão do docs/08 §4.3. Sem TS no RIC, os nomes servem só para o RtMgr criar as rotas das propostas (30000)
 # e dos resultados (30001); a RDL valida o esquema de cada proposta.
@@ -172,7 +184,10 @@ class Handler(BaseHTTPRequestHandler):
             self._reply(200 if READY.is_set() else 503)
         elif self.path.startswith("/ric/v1/config"):
             self._reply(200, json.dumps([xapp_config()]).encode())
-        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg"):
+        elif self.path == "/kpi" and ASSEMBLER is not None:
+            # KPI da fatia eMBB da execução corrente, para o SLA do rApp RO
+            self._reply(200, json.dumps({} if RUN["meter"] is None or previous_run_report() else RUN["meter"].view()).encode())
+        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg", "/state"):
             # Visões da RDL (doc 02, Parte B; lidas pelos rApps no nonrtric e, o /kg, pelo CronJob do kg-neo4j): as mesmas da
             # RDLxApp, do decisor persistente
             import rdl_pod
@@ -182,8 +197,12 @@ class Handler(BaseHTTPRequestHandler):
                 body = rdl_pod.info()
             elif url.path == "/governance":
                 body = rdl_pod.governance()
+                if ASSEMBLER is not None and (body is None or previous_run_report()):
+                    body = {}         # execução nova: os rApps não podem agir pelo relatório da anterior
             elif url.path == "/kg":
                 body = rdl_pod.knowledge_graph(parse_qs(url.query))
+            elif url.path == "/state":
+                body = rdl_pod.state_graph(parse_qs(url.query))
             else:
                 body = rdl_pod.rejections(parse_qs(url.query))
             if body is None:
@@ -301,6 +320,25 @@ def subscribe(meid: str, trigger: bytes, action: bytes):
     return None
 
 
+class Settling:
+    """Espera ``delay_s`` desde a última conexão de nó E2 antes de a sonda assinar."""
+
+    def __init__(self, delay_s: float) -> None:
+        self.delay_s = delay_s
+        self.connected: set = set()
+        self.last = 0.0
+
+    def seen(self, meid: str, connected: bool, now: float) -> None:
+        if connected and meid not in self.connected:
+            self.connected.add(meid)
+            self.last = now
+        elif not connected:
+            self.connected.discard(meid)
+
+    def ready(self, now: float) -> bool:
+        return now - self.last >= self.delay_s
+
+
 def unsubscribe(sub_id: str, meid: str) -> None:
     status, resp = http("DELETE", f"{SUBMGR}/ric/v1/subscriptions/{sub_id}", timeout=10)
     event("subscription_delete", meid=meid, subscription_id=sub_id, status=status, response=resp)
@@ -330,7 +368,7 @@ OWN_SUBID = {}       # meid -> subid RMR das Indications da subscrição desta x
 _control_seq = [0]
 WINDOW = None        # modo xapps: propostas das xApps reais desde a última decisão (src/closed_loop/xapps_loop.py)
 XAPPS_CONTROLS = {}  # meid -> controles enviados no modo xapps
-if RC_DECISION == "xapps":
+if REAL_XAPPS:
     from src.closed_loop.xapps_loop import ProposalWindow  # noqa: E402
     WINDOW = ProposalWindow()
 
@@ -344,17 +382,25 @@ def track_kpm(meid: str, payload: bytes, sha: str) -> None:
         event("kpm_decode_error", meid=meid, sha256=sha, detail=f"{type(exc).__name__}: {exc}")
         return
     entry = LAST_KPM.setdefault(meid, {})
+    if ASSEMBLER is not None and kpm["format"] in (1, 3):
+        kind = "node" if kpm["format"] == 1 else "ues"
+        t_ms = kpm.get("collect_start_raw")
+        if t_ms is None or not ASSEMBLER.add_kpm(meid, t_ms, kind, kpm[kind], sha, time.monotonic()):
+            event("kpm_outside_window", meid=meid, sha256=sha, t_ms=t_ms, last_closed_ms=ASSEMBLER.last_closed)
     if kpm["format"] == 1:
         # um período de reporte da RAN: avança o relógio do refinamento (trava entre Controls no tempo da RAN)
         entry.update(node=kpm["node"], node_sha256=sha, node_at=time.monotonic(), ran_time_s=RAN_CLOCK.tick(meid))
         # Todas as medidas decodificadas (antes, 6 fixas): as do patch 0005 do NORI (PEE.AvgPower, RRU.PrbTotDl,
         # DRB.BufferSize.Qos) entram no registro e nos painéis (docs/09 §A.5)
-        event("kpm", meid=meid, format=1, sha256=sha, node=dict(kpm["node"]))
+        event("kpm", meid=meid, format=1, sha256=sha, node=dict(kpm["node"]), t_raw=kpm.get("collect_start_raw"))
     elif kpm["format"] == 3:
-        entry.update(ues=kpm["ues"], ues_sha256=sha, ues_at=time.monotonic())
+        ues, t_raw = kpm["ues"], kpm.get("collect_start_raw")
+        if t_raw is not None and t_raw == entry.get("ues_t_raw"):      # outra parte do mesmo relatório
+            ues = entry["ues"] + ues
+        entry.update(ues=ues, ues_sha256=sha, ues_at=time.monotonic(), ues_t_raw=t_raw)
         # Todas as medidas por UE (antes, 5 fixas): RSRP por célula, RSRQ, SINR L3, atraso do SDU no RLC, descarte
         # e fila do RLC do patch 0005 passam a ser registrados (docs/09 §A.5)
-        event("kpm", meid=meid, format=3, sha256=sha,
+        event("kpm", meid=meid, format=3, sha256=sha, t_raw=t_raw,
               ues=[{"ue_id": u.get("ue_id"), **(u.get("measurements") or {})} for u in kpm["ues"]])
 
 
@@ -446,6 +492,17 @@ def warm_up_decision() -> None:
     if RC_DECISION == "fixed":
         return
     started = time.monotonic()
+    if RC_DECISION == "window":
+        # só carrega os módulos: o decisor é criado a cada execução, com SDL próprio
+        try:
+            import rdl_pod
+            import src.rdl_xapp  # noqa: F401
+            if rdl_pod.LEVEL == "N12":
+                rdl_pod.hierarchical_factory()
+            event("decision_warm_up", ok=True, seconds=round(time.monotonic() - started, 3))
+        except Exception as exc:  # noqa: BLE001 - registra; a primeira janela mostra o erro e a execução é inválida
+            event("decision_warm_up", ok=False, detail=f"{type(exc).__name__}: {exc}")
+        return
     try:
         node = {"RRU.PrbUsedDl": 1, "RRU.PrbAvailDl": 1}
         ues = [{"ue_id": 1, "measurements": {"DRB.NetworkSlicing.SST": 1}},
@@ -661,6 +718,216 @@ def _relayed_outcome(payload: bytes):
     return None
 
 
+# ---------------------------------------------------------------------------
+# Modo window: uma decisão por janela, com a simulação à espera (NORI v3.00, patch 0007)
+# ---------------------------------------------------------------------------
+
+ASSEMBLER = None
+ACTIVE_NODES = set()         # nós com subscrição desta xApp: a janela fecha com o KPM de todos eles
+RUN = {"windows": None, "reset": False, "failed": False, "state": None, "meter": None, "native": None}
+if RC_DECISION == "window":
+    from src.closed_loop.ric_windows import RicWindows, WindowAssembler, expected_gnbs  # noqa: E402
+    from src.closed_loop.ric_xapps import NativeKpm, RanState, SlaMeter  # noqa: E402
+    ASSEMBLER = WindowAssembler(RC_UE_GRACE_S, RC_PROPOSAL_WAIT_S, RC_WINDOW_XAPPS, wait_proposals=RC_PROPOSALS == "xapps")
+
+
+def _read_file(path: str, default: str) -> str:
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read().strip() or default
+    except OSError:
+        return default
+
+
+def _app_json(*parts) -> dict:
+    with open(os.path.join(APP_DIR, "simulations", *parts), encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+def nori_scenario(name: str) -> dict:
+    """Arquivo de cenário do NORI (simulations/nori/cenarios): quantos gNBs há e se a célula divide os PRBs."""
+    return _app_json("nori", "cenarios", f"{name}.json")
+
+
+def previous_run_report() -> bool:
+    """As visões ainda mostram a execução anterior, mas a próxima já foi anunciada em ``RC_RUN_ID_FILE``?"""
+    import rdl_pod
+    info = rdl_pod.info()
+    return bool(info.get("finished")) and info["run_id"].rsplit("-", 1)[0] != _read_file(RC_RUN_ID_FILE, "exec")
+
+
+def ran_state_repo():
+    from src.infrastructure.sdl_repository import SdlRepository
+    return SdlRepository(namespace=RanState.NAMESPACE)
+
+
+def start_window_run(scenario: dict):
+    """Decisor novo para a execução que começou. Configuração errada levanta exceção (a janela não é liberada)."""
+    import rdl_pod
+    if int(round(float(scenario["janelaDecisao"]) * 1000)) != REPORTING_PERIOD_MS:
+        raise ValueError(f"período do KPM ({REPORTING_PERIOD_MS} ms) diferente da janela do cenário "
+                         f"({scenario['janelaDecisao']} s): ajuste kpm.reportingPeriodMs")
+    run_id = _read_file(RC_RUN_ID_FILE, "exec") + datetime.now(timezone.utc).strftime("-%Y%m%dT%H%M%S%fZ")
+    state = RanState(scenario, ran_state_repo())
+    run = RicWindows(current_scenario(), _read_file(RC_BASELINE_FILE, "B3").upper(),
+                     _app_json("ns3", "conflicts", "catalog.json"), run_id,
+                     closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
+                     window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory,
+                     topology=(scenario.get("_xapps") or {}).get("topology"),
+                     initial_power_dbm={g: cell["tx_power_dbm"] for g, cell in state.cells.items()})
+    RUN.update(state=state, meter=SlaMeter(scenario), native=NativeKpm(scenario))
+    rdl_pod.publish(run, run.info())
+    event("window_run_start", ran_state=RUN["state"].cells, embb_offered_mbps=RUN["meter"].offered, src_commit=SRC_COMMIT, nodes=sorted(ACTIVE_NODES), **run.info())
+    return run
+
+
+def end_window_run() -> None:
+    import rdl_pod
+    run, RUN["windows"] = RUN["windows"], None
+    failed = RUN["failed"]
+    RUN.update(reset=False, failed=False)
+    if RUN["state"] is not None:          # a próxima execução não pode ler o estado desta
+        RUN["state"].repo.clear()
+        RUN["state"].repo.close()
+        RUN["state"] = None
+    ASSEMBLER.reset()
+    if run is not None:
+        # as visões (/governance, /rejections, /kg) seguem mostrando esta execução até a próxima começar: a cópia do
+        # grafo para o Neo4j é feita por minuto e perderia o fim da execução
+        rdl_pod.publish(run, {**run.info(), "finished": True})
+        event("window_run_end", run_id=run.run_id, windows=run.windows, failed=failed)
+        run.close()
+
+
+def window_tick(rmr, ctx) -> None:
+    """Chamado a cada volta do laço RMR: encerra a execução que acabou e decide a janela que ficou completa."""
+    if RUN["reset"]:
+        end_window_run()
+    if RUN["failed"] or not RC_ENABLED or not ASSEMBLER.pending:
+        return
+    nodes = set(ACTIVE_NODES)
+    if not nodes and RUN["windows"] is None:
+        # entre execuções: KPM atrasado da que morreu no meio. Se ficasse, seria a primeira janela da próxima, que
+        # perderia todas as janelas até esse instante (docs/07, achado 106)
+        event("kpm_late", t_ms=sorted(ASSEMBLER.pending))
+        ASSEMBLER.reset()
+        return
+    try:
+        scenario = nori_scenario(current_scenario())
+        if len(nodes) < max(RC_EXPECTED_NODES, expected_gnbs(scenario)):
+            return                                # ainda há gNB sem subscrição: a simulação também espera por ele
+        t_ms = ASSEMBLER.ready(nodes, time.monotonic())
+        if t_ms is None:
+            return
+        started = time.monotonic()
+        closed = ASSEMBLER.close(t_ms)
+        kpm = closed["kpm"]
+        if RUN["windows"] is None:
+            RUN["windows"] = start_window_run(scenario)
+        run = RUN["windows"]
+        RUN["meter"].add(t_ms / 1000.0, kpm)
+        sliced = bool(scenario.get("fatiamento"))
+        native = RUN["native"].convert(kpm, t_ms / 1000.0, RUN["state"].cells)
+        run.observe_state(t_ms, kpm, RUN["state"].cells)
+        decision = run.decide(t_ms, kpm, WINDOW.drain() if WINDOW is not None else (),
+                              dict(A1.active_policies) if A1 is not None else None, native, RUN["native"].offered())
+        # o registro vem antes do envio: a simulação anda assim que recebe o último fim de decisão
+        event("window_decision", src_commit=SRC_COMMIT, run_id=run.run_id,
+              decision_ms=round((time.monotonic() - started) * 1000, 3), missing_marks=closed["missing_marks"],
+              skipped_windows=closed["skipped"], prb_by_slice=sliced,
+              kpm_sha256={m: {"node": e.get("node_sha256"), "ues": e.get("ues_sha256")} for m, e in kpm.items()},
+              **decision)
+        if WINDOW is not None:
+            notify_window_refusals(rmr, ctx, decision)
+        controls = decision["controls"]
+        for order, ctl in enumerate(controls, start=1):
+            _send_window_control(rmr, ctx, t_ms, ctl, sliced, order, len(controls))
+        for meid in sorted(nodes):
+            _send_window_control(rmr, ctx, t_ms, {"meid": meid, "parameter": "DECISION_END", "value": t_ms}, sliced, 0,
+                                 len(controls))
+        saved = run.save_window()                 # depois do fim de decisão: não atrasa o controle
+        if saved is not None:
+            event("state_graph", run_id=run.run_id, t_ms=t_ms, **saved)
+    except Exception as exc:  # noqa: BLE001 - sem fim de decisão, a simulação encerra com erro: execução inválida
+        RUN["failed"] = True
+        event("window_error", detail=f"{type(exc).__name__}: {exc}", last_closed_ms=ASSEMBLER.last_closed)
+
+
+def notify_window_refusals(rmr, ctx, decision) -> None:
+    """RDL_ACTION_RESULT (30001) às xApps cujas propostas não foram selecionadas nesta janela."""
+    chosen = set(decision["decision"].get("selected") or [])
+    for p in decision["proposals"]:
+        if p["id"] in chosen:
+            continue
+        body = json.dumps({"xapp_id": p["xapp_id"], "action_id": p["id"], "parameter": p["parameter"],
+                           "node_id": p["node_id"], "reason": "NOT_SELECTED"}).encode("utf-8")
+        delivery, target, state = _send_result(rmr, ctx, body, p["xapp_id"])
+        event("action_result", action_id=p["id"], xapp_id=p["xapp_id"], reason="NOT_SELECTED", rmr_state=state,
+              delivery=delivery, target=target)
+
+
+def build_window_control(ctl, plmn: bytes, sliced: bool):
+    """Cabeçalho e mensagem E2SM de um controle da janela, no formato do NORI v3.00."""
+    if ctl["parameter"] == "DECISION_END":
+        return codec.build_decision_end(E2SM, ctl["value"], plmn)
+    if ctl["parameter"] != "PRB_QUOTA":
+        return codec.build_rdl_control(E2SM, ctl["parameter"], ctl["value"], plmn, ctl["cell_id"],
+                                       ue_id=ctl.get("ue_id"), target_cell_id=ctl.get("target_cell_id"))
+    from src.closed_loop.hrdl_slice_loop import quotas_for
+    # sem fatias, o teto vale para a célula inteira, como na simulação nativa (patch 0006)
+    quotas = quotas_for(ctl["value"]) if sliced else [codec.SlicePrbQuota(1, int(round(ctl["value"])), 0, 0)]
+    spec = codec.RDL_CONTROLS["PRB_QUOTA"]
+    return {"parameter": "PRB_QUOTA", "requestor": spec["requestor"], "ran_function_id": spec["ran_function_id"],
+            "service_model": spec["service_model"], "style": spec["style"], "action": spec["action"],
+            "header": E2SM.rc_slice_quota_header(plmn), "message": E2SM.rc_slice_quota_message_v3(quotas, plmn)}
+
+
+def _send_window_control(rmr, ctx, t_ms: int, ctl, sliced: bool, order: int, total: int) -> None:
+    meid = ctl["meid"]
+    instance = OWN_SUBID.get(meid)
+    if instance is None or meid not in PLMN:
+        raise RuntimeError(f"nó {meid} sem subscrição própria ou sem PLMN conhecido")
+    built = build_window_control(ctl, PLMN[meid], sliced)
+    pdu = codec.encode_ric_control_request(built["requestor"], instance, built["ran_function_id"], built["header"],
+                                           built["message"], ack_request=True)
+    _control_seq[0] += 1
+    entry = {"requestor": built["requestor"], "instance": instance, "ran_function_id": built["ran_function_id"],
+             "sent_at": time.monotonic(), "outcome": None, "seq": _control_seq[0], "parameter": ctl["parameter"],
+             "t_ms": t_ms, "gnb": ctl.get("gnb"), "value": ctl["value"]}
+    PENDING.setdefault(meid, []).append(entry)
+    sbuf = rmr.rmr_alloc_msg(ctx, len(pdu), payload=pdu, gen_transaction_id=True, mtype=12040, meid=meid.encode())
+    state = None
+    for _ in range(10):
+        sbuf = rmr.rmr_send_msg(ctx, sbuf)
+        state = sbuf.contents.state
+        if state != rmr.RMR_ERR_RETRY:
+            break
+        time.sleep(0.1)
+    rmr.rmr_free_msg(sbuf)
+    event("decision_end" if ctl["parameter"] == "DECISION_END" else "control_request", meid=meid, t_ms=t_ms,
+          rmr_state=state, rmr_ok=state == rmr.RMR_OK, control_seq=entry["seq"], parameter=ctl["parameter"],
+          value=ctl["value"], ue_id=ctl.get("ue_id"), target_cell_id=ctl.get("target_cell_id"),
+          cell_id=ctl.get("cell_id"), action_id=ctl.get("action_id"), xapp_id=ctl.get("xapp_id"),
+          service_model=built["service_model"], ric_style_type=built["style"], ric_control_action_id=built["action"],
+          ric_requestor_id=built["requestor"], ric_instance_id=instance, ran_function_id=built["ran_function_id"],
+          length=len(pdu), sha256=hashlib.sha256(pdu).hexdigest(), pdu_hex=pdu.hex(), control_order=order,
+          control_total=total)
+    if state != rmr.RMR_OK:
+        raise RuntimeError(f"RIC Control {ctl['parameter']} para {meid} não enviado (RMR {state})")
+
+
+def _window_mark(payload: bytes) -> bool:
+    """Aviso de uma xApp de que terminou a janela: ``{"window_done": {"xapp_id", "meid", "t_ms"}}`` no 30000."""
+    if b'"window_done"' not in payload:
+        return False
+    try:
+        mark = json.loads(payload.decode("utf-8"))["window_done"]
+        ASSEMBLER.add_mark(str(mark["xapp_id"]), str(mark["meid"]), int(mark["t_ms"]))
+    except (UnicodeDecodeError, ValueError, KeyError, TypeError) as exc:
+        event("window_mark_error", detail=f"{type(exc).__name__}: {exc}")
+    return True
+
+
 def handle_control_outcome(meid: str, mtype: int, payload: bytes, relayed_by=None, rmr_sub_id=None) -> None:
     """Fecha o Control pendente mais antigo do nó com o mesmo RICrequestID e RAN Function (docs/01 §B.6.1).
 
@@ -695,7 +962,11 @@ def handle_control_outcome(meid: str, mtype: int, payload: bytes, relayed_by=Non
     pending = queue.pop(idx)
     latency = round((time.monotonic() - pending["sent_at"]) * 1000, 3)
     pending["outcome"] = out["outcome"]
-    event("control_outcome", meid=meid, mtype=mtype, outcome=out["outcome"],
+    if RUN["state"] is not None and out["outcome"] == "ACK" and pending.get("gnb") is not None \
+            and RUN["state"].acknowledged(pending["gnb"], pending["parameter"], pending["value"]):
+        event("ran_state", t_ms=pending["t_ms"], cells=RUN["state"].cells)
+    event("decision_end_outcome" if pending.get("parameter") == "DECISION_END" else "control_outcome",
+          meid=meid, mtype=mtype, outcome=out["outcome"], t_ms=pending.get("t_ms"),
           control_seq=pending.get("seq"), parameter=pending.get("parameter"),
           ric_requestor_id=key[0], ric_instance_id=key[1], ran_function_id=key[2],
           correlated_with_request=True, fifo_position=idx, latency_ms=latency,
@@ -730,7 +1001,10 @@ def rmr_loop() -> None:
     # buffer é reaproveitado a cada recepção, como no laço do ricxappframe.
     mbuf = rmr.rmr_alloc_msg(ctx, 4096)
     while not STOP.is_set():
-        mbuf = rmr.rmr_torcv_msg(ctx, mbuf, 1000)
+        if ASSEMBLER is not None:
+            window_tick(rmr, ctx)
+        # com uma janela em aberto, volta logo: os prazos (célula sem UE, avisos das xApps) são de décimos de segundo
+        mbuf = rmr.rmr_torcv_msg(ctx, mbuf, 10 if ASSEMBLER is not None and ASSEMBLER.pending else 1000)
         if not mbuf:
             event("rmr_error", detail="rmr_torcv_msg devolveu buffer nulo; realocando")
             mbuf = rmr.rmr_alloc_msg(ctx, 4096)
@@ -756,6 +1030,8 @@ def rmr_loop() -> None:
             event("a1_policy", status=response.get("status"), policy_type_id=response.get("policy_type_id"),
                   policy_instance_id=response.get("policy_instance_id"), applied=ok, response_rmr_state=sent_state,
                   effective=A1.effective_policy())
+            continue
+        if mtype == RDL_ACTION_PROPOSAL and ASSEMBLER is not None and _window_mark(payload):
             continue
         if mtype == RDL_ACTION_PROPOSAL and WINDOW is not None:
             relay = _relayed_outcome(payload)
@@ -800,7 +1076,7 @@ def rmr_loop() -> None:
                 send_multicell(rmr, ctx, meid, sha, COUNTS[(mtype, sub_id)])
             except Exception as exc:  # noqa: BLE001 - registra e segue recebendo KPM
                 event("control_error", meid=meid, detail=f"{type(exc).__name__}: {exc}")
-        elif (mtype == 12050 and RC_ENABLED and RC_DECISION not in ("xapps", "multicell") and meid and meid not in CONTROL
+        elif (mtype == 12050 and RC_ENABLED and RC_DECISION not in ("xapps", "multicell", "window") and meid and meid not in CONTROL
               and COUNTS[(mtype, sub_id)] >= RC_AFTER_INDICATIONS
               and pair_complete(LAST_KPM.get(meid, {}), RC_PAIR_WINDOW_S)):
             try:
@@ -853,11 +1129,15 @@ def main() -> int:
     subs = {}      # meid -> subscription id
     attempts = {}  # meid -> tentativas na conexão atual
     status_seen = {}
+    settling = Settling(SUBSCRIBE_DELAY_S)
     while not STOP.is_set():
         code, nodes = http("GET", f"{E2MGR}/v1/nodeb/states")
         if code != 200 or not isinstance(nodes, list):
             STOP.wait(2)
             continue
+        for node in nodes:
+            if node.get("inventoryName"):
+                settling.seen(node["inventoryName"], node.get("connectionStatus") == "CONNECTED", time.monotonic())
         for node in nodes:
             meid, state = node.get("inventoryName"), node.get("connectionStatus")
             if not meid:
@@ -868,18 +1148,29 @@ def main() -> int:
             plmn = (node.get("globalNbId") or {}).get("plmnId")
             if plmn and len(plmn) == 6:
                 PLMN[meid] = bytes.fromhex(plmn)
+            if state == "CONNECTED" and meid not in subs and not settling.ready(time.monotonic()):
+                continue
             if state == "CONNECTED" and meid not in subs and attempts.get(meid, 0) < 5:
                 attempts[meid] = attempts.get(meid, 0) + 1
                 sub_id = subscribe(meid, trigger, action)
                 if sub_id:
                     subs[meid] = sub_id
+                    ACTIVE_NODES.add(meid)
             elif state != "CONNECTED":
                 attempts.pop(meid, None)
                 CONTROL.pop(meid, None)   # próxima conexão (nova execução) recebe novo Control
                 XAPPS_CONTROLS.pop(meid, None)
-                if WINDOW is not None:
-                    WINDOW.drain()        # propostas da execução anterior não decidem a próxima
+                if WINDOW is not None and meid in ACTIVE_NODES:
+                    # propostas da execução anterior não decidem a próxima. Só na desconexão: um nó de outro cenário
+                    # fica DISCONNECTED no E2Mgr, e esvaziar a cada volta perdia propostas da execução em andamento
+                    WINDOW.drain()
                 LAST_KPM.pop(meid, None)
+                if meid in ACTIVE_NODES:
+                    ACTIVE_NODES.discard(meid)
+                    if ASSEMBLER is not None:
+                        OWN_SUBID.pop(meid, None)
+                        PENDING.pop(meid, None)
+                        RUN["reset"] = RUN["reset"] or not ACTIVE_NODES   # fim da execução: o laço RMR fecha o decisor
                 RAN_CLOCK.reset(meid)     # a próxima execução continua o relógio, sem voltar no tempo
                 if meid in subs:
                     indications = {str(k[1]): v for k, v in COUNTS.items() if k[0] == 12050}

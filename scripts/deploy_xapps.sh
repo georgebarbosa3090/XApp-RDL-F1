@@ -28,7 +28,9 @@ echo "[$(date +%H:%M:%S)] xapps-proponentes com src/ do commit ${COMMIT} ($(wc -
 # o pacote fica num ConfigMap fora da release do Helm (docs/04 §7.4)
 source "$REPO/scripts/lib_pacote.sh"
 aplica_pacote ricxapp xapps-proponentes-bundle-src src.tar.gz.b64 "$BUNDLE" "$COMMIT" "$SRC_SHA" xapps-proponentes
-helm upgrade --install xapps-proponentes deploy/helm/xapps-proponentes -n ricxapp \
+# a imagem (versão do Python) é a da kpm-probe implantada: o venv do volume é o dela
+IMAGE="$(kubectl -n ricxapp get deploy kpm-probe -o jsonpath='{.spec.template.spec.containers[0].image}')"
+helm upgrade --install xapps-proponentes deploy/helm/xapps-proponentes -n ricxapp --set image="$IMAGE" \
   --set srcCommit="$COMMIT" --set srcSha256="$SRC_SHA" "$@"
 tamanho_release ricxapp xapps-proponentes
 for d in $(kubectl -n ricxapp get deploy -l app.kubernetes.io/part-of=xapps-proponentes -o name); do

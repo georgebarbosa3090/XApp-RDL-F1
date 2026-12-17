@@ -54,12 +54,12 @@ class ProposalWindow:
         return item
 
     def drain(self) -> List[Dict[str, Any]]:
-        """As propostas da janela, na ordem de chegada; fica a última de cada (xApp, nó, parâmetro)."""
+        """As propostas da janela, na ordem de chegada; fica a última de cada (xApp, nó, parâmetro, UE)."""
         with self._lock:
             items, self._items = self._items, []
         last: Dict[tuple, Dict[str, Any]] = {}
         for p in items:
-            last[(p["xapp_id"], str(p.get("node_id", "")), p["parameter"])] = p
+            last[(p["xapp_id"], str(p.get("node_id", "")), p["parameter"], p.get("ue", p.get("ue_id")))] = p
         return sorted(last.values(), key=lambda p: p["_seq"])
 
 

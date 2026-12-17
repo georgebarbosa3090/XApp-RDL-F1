@@ -1,0 +1,14 @@
+{
+  "nome": "S8B", "descricao": "S8 com a URLLC a um terço da carga: o teto alto ainda a deixa sem PRB, mas perto do atendimento.",
+  "_origem": "S8.json; só muda a taxa da URLLC, de 300 para 100 Mb/s (1024 B a cada 81,92 us). Pré-registro 15.",
+  "_xapps": {"degraus": [4], "ordem": ["xslice", "embb_throughput", "isac_radar", "ranslicer"],
+             "topology": {"neighbors": {"gnb_0": []}}},
+  "simTime": 40, "janelaDecisao": 1.0,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "numerologia": 1, "canal": "UMi", "condicao": "LOS",
+            "antenaGnb": [4, 8], "antenaUe": [2, 4]},
+  "escalonador": {"tipo": "ns3::NoriRdlSchedulerOfdma"}, "fatiamento": true,
+  "gnbs": [{"posicao": [0, 0, 10]}],
+  "ues": [{"quantidade": 2, "posicao": {"tipo": "lista", "pontos": [[20, 0, 1.5], [40, 0, 1.5]]},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 27.307}]},
+                      {"sst": 2, "trafego": [{"bytes": 1024, "intervaloUs": 81.92}]}]}]
+}

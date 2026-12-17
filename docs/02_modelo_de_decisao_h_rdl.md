@@ -132,7 +132,7 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 
 | Regra | Condição | Severidade |
 | :-- | :-- | :-: |
-| `HANDOVER_INTO_REDUCED_CELL` | uma xApp move UEs para a célula X enquanto outra desliga X (`CELL_STATE = 0`) ou reduz a potência de X para ≤ `low_power_threshold_dbm` (padrão 10 dBm) | HIGH |
+| `HANDOVER_INTO_REDUCED_CELL` | uma xApp move UEs para a célula X enquanto outra desliga X (`CELL_STATE = 0`) ou reduz a potência de X para ≤ `low_power_threshold_dbm` (padrão 10 dBm). Só redução conta: a proposta, em relação à potência atual; a potência já confirmada, em relação à inicial. Sem esses valores, vale só o limiar | HIGH |
 | `HANDOVER_PING_PONG` | handovers em sentidos opostos entre o mesmo par de células, de xApps diferentes, a até `pingpong_window_s` (padrão 5 s) um do outro | MEDIUM |
 | `NEIGHBOR_SLEEP` | duas células vizinhas desligadas por xApps diferentes na mesma decisão; só com topologia configurada e `allow_neighbor_sleep = false` | MEDIUM |
 
@@ -202,6 +202,49 @@ Os carimbos de tempo da histerese só são gravados depois que o lote inteiro é
 
 A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxApp` registra cada conflito e cada decisão; eventos antigos saem com as arestas depois de `RDL_KG_MAX_EVENTS` (padrão 5000). Consulta: `GET /kg` (contagens) e `GET /kg?full=true` (grafo em JSON) na porta 8080. Na Fase 2, `context_features` dá ao MAPPO o histórico de conflitos e decisões por alvo.
 
+**Cópia no SDL.** A decisão consulta só a memória. Depois do despacho, a RDL grava no SDL (DBaaS) os eventos que mudaram: propostas, conflitos e decisões, uma chave `kg:<hash>` por evento, com as arestas dele. Ao voltar de uma queda, ela remonta o grafo a partir dessas chaves. A topologia e o grafo parâmetro → KPI não são gravados, porque vêm da configuração.
+
+| Onde a RDL roda | Grava no SDL | Recarrega na partida |
+| :-- | :-- | :-- |
+| xApp RDL autônoma e decisor persistente da `kpm-probe` (modo `xapps`) | sim | sim |
+| `kpm-probe` no modo `window` (uma decisão por janela) | sim, no espaço da execução | não: cada execução começa com o grafo vazio |
+| Simulação nativa e modos `catalog`, `hrdl` e `multicell` | não | não |
+
+Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram na próxima gravação. Os conflitos recarregados levam `restored: true` e mantêm a idade real, para um conflito de antes da queda não contar como recente no roteamento da RDL-N2.
+
+**Custo das consultas (17/12, [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito)):** o grafo mantém um índice dos conflitos por alvo, e outro em ordem do instante do roteamento, que a RDL-N2 lê para saber se a disputa é recorrente. Os registros da decisão vão ao SDL juntos e, no modo window, depois do fim de decisão.
+
+#### 4.5.1 Grafo de estado da rede
+
+`src/core/state_graph.py`: como a RAN estava no fim de cada janela. O grafo de conhecimento guarda o que a RDL decidiu; este guarda o que ela via ao decidir. **Só registra: nenhuma decisão o consulta**, e um teste confere que as decisões são as mesmas com ele ligado e desligado.
+
+| Nó | Conteúdo | Ligações |
+| :-- | :-- | :-- |
+| `state` | a janela: execução e instante simulado | `HAS_CELL` às células |
+| `cell_state` | carga, número de UEs, teto de PRB, peso, potência, margem do A3 e célula dormindo | `STATE_OF` à célula do grafo de conhecimento, `NEIGHBOR_OF`, `HAS_SLICE` |
+| `slice_state` | UEs, vazão, PRBs e atraso da fatia | |
+| `ue_state` | fatia, SINR, vazão e atraso do UE | `CONNECTED_TO` (servidora), `IN_SLICE`, `MEASURES` (RSRP por célula) |
+
+As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que o KPM não trouxe fica ausente, não vira zero.
+
+**Ligação com a decisão.** No grafo de conhecimento, cada decisão aponta para o estado da janela dela (`decision -OBSERVED-> state`). O nó `state` traz o namespace e a chave do SDL em que o estado está.
+
+| Onde | O que guarda | Quando grava |
+| :-- | :-- | :-- |
+| Memória da RDL (Near-RT) | o estado atual e os das janelas com decisão | antes da decisão |
+| SDL, no namespace da execução | `state:current` e `state:<t_ms>` | depois do fim de decisão, para não atrasar o controle |
+| Neo4j (Non-RT) | os estados das janelas com decisão | pelo CronJob, a cada minuto (Parte B, §B.6.1) |
+
+**Consulta:** `GET /state` na porta 8080 (contagens), `GET /state?full=true` (estado atual) e `GET /state?history=true` (janelas com decisão; `since` e `limit` pedem em lotes).
+
+**Configuração:** `rdl.stateGraph: false` no Helm (`RDL_STATE_GRAPH`) desliga. `RDL_STATE_MAX_SNAPSHOTS` (500) limita os estados guardados por execução; acima disso, sai o mais antigo, também do SDL.
+
+**Falha:** um erro ao montar ou gravar o estado não impede a decisão. Ele vai para o evento `state_graph` da kpm-probe, e a gravação é refeita na janela seguinte.
+
+**Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito).
+
+**Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
+
 ### 4.6 Seleção e despacho
 
 Uma ação por alvo é selecionada: o vencedor arbitrado ou, sem conflito, a proposta de maior prioridade (convergentes têm o mesmo valor). A `RDLDecision` é formalizada antes do despacho e cada ação gera um `RIC_CONTROL_REQUEST`.
@@ -262,7 +305,7 @@ Um E2 Node conforme rejeitaria os controles. O NORI oficial usa E2AP/E2SM **v3.0
 
 | Interface | Porta | Conteúdo |
 | :-- | :-: | :-- |
-| HTTP (`/health`, `/ready`, `/status`, `/ric/v1/subscriptions/response`, `/kg`, `/rejections`, `/decisions`, `/governance`) | 8080 | saúde, callback do SubMgr, grafo de conhecimento, propostas não atendidas e relatório de governança para o SMO ([doc 02, Parte B](02_modelo_de_decisao_h_rdl.md#parte-b--governança-hierárquica-das-xapps-sob-a-rdl)) |
+| HTTP (`/health`, `/ready`, `/status`, `/ric/v1/subscriptions/response`, `/kg`, `/state` (na `kpm-probe`), `/rejections`, `/decisions`, `/governance`) | 8080 | saúde, callback do SubMgr, grafo de conhecimento, propostas não atendidas e relatório de governança para o SMO ([doc 02, Parte B](02_modelo_de_decisao_h_rdl.md#parte-b--governança-hierárquica-das-xapps-sob-a-rdl)) |
 | Prometheus | 8081 | contadores de KPM, conflitos, resoluções, controles, ACKs, falhas, timeouts, recusas por motivo, adiamentos e caminho crítico |
 
 O `CausalTracker` (`src/observability/causal_tracker.py`) registra propostas, conflitos, decisões e respostas de controle por correlação.
@@ -289,7 +332,7 @@ O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e,
 | | `low_power_threshold_dbm` (−10 a 43) | limiar de potência reduzida das regras entre células |
 | 20002 `CARDL_Model_Policy` | `marl_enabled` (bool), `min_confidence` (0–1) | só a RDL-N2 (Fase 2) usa: liga o MAPPO e define a confiança mínima; a RDL-N1 armazena e ignora |
 
-O tipo 20001 é o ponto de contato previsto com o rApp Resource_Optimizer_GR (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
+O tipo 20001 é o ponto de contato previsto com o rApp RO (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
 
 ## 8. Limitações conhecidas
 
@@ -310,7 +353,7 @@ Avaliação de 2026-11-10 para o projeto GreenRAN (testbed UFPA).
 
 | Framework | O que é | O que acrescentaria | Custo / risco | Recomendação |
 | :-- | :-- | :-- | :-- | :-- |
-| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp Resource_Optimizer_GR chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 01, Parte A) |
+| **O-RAN SC Non-RT RIC — A1 Policy Management Service** ([docs](https://docs.o-ran-sc.org/projects/o-ran-sc-nonrtric-plt-a1policymanagementservice/en/latest/developer-guide.html)) | NBI REST para políticas A1 em todos os Near-RT RICs; charts Helm em `it/dep` (`nonrtric/helm/policymanagementservice`) | o caminho O-RAN real para o rApp RO chegar à RDL (A1-PMS → A1 Mediator → RMR 20010) | um serviço Java no k3s; cabe na bancada | **adotar** (doc 01, Parte A) |
 | **SMO completo (ONAP + O-RAN SC)** | orquestração, O1/O2, inventário, rApps, AI/ML workflow | fidelidade ao GreenRAN (Rede-5G-Green com SMO) | dezenas de GB de RAM; só no testbed | **documentar passo a passo** para o testbed (doc 01 §A.4) |
 | **NORI** (UFPA/LASSE, já em uso) | ns-3 + 5G-LENA com E2 real para o Near-RT RIC do O-RAN SC | já é a bancada E2 do projeto | atraso de aplicação do Control (achado 36), KPM limitado (achados 30–31) | **manter**; propor upstream o ACK do RC (achado 26) |
 | **ns-O-RAN** (Mavenir/Northeastern, [artigo](https://deepai.org/publication/ns-o-ran-simulating-o-ran-5g-systems-in-ns-3)) e seu ambiente Gym | ns-3 (mmWave/LTE) ligado ao RIC; Gym para DRL | ambiente Gym de referência para comparar o MAPPO | pilha diferente da do projeto (ns-3-mmwave, não 5G-LENA) | **referência metodológica**; não trocar a pilha |
@@ -377,7 +420,7 @@ Implementado em 2026-11-11 (achado 62 de [`07`](07_certificacao_e_achados.md)). 
 | 1 | plataforma (Kubernetes + RMR) | registro de xApps, descritores, NetworkPolicy e tabela de rotas | implantação | `src/governance/xapp_registry.py`, `deploy/helm/ric-governance` |
 | 2 | Near-RT RIC (RMR) | interceptação por rota do RIC Control de xApps de terceiros | ms | `src/governance/interception.py` |
 | 3 | Near-RT RIC (KPM) | conflito implícito: KPM incoerente com a ação confirmada | segundos | `src/core/implicit_conflict.py` |
-| 4 | Non-RT RIC / SMO | rApp de governança: quarentena e teto de prioridade por A1, recomendação de retirada | segundos a minutos | `rapps/governance_rapp.py` |
+| 4 | Non-RT RIC / SMO | rApp GO (governança): quarentena e teto de prioridade por A1, recomendação de retirada | segundos a minutos | `rapps/go.py` |
 | 5.º aspecto | A1 (entre Non-RT e Near-RT) | dono e precedência por campo da política A1; conflito entre rApps detectado e reportado | a cada escrita A1 | `src/interfaces/a1_policy_receiver.py` |
 
 ![Arquitetura da governança em quatro níveis](figures/01_arquitetura_e_modelagem/governanca_4_niveis_arquitetura.svg)
@@ -483,7 +526,7 @@ O achado vira `ConflictType.IMPLICIT`. Ele fica no grafo de conhecimento, nas m�
 - interceptações pendentes;
 - o estado da janela.
 
-O [`rapps/governance_rapp.py`](../rapps/governance_rapp.py) lê esse relatório e aplica regras fixas:
+O [`rapps/go.py`](../rapps/go.py) lê esse relatório e aplica regras fixas:
 
 | Evidência | Ação |
 | :-- | :-- |
@@ -513,8 +556,8 @@ Dois rApps, ou um rApp e o operador, podem escrever o mesmo campo da política A
 | duas instâncias com valores diferentes no mesmo campo | **conflito entre rApps**: aparece em `GET /governance` (`rapp_conflicts`: campo, regra aplicada, vencedor, valor efetivo e escritores em ordem de precedência), no log e em `rdl_a1_field_conflicts` |
 | a instância vencedora é removida | a próxima na precedência passa a valer; o conflito some se sobrar um só valor |
 
-O rApp de governança transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. Ele não decide quem fica: a RDL já aplica a precedência, e mudar o mapa de donos é decisão de operação.
-O rApp de governança transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. **Limite:** a identidade é o ID da instância, que o próprio rApp escolhe; isso só se fecha no SMO, com a autorização da R1 (CAPIF).
+O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. Ele não decide quem fica: a RDL já aplica a precedência, e mudar o mapa de donos é decisão de operação.
+O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RESOLVE_A1_FIELD_CONFLICT` para o operador. **Limite:** a identidade é o ID da instância, que o próprio rApp escolhe; isso só se fecha no SMO, com a autorização da R1 (CAPIF).
 
 ### B.6 Onde ficam o estado e o grafo
 
@@ -522,7 +565,9 @@ O rApp de governança transforma cada `rapp_conflicts` numa recomendação `RESO
 | :-- | :-- |
 | O dbaas (Redis) é do Near-RT ou do Non-RT? | Do **Near-RT RIC**: o `dbaas` roda no namespace `ricplt` e é o SDL das xApps. O Non-RT RIC (A1-PMS) tem banco próprio, desligado na bancada. |
 | O modo catálogo fica no dbaas? | **Não.** O cenário e o baseline da kpm-probe ficam em arquivos no volume dela (`/data/rdl_scenario`, `/data/rdl_baseline`). No modo `O_RAN_INTEROP`, a RDL grava no SDL (dbaas) os pedidos de controle, as decisões e as recusas (`rejection:<id>`). |
-| Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, consultado a cada decisão (contexto da RDL-N2, disputa do modo sob demanda) e exposto em `GET /kg`. |
+| Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, consultado a cada decisão (contexto da RDL-N2, disputa do modo sob demanda) e exposto em `GET /kg`. Uma cópia dos eventos fica no SDL, para a RDL remontar o grafo depois de uma queda (seção 4.5 da Parte A). |
+| E o grafo de estado da rede? | Também no **Near-RT RIC**: na memória da RDL, com cópia no SDL depois de cada janela (seção 4.5.1 da Parte A). O estado muda a cada janela, e quem decide precisa dele na hora. Ao Non-RT vão só os estados das janelas com decisão, para o histórico no Neo4j. |
+| A governança e o treino leem o Neo4j? | **Não.** Os rApps GO e RO leem `GET /governance` da RDL, e o treino da RDL-N2 usa os registros das execuções. O Neo4j é histórico para consulta. |
 | Onde atua o NetworkX? | **Fora do laço de decisão:** análise do grafo exportado (centralidade, componentes, caminhos de conflito) num notebook, num teste ou no rApp (`src/core/kg_export.py: to_networkx`; extra `kg`). |
 | Onde atua o Neo4j? | **No SMO / Non-RT RIC:** histórico persistente, que sobrevive ao reinício da RDL e é consultado pelos rApps. A RDL não depende dele. Um banco de grafos externo no caminho de cada decisão poria latência de rede dentro da janela de 200 ms. Na bancada, roda pelo chart `kg-neo4j` (seção 6.1); para uma exportação avulsa, há `scripts/kg/export_kg.py` (Cypher para `cypher-shell`, ou gravação direta com `--neo4j-uri` e senha em `NEO4J_PASSWORD`). |
 
@@ -535,6 +580,7 @@ O chart [`deploy/helm/kg-neo4j`](../deploy/helm/kg-neo4j) instala, no namespace 
 | Deployment `kg-neo4j` | Neo4j 5.26 Community: heap de 256 MiB, page cache de 64 MiB, limite de 768 MiB; `emptyDir` por padrão (`neo4j.persistence.enabled=true` usa PVC `local-path`) |
 | Secret `kg-neo4j-auth` | senha do usuário `neo4j`, gerada na primeira instalação e mantida nas atualizações |
 | CronJob `kg-neo4j-export` | a cada minuto, lê `GET /kg?full=true` da RDL e grava pela API HTTP transacional do Neo4j. Usa `python:alpine` e só a biblioteca padrão; o script é `files/export_kg_job.py`, com os mesmos comandos de `src/core/kg_export.py`, o que um teste garante |
+| (o mesmo CronJob) | lê também `GET /state?history=true` e grava os estados da rede das janelas com decisão (seção 4.5.1 da Parte A), em lotes de 10 janelas. A marca `exported` evita reenvio; uma fonte sem `/state` fica só com o `/kg` |
 | `kg-test-source` (opcional) | para a bancada sem RDL implantada: serve um grafo gravado por `scripts/kg/dump_catalog_kg.py`, produzido pelo RDL-N1 real decidindo o catálogo (sem ns-3). Não é evidência experimental, e as células de cenários diferentes se fundem |
 
 ```bash
@@ -604,7 +650,7 @@ O B3 entregou 18,79 Mb/s a menos no total e metade da vazão da URLLC.
 
 #### C.2.2 As políticas do rApp não resolvem, e uma delas acerta pelo motivo errado
 
-Margem do S8 com os valores de `rapps/resource_optimizer_gr.py`:
+Margem do S8 com os valores de `rapps/ro.py`:
 
 | Política A1 do rApp | `w_sla` | `w_energy` | Margem (xSlice − eMBB) | Vence |
 | :-- | --: | --: | --: | :-- |

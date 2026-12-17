@@ -50,7 +50,7 @@ Repositório & \texttt{cd7dbbe} no branch \texttt{bancada/sdl} (publicado): \tex
 \texttt{src/} da xApp & \texttt{0452738} (\texttt{xapp\_src\_commit} dos manifestos) \\
 Cluster & Kubernetes v1.36.7 via kubeadm no WSL2 (Ubuntu 24.04), nó único, 4 vCPUs \\
 Near-RT RIC & O-RAN SC Release J; DBaaS 0.6.4; RtMgr 0.9.6 com o patch de rotas de ACK/Failure; adaptador A1 oficial \\
-Non-RT RIC & A1-PMS; rApp de governança; rApp Resource\_Optimizer\_GR (otimizador de recursos do GreenRAN); Neo4j com CronJob de exportação do grafo da RDL \\
+Non-RT RIC & A1-PMS; rApp GO (governança); rApp RO (otimizador de recursos do GreenRAN); Neo4j com CronJob de exportação do grafo da RDL \\
 RAN & NORI \texttt{8a30867} + patches 0001–0004 (sha256 do \texttt{versions.lock}); ns-3 3.42; 5G-LENA \texttt{78b7179}; E2AP v03.01, E2SM-KPM v03.00, E2SM-RC v03.01; imagem \texttt{ubuntu:22.04}, g++ 11.4; 1 gNB, 2 UEs (eMBB SST 1 e URLLC SST 2), 300 Mb/s por UE, 40 s simulados \\
 RDL & N1 + N2 (checkpoint \texttt{mappo\_seed101}) na \texttt{kpm-probe}; baseline B3; EEVS aditivo; Control a partir da 12.ª Indication; SDL via \texttt{ricsdl} 3.1.3, namespace \texttt{iqos-xapp-rdl} \\
 xApps & 12 em pods, com subscrição KPM própria: beamformer, CCO, embb-throughput, energysaver, isac-radar, load-balancer, MRO, qSlice, RANSlicer, TS original com AD/QP, ue-scheduler \\
@@ -190,8 +190,8 @@ Detalhes no docs/23, §5.
     entraram em CrashLoopBackOff (achado 82).
   \item \textbf{Correção.} O passo 6 do \texttt{bancada\_ordem.sh} verifica e recria os tipos, e os rApps passaram a
     republicar no ciclo seguinte em vez de sair.
-  \item \textbf{Verificação de ponta a ponta.} O Resource\_Optimizer\_GR publica as políticas 20001, 21000 e 21001,
-    e a governança publica a 20000. O A1 Mediator as entrega à RDL, que registra cada uma como aplicada.
+  \item \textbf{Verificação de ponta a ponta.} O rApp RO publica as políticas 20001, 21000 e 21001,
+    e o rApp GO publica a 20000. O A1 Mediator as entrega à RDL, que registra cada uma como aplicada.
   \item \textbf{DBaaS persistente.} O \texttt{deploy\_ric.sh} passou a subir o DBaaS com AOF e volume (PVC), sem
     alterar o chart oficial (achado 85). Com o pod do DBaaS apagado e recriado, as 23 chaves, os 6 tipos, as 5
     políticas e o registro do E2Term voltaram iguais, e a bancada ficou em ordem sem reparo: o critério 5 do gate

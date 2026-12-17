@@ -1,0 +1,1383 @@
+{
+ "execucoes": [
+  {
+   "execucao": "s8rm_S8_N12R_seed18101",
+   "carga": "S8",
+   "braco": "N12R",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4827,
+   "embb_mbps": 146.38,
+   "urllc_mbps": 143.76,
+   "total_mbps": 290.14,
+   "embb_atendida": 0.488,
+   "urllc_atendida": 0.4792,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12RM_seed18101",
+   "carga": "S8",
+   "braco": "N12RM",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4827,
+   "embb_mbps": 146.38,
+   "urllc_mbps": 143.76,
+   "total_mbps": 290.14,
+   "embb_atendida": 0.488,
+   "urllc_atendida": 0.4792,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12R_seed18102",
+   "carga": "S8",
+   "braco": "N12R",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4829,
+   "embb_mbps": 146.57,
+   "urllc_mbps": 143.76,
+   "total_mbps": 290.32,
+   "embb_atendida": 0.4886,
+   "urllc_atendida": 0.4792,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12RM_seed18102",
+   "carga": "S8",
+   "braco": "N12RM",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.486,
+   "embb_mbps": 146.12,
+   "urllc_mbps": 145.61,
+   "total_mbps": 291.73,
+   "embb_atendida": 0.4871,
+   "urllc_atendida": 0.4854,
+   "segundos_por_teto": {
+    "35": 3,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12R_seed18103",
+   "carga": "S8",
+   "braco": "N12R",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4834,
+   "embb_mbps": 147.01,
+   "urllc_mbps": 143.68,
+   "total_mbps": 290.69,
+   "embb_atendida": 0.49,
+   "urllc_atendida": 0.4789,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12RM_seed18103",
+   "carga": "S8",
+   "braco": "N12RM",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4834,
+   "embb_mbps": 147.01,
+   "urllc_mbps": 143.68,
+   "total_mbps": 290.69,
+   "embb_atendida": 0.49,
+   "urllc_atendida": 0.4789,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12R_seed18104",
+   "carga": "S8",
+   "braco": "N12R",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.2841,
+   "embb_mbps": 120.67,
+   "urllc_mbps": 61.58,
+   "total_mbps": 182.25,
+   "embb_atendida": 0.4022,
+   "urllc_atendida": 0.2053,
+   "segundos_por_teto": {
+    "35": 1,
+    "79": 37
+   },
+   "controles": 2,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12RM_seed18104",
+   "carga": "S8",
+   "braco": "N12RM",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.3992,
+   "embb_mbps": 121.11,
+   "urllc_mbps": 118.87,
+   "total_mbps": 239.99,
+   "embb_atendida": 0.4037,
+   "urllc_atendida": 0.3962,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12R_seed18105",
+   "carga": "S8",
+   "braco": "N12R",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4834,
+   "embb_mbps": 147.01,
+   "urllc_mbps": 143.68,
+   "total_mbps": 290.69,
+   "embb_atendida": 0.49,
+   "urllc_atendida": 0.4789,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8_N12RM_seed18105",
+   "carga": "S8",
+   "braco": "N12RM",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4829,
+   "embb_mbps": 146.57,
+   "urllc_mbps": 143.76,
+   "total_mbps": 290.32,
+   "embb_atendida": 0.4886,
+   "urllc_atendida": 0.4792,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12R_seed18101",
+   "carga": "S8B",
+   "braco": "N12R",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7922,
+   "embb_mbps": 146.83,
+   "urllc_mbps": 99.4,
+   "total_mbps": 246.23,
+   "embb_atendida": 0.4894,
+   "urllc_atendida": 0.994,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12RM_seed18101",
+   "carga": "S8B",
+   "braco": "N12RM",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.788,
+   "embb_mbps": 146.38,
+   "urllc_mbps": 98.8,
+   "total_mbps": 245.18,
+   "embb_atendida": 0.488,
+   "urllc_atendida": 0.988,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12R_seed18102",
+   "carga": "S8B",
+   "braco": "N12R",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7912,
+   "embb_mbps": 146.12,
+   "urllc_mbps": 99.4,
+   "total_mbps": 245.52,
+   "embb_atendida": 0.4871,
+   "urllc_atendida": 0.994,
+   "segundos_por_teto": {
+    "35": 3,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12RM_seed18102",
+   "carga": "S8B",
+   "braco": "N12RM",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7924,
+   "embb_mbps": 147.01,
+   "urllc_mbps": 99.4,
+   "total_mbps": 246.41,
+   "embb_atendida": 0.49,
+   "urllc_atendida": 0.994,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12R_seed18103",
+   "carga": "S8B",
+   "braco": "N12R",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7912,
+   "embb_mbps": 146.12,
+   "urllc_mbps": 99.4,
+   "total_mbps": 245.52,
+   "embb_atendida": 0.4871,
+   "urllc_atendida": 0.994,
+   "segundos_por_teto": {
+    "35": 3,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12RM_seed18103",
+   "carga": "S8B",
+   "braco": "N12RM",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7852,
+   "embb_mbps": 147.01,
+   "urllc_mbps": 98.2,
+   "total_mbps": 245.21,
+   "embb_atendida": 0.49,
+   "urllc_atendida": 0.982,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 5,
+    "79": 3,
+    "40": 29
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 2
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12R_seed18104",
+   "carga": "S8B",
+   "braco": "N12R",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5136,
+   "embb_mbps": 118.6,
+   "urllc_mbps": 59.25,
+   "total_mbps": 177.85,
+   "embb_atendida": 0.3953,
+   "urllc_atendida": 0.5925,
+   "segundos_por_teto": {
+    "35": 1,
+    "79": 37
+   },
+   "controles": 2,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12RM_seed18104",
+   "carga": "S8B",
+   "braco": "N12RM",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.513,
+   "embb_mbps": 117.27,
+   "urllc_mbps": 59.44,
+   "total_mbps": 176.71,
+   "embb_atendida": 0.3909,
+   "urllc_atendida": 0.5944,
+   "segundos_por_teto": {
+    "35": 2,
+    "79": 36
+   },
+   "controles": 2,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12R_seed18105",
+   "carga": "S8B",
+   "braco": "N12R",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7924,
+   "embb_mbps": 147.01,
+   "urllc_mbps": 99.4,
+   "total_mbps": 246.41,
+   "embb_atendida": 0.49,
+   "urllc_atendida": 0.994,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Bx04_N12RM_seed18105",
+   "carga": "S8B",
+   "braco": "N12RM",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7912,
+   "embb_mbps": 146.12,
+   "urllc_mbps": 99.4,
+   "total_mbps": 245.52,
+   "embb_atendida": 0.4871,
+   "urllc_atendida": 0.994,
+   "segundos_por_teto": {
+    "35": 3,
+    "79": 1,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12R_seed18101",
+   "carga": "S8C",
+   "braco": "N12R",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "56": 17,
+    "64": 20
+   },
+   "controles": 6,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12RM_seed18101",
+   "carga": "S8C",
+   "braco": "N12RM",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9718,
+   "embb_mbps": 223.08,
+   "urllc_mbps": 60.0,
+   "total_mbps": 283.08,
+   "embb_atendida": 0.9295,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "56": 15,
+    "64": 22
+   },
+   "controles": 6,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12R_seed18102",
+   "carga": "S8C",
+   "braco": "N12R",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "64": 20,
+    "56": 17
+   },
+   "controles": 5,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12RM_seed18102",
+   "carga": "S8C",
+   "braco": "N12RM",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "56": 17,
+    "64": 20
+   },
+   "controles": 6,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12R_seed18103",
+   "carga": "S8C",
+   "braco": "N12R",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "64": 20,
+    "56": 17
+   },
+   "controles": 5,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12RM_seed18103",
+   "carga": "S8C",
+   "braco": "N12RM",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "64": 20,
+    "56": 17
+   },
+   "controles": 5,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12R_seed18104",
+   "carga": "S8C",
+   "braco": "N12R",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9638,
+   "embb_mbps": 218.31,
+   "urllc_mbps": 60.0,
+   "total_mbps": 278.31,
+   "embb_atendida": 0.9096,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 2,
+    "63": 10,
+    "56": 16,
+    "64": 10
+   },
+   "controles": 5,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12RM_seed18104",
+   "carga": "S8C",
+   "braco": "N12RM",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "64": 20,
+    "56": 17
+   },
+   "controles": 5,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12R_seed18105",
+   "carga": "S8C",
+   "braco": "N12R",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "64": 20,
+    "56": 17
+   },
+   "controles": 5,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Cx04_N12RM_seed18105",
+   "carga": "S8C",
+   "braco": "N12RM",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.9691,
+   "embb_mbps": 221.45,
+   "urllc_mbps": 60.0,
+   "total_mbps": 281.45,
+   "embb_atendida": 0.9227,
+   "urllc_atendida": 1.0,
+   "segundos_por_teto": {
+    "35": 1,
+    "56": 17,
+    "64": 20
+   },
+   "controles": 6,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12R_seed18101",
+   "carga": "S8D",
+   "braco": "N12R",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4899,
+   "embb_mbps": 142.76,
+   "urllc_mbps": 25.2,
+   "total_mbps": 167.96,
+   "embb_atendida": 0.5948,
+   "urllc_atendida": 0.42,
+   "segundos_por_teto": {
+    "35": 2,
+    "73": 4,
+    "88": 2,
+    "90": 30
+   },
+   "controles": 4,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12RM_seed18101",
+   "carga": "S8D",
+   "braco": "N12RM",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.6506,
+   "embb_mbps": 86.17,
+   "urllc_mbps": 50.7,
+   "total_mbps": 136.87,
+   "embb_atendida": 0.3591,
+   "urllc_atendida": 0.8449,
+   "segundos_por_teto": {
+    "35": 1,
+    "65": 2,
+    "82": 1,
+    "40": 34
+   },
+   "controles": 7,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 18
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12R_seed18102",
+   "carga": "S8D",
+   "braco": "N12R",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.449,
+   "embb_mbps": 143.45,
+   "urllc_mbps": 20.99,
+   "total_mbps": 164.44,
+   "embb_atendida": 0.5977,
+   "urllc_atendida": 0.3498,
+   "segundos_por_teto": {
+    "35": 2,
+    "84": 4,
+    "90": 32
+   },
+   "controles": 3,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12RM_seed18102",
+   "carga": "S8D",
+   "braco": "N12RM",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5957,
+   "embb_mbps": 85.91,
+   "urllc_mbps": 45.26,
+   "total_mbps": 131.16,
+   "embb_atendida": 0.3579,
+   "urllc_atendida": 0.7543,
+   "segundos_por_teto": {
+    "35": 2,
+    "84": 2,
+    "40": 34
+   },
+   "controles": 6,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 17
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12R_seed18103",
+   "carga": "S8D",
+   "braco": "N12R",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4374,
+   "embb_mbps": 138.25,
+   "urllc_mbps": 20.7,
+   "total_mbps": 158.95,
+   "embb_atendida": 0.576,
+   "urllc_atendida": 0.345,
+   "segundos_por_teto": {
+    "35": 2,
+    "84": 4,
+    "90": 32
+   },
+   "controles": 3,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12RM_seed18103",
+   "carga": "S8D",
+   "braco": "N12RM",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5924,
+   "embb_mbps": 86.49,
+   "urllc_mbps": 44.83,
+   "total_mbps": 131.32,
+   "embb_atendida": 0.3604,
+   "urllc_atendida": 0.7471,
+   "segundos_por_teto": {
+    "35": 2,
+    "84": 2,
+    "40": 34
+   },
+   "controles": 6,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 17
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12R_seed18104",
+   "carga": "S8D",
+   "braco": "N12R",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4862,
+   "embb_mbps": 143.77,
+   "urllc_mbps": 24.65,
+   "total_mbps": 168.43,
+   "embb_atendida": 0.599,
+   "urllc_atendida": 0.4109,
+   "segundos_por_teto": {
+    "35": 2,
+    "70": 4,
+    "87": 2,
+    "90": 30
+   },
+   "controles": 4,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12RM_seed18104",
+   "carga": "S8D",
+   "braco": "N12RM",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5933,
+   "embb_mbps": 99.58,
+   "urllc_mbps": 42.73,
+   "total_mbps": 142.31,
+   "embb_atendida": 0.4149,
+   "urllc_atendida": 0.7122,
+   "segundos_por_teto": {
+    "35": 1,
+    "62": 2,
+    "80": 1,
+    "40": 30,
+    "87": 2,
+    "89": 2
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 17
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12R_seed18105",
+   "carga": "S8D",
+   "braco": "N12R",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5381,
+   "embb_mbps": 141.81,
+   "urllc_mbps": 30.17,
+   "total_mbps": 171.98,
+   "embb_atendida": 0.5909,
+   "urllc_atendida": 0.5029,
+   "segundos_por_teto": {
+    "35": 2,
+    "85": 36
+   },
+   "controles": 2,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Dx04_N12RM_seed18105",
+   "carga": "S8D",
+   "braco": "N12RM",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5559,
+   "embb_mbps": 83.56,
+   "urllc_mbps": 41.67,
+   "total_mbps": 125.22,
+   "embb_atendida": 0.3482,
+   "urllc_atendida": 0.6945,
+   "segundos_por_teto": {
+    "35": 2,
+    "85": 2,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12R_seed18101",
+   "carga": "S8E",
+   "braco": "N12R",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4835,
+   "embb_mbps": 89.55,
+   "urllc_mbps": 54.62,
+   "total_mbps": 144.17,
+   "embb_atendida": 0.2985,
+   "urllc_atendida": 0.6069,
+   "segundos_por_teto": {
+    "35": 1,
+    "90": 3,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12RM_seed18101",
+   "carga": "S8E",
+   "braco": "N12RM",
+   "semente": 18101,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4835,
+   "embb_mbps": 89.55,
+   "urllc_mbps": 54.62,
+   "total_mbps": 144.17,
+   "embb_atendida": 0.2985,
+   "urllc_atendida": 0.6069,
+   "segundos_por_teto": {
+    "35": 1,
+    "90": 3,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12R_seed18102",
+   "carga": "S8E",
+   "braco": "N12R",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.3274,
+   "embb_mbps": 158.47,
+   "urllc_mbps": 17.42,
+   "total_mbps": 175.89,
+   "embb_atendida": 0.5282,
+   "urllc_atendida": 0.1936,
+   "segundos_por_teto": {
+    "35": 2,
+    "90": 36
+   },
+   "controles": 2,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12RM_seed18102",
+   "carga": "S8E",
+   "braco": "N12RM",
+   "semente": 18102,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4946,
+   "embb_mbps": 85.69,
+   "urllc_mbps": 57.05,
+   "total_mbps": 142.74,
+   "embb_atendida": 0.2856,
+   "urllc_atendida": 0.6339,
+   "segundos_por_teto": {
+    "35": 1,
+    "89": 2,
+    "90": 1,
+    "40": 34
+   },
+   "controles": 10,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12R_seed18103",
+   "carga": "S8E",
+   "braco": "N12R",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.568,
+   "embb_mbps": 235.35,
+   "urllc_mbps": 38.13,
+   "total_mbps": 273.48,
+   "embb_atendida": 0.7845,
+   "urllc_atendida": 0.4237,
+   "segundos_por_teto": {
+    "35": 1,
+    "70": 2,
+    "81": 2,
+    "82": 5,
+    "83": 2,
+    "85": 4,
+    "86": 6,
+    "87": 4,
+    "90": 12
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12RM_seed18103",
+   "carga": "S8E",
+   "braco": "N12RM",
+   "semente": 18103,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.7385,
+   "embb_mbps": 139.37,
+   "urllc_mbps": 82.9,
+   "total_mbps": 222.28,
+   "embb_atendida": 0.4646,
+   "urllc_atendida": 0.9211,
+   "segundos_por_teto": {
+    "35": 1,
+    "79": 2,
+    "81": 1,
+    "40": 34
+   },
+   "controles": 7,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 17
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12R_seed18104",
+   "carga": "S8E",
+   "braco": "N12R",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4835,
+   "embb_mbps": 78.73,
+   "urllc_mbps": 56.78,
+   "total_mbps": 135.52,
+   "embb_atendida": 0.2624,
+   "urllc_atendida": 0.6309,
+   "segundos_por_teto": {
+    "35": 3,
+    "90": 1,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12RM_seed18104",
+   "carga": "S8E",
+   "braco": "N12RM",
+   "semente": 18104,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4835,
+   "embb_mbps": 78.73,
+   "urllc_mbps": 56.78,
+   "total_mbps": 135.52,
+   "embb_atendida": 0.2624,
+   "urllc_atendida": 0.6309,
+   "segundos_por_teto": {
+    "35": 3,
+    "90": 1,
+    "40": 34
+   },
+   "controles": 9,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 1
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12R_seed18105",
+   "carga": "S8E",
+   "braco": "N12R",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.4288,
+   "embb_mbps": 196.39,
+   "urllc_mbps": 25.05,
+   "total_mbps": 221.44,
+   "embb_atendida": 0.6546,
+   "urllc_atendida": 0.2783,
+   "segundos_por_teto": {
+    "35": 2,
+    "83": 4,
+    "90": 32
+   },
+   "controles": 3,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_KPM": 7
+   },
+   "voltas_a_rdl_n1": {}
+  },
+  {
+   "execucao": "s8rm_S8Ex04_N12RM_seed18105",
+   "carga": "S8E",
+   "braco": "N12RM",
+   "semente": 18105,
+   "valida": true,
+   "familia_a": "regra_medida",
+   "modelo": "bbbef58d",
+   "satisfacao_ponderada": 0.5315,
+   "embb_mbps": 95.65,
+   "urllc_mbps": 60.6,
+   "total_mbps": 156.24,
+   "embb_atendida": 0.3188,
+   "urllc_atendida": 0.6733,
+   "segundos_por_teto": {
+    "35": 1,
+    "73": 2,
+    "87": 1,
+    "40": 34
+   },
+   "controles": 7,
+   "disputas_por_fonte": {
+    "H_RDL": 1,
+    "REGRA_MEDIDA": 18
+   },
+   "voltas_a_rdl_n1": {}
+  }
+ ],
+ "criterio": {
+  "comparacoes": {
+   "S8": {
+    "diferencas": {
+     "18101": 0.0,
+     "18102": 0.0031,
+     "18103": 0.0,
+     "18104": 0.1151,
+     "18105": -0.0005
+    },
+    "media": 0.0235,
+    "veredito": "melhor"
+   },
+   "S8B": {
+    "diferencas": {
+     "18101": -0.0042,
+     "18102": 0.0012,
+     "18103": -0.006,
+     "18104": -0.0006,
+     "18105": -0.0012
+    },
+    "media": -0.0022,
+    "veredito": "igual"
+   },
+   "S8C": {
+    "diferencas": {
+     "18101": 0.0027,
+     "18102": 0.0,
+     "18103": 0.0,
+     "18104": 0.0053,
+     "18105": 0.0
+    },
+    "media": 0.0016,
+    "veredito": "igual"
+   },
+   "S8D": {
+    "diferencas": {
+     "18101": 0.1607,
+     "18102": 0.1467,
+     "18103": 0.155,
+     "18104": 0.1071,
+     "18105": 0.0178
+    },
+    "media": 0.1175,
+    "veredito": "melhor"
+   },
+   "S8E": {
+    "diferencas": {
+     "18101": 0.0,
+     "18102": 0.1672,
+     "18103": 0.1705,
+     "18104": 0.0,
+     "18105": 0.1027
+    },
+    "media": 0.0881,
+    "veredito": "melhor"
+   }
+  },
+  "execucoes_sem_decisao_da_n2": [],
+  "conclusao": "propor a regra com medidas"
+ }
+}

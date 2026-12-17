@@ -1,0 +1,1103 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 77b523c..c1b97f5 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -8,6 +8,8 @@ set(source_files
+     model/function-description.cc                                                                                                                                                                                                    
+     model/nr-mac-scheduler-ue-info-rl.cc                                                                                                                                                                                             
+     model/nr-rl-mac-scheduler-ofdma.cc
++    model/nori-rdl-scheduler-ofdma.cc
++    model/nori-rdl-mro-handover-algorithm.cc
+     model/ric-control-function-description.cc
+     model/ric-control-message.cc
+     model/ccc-indication-message.cc
+@@ -41,6 +43,8 @@ set(header_files
+     model/function-description.h
+     model/nr-mac-scheduler-ue-info-rl.h
+     model/nr-rl-mac-scheduler-ofdma.h
++    model/nori-rdl-scheduler-ofdma.h
++    model/nori-rdl-mro-handover-algorithm.h
+     model/ccc-function-description.h
+     model/ccc-indication-message.h
+     model/ccc-control-message.h
+diff --git a/examples/nori-nli.cc b/examples/nori-nli.cc
+index 98e875b..8a10668 100644
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -27,6 +27,9 @@
+ #include "ns3/internet-module.h"
+ #include "ns3/mobility-module.h"
+ #include "ns3/network-module.h"
++#include "ns3/nori-rdl-mro-handover-algorithm.h"
++#include "ns3/nori-rdl-scheduler-ofdma.h"
++#include "ns3/nori-slicing-helper.h"
+ #include "ns3/nr-module.h"
+ #include "ns3/point-to-point-module.h"
+ #include "ns3/seq-ts-header.h"
+@@ -203,6 +206,13 @@ InstalarVaivem(Ptr<Node> no, const Ue& ue, double simTime)
+     no->AggregateObject(wp);
+ }
+ 
++/** Fatia do UE no escalonador da célula, quando a conexão se estabelece ou o handover termina */
++void
++UeNaCelula(Ptr<NoriRdlSchedulerOfdma> escalonador, uint64_t imsi, uint16_t, uint16_t rnti)
++{
++    escalonador->SetRntiSst(rnti, NoriSlicingHelper::GetSstForImsi(imsi));
++}
++
+ /** KPIs por célula servidora em intervalos fixos (o mesmo CSV da pilha nativa) e por UE. */
+ class Amostrador
+ {
+@@ -328,7 +338,7 @@ main(int argc, char* argv[])
+     Conferir(c,
+              "cenário",
+              {"nome", "descricao", "simTime", "periodoKpi", "radio", "escalonador", "handover", "gnbs", "ues",
+-              "atributos"});
++              "fatiamento", "atributos"});
+     const double simTime = c.at("simTime").get<double>();
+     const json radio = c.value("radio", json::object());
+     Conferir(radio,
+@@ -470,6 +480,43 @@ main(int argc, char* argv[])
+                   << NrHelper::GetGnbPhy(gnbDevs.Get(g), 0)->GetTxPower() << " dBm" << std::endl;
+     }
+ 
++    // Fatia de cada UE (reportada no KPM) e, com "fatiamento", a divisão da célula entre as fatias
++    std::set<uint8_t> ssts;
++    for (uint32_t u = 0; u < ueDevs.GetN(); ++u)
++    {
++        NoriSlicingHelper::SetImsiSst(DynamicCast<NrUeNetDevice>(ueDevs.Get(u))->GetImsi(), ues[u].sst);
++        ssts.insert(ues[u].sst);
++    }
++    const json fatiamento = c.value("fatiamento", json(false));
++    if (fatiamento.is_object() || fatiamento.get<bool>())
++    {
++        NS_ABORT_MSG_IF(ssts.count(0), "fatiamento: todo perfil de UE precisa de sst");
++        for (uint32_t g = 0; g < gnbDevs.GetN(); ++g)
++        {
++            auto gnb = DynamicCast<NrGnbNetDevice>(gnbDevs.Get(g));
++            auto esc = DynamicCast<NoriRdlSchedulerOfdma>(gnb->GetScheduler(0));
++            NS_ABORT_MSG_UNLESS(esc, "fatiamento exige o escalonador ns3::NoriRdlSchedulerOfdma");
++            esc->ConfigureSlices(std::vector<uint8_t>(ssts.begin(), ssts.end()));
++            // {"<sst>": teto em %}: divisão em vigor até o primeiro controle. Sem ela, todas têm teto de 100 % e, com
++            // a célula cheia, a fatia de menor SST leva todos os PRBs
++            std::map<std::string, long> tetos;
++            if (fatiamento.is_object())
++                fatiamento.get_to(tetos);
++            std::vector<SlicePRBQuota> cotas;
++            for (const auto& [sst, teto] : tetos)
++            {
++                SlicePRBQuota q{};
++                q.sliceId = std::stoi(sst);
++                q.maxPRBRatio = teto;
++                NS_ABORT_MSG_UNLESS(ssts.count(q.sliceId) && q.maxPRBRatio <= 100, "fatiamento: fatia ou teto inválido");
++                cotas.push_back(q);
++            }
++            esc->SetSlicingParameters(cotas);
++            gnb->GetRrc()->TraceConnectWithoutContext("ConnectionEstablished", MakeBoundCallback(&UeNaCelula, esc));
++            gnb->GetRrc()->TraceConnectWithoutContext("HandoverEndOk", MakeBoundCallback(&UeNaCelula, esc));
++        }
++    }
++
+     // 4. Núcleo, host remoto e rotas
+     InternetStackHelper internet;
+     internet.Install(ueNodes);
+diff --git a/helper/nori-slicing-helper.cc b/helper/nori-slicing-helper.cc
+index 3126bce..ef29d56 100644
+--- a/helper/nori-slicing-helper.cc
++++ b/helper/nori-slicing-helper.cc
+@@ -23,6 +23,20 @@ NS_LOG_COMPONENT_DEFINE("NoriSlicingHelper");
+ 
+ // Static member definition
+ std::map<uint16_t, uint8_t> NoriSlicingHelper::m_rntiToSst;
++std::map<uint64_t, uint8_t> NoriSlicingHelper::m_imsiToSst;
++
++void
++NoriSlicingHelper::SetImsiSst(uint64_t imsi, uint8_t sst)
++{
++    m_imsiToSst[imsi] = sst;
++}
++
++uint8_t
++NoriSlicingHelper::GetSstForImsi(uint64_t imsi)
++{
++    auto it = m_imsiToSst.find(imsi);
++    return it == m_imsiToSst.end() ? 0 : it->second;
++}
+ 
+ uint8_t
+ NoriSlicingHelper::GetSstForRnti(uint16_t rnti)
+@@ -47,6 +61,13 @@ NoriSlicingHelper::GetConfiguredSsts()
+             sstSet.insert(kv.second);
+         }
+     }
++    for (const auto& kv : m_imsiToSst)
++    {
++        if (kv.second > 0)
++        {
++            sstSet.insert(kv.second);
++        }
++    }
+     return std::vector<uint8_t>(sstSet.begin(), sstSet.end());
+ }
+ 
+diff --git a/helper/nori-slicing-helper.h b/helper/nori-slicing-helper.h
+index a18031a..1bc4509 100644
+--- a/helper/nori-slicing-helper.h
++++ b/helper/nori-slicing-helper.h
+@@ -61,6 +61,11 @@ class NoriSlicingHelper
+ 
+             static std::vector<uint8_t> GetConfiguredSsts();
+ 
++    /** [xapp-rdl 0006] Fatia do UE pelo IMSI: vale em qualquer célula (o RNTI se repete entre células) */
++    static void SetImsiSst(uint64_t imsi, uint8_t sst);
++    /** SST do IMSI, ou 0 se não houver */
++    static uint8_t GetSstForImsi(uint64_t imsi);
++
+ 
+   private:
+     /**
+@@ -93,6 +98,7 @@ class NoriSlicingHelper
+     };
+ 
+     static std::map<uint16_t, uint8_t> m_rntiToSst;
++    static std::map<uint64_t, uint8_t> m_imsiToSst; //!< [xapp-rdl 0006]
+ };
+ 
+ } // namespace ns3
+diff --git a/model/E2-interface.cc b/model/E2-interface.cc
+index 2a17dca..57ac5cb 100644
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -839,8 +839,9 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+ 
+     // ---- Node-Level Message (Report Style 1, Format 1) ----
+     {
+-        auto header = BuildRicIndicationHeader();
+-        auto nodeMsg = BuildNodeLevelIndicationMessage(plmId, m_cellId, granularityPeriodMs);
++        RefreshKpmCache(plmId, granularityPeriodMs); // [xapp-rdl 0006]
++        auto header = m_kpmCache.header;
++        auto nodeMsg = m_kpmCache.node;
+ 
+         if (header != nullptr && nodeMsg != nullptr)
+         {
+@@ -864,11 +865,16 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+ 
+     // ---- UE-Level Message (Report Style 4, Format 3) ----
+     {
+-        auto header = BuildRicIndicationHeader();
+-        auto ueMsg = BuildUeLevelIndicationMessage(plmId, m_cellId, granularityPeriodMs);
+-
+-        if (header != nullptr && ueMsg != nullptr)
++        auto header = m_kpmCache.header;
++        long seqNum = 2;
++        // [xapp-rdl 0006] uma Indication por grupo de UEs: o E2Term do O-RAN SC lê até 8192 bytes por mensagem. O total
++        // de UEs vai no relatório da célula (RRC.ConnMean): quem recebe sabe quando o relatório está completo.
++        for (const auto& ueMsg : m_kpmCache.ue)
+         {
++            if (header == nullptr)
++            {
++                break;
++            }
+             NS_LOG_DEBUG("Send KPM v3 UE-Level");
+             auto pdu = new E2AP_PDU;
+             encoding::generate_e2apv1_indication_request_parameterized(
+@@ -877,7 +883,7 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+                 params.instanceId,
+                 params.ranFuncionId,
+                 params.actionId,
+-                2,
++                seqNum++,
+                 (uint8_t*)header->m_buffer,
+                 header->m_size,
+                 (uint8_t*)ueMsg->m_buffer,
+@@ -894,6 +900,24 @@ E2Interface::BuildAndSendReportMessage(E2Termination::RicSubscriptionRequest_rva
+                                    this,
+                                    params);
+ }
++
++void
++E2Interface::RefreshKpmCache(const std::string& plmnId, unsigned long granularityPeriodMs)
++{
++    // As medidas são diferenças desde o relatório anterior, e montar a mensagem zera as referências. Com várias
++    // assinaturas, a segunda receberia zeros: a mensagem é montada uma vez por instante e enviada a todas.
++    if (m_kpmCache.header && m_kpmCache.when == Simulator::Now() &&
++        m_kpmCache.granularityMs == granularityPeriodMs)
++    {
++        return;
++    }
++    m_kpmCache.when = Simulator::Now();
++    m_kpmCache.granularityMs = granularityPeriodMs;
++    m_kpmCache.header = BuildRicIndicationHeader();
++    m_kpmCache.node = BuildNodeLevelIndicationMessage(plmnId, m_cellId, granularityPeriodMs);
++    m_kpmCache.ue = BuildUeLevelIndicationMessage(plmnId, m_cellId, granularityPeriodMs);
++}
++
+ void E2Interface::BuildBwpReport(nlohmann::json& bwpList)
+ {
+     auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
+@@ -1347,6 +1371,27 @@ void E2Interface::BuildAndSendCccIndication(E2Termination::RicSubscriptionReques
+     }
+ 
+     std::string payload = CccIndicationMessage::BuildPayload(m_netDev, e2Term->GetPlmnId(), rlScheduler);
++    // [xapp-rdl 0006] Estado real da célula (a v3.00 fixa ACTIVE) e valores em vigor dos parâmetros da RDL
++    {
++        auto j = nlohmann::json::parse(payload);
++        j["cellState"] = m_rdlLocked ? "INACTIVE" : "ACTIVE";
++        j["administrativeState"] = m_rdlLocked ? "LOCKED" : "UNLOCKED";
++        j["x-rdl-txPowerDbm"] = gnbNode->GetPhy(0)->GetTxPower();
++        j["x-rdl-prbQuotaPct"] = m_rdlCellQuotaPct;
++        DoubleValue v;
++        if (gnbNode->GetScheduler(0)->GetAttributeFailSafe("RdlFairness", v))
++        {
++            j["x-rdl-schedulerWeight"] = 100.0 * v.Get();
++        }
++        PointerValue algoValue;
++        gnbNode->GetAttribute("NrHandoverAlgorithm", algoValue);
++        auto algo = algoValue.Get<NrHandoverAlgorithm>();
++        if (algo && algo->GetAttributeFailSafe("OffsetDb", v))
++        {
++            j["x-rdl-a3OffsetDb"] = v.Get();
++        }
++        payload = j.dump();
++    }
+     std::string header = "CCC";
+ 
+     auto pdu = new E2AP_PDU;
+@@ -1498,6 +1543,26 @@ E2Interface::ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction)
+     return req;
+ }
+ 
++void
++E2Interface::StartRdlHandover(uint64_t imsi, uint16_t targetCellId)
++{
++    // O UE pode ter saído desta célula entre o aceite e a vez dele na fila
++    ObjectMapValue ueMap;
++    m_rrc->GetAttribute("UeMap", ueMap);
++    for (auto it = ueMap.Begin(); it != ueMap.End(); ++it)
++    {
++        auto ue = DynamicCast<NrUeManager>(it->second);
++        if (ue && ue->GetImsi() == imsi && ue->GetState() == NrUeManager::CONNECTED_NORMALLY)
++        {
++            m_rrc->SendHandoverRequest(ue->GetRnti(), targetCellId);
++            return;
++        }
++    }
++    s_rdlHoPending.erase(imsi);
++    std::cout << "[RDL-E2-CTRL] t=" << Simulator::Now().GetSeconds() << "s HANDOVER do UE IMSI " << imsi
++              << " sem efeito: o UE saiu da célula antes da sua vez" << std::endl;
++}
++
+ void
+ E2Interface::SendRicControlOutcome(const RdlControlRequest& req, const RdlControlOutcome& out)
+ {
+@@ -1638,7 +1703,23 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+             break;
+         }
+         uint16_t rnti = ue->GetRnti();
+-        m_rrc->SendHandoverRequest(rnti, static_cast<uint16_t>(targetCellId));
++        // [xapp-rdl 0006] Como na pilha nativa: um UE por vez, a cada 10 ms (vários no mesmo instante abortam o
++        // 5G-LENA no SRS), e recusa do UE que ainda está em handover (até 2 s, ou até o fim do anterior)
++        auto pend = s_rdlHoPending.find(ueId);
++        if (pend != s_rdlHoPending.end() && Simulator::Now() < pend->second)
++        {
++            out.cause = CauseRICrequest_control_failed_to_execute;
++            out.detail = "UE IMSI " + std::to_string(ueId) + " em handover";
++            break;
++        }
++        const Time start = std::max(Simulator::Now(), s_rdlHoNext);
++        s_rdlHoNext = start + MilliSeconds(10);
++        s_rdlHoPending[ueId] = start + Seconds(2);
++        Simulator::Schedule(start - Simulator::Now(),
++                            &E2Interface::StartRdlHandover,
++                            this,
++                            ueId,
++                            static_cast<uint16_t>(targetCellId));
+         out.ok = true;
+         d << "UE IMSI " << ueId << " RNTI " << rnti << ": célula " << gnb->GetCellId() << " -> " << targetCellId;
+         out.detail = d.str();
+@@ -1658,7 +1739,10 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+             out.detail = "parâmetro 1 (margem do A3, passos de 0,5 dB) ausente ou fora de 0..30";
+             break;
+         }
+-        Ptr<NrHandoverAlgorithm> algo = m_netDev->GetObject<NrHandoverAlgorithm>();
++        // Atributo do gNB (não é objeto agregado)
++        PointerValue algoValue;
++        gnb->GetAttribute("NrHandoverAlgorithm", algoValue);
++        Ptr<NrHandoverAlgorithm> algo = algoValue.Get<NrHandoverAlgorithm>();
+         double db = p->second * 0.5;
+         if (!algo || !algo->SetAttributeFailSafe("OffsetDb", DoubleValue(db)))
+         {
+@@ -1721,10 +1805,58 @@ E2Interface::StartSctpQueueDrain()
+         return;
+     }
+     m_rcControlDrainStarted = true;
++    ConnectHandoverTraces(); // [xapp-rdl 0006]
+     m_rcControlDrainEvent =
+         Simulator::Schedule(m_rcControlDrainPeriod, &E2Interface::DrainSctpQueues, this);
+ }
+ 
++void
++E2Interface::ConnectHandoverTraces()
++{
++    // Contadores na célula de ORIGEM (TS 28.552, 5.1.1.6): tentativa na preparação, sucesso quando o UE conclui
++    // no destino, falha nos quatro temporizadores do 5G-LENA
++    m_rrc->TraceConnectWithoutContext("HandoverStart", MakeCallback(&E2Interface::OnHandoverStart, this));
++    m_rrc->TraceConnectWithoutContext("HandoverEndOk", MakeCallback(&E2Interface::OnHandoverEndOk, this));
++    for (const char* t : {"HandoverFailureNoPreamble",
++                          "HandoverFailureMaxRach",
++                          "HandoverFailureLeaving",
++                          "HandoverFailureJoining"})
++    {
++        m_rrc->TraceConnectWithoutContext(t, MakeCallback(&E2Interface::OnHandoverFailure, this));
++    }
++}
++
++void
++E2Interface::OnHandoverStart(uint64_t imsi, uint16_t, uint16_t, uint16_t)
++{
++    ++m_hoAtt;
++    s_hoSource[imsi] = this;
++}
++
++void
++E2Interface::OnHandoverEndOk(uint64_t imsi, uint16_t, uint16_t)
++{
++    auto it = s_hoSource.find(imsi);
++    if (it != s_hoSource.end())
++    {
++        ++it->second->m_hoSucc;
++        s_hoSource.erase(it);
++    }
++    s_rdlHoPending.erase(imsi);
++}
++
++void
++E2Interface::OnHandoverFailure(uint64_t imsi, uint16_t, uint16_t)
++{
++    auto it = s_hoSource.find(imsi);
++    if (it != s_hoSource.end())
++    {
++        ++it->second->m_hoFail;
++        s_hoSource.erase(it);
++    }
++    s_rdlHoPending.erase(imsi);
++}
++
+ void
+ E2Interface::DrainSctpQueues()
+ {
+@@ -1747,8 +1879,14 @@ E2Interface::DrainSctpQueues()
+     for (const auto& params : subscriptions)
+     {
+         NS_LOG_INFO("Starting KPM reports for requestorId " << params.requestorId);
++        // [xapp-rdl 0006] Relatórios nos múltiplos do período: todos os gNBs e assinaturas no mesmo instante
++        const int64_t periodNs = (params.reportingPeriodMs > 0 ? MilliSeconds(params.reportingPeriodMs)
++                                                               : Seconds(m_e2Periodicity))
++                                     .GetNanoSeconds();
++        const int64_t nowNs = Simulator::Now().GetNanoSeconds();
++        ++m_rdlKpmSubscriptions;
+         Simulator::ScheduleWithContext(nodeId,
+-                                       Seconds(0),
++                                       NanoSeconds((nowNs / periodNs + 1) * periodNs - nowNs),
+                                        &E2Interface::BuildAndSendReportMessage,
+                                        this,
+                                        params);
+@@ -1778,6 +1916,17 @@ E2Interface::DrainSctpQueues()
+                     << ctrl.ricRequestId.ricRequestorID << ", " << ctrl.quotas.size()
+                     << " slice quotas)");
+         bool applied = ApplySlicingControl(ctrl.quotas);
++        // [xapp-rdl 0006] O perfil optimized compila sem NS_LOG: o desfecho da cota também vai para std::cout
++        std::cout << "[RDL-E2-CTRL] t=" << Simulator::Now().GetSeconds() << "s célula "
++                  << DynamicCast<NrGnbNetDevice>(m_netDev)->GetCellId() << " PRB_QUOTA requestor="
++                  << ctrl.ricRequestId.ricRequestorID << " instance=" << ctrl.ricRequestId.ricInstanceID
++                  << " ranFunction=" << ctrl.ranFunctionId << " -> " << (applied ? "ACK" : "FAILURE") << " (";
++        for (const auto& q : ctrl.quotas)
++        {
++            std::cout << "SST " << +q.sst << ": garantido " << q.dedicatePRBRatio << " %, min " << q.minPRBRatio
++                      << " %, max " << q.maxPRBRatio << " %; ";
++        }
++        std::cout << ")" << std::endl;
+         SendRcControlOutcome(ctrl.ricRequestId,
+                              ctrl.ranFunctionId,
+                              applied,
+@@ -1881,6 +2030,30 @@ E2Interface::SendRcControlOutcome(const RICrequestID_t& ricRequestId,
+                                          << (success ? "" : std::to_string(ricRequestCause)));
+ }
+ 
++bool
++E2Interface::ApplyCellPrbQuota(double quotaPct)
++{
++    auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
++    quotaPct = std::min(100.0, std::max(0.0, quotaPct));
++    for (uint32_t b = 0; b < gnb->GetCcMapSize(); ++b)
++    {
++        auto sched = DynamicCast<NrMacSchedulerNs3>(gnb->GetScheduler(b));
++        if (!sched)
++        {
++            return false;
++        }
++        const uint32_t nRbg = gnb->GetPhy(b)->GetRbNum() / gnb->GetMac(b)->GetNumRbPerRbg();
++        const auto allowed = std::min<uint32_t>(
++            nRbg,
++            std::max<uint32_t>(1, static_cast<uint32_t>(std::lround(quotaPct / 100.0 * nRbg))));
++        std::vector<bool> mask(nRbg, false);
++        std::fill(mask.begin(), mask.begin() + allowed, true);
++        sched->SetDlNotchedRbgMask(mask);
++    }
++    m_rdlCellQuotaPct = quotaPct;
++    return true;
++}
++
+ bool
+ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQuota>& quotas)
+ {
+@@ -1896,10 +2069,11 @@ E2Interface::ApplySlicingControl(const std::vector<RicControlMessage::SlicePRBQu
+     Ptr<NrMacScheduler> scheduler = gnbNode->GetScheduler(0);
+     Ptr<NrRLMacSchedulerOfdma> rlScheduler = DynamicCast<NrRLMacSchedulerOfdma>(scheduler);
+ 
+-    if (!rlScheduler)
++    // [xapp-rdl 0006] Célula sem fatias: a cota é da célula inteira (máscara de RBG, qualquer escalonador do
++    // 5G-LENA), como na pilha nativa. Vale o teto da única política recebida.
++    if (!rlScheduler || rlScheduler->GetNumSlices() == 0)
+     {
+-        NS_LOG_WARN("Scheduler is not NrRLMacSchedulerOfdma, cannot apply slicing quotas");
+-        return false;
++        return quotas.size() == 1 && ApplyCellPrbQuota(quotas[0].maxPRBRatio);
+     }
+ 
+     std::vector<SlicePRBQuota> macQuotas;
+@@ -2176,18 +2350,28 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+ 
+     helper->AddNodeMeasurementInteger("DRB.BufferSize.Qos", rlcBufferOccupCell);
+ 
++    // [xapp-rdl 0006] Handovers desde o relatório anterior, contados na célula de origem
++    helper->AddNodeMeasurementInteger("HO.ExeAtt", m_hoAtt);
++    helper->AddNodeMeasurementInteger("HO.ExeSucc", m_hoSucc);
++    helper->AddNodeMeasurementInteger("HO.ExeFail", m_hoFail);
++    m_hoAtt = m_hoSucc = m_hoFail = 0;
++
+     NS_LOG_INFO(Simulator::Now().GetSeconds() << " " << m_cellId
+                 << " cell, node-level message with " << ueManager.GetN() << " UEs");
+ 
+     return helper->CreateIndicationMessage();
+ }
+ 
+-Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string plmId,
++std::vector<Ptr<KpmIndicationMessage>>E2Interface::BuildUeLevelIndicationMessage(std::string plmId,
+                                                                     uint16_t nrCellId,
+                                                                     unsigned long granularityPeriodMs){
+ 
+     auto helper = Create<NoriIndicationMessageHelper>(IndicationMessageHelper::IndicationMessageType::UeLevel, false, false);
+     helper->SetGranularityPeriod(granularityPeriodMs);
++    // [xapp-rdl 0006] UEs por Indication (cerca de 0,9 kB por UE)
++    static constexpr uint32_t kUesPerIndication = 6;
++    std::vector<Ptr<KpmIndicationMessage>> messages;
++    uint32_t uesInMessage = 0;
+ 
+     ObjectMapValue ueManager;
+     m_rrc->GetAttribute("UeMap", ueManager);
+@@ -2196,7 +2380,7 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+     // (ASN.1 Format 3 requires at least 1 UE in UEMeasurementReportList)
+     if (ueManager.GetN() == 0)
+     {
+-        return nullptr;
++        return messages;
+     }
+ 
+     m_cellId = nrCellId;
+@@ -2211,7 +2395,21 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+         }
+         uint64_t imsi = ue->GetImsi();
+         uint16_t rnti = ue->GetRnti();
+-        uint8_t sst = NoriSlicingHelper::GetSstForRnti(rnti);
++        // [xapp-rdl 0006] A fatia é do UE (IMSI); o mapa por RNTI do NORI só serve a uma célula
++        uint8_t sst = NoriSlicingHelper::GetSstForImsi(imsi);
++        if (sst == 0)
++        {
++            sst = NoriSlicingHelper::GetSstForRnti(rnti);
++        }
++
++        if (uesInMessage == kUesPerIndication)
++        {
++            messages.push_back(helper->CreateIndicationMessage());
++            helper = Create<NoriIndicationMessageHelper>(IndicationMessageHelper::IndicationMessageType::UeLevel, false, false);
++            helper->SetGranularityPeriod(granularityPeriodMs);
++            uesInMessage = 0;
++        }
++        uesInMessage++;
+ 
+         // Begin a new UE report (IMSI as AMF-UE-NGAP-ID for simulation)
+         helper->BeginUeReport(imsi, plmId, 0, 0, 0);
+@@ -2351,7 +2549,11 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+     m_drbThrDlPdcpBasedComputationUeid.clear();
+     m_drbThrDlUeid.clear();
+ 
+-    return helper->CreateIndicationMessage();
++    if (uesInMessage > 0)
++    {
++        messages.push_back(helper->CreateIndicationMessage());
++    }
++    return messages;
+ }
+ 
+ void
+diff --git a/model/E2-interface.h b/model/E2-interface.h
+index c6fdb48..353bf18 100644
+--- a/model/E2-interface.h
++++ b/model/E2-interface.h
+@@ -242,7 +242,7 @@ class E2Interface : public Object
+                                                               uint16_t nrCellId,
+                                                               unsigned long granularityPeriodMs);
+ 
+-    Ptr<KpmIndicationMessage> BuildUeLevelIndicationMessage(std::string plmId,
++    std::vector<Ptr<KpmIndicationMessage>> BuildUeLevelIndicationMessage(std::string plmId,
+                                                             uint16_t nrCellId,
+                                                             unsigned long granularityPeriodMs);
+ 
+@@ -293,6 +293,35 @@ class E2Interface : public Object
+     inline static std::map<uint64_t, std::array<double, 4>> m_xappRdlRlcPrev;
+     inline static std::map<uint64_t, std::pair<double, double>> m_xappRdlDelayPrev;
+ 
++    // [xapp-rdl 0006]
++    bool ApplyCellPrbQuota(double quotaPct); //!< cota da célula inteira pela máscara de RBG
++    void RefreshKpmCache(const std::string& plmnId, unsigned long granularityPeriodMs);
++    void ConnectHandoverTraces();
++    void OnHandoverStart(uint64_t imsi, uint16_t cellId, uint16_t rnti, uint16_t targetCellId);
++    void OnHandoverEndOk(uint64_t imsi, uint16_t cellId, uint16_t rnti);
++    void OnHandoverFailure(uint64_t imsi, uint16_t rnti, uint16_t cellId);
++    void StartRdlHandover(uint64_t imsi, uint16_t targetCellId);
++
++    /** Mensagens KPM do instante corrente, comuns a todas as assinaturas */
++    struct KpmCache
++    {
++        Time when;
++        unsigned long granularityMs{0};
++        Ptr<KpmIndicationHeader> header;
++        Ptr<KpmIndicationMessage> node;
++        std::vector<Ptr<KpmIndicationMessage>> ue; //!< uma mensagem por grupo de UEs
++    };
++
++    KpmCache m_kpmCache;
++    double m_rdlCellQuotaPct{100.0};
++    uint32_t m_rdlKpmSubscriptions{0}; //!< assinaturas KPM já iniciadas
++    uint32_t m_hoAtt{0};
++    uint32_t m_hoSucc{0};
++    uint32_t m_hoFail{0};
++    inline static std::map<uint64_t, E2Interface*> s_hoSource; //!< IMSI em handover -> célula de origem
++    inline static std::map<uint64_t, Time> s_rdlHoPending;     //!< IMSI -> recusar novo pedido até
++    inline static Time s_rdlHoNext;                            //!< próximo instante livre para um handover
++
+     void PostRdlWork(std::function<void()> work); //!< thread do SCTP -> thread da simulação
+     std::deque<std::function<void()>> m_pendingRdlWork; //!< protegida por m_rcControlMutex
+ 
+diff --git a/model/kpm-function-description.cc b/model/kpm-function-description.cc
+index 407d28c..418f551 100644
+--- a/model/kpm-function-description.cc
++++ b/model/kpm-function-description.cc
+@@ -149,6 +149,9 @@ KpmFunctionDescription::FillAndEncodeKpmFunctionDescription(E2SM_KPM_RANfunction
+         "TB.TotNbrDlInitial.16Qam",    // DL initial transmissions 16QAM
+         "TB.TotNbrDlInitial.64Qam",    // DL initial transmissions 64QAM
+         "RRC.ConnMean",                // Mean RRC connections (replaces numActiveUes)
++        "HO.ExeAtt",                   // [xapp-rdl 0006] Handover attempts (source cell)
++        "HO.ExeSucc",                  // [xapp-rdl 0006] Successful handovers (source cell)
++        "HO.ExeFail",                  // [xapp-rdl 0006] Failed handovers (source cell)
+         "PEE.AvgPower",                // [xapp-rdl 0005] Average power (W), EARTH model
+     };
+ 
+diff --git a/model/nori-rdl-mro-handover-algorithm.cc b/model/nori-rdl-mro-handover-algorithm.cc
+new file mode 100644
+index 0000000..d4b4534
+--- /dev/null
++++ b/model/nori-rdl-mro-handover-algorithm.cc
+@@ -0,0 +1,15 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0006).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#include "nori-rdl-mro-handover-algorithm.h"
++
++namespace ns3
++{
++
++NS_OBJECT_ENSURE_REGISTERED(NoriRdlMroHandoverAlgorithm);
++
++} // namespace ns3
+diff --git a/model/nori-rdl-mro-handover-algorithm.h b/model/nori-rdl-mro-handover-algorithm.h
+new file mode 100644
+index 0000000..d0745ac
+--- /dev/null
++++ b/model/nori-rdl-mro-handover-algorithm.h
+@@ -0,0 +1,125 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0006).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#pragma once
++
++#include "ns3/double.h"
++#include "ns3/nr-handover-algorithm.h"
++#include "ns3/nr-handover-management-sap.h"
++
++#include <algorithm>
++#include <vector>
++
++namespace ns3
++{
++
++/**
++ * Evento A3 com a margem decidida na gNB. O NrA3RsrpHandoverAlgorithm do 5G-LENA põe a histerese na configuração
++ * de medição enviada ao UE no início da simulação, e ela não muda depois. Aqui o UE relata o A3 sem margem
++ * (deslocamento e histerese 0, TTT de 256 ms, relatório a cada 240 ms enquanto a condição dura), e a gNB só pede o
++ * handover se a melhor vizinha superar a servidora por OffsetDb, que a RDL ajusta durante a simulação (A3_OFFSET).
++ */
++class NoriRdlMroHandoverAlgorithm : public NrHandoverAlgorithm
++{
++  public:
++    NoriRdlMroHandoverAlgorithm()
++        : m_sapUser(nullptr)
++    {
++        m_sapProvider = new MemberNrHandoverManagementSapProvider<NoriRdlMroHandoverAlgorithm>(this);
++    }
++
++    ~NoriRdlMroHandoverAlgorithm() override
++    {
++    }
++
++    static TypeId GetTypeId()
++    {
++        static TypeId tid = TypeId("ns3::NoriRdlMroHandoverAlgorithm")
++                                .SetParent<NrHandoverAlgorithm>()
++                                .AddConstructor<NoriRdlMroHandoverAlgorithm>()
++                                .AddAttribute("OffsetDb",
++                                              "Margem do A3 (dB): a vizinha precisa superar a servidora por ela",
++                                              DoubleValue(3.0),
++                                              MakeDoubleAccessor(&NoriRdlMroHandoverAlgorithm::m_offsetDb),
++                                              MakeDoubleChecker<double>(0.0, 15.0));
++        return tid;
++    }
++
++    void SetNrHandoverManagementSapUser(NrHandoverManagementSapUser* s) override
++    {
++        m_sapUser = s;
++    }
++
++    NrHandoverManagementSapProvider* GetNrHandoverManagementSapProvider() override
++    {
++        return m_sapProvider;
++    }
++
++    void SetOffsetDb(double db)
++    {
++        m_offsetDb = db;
++    }
++
++    double GetOffsetDb() const
++    {
++        return m_offsetDb;
++    }
++
++    friend class MemberNrHandoverManagementSapProvider<NoriRdlMroHandoverAlgorithm>;
++
++  protected:
++    void DoInitialize() override
++    {
++        NrRrcSap::ReportConfigEutra reportConfig;
++        reportConfig.eventId = NrRrcSap::ReportConfigEutra::EVENT_A3;
++        reportConfig.a3Offset = 0;
++        reportConfig.hysteresis = 0;
++        reportConfig.timeToTrigger = 256;
++        reportConfig.reportOnLeave = false;
++        reportConfig.triggerQuantity = NrRrcSap::ReportConfigEutra::RSRP;
++        reportConfig.reportInterval = NrRrcSap::ReportConfigEutra::MS240;
++        m_measIds = m_sapUser->AddUeMeasReportConfigForHandover(reportConfig);
++        NrHandoverAlgorithm::DoInitialize();
++    }
++
++    void DoDispose() override
++    {
++        delete m_sapProvider;
++    }
++
++    void DoReportUeMeas(uint16_t rnti, NrRrcSap::MeasResults measResults) override
++    {
++        if (std::find(m_measIds.begin(), m_measIds.end(), measResults.measId) == m_measIds.end() ||
++            !measResults.haveMeasResultNeighCells || measResults.measResultListEutra.empty())
++        {
++            return;
++        }
++        uint16_t best = 0;
++        uint8_t bestRsrp = 0;
++        for (const auto& m : measResults.measResultListEutra)
++        {
++            if (m.haveRsrpResult && m.rsrpResult > bestRsrp)
++            {
++                best = m.physCellId;
++                bestRsrp = m.rsrpResult;
++            }
++        }
++        // faixa de RSRP do 3GPP: 1 dB por unidade
++        if (best > 0 && static_cast<double>(bestRsrp) - measResults.measResultPCell.rsrpResult >= m_offsetDb)
++        {
++            m_sapUser->TriggerHandover(rnti, best);
++        }
++    }
++
++  private:
++    NrHandoverManagementSapUser* m_sapUser;
++    NrHandoverManagementSapProvider* m_sapProvider;
++    std::vector<uint8_t> m_measIds;
++    double m_offsetDb{3.0};
++};
++
++} // namespace ns3
+diff --git a/model/nori-rdl-scheduler-ofdma.cc b/model/nori-rdl-scheduler-ofdma.cc
+new file mode 100644
+index 0000000..0206cab
+--- /dev/null
++++ b/model/nori-rdl-scheduler-ofdma.cc
+@@ -0,0 +1,212 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0006).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#include "nori-rdl-scheduler-ofdma.h"
++
++#include "ns3/double.h"
++#include "ns3/log.h"
++
++#include <algorithm>
++
++namespace ns3
++{
++
++NS_LOG_COMPONENT_DEFINE("NoriRdlSchedulerOfdma");
++NS_OBJECT_ENSURE_REGISTERED(NoriRdlSchedulerOfdma);
++
++namespace
++{
++NrMacSchedulerUeInfoPF*
++Pf(const NrMacSchedulerNs3::UePtrAndBufferReq& ue)
++{
++    return static_cast<NrMacSchedulerUeInfoPF*>(ue.first.get());
++}
++
++/** Quando o feixe devolve todos os RBGs o total de símbolos volta a 0, e o PF dividiria 0 por 0 */
++NrMacSchedulerNs3::FTResources
++ComSimbolo(NrMacSchedulerNs3::FTResources r)
++{
++    r.m_sym = std::max<decltype(r.m_sym)>(1, r.m_sym);
++    return r;
++}
++} // namespace
++
++TypeId
++NoriRdlSchedulerOfdma::GetTypeId()
++{
++    static TypeId tid =
++        TypeId("ns3::NoriRdlSchedulerOfdma")
++            .SetParent<NrRLMacSchedulerOfdma>()
++            .AddConstructor<NoriRdlSchedulerOfdma>()
++            .AddAttribute("RdlFairness",
++                          "Índice de justiça do PF: 1 = PF clássico, perto de 0 = vazão igual entre os UEs",
++                          DoubleValue(1.0),
++                          MakeDoubleAccessor(&NoriRdlSchedulerOfdma::SetFairness,
++                                             &NoriRdlSchedulerOfdma::GetFairness),
++                          MakeDoubleChecker<double>(0.0, 1.0))
++            .AddAttribute("LastAvgTPutWeight",
++                          "Peso da última vazão média no cálculo da vazão média (como no PF do 5G-LENA)",
++                          DoubleValue(99.0),
++                          MakeDoubleAccessor(&NoriRdlSchedulerOfdma::m_rdlTimeWindow),
++                          MakeDoubleChecker<double>(1.0));
++    return tid;
++}
++
++NoriRdlSchedulerOfdma::NoriRdlSchedulerOfdma()
++{
++}
++
++void
++NoriRdlSchedulerOfdma::SetFairness(double alpha)
++{
++    m_rdlAlpha = alpha;
++    for (auto it = m_rdlUes.begin(); it != m_rdlUes.end();)
++    {
++        if (auto ue = it->lock())
++        {
++            ue->m_alpha = static_cast<float>(alpha);
++            ++it;
++        }
++        else
++        {
++            it = m_rdlUes.erase(it);
++        }
++    }
++}
++
++double
++NoriRdlSchedulerOfdma::GetFairness() const
++{
++    return m_rdlAlpha;
++}
++
++void
++NoriRdlSchedulerOfdma::ConfigureSlices(const std::vector<uint8_t>& ssts)
++{
++    m_ssts = ssts;
++    SetSliceUeMapping(ssts.size(), std::vector<std::vector<uint32_t>>(ssts.size()));
++}
++
++void
++NoriRdlSchedulerOfdma::SetRntiSst(uint16_t rnti, uint8_t sst)
++{
++    for (auto& rntis : m_sliceUeRnti)
++    {
++        rntis.erase(std::remove(rntis.begin(), rntis.end(), rnti), rntis.end());
++    }
++    auto it = std::find(m_ssts.begin(), m_ssts.end(), sst);
++    if (it != m_ssts.end())
++    {
++        m_sliceUeRnti[it - m_ssts.begin()].push_back(rnti);
++    }
++}
++
++void
++NoriRdlSchedulerOfdma::SetSlicingParameters(const std::vector<SlicePRBQuota>& quotas)
++{
++    if (m_ssts.empty())
++    {
++        NrRLMacSchedulerOfdma::SetSlicingParameters(quotas);
++        return;
++    }
++    for (const auto& q : quotas)
++    {
++        auto it = std::find(m_ssts.begin(), m_ssts.end(), static_cast<uint8_t>(q.sliceId));
++        if (it == m_ssts.end())
++        {
++            NS_LOG_WARN("cota para SST sem fatia nesta célula: " << q.sliceId);
++            continue;
++        }
++        const size_t k = it - m_ssts.begin();
++        const auto ded = static_cast<uint32_t>(q.dedicatePRBRatio);
++        const auto min = std::max(ded, static_cast<uint32_t>(q.minPRBRatio));
++        m_dedicatedRbPercSlices[k] = ded;
++        m_minRbPercSlices[k] = min;
++        m_maxRbPercSlices[k] = std::max(min, static_cast<uint32_t>(q.maxPRBRatio));
++    }
++}
++
++std::vector<SlicePRBQuota>
++NoriRdlSchedulerOfdma::GetCurrentSliceQuotas() const
++{
++    auto quotas = NrRLMacSchedulerOfdma::GetCurrentSliceQuotas();
++    for (size_t k = 0; k < quotas.size() && k < m_ssts.size(); ++k)
++    {
++        quotas[k].sliceId = m_ssts[k];
++    }
++    return quotas;
++}
++
++std::shared_ptr<NrMacSchedulerUeInfo>
++NoriRdlSchedulerOfdma::CreateUeRepresentation(
++    const NrMacCschedSapProvider::CschedUeConfigReqParameters& params) const
++{
++    auto ue = std::make_shared<NrMacSchedulerUeInfoPF>(static_cast<float>(m_rdlAlpha),
++                                                      params.m_rnti,
++                                                      params.m_beamId,
++                                                      [this]() { return GetNumRbPerRbg(); });
++    m_rdlUes.push_back(ue);
++    return ue;
++}
++
++std::function<bool(const NrMacSchedulerNs3::UePtrAndBufferReq&, const NrMacSchedulerNs3::UePtrAndBufferReq&)>
++NoriRdlSchedulerOfdma::GetUeCompareDlFn() const
++{
++    return NrMacSchedulerUeInfoPF::CompareUeWeightsDl;
++}
++
++std::function<bool(const NrMacSchedulerNs3::UePtrAndBufferReq&, const NrMacSchedulerNs3::UePtrAndBufferReq&)>
++NoriRdlSchedulerOfdma::GetUeCompareUlFn() const
++{
++    return NrMacSchedulerUeInfoPF::CompareUeWeightsUl;
++}
++
++void
++NoriRdlSchedulerOfdma::AssignedDlResources(const UePtrAndBufferReq& ue,
++                                           [[maybe_unused]] const FTResources& assigned,
++                                           const FTResources& totAssigned) const
++{
++    Pf(ue)->UpdateDlPFMetric(ComSimbolo(totAssigned), m_rdlTimeWindow);
++}
++
++void
++NoriRdlSchedulerOfdma::NotAssignedDlResources(const UePtrAndBufferReq& ue,
++                                              [[maybe_unused]] const FTResources& assigned,
++                                              const FTResources& totAssigned) const
++{
++    Pf(ue)->UpdateDlPFMetric(ComSimbolo(totAssigned), m_rdlTimeWindow);
++}
++
++void
++NoriRdlSchedulerOfdma::AssignedUlResources(const UePtrAndBufferReq& ue,
++                                           [[maybe_unused]] const FTResources& assigned,
++                                           const FTResources& totAssigned) const
++{
++    Pf(ue)->UpdateUlPFMetric(ComSimbolo(totAssigned), m_rdlTimeWindow);
++}
++
++void
++NoriRdlSchedulerOfdma::NotAssignedUlResources(const UePtrAndBufferReq& ue,
++                                              [[maybe_unused]] const FTResources& assigned,
++                                              const FTResources& totAssigned) const
++{
++    Pf(ue)->UpdateUlPFMetric(ComSimbolo(totAssigned), m_rdlTimeWindow);
++}
++
++void
++NoriRdlSchedulerOfdma::BeforeDlSched(const UePtrAndBufferReq& ue, const FTResources& assignableInIteration) const
++{
++    Pf(ue)->CalculatePotentialTPutDl(assignableInIteration);
++}
++
++void
++NoriRdlSchedulerOfdma::BeforeUlSched(const UePtrAndBufferReq& ue, const FTResources& assignableInIteration) const
++{
++    Pf(ue)->CalculatePotentialTPutUl(assignableInIteration);
++}
++
++} // namespace ns3
+diff --git a/model/nori-rdl-scheduler-ofdma.h b/model/nori-rdl-scheduler-ofdma.h
+new file mode 100644
+index 0000000..7631609
+--- /dev/null
++++ b/model/nori-rdl-scheduler-ofdma.h
+@@ -0,0 +1,77 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0006).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#pragma once
++
++#include "nr-rl-mac-scheduler-ofdma.h"
++
++#include "ns3/nr-mac-scheduler-ue-info-pf.h"
++
++#include <map>
++#include <memory>
++#include <vector>
++
++namespace ns3
++{
++
++/**
++ * @ingroup nori-slicing
++ * @brief Escalonador OFDMA com cota de PRB por fatia e peso ajustável ao mesmo tempo.
++ *
++ * A divisão dos RBGs entre as fatias é a do NrRLMacSchedulerOfdma. Dentro de cada fatia (ou na célula inteira, sem
++ * fatias) a ordem dos UEs é a do proporcional justo do 5G-LENA, com o índice de justiça RdlFairness
++ * (potencial^alfa / vazão média; 1 = PF clássico, 0 = vazão igual entre os UEs), que a RDL muda durante a simulação
++ * (SCHEDULER_WEIGHT). A fatia de cada UE é por gNB: o RNTI se repete entre células e muda no handover.
++ */
++class NoriRdlSchedulerOfdma : public NrRLMacSchedulerOfdma
++{
++  public:
++    static TypeId GetTypeId();
++    NoriRdlSchedulerOfdma();
++
++    /** Índice de justiça do PF (0,01 a 1), aplicado também aos UEs já conectados */
++    void SetFairness(double alpha);
++    double GetFairness() const;
++
++    /** Liga o fatiamento: uma fatia por SST, sem cota (0 % garantido, 100 % de teto) até o primeiro controle */
++    void ConfigureSlices(const std::vector<uint8_t>& ssts);
++    /** Fatia do UE nesta célula (no estabelecimento da conexão e no fim do handover) */
++    void SetRntiSst(uint16_t rnti, uint8_t sst);
++
++    void SetSlicingParameters(const std::vector<SlicePRBQuota>& quotas) override;
++    std::vector<SlicePRBQuota> GetCurrentSliceQuotas() const override;
++
++  protected:
++    std::shared_ptr<NrMacSchedulerUeInfo> CreateUeRepresentation(
++        const NrMacCschedSapProvider::CschedUeConfigReqParameters& params) const override;
++    std::function<bool(const UePtrAndBufferReq& lhs, const UePtrAndBufferReq& rhs)> GetUeCompareDlFn()
++        const override;
++    std::function<bool(const UePtrAndBufferReq& lhs, const UePtrAndBufferReq& rhs)> GetUeCompareUlFn()
++        const override;
++    void AssignedDlResources(const UePtrAndBufferReq& ue,
++                             const FTResources& assigned,
++                             const FTResources& totAssigned) const override;
++    void NotAssignedDlResources(const UePtrAndBufferReq& ue,
++                                const FTResources& assigned,
++                                const FTResources& totAssigned) const override;
++    void AssignedUlResources(const UePtrAndBufferReq& ue,
++                             const FTResources& assigned,
++                             const FTResources& totAssigned) const override;
++    void NotAssignedUlResources(const UePtrAndBufferReq& ue,
++                                const FTResources& assigned,
++                                const FTResources& totAssigned) const override;
++    void BeforeDlSched(const UePtrAndBufferReq& ue, const FTResources& assignableInIteration) const override;
++    void BeforeUlSched(const UePtrAndBufferReq& ue, const FTResources& assignableInIteration) const override;
++
++  private:
++    double m_rdlAlpha{1.0};
++    double m_rdlTimeWindow{99.0};
++    std::vector<uint8_t> m_ssts; //!< SST de cada índice interno de fatia
++    mutable std::vector<std::weak_ptr<NrMacSchedulerUeInfoPF>> m_rdlUes;
++};
++
++} // namespace ns3
+diff --git a/model/nr-rl-mac-scheduler-ofdma.h b/model/nr-rl-mac-scheduler-ofdma.h
+index 04e5ef8..6e75ce7 100644
+--- a/model/nr-rl-mac-scheduler-ofdma.h
++++ b/model/nr-rl-mac-scheduler-ofdma.h
+@@ -65,7 +65,7 @@ class NrRLMacSchedulerOfdma : public NrMacSchedulerOfdmaRR
+      * 
+      * @param quotas PRB quota of each slice (identified by SST)
+      */
+-    void SetSlicingParameters(const std::vector<SlicePRBQuota>& quotas);
++    virtual void SetSlicingParameters(const std::vector<SlicePRBQuota>& quotas); // [xapp-rdl 0006] virtual
+     
+     void SetSliceUeMapping(uint32_t numSlices, const std::vector<std::vector<uint32_t>>& sliceUeRnti);
+ 
+@@ -76,7 +76,13 @@ class NrRLMacSchedulerOfdma : public NrMacSchedulerOfdmaRR
+ 
+ * @return Vector of SlicePRBQuota with the current state of each slice.
+      */
+-    std::vector<SlicePRBQuota> GetCurrentSliceQuotas() const;
++    virtual std::vector<SlicePRBQuota> GetCurrentSliceQuotas() const; // [xapp-rdl 0006] virtual
++
++    /** [xapp-rdl 0006] Número de fatias (0 = sem fatiamento) */
++    uint32_t GetNumSlices() const
++    {
++        return m_numberSlices;
++    }
+ 
+   
+   protected:
+@@ -135,12 +141,15 @@ class NrRLMacSchedulerOfdma : public NrMacSchedulerOfdmaRR
+                               std::set<uint32_t>& candidates,
+                               FTResources& assigned);
+ 
++  protected: // [xapp-rdl 0006] usados pelo NoriRdlSchedulerOfdma
+     uint32_t m_numberSlices; //!< Number of slices
+     std::vector<uint32_t> m_dedicatedRbPercSlices; //!< Dedicated RB percentage per slice
+     std::vector<uint32_t> m_minRbPercSlices; //!< Minimum RB percentage per slice
+     std::vector<uint32_t> m_maxRbPercSlices; //!< Maximum RB percentage per slice
+     std::vector<std::vector<uint32_t>> m_sliceUeRnti; //!< UE RNTI per slice
+ 
++
++  private:
+     std::vector<uint32_t> m_maxMimoLayersPerSlice; //
+ 
+ 

@@ -19,8 +19,8 @@ say "1. reparo pós-reinício: tipos A1, AD/QP, rApps"
 A1_IP="$(kubectl -n ricplt get svc service-ricplt-a1mediator-http -o jsonpath='{.spec.clusterIP}')"
 "$PYTHON" scripts/a1/register_policy_types.py --a1-url "http://${A1_IP}:10000" 2>&1 | tail -6
 kubectl -n ricxapp rollout restart deploy/xapp-ts-adqp >/dev/null && kubectl -n ricxapp rollout status deploy/xapp-ts-adqp --timeout=600s
-kubectl -n nonrtric rollout restart deploy/rapp-governance deploy/rapp-resource-optimizer-gr >/dev/null
-for d in rapp-governance rapp-resource-optimizer-gr; do kubectl -n nonrtric rollout status deploy/$d --timeout=300s; done
+kubectl -n nonrtric rollout restart deploy/rapp-go deploy/rapp-ro >/dev/null
+for d in rapp-go rapp-ro; do kubectl -n nonrtric rollout status deploy/$d --timeout=300s; done
 
 say "2. esperando o NORI (/workspace/READY), até 6 h"
 t0=$(date +%s)

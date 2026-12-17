@@ -120,39 +120,38 @@ class LoadBalancer(_Kpm):
 class Beamformer(_Kpm):
     XAPP_ID = "beamformer"
     A1_TYPE = ""
-    """Potência de referência (docs/08 §10.16): a nominal é a primeira potência medida da célula no KPM (sem a
-    medida, ``bf_nominal_tx_dbm``), e o máximo é a nominal mais ``bf_max_boost_db``, limitado a ``bf_max_tx_dbm``.
-    A potência atual é a medida no KPM; sem ela, a última proposta. Antes, nominal e máximo eram ambos 43 dBm e a
-    potência de referência começava na nominal: nenhuma das duas condições podia ser verdadeira e a xApp nunca
-    propunha (S6, docs/08 §10.7)."""
+    """Potência de referência (docs/08 §10.16): a nominal é a primeira potência medida da célula, e o máximo é a
+    nominal mais ``bf_max_boost_db``, limitado a ``bf_max_tx_dbm``. Sem a potência medida a xApp não propõe
+    (docs/07, achado 100): supor 37 dBm levou células de 4 dBm a 40 dBm na primeira janela da bancada NORI.
+    Antes, nominal e máximo eram ambos 43 dBm e a potência de referência começava na nominal: nenhuma das duas
+    condições podia ser verdadeira e a xApp nunca propunha (S6, docs/08 §10.7)."""
 
     DEFAULTS: Dict[str, Any] = {"bf_min_sinr_db": 10.0, "bf_ok_sinr_db": 20.0, "bf_step_db": 3.0,
-                                "bf_nominal_tx_dbm": 37.0, "bf_max_tx_dbm": 43.0, "bf_max_boost_db": 6.0,
+                                "bf_max_tx_dbm": 43.0, "bf_max_boost_db": 6.0,
                                 "bf_priority": 70}
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
-        self.tx: Dict[str, float] = {}
         self.nominal: Dict[str, float] = {}
 
     def decide(self, now: float) -> List[Dict[str, Any]]:
         pol, out = self.policy(), []
         for cell, s in sorted(self.samples.items()):
+            if s.tx_power_dbm is None:          # ainda não medida, ou célula desligada
+                continue
             sinrs = [u.sinr_db for u in s.ues if u.sinr_db is not None]
             if not sinrs:
                 continue
             mean = sum(sinrs) / len(sinrs)
-            nominal = self.nominal.setdefault(
-                cell, float(s.tx_power_dbm) if s.tx_power_dbm is not None else float(pol["bf_nominal_tx_dbm"]))
+            cur = float(s.tx_power_dbm)
+            nominal = self.nominal.setdefault(cell, cur)
             top = min(nominal + float(pol["bf_max_boost_db"]), float(pol["bf_max_tx_dbm"]))
-            cur = float(s.tx_power_dbm) if s.tx_power_dbm is not None else self.tx.get(cell, nominal)
             if mean < float(pol["bf_min_sinr_db"]) and cur < top:
                 new = min(cur + float(pol["bf_step_db"]), top)
             elif mean > float(pol["bf_ok_sinr_db"]) and cur > nominal:
                 new = nominal
             else:
                 continue
-            self.tx[cell] = new
             out.append(self._proposal(cell, "TX_POWER", new, pol["bf_priority"]))
         return out
 

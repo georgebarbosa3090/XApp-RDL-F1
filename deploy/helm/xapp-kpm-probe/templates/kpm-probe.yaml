@@ -100,6 +100,7 @@ spec:
               value: {{ range $f, $h := .Values.pins.noriAsn.files }}{{ $f }}={{ $h }} {{ end }}
             - { name: E2MGR_URL, value: {{ .Values.ric.e2mgrUrl | quote }} }
             - { name: SUBMGR_URL, value: {{ .Values.ric.submgrUrl | quote }} }
+            - { name: SUBSCRIBE_DELAY_S, value: {{ .Values.kpm.subscribeDelayS | quote }} }
             - { name: APPMGR_URL, value: {{ .Values.ric.appmgrUrl | quote }} }
             - { name: DBAAS_SERVICE_HOST, value: {{ required "ric.dbaasHost ausente: a RDL usa o SDL do RIC" .Values.ric.dbaasHost | quote }} }
             - { name: DBAAS_SERVICE_PORT, value: {{ .Values.ric.dbaasPort | quote }} }
@@ -115,15 +116,24 @@ spec:
             - { name: RC_SLICE_QUOTAS, value: {{ .Values.rc.sliceQuotas | quote }} }
             - { name: RC_DECISION, value: {{ .Values.rc.decision | quote }} }
             - { name: RC_SCENARIO, value: {{ .Values.rc.scenario | default "S8" | quote }} }
+            {{- with .Values.rc.backendProfile }}
+            - { name: RDL_BACKEND_PROFILE, value: {{ . | quote }} }
+            {{- end }}
+            - { name: RC_PROPOSALS, value: {{ .Values.rc.window.proposals | quote }} }
+            - { name: RC_WINDOW_XAPPS, value: {{ join "," .Values.rc.window.xapps | quote }} }
+            - { name: RC_PROPOSAL_WAIT_S, value: {{ .Values.rc.window.proposalWaitS | quote }} }
+            - { name: RC_UE_GRACE_S, value: {{ .Values.rc.window.ueGraceS | quote }} }
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" .Values.srcCommit | quote }} }
             - { name: XAPP_RDL_SRC_SHA256, value: {{ .Values.srcSha256 | quote }} }
             - { name: PIP_HRDL_DEPS, value: {{ join " " .Values.pins.python.hrdl | quote }} }
             - { name: PIP_SDL_DEPS, value: {{ join " " .Values.pins.python.sdl | quote }} }
             - { name: RDL_LEVEL, value: {{ .Values.rdl.level | quote }} }
             - { name: RDL_PERSISTENT, value: {{ .Values.rdl.persistent | quote }} }
+            - { name: RDL_STATE_GRAPH, value: {{ .Values.rdl.stateGraph | quote }} }
             {{- if eq .Values.rdl.level "N12" }}
             - { name: RDL_F2_COMMIT, value: {{ required "f2Commit ausente" .Values.rdl.f2Commit | quote }} }
             - { name: RDL_F2_SHA256, value: {{ required "f2Sha256 ausente: use scripts/deploy_kpm_probe.sh com RDL_LEVEL=N12" .Values.rdl.f2Sha256 | quote }} }
+            - { name: CARDL_FAMILIA_A, value: {{ .Values.rdl.familiaA | quote }} }
             - { name: PIP_TORCH, value: {{ .Values.rdl.torch.spec | quote }} }
             - { name: PIP_TORCH_INDEX, value: {{ .Values.rdl.torch.index | quote }} }
             - { name: PIP_TORCH_DEPS, value: {{ join " " .Values.rdl.torch.deps | quote }} }

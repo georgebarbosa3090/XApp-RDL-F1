@@ -5,7 +5,7 @@ As políticas abaixo estavam ativas no A1 Mediator durante toda a campanha (cole
 \begin{tabularx}{\textwidth}{@{}p{0.2\textwidth}p{0.24\textwidth}L@{}}
 \toprule
 \textbf{Tipo (quem publica)} & \textbf{Valores ativos} & \textbf{O que faz} \\ \midrule
-20000 Governança da RDL (rApp de governança) & \texttt{xapp\_modes: []}, \texttt{xapp\_priority\_caps: []} & põe xApps em modo restrito (por exemplo, quarentena) e limita a prioridade que cada uma pode declarar; vazia, sem efeito \\
+20000 Governança da RDL (rApp GO) & \texttt{xapp\_modes: []}, \texttt{xapp\_priority\_caps: []} & põe xApps em modo restrito (por exemplo, quarentena) e limita a prioridade que cada uma pode declarar; vazia, sem efeito \\
 20001 Pesos da RDL (rApp GreenRAN) & SLA 0,60; energia 0,10; \texttt{allow\_neighbor\_sleep} falso; limiar de baixa potência 10 dBm & troca os pesos de SLA/QoS e energia do TVS e do EEVS (padrão 0,40/0,45 e 0,15/0,20) e proíbe desligar a vizinha que recebe UEs. Perfil diurno; à noite (22–6 h) SLA 0,35 e energia 0,45 \\
 20002 Modelo da RDL-N2 & sem instância & — \\
 21000 Intenção do RANSlicer (rApp GreenRAN) & eMBB $\ge$ 30 Mb/s e $\le$ 100 ms; margem 15~\%; piso mMTC 10~\%; política aprendida desligada & o RANSlicer calcula o teto de PRB da eMBB a partir disso; o piso mMTC limita o teto a 90~\% \\

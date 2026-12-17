@@ -171,6 +171,8 @@ class RDLxApp:
         self.inter_cell_rules = InterCellRules.from_config(load_inter_cell_config())
         self.knowledge_graph = KnowledgeGraph(max_events=int(os.getenv("RDL_KG_MAX_EVENTS", "5000")))
         self.perception = Perception(inter_cell_rules=self.inter_cell_rules, knowledge_graph=self.knowledge_graph)
+        # Referência ao estado da rede desta janela, para ligar a decisão a ele (core/state_graph.py); None: sem grafo de estado
+        self.observed_state: Optional[Dict[str, Any]] = None
         self.reasoning = Reasoning(self.memory, config={}, inter_cell_rules=self.inter_cell_rules)
         self.refinement = Refinement(
             self.memory,
@@ -722,19 +724,25 @@ class RDLxApp:
         """API publica para injecao de acoes simuladas (usada em testes)"""
         self._enqueue(action)
 
-    def _enqueue(self, action: XAppAction) -> Optional[Urgency]:
-        """Classifica a proposta e a coloca na fila crítica, na fila sob demanda ou na janela de decisão.
-
-        Devolve ``None`` quando a xApp está em quarentena (proposta recusada como ``UNAUTHORIZED``)."""
-        mode = self.xapp_registry.mode(action.xapp_id)
-        if mode == QUARANTINED:
+    def _admit(self, action: XAppAction) -> bool:
+        """Governança na entrada: recusa a xApp em quarentena e limita a prioridade ao teto dela."""
+        if self.xapp_registry.mode(action.xapp_id) == QUARANTINED:
             self._reject(action, preg.UNAUTHORIZED, f"xApp {action.xapp_id} em quarentena")
-            return None
+            return False
         cap = self.xapp_registry.priority_cap(action.xapp_id)
         if action.priority > cap:
             if action.requested_priority is None:
                 action.requested_priority = action.priority
             action.priority = cap
+        return True
+
+    def _enqueue(self, action: XAppAction) -> Optional[Urgency]:
+        """Classifica a proposta e a coloca na fila crítica, na fila sob demanda ou na janela de decisão.
+
+        Devolve ``None`` quando a xApp está em quarentena (proposta recusada como ``UNAUTHORIZED``)."""
+        if not self._admit(action):
+            return None
+        mode = self.xapp_registry.mode(action.xapp_id)
         with self.buffer_lock:
             full = len(self.proposal_buffer) + len(self.critical_queue) + len(self.deferred) >= self.MAX_PROPOSALS
             if not full:
@@ -976,6 +984,8 @@ class RDLxApp:
             self.implicit_findings.append(record)
             logger.warning("Conflito implícito", **{k: v for k, v in record.items() if k != "observed"})
             out.append(record)
+        if out:
+            self._save_knowledge_graph()
         return out
 
     # ------------------------------------------------------------------ nível 4: relatório ao SMO
@@ -1055,10 +1065,18 @@ class RDLxApp:
     def process_actions(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
         """API pública do pipeline de decisão (Perception → Reasoning → Refinement → despacho) sobre um
         grupo de propostas já fechado. Usada pelos executores de experimento e pelo orquestrador da
-        malha fechada, que não passam pela janela nem pelo transporte RMR."""
-        return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
+        malha fechada, que não passam pela janela nem pelo transporte RMR. A quarentena e o teto de
+        prioridade valem aqui como na entrada por RMR (docs/07, achado 94)."""
+        with self.memory.batch():
+            actions = [a for a in actions if self._admit(a)]
+            return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
 
     def _process_action_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
+        """Decide o grupo. Os registros da decisão vão ao SDL juntos, depois do despacho (docs/11, etapa 1)."""
+        with self.memory.batch():
+            self._decide_group(actions, fast_path=fast_path, on_demand=on_demand)
+
+    def _decide_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
         """
         Processa todas as acoes acumuladas na Decision Window (Feature 2):
         1. Identifica conflitos diretos (por alvo) e indiretos (por par de parâmetros);
@@ -1329,7 +1347,8 @@ class RDLxApp:
             source = getattr(getattr(self.reasoning, "last_decision", None), "source", "H_RDL")
             self.knowledge_graph.record_decision(decision.decision_id, decision.strategy_used, all_selected,
                                                  [c.conflict_id for c in conflicts],
-                                                 policy=self.a1_policies.effective_policy() or None, source=source)
+                                                 policy=self.a1_policies.effective_policy() or None, source=source,
+                                                 state=self.observed_state)
         except Exception as exc:
             logger.warning("Falha ao registrar decisão no grafo de conhecimento", error=str(exc))
 
@@ -1373,6 +1392,45 @@ class RDLxApp:
         # 6. Propostas não atendidas: registro, adiamento (se pedido) e aviso à xApp
         for act, reason, detail, winner in not_served.values():
             self._reject(act, reason, detail, decision_id=decision.decision_id, winner=winner)
+
+        # 7. Grafo no SDL, depois do despacho: não atrasa o controle
+        if not self.memory.deferred:
+            self._save_knowledge_graph()
+
+    def save_to_sdl(self) -> int:
+        """Com ``memory.deferred``, grava o grafo e os registros da decisão; quem decide chama depois de enviar os
+        controles. Sem o SDL, falha (``SdlIndisponivel``), como a decisão falhava ao gravar cada registro."""
+        self._save_knowledge_graph()
+        return self.memory.flush()
+
+    # ------------------------------------------------------------------ grafo de conhecimento no SDL
+    def persist_knowledge_graph(self, restore: bool, clock=time.time) -> Dict[str, Any]:
+        """Liga a gravação do grafo no SDL. ``restore``: remonta antes os eventos que já estão no namespace (volta de
+        uma queda). Quem decide execuções independentes (experimentos) não liga a recarga, para uma execução não
+        influenciar a outra. ``clock``: relógio do roteador da RDL-N2."""
+        info: Dict[str, Any] = {"sdl_namespace": self.memory.namespace, "restore": bool(restore), "events": 0}
+        if restore:
+            try:
+                info.update(self.knowledge_graph.restore(self.memory.load_graph_events(), clock=clock))
+                logger.info("Grafo de conhecimento recarregado do SDL", **info)
+            except Exception as exc:  # o grafo nunca impede a RDL de decidir: segue vazio e registra o motivo
+                info["error"] = f"{type(exc).__name__}: {exc}"
+                logger.error("Grafo de conhecimento não recarregado do SDL", **info)
+        self.knowledge_graph.track_changes()
+        self._kg_persist = True
+        return info
+
+    def _save_knowledge_graph(self) -> None:
+        if not getattr(self, "_kg_persist", False):
+            return
+        changed, gone = self.knowledge_graph.take_changes()
+        if not changed and not gone:
+            return
+        try:
+            self.memory.save_graph_events(changed, gone)
+        except Exception as exc:  # o grafo nunca bloqueia a decisão; a próxima gravação leva estas mudanças
+            self.knowledge_graph.return_changes(changed, gone)
+            logger.warning("Grafo de conhecimento não gravado no SDL", error=str(exc))
 
     def cleanup_expired_transactions(self, timeout_s: float = 5.0) -> int:
         """Limpa correlações de request expiradas; status de controle é gerido pelo dispatcher."""
@@ -1452,6 +1510,7 @@ class RDLxApp:
 
 if __name__ == "__main__":
     app = RDLxApp()
+    app.persist_knowledge_graph(restore=True)
     try:
         app.start()
     except KeyboardInterrupt:

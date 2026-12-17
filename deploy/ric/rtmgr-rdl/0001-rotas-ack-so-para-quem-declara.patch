@@ -1,5 +1,6 @@
 RtMgr 0.9.6 (ric-plt-rtmgr, ramo j-release, 114546b51b21ea1c8ba4c8c6f5302499812addb4): rotas RIC_CONTROL_ACK e
-RIC_CONTROL_FAILURE com subid -1 só para a xApp que declara recebê-las (docs/21 §6.1).
+RIC_CONTROL_FAILURE com subid -1 só para a xApp que declara recebê-las (docs/21 §6.1);
+e, com a variável XAPP_NS, rotas das xApps no namespace deste RIC (dois RICs no mesmo cluster).
 
 --- a/pkg/rpe/rpe.go	2026-11-27 13:11:47.508256200 -0300
 +++ b/pkg/rpe/rpe.go	2026-11-27 13:11:47.736257211 -0300
@@ -49,3 +50,25 @@ RIC_CONTROL_FAILURE com subid -1 só para a xApp que declara recebê-las (docs/2
  	}
  	//xApp->A1Mediator
  	if xAppEp.XAppType != sbi.PlatformType && len(xAppEp.Policies) > 0 {
+--- a/pkg/sbi/sbi.go
++++ b/pkg/sbi/sbi.go
+@@ -34,6 +34,7 @@
+ 	"fmt"
+ 	"gerrit.o-ran-sc.org/r/ric-plt/xapp-frame/pkg/xapp"
+ 	"net"
++	"os"
+ 	"routing-manager/pkg/rtmgr"
+ 	"strconv"
+ 	"strings"
+@@ -85,6 +86,11 @@
+ func (s *Sbi) updateEndpoints(rcs *rtmgr.RicComponents, sbi Engine) {
+ 	for _, xapps := range (*rcs).XApps {
+ 		for _, instance := range xapps.Instances {
++			// O AppMgr fixa o namespace ".ricxapp" no endereço da xApp. Com XAPP_NS, as rotas vão para as xApps deste RIC,
++			// e não para as de outro RIC do mesmo cluster (docs/04 §C.9.4).
++			if ns := os.Getenv("XAPP_NS"); ns != "" && strings.HasSuffix(instance.Ip, ".ricxapp") {
++				instance.Ip = strings.TrimSuffix(instance.Ip, "ricxapp") + ns
++			}
+ 			uuid := instance.Ip + ":" + strconv.Itoa(int(instance.Port))
+ 			if _, ok := rtmgr.Eps[uuid]; ok {
+ 				rtmgr.Eps[uuid].Keepalive = true

@@ -1,0 +1,161 @@
+{
+ "natureza": "projeção a partir de carga sintética; não é medida de rede",
+ "modelo": {
+  "cpu_ms_por_celula": {
+   "a": 0.8516,
+   "b": 0.1135
+  },
+  "idas_sdl_por_celula": {
+   "a": 12.434,
+   "b": 2.052
+  },
+  "ida_sdl_ms": 0.155
+ },
+ "erro_do_ajuste": [
+  {
+   "celulas": 1,
+   "por_celula": 4,
+   "medido_ms": 1.56,
+   "ajustado_ms": 1.3
+  },
+  {
+   "celulas": 7,
+   "por_celula": 4,
+   "medido_ms": 8.53,
+   "ajustado_ms": 9.1
+  },
+  {
+   "celulas": 19,
+   "por_celula": 4,
+   "medido_ms": 20.02,
+   "ajustado_ms": 24.8
+  },
+  {
+   "celulas": 57,
+   "por_celula": 4,
+   "medido_ms": 71.56,
+   "ajustado_ms": 74.4
+  },
+  {
+   "celulas": 100,
+   "por_celula": 4,
+   "medido_ms": 128.63,
+   "ajustado_ms": 130.6
+  },
+  {
+   "celulas": 1,
+   "por_celula": 20,
+   "medido_ms": 3.78,
+   "ajustado_ms": 3.1
+  },
+  {
+   "celulas": 7,
+   "por_celula": 20,
+   "medido_ms": 20.01,
+   "ajustado_ms": 21.9
+  },
+  {
+   "celulas": 19,
+   "por_celula": 20,
+   "medido_ms": 55.36,
+   "ajustado_ms": 59.3
+  },
+  {
+   "celulas": 1,
+   "por_celula": 100,
+   "medido_ms": 14.85,
+   "ajustado_ms": 12.2
+  },
+  {
+   "celulas": 7,
+   "por_celula": 100,
+   "medido_ms": 68.09,
+   "ajustado_ms": 85.4
+  },
+  {
+   "celulas": 19,
+   "por_celula": 100,
+   "medido_ms": 228.1,
+   "ajustado_ms": 231.9
+  }
+ ],
+ "cenarios": [
+  {
+   "cenario": "hoje (S8)",
+   "celulas": 1,
+   "propostas_por_celula": 4,
+   "ues": 3,
+   "hoje_ms": 4.5,
+   "em_lote_ms": 1.3,
+   "particoes": 1,
+   "particionada_ms": 1.3,
+   "arestas_por_ue": 37,
+   "arestas_por_grupo": 34
+  },
+  {
+   "cenario": "campus",
+   "celulas": 7,
+   "propostas_por_celula": 20,
+   "ues": 700,
+   "hoje_ms": 79.9,
+   "em_lote_ms": 21.9,
+   "particoes": 1,
+   "particionada_ms": 21.9,
+   "arestas_por_ue": 6370,
+   "arestas_por_grupo": 238
+  },
+  {
+   "cenario": "bairro",
+   "celulas": 57,
+   "propostas_por_celula": 20,
+   "ues": 5700,
+   "hoje_ms": 650.5,
+   "em_lote_ms": 178.0,
+   "particoes": 3,
+   "particionada_ms": 59.3,
+   "arestas_por_ue": 51870,
+   "arestas_por_grupo": 1938
+  },
+  {
+   "cenario": "cidade",
+   "celulas": 300,
+   "propostas_por_celula": 20,
+   "ues": 30000,
+   "hoje_ms": 3423.6,
+   "em_lote_ms": 936.7,
+   "particoes": 16,
+   "particionada_ms": 59.3,
+   "arestas_por_ue": 273000,
+   "arestas_por_grupo": 10200
+  },
+  {
+   "cenario": "metrópole",
+   "celulas": 1000,
+   "propostas_por_celula": 20,
+   "ues": 100000,
+   "hoje_ms": 11412.0,
+   "em_lote_ms": 3122.2,
+   "particoes": 53,
+   "particionada_ms": 59.3,
+   "arestas_por_ue": 910000,
+   "arestas_por_grupo": 34000
+  }
+ ],
+ "celulas_por_particao": [
+  {
+   "propostas_por_celula": 4,
+   "hoje": 22,
+   "em_lote": 76
+  },
+  {
+   "propostas_por_celula": 20,
+   "hoje": 8,
+   "em_lote": 32
+  },
+  {
+   "propostas_por_celula": 100,
+   "hoje": 2,
+   "em_lote": 8
+  }
+ ]
+}

@@ -13,7 +13,7 @@ Mestrado PPGCOMP/UFPA. Autor: George Alexandro Ferreira Barbosa. Orientador: Pro
 
 | Item | Situação |
 | :-- | :-- |
-| Campanha em malha fechada S0–S15, G1 e G2 (B0, B3, N12, N12G; 340 execuções) | **em execução** ([pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md)) |
+| Campanha em malha fechada S0–S15, G1 e G2 (B0, B3, N12, N12G; 340 execuções) | **interrompida em 2026-12-15** por dois defeitos, já corrigidos; a próxima terá pré-registro próprio ([pré-registro 11](docs/preregistros/11_campanha_malha_fechada_s0_s15.md)) |
 | Pipeline da RDL-N1 | implementado; 620 testes no CI, contra o SDL real do RIC |
 | RDL-N2 no laço (braço N12) | integrada; hoje decide só disputa direta de teto de PRB ([Fase 2](https://github.com/georgebarbosa3090/XApp-RDL-F2)) |
 | E2 real com NORI (KPM, RIC Control E2SM-RC com ACK) | verificado; Near-RT RIC O-RAN SC Release J ([docs/01, Parte B](docs/01_componentes_e_fluxos.md#parte-b--ric-real-em-todas-as-simulações-e-demonstrações), [docs/09, Parte A](docs/09_bancada_nori.md#parte-a--relatório-técnico-dos-patches-do-nori-ns-342--5g-lena--e2sim)) |
@@ -47,11 +47,11 @@ Cada proposta insegura é descartada sozinha. Depois disso, o TVS escolhe um ven
 | Nativa | ns-3.48 + 5G-LENA v5.1 | S0–S7, S9–S15, G1 e G2, em malha aberta ou fechada; RIC real só para o SDL |
 | NORI | ns-3.42 + 5G-LENA + NORI (E2AP v3.01) | S8 com E2 real até o Near-RT RIC |
 
-Baselines: **B0** sem coordenação, **B1** FIFO, **B2** prioridade estática e **B3** RDL-N1. Na malha fechada há também **N12** (RDL-N1 com a RDL-N2) e **N12G** (N12 sem o critério do grafo). Metodologia no [docs/06](docs/06_metodologia_e_resultados.md).
+Baselines: **B0** sem coordenação, **B1** FIFO, **B2** prioridade estática e **B3** RDL-N1. Na malha fechada há também **N12** (RDL-N1 com a RDL-N2) , **N12G** (N12 sem o critério do grafo) e **N12R**, **N12RM** e **N12M** (teto de PRB decidido pela regra fixa, pela regra com medidas ou pelo modelo; o N12 usa a regra desde 2026-12-17). Metodologia no [docs/06](docs/06_metodologia_e_resultados.md).
 
 ## Início rápido
 
-Pré-requisitos: Python 3.10+, [`uv`](https://docs.astral.sh/uv/) e WSL2/Ubuntu com ns-3.48 + 5G-LENA v5.1 compilados. Os testes exigem o DBaaS do RIC. Instalação completa no [docs/04](docs/04_instalacao_e_operacao.md).
+Pré-requisitos: Python 3.10+, [`uv`](https://docs.astral.sh/uv/) e WSL2/Ubuntu com ns-3.48 + 5G-LENA v5.1 compilados. Os testes exigem o DBaaS do RIC. Instalação completa no [docs/04](docs/04_instalacao_e_operacao.md); para subir o laço inteiro, com a RDL-N1, a RDL-N2 e os rApps RO e GO, `bash scripts/subir_laco.sh <cenário>` ([§7.7](docs/04_instalacao_e_operacao.md#77-projeto-completo-no-laço-de-governança-rdl-n1--rdl-n2-rapps-ro-e-go)).
 
 ```bash
 uv sync --extra test && uv run pytest -q

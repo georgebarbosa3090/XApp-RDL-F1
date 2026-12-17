@@ -7,6 +7,6 @@ Nível 2 — interceptação: RIC Control (12040) de xApps de terceiros, roteado
           proposta; a RDL responde ACK ou FAILURE (``interception``).
 Nível 3 — conflito implícito: KPM incoerente com a ação confirmada vira ``ConflictType.IMPLICIT``
           (``src/core/implicit_conflict.py``).
-Nível 4 — Non-RT/SMO: o rApp de governança (``rapps/governance_rapp.py``) lê o relatório da RDL e
+Nível 4 — Non-RT/SMO: o rApp GO (governança) (``rapps/go.py``) lê o relatório da RDL e
           ajusta modos e tetos de prioridade por política A1, ou recomenda retirar a xApp.
 """

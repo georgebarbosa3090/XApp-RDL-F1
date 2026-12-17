@@ -1,0 +1,510 @@
+diff --git a/model/E2-interface.cc b/model/E2-interface.cc
+index 38e3075..2a17dca 100644
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -45,8 +45,13 @@
+ #include "ns3/nr-ue-phy.h"
+ #include "ns3/nr-pm-search.h"
+ #include "ns3/nr-handover-algorithm.h"
++#include "ns3/mobility-model.h"
++#include "ns3/nr-spectrum-phy.h"
++#include "ns3/propagation-loss-model.h"
++#include "ns3/spectrum-channel.h"
+ 
+ #include <algorithm>
++#include <cmath>
+ #include <sstream>
+ 
+ extern "C"
+@@ -358,6 +363,318 @@ E2Interface::GetUePdcpUlRxBytes(Ptr<NrUeManager> ue) const
+     });
+ }
+ 
++// ---------------------------------------------------------------------------------------------------
++// [xapp-rdl 0005] Medidas do KPM que faltavam para as xApps em malha fechada (docs/22 §2.1):
++//  - RSRP de cada célula no UE (servidora e vizinhas) e RSRQ da servidora (3GPP TS 38.215), calculados
++//    pelo modelo de propagação do próprio canal. O mapa de RSRP do NrUePhy (PSS de controle) dá valores
++//    sem o efeito do canal (cerca de -250 dBm com SINR de 50 dB) e o RSRQ dele é sempre 0
++//    ("LEAVE IT 0 FOR THE MOMENT"); por isso não é usado;
++//  - atraso médio do SDU no RLC por UE na janela (DRB.RlcSduDelayDl, unidade 0,1 ms do TS 28.552): espera
++//    na fila de transmissão do RLC mais o atraso do PDU (MAC, HARQ e ar);
++//  - fila de transmissão do RLC por UE (DRB.BufferSize.Qos, bytes) e fração de SDUs descartados por buffer
++//    cheio (DRB.RlcPacketDropRateDl, %), reconstruídas pelos traces do PDCP e do RLC;
++//  - potência média da célula pelo modelo EARTH (PEE.AvgPower, W), com o sono da célula.
++namespace
++{
++std::vector<Ptr<NrGnbNetDevice>> g_xappRdlGnbs;          //!< todos os gNBs da simulação
++std::map<uint64_t, Ptr<NrUeNetDevice>> g_xappRdlUes;     //!< IMSI -> UE
++bool g_xappRdlTopologyLoaded = false;
++
++void
++XappRdlLoadTopology()
++{
++    // Na primeira chamada (simulação em curso, nós instalados)
++    if (g_xappRdlTopologyLoaded)
++    {
++        return;
++    }
++    g_xappRdlTopologyLoaded = true;
++    for (uint32_t i = 0; i < NodeList::GetNNodes(); ++i)
++    {
++        Ptr<Node> n = NodeList::GetNode(i);
++        for (uint32_t d = 0; d < n->GetNDevices(); ++d)
++        {
++            if (auto gnb = DynamicCast<NrGnbNetDevice>(n->GetDevice(d)))
++            {
++                g_xappRdlGnbs.push_back(gnb);
++            }
++            else if (auto ue = DynamicCast<NrUeNetDevice>(n->GetDevice(d)))
++            {
++                g_xappRdlUes[ue->GetImsi()] = ue;
++            }
++        }
++    }
++}
++
++// Fila de transmissão do RLC de cada DRB do gNB. O 5G-LENA não expõe o tamanho da fila (m_txBufferSize é
++// privado) e o carimbo de tempo do RLC UM é posto na montagem da PDU, depois da fila: o RxPDU mede só MAC,
++// HARQ e ar. A fila é reconstruída pelos traces: entra o PDU do PDCP (TxPDU do NrPdcp), sai o PDU do RLC
++// (TxPDU do NrRlc, menos o cabeçalho estimado de 2 bytes) e sai o SDU descartado (TxDrop do NrRlc, buffer
++// cheio). A área sob a fila no tempo dá a ocupação média da janela e, pela lei de Little, a espera média.
++struct XappRdlRlcQueue
++{
++    uint64_t imsi{0};
++    double maxBuf{0.0};   //!< MaxTxBufferSize do RLC (0 = sem limite, RLC AM)
++    double q{0.0};        //!< ocupação estimada (bytes)
++    double area{0.0};     //!< integral da ocupação (byte.s)
++    double lastT{0.0};
++    double inBytes{0.0};
++    double outBytes{0.0};
++    double dropBytes{0.0};
++    double inPk{0.0};
++    double dropPk{0.0};
++    bool current{true};   //!< DRB ainda existe neste gNB (falso depois do handover)
++};
++
++// Chave do DRB: célula, RNTI e índice do DRB. Não se guarda o RLC: uma referência a mais o mantinha vivo depois da perda
++// do enlace, e o temporizador de BSR dele pedia banda para um UE já removido (unordered_map::at, simulação abortada).
++std::map<uint64_t, XappRdlRlcQueue> g_xappRdlRlcQ; //!< DRB -> fila
++const double kXappRdlRlcHeaderBytes = 2.0;
++
++void
++XappRdlRlcAdvance(XappRdlRlcQueue& s)
++{
++    double now = Simulator::Now().GetSeconds();
++    s.area += s.q * (now - s.lastT);
++    s.lastT = now;
++}
++
++void
++XappRdlPdcpTxPdu(uint64_t drb, uint16_t /*rnti*/, uint8_t /*lcid*/, uint32_t size)
++{
++    auto& s = g_xappRdlRlcQ[drb];
++    XappRdlRlcAdvance(s);
++    s.inBytes += size;
++    s.inPk += 1;
++    s.q += size; // se o buffer estiver cheio, o TxDrop que vem em seguida desfaz a entrada
++}
++
++void
++XappRdlRlcTxDrop(uint64_t drb, Ptr<const Packet> p)
++{
++    auto& s = g_xappRdlRlcQ[drb];
++    XappRdlRlcAdvance(s);
++    s.dropBytes += p->GetSize();
++    s.dropPk += 1;
++    s.q = std::max(0.0, s.q - p->GetSize());
++}
++
++void
++XappRdlRlcTxPdu(uint64_t drb, uint16_t /*rnti*/, uint8_t /*lcid*/, uint32_t size)
++{
++    auto& s = g_xappRdlRlcQ[drb];
++    XappRdlRlcAdvance(s);
++    s.outBytes += size;
++    s.q = std::max(0.0, s.q - std::max(0.0, size - kXappRdlRlcHeaderBytes));
++    if (s.maxBuf > 0)
++    {
++        s.q = std::min(s.q, s.maxBuf); // depois de uma transmissão a fila está abaixo do limite
++    }
++}
++
++// Modelo EARTH (o mesmo da RDL, src/core/reasoning.py): 4 TRX, P0 = 130 W, inclinação 4,7, sono 4,3 W
++const double kXappRdlEarthNtrx = 4.0;
++const double kXappRdlEarthP0W = 130.0;
++const double kXappRdlEarthDeltaP = 4.7;
++const double kXappRdlEarthSleepW = 4.3;
++} // namespace
++
++double
++E2Interface::XappRdlDlRlcDelayMs(uint64_t imsi)
++{
++    // O calculador guarda a média acumulada (ns) e o número de PDUs desde o início; a média da janela
++    // sai das diferenças entre dois relatórios: (M_t*N_t - M_a*N_a) / (N_t - N_a). -1 = sem PDU na janela.
++    if (!m_e2RlcStatsCalculator)
++    {
++        return -1.0;
++    }
++    double sumNs = 0.0;
++    double n = 0.0;
++    for (uint8_t lcid = 3; lcid <= 10; ++lcid)
++    {
++        double cnt = m_e2RlcStatsCalculator->GetDlRxPackets(imsi, lcid);
++        if (cnt > 0)
++        {
++            sumNs += m_e2RlcStatsCalculator->GetDlDelay(imsi, lcid) * cnt;
++            n += cnt;
++        }
++    }
++    auto& prev = m_xappRdlDelayPrev[imsi];
++    double dn = n - prev.second;
++    double dsum = sumNs - prev.first;
++    prev = {sumNs, n};
++    if (dn <= 0)
++    {
++        return -1.0;
++    }
++    return std::max(0.0, dsum / dn) / 1e6;
++}
++
++double
++E2Interface::XappRdlDlBacklogBytes(Ptr<NrUeManager> ue)
++{
++    // Ocupação atual das filas de transmissão do RLC dos DRBs do UE neste gNB (bytes). Na primeira vez
++    // que um DRB aparece, liga os traces do PDCP e do RLC dele. Os DRBs que sumiram (handover) zeram.
++    uint64_t imsi = ue->GetImsi();
++    for (auto& [ptr, s] : g_xappRdlRlcQ)
++    {
++        if (s.imsi == imsi)
++        {
++            s.current = false;
++        }
++    }
++    ObjectMapValue drbs;
++    ue->GetAttribute("DataRadioBearerMap", drbs);
++    double total = 0.0;
++    for (auto it = drbs.Begin(); it != drbs.End(); ++it)
++    {
++        PointerValue rlcPv;
++        PointerValue pdcpPv;
++        it->second->GetAttribute("NrRlc", rlcPv);
++        it->second->GetAttribute("NrPdcp", pdcpPv);
++        Ptr<Object> rlc = rlcPv.Get<Object>();
++        Ptr<Object> pdcp = pdcpPv.Get<Object>();
++        if (!rlc || !pdcp)
++        {
++            continue;
++        }
++        const uint64_t key = (static_cast<uint64_t>(m_cellId) << 32) |
++                             (static_cast<uint64_t>(ue->GetRnti()) << 16) | it->first;
++        auto found = g_xappRdlRlcQ.find(key);
++        if (found == g_xappRdlRlcQ.end())
++        {
++            auto& s = g_xappRdlRlcQ[key];
++            s.imsi = imsi;
++            s.lastT = Simulator::Now().GetSeconds();
++            UintegerValue maxBuf;
++            if (rlc->GetAttributeFailSafe("MaxTxBufferSize", maxBuf))
++            {
++                s.maxBuf = maxBuf.Get();
++            }
++            pdcp->TraceConnectWithoutContext("TxPDU", MakeBoundCallback(&XappRdlPdcpTxPdu, key));
++            rlc->TraceConnectWithoutContext("TxPDU", MakeBoundCallback(&XappRdlRlcTxPdu, key));
++            rlc->TraceConnectWithoutContext("TxDrop", MakeBoundCallback(&XappRdlRlcTxDrop, key));
++            found = g_xappRdlRlcQ.find(key);
++        }
++        found->second.current = true;
++        total += found->second.q;
++    }
++    for (auto& [ptr, s] : g_xappRdlRlcQ)
++    {
++        if (s.imsi == imsi && !s.current && s.q > 0)
++        {
++            XappRdlRlcAdvance(s);
++            s.q = 0.0; // a fila do DRB liberado não existe mais
++        }
++    }
++    return total;
++}
++
++bool
++E2Interface::XappRdlRlcWindow(uint64_t imsi, double& queueDelayMs, double& dropPct)
++{
++    // Janela desde o último relatório por UE: espera média na fila = área / bytes servidos (lei de Little,
++    // com a taxa de serviço medida na janela) e fração de SDUs descartados pelo RLC (%)
++    double area = 0.0;
++    double out = 0.0;
++    double inPk = 0.0;
++    double dropPk = 0.0;
++    for (auto& [ptr, s] : g_xappRdlRlcQ)
++    {
++        if (s.imsi != imsi)
++        {
++            continue;
++        }
++        XappRdlRlcAdvance(s);
++        area += s.area;
++        out += s.outBytes; // bytes de PDU (o cabeçalho é ~0,2 % de um PDU de 1 KB)
++        inPk += s.inPk;
++        dropPk += s.dropPk;
++    }
++    auto& prev = m_xappRdlRlcPrev[imsi];
++    double dArea = area - prev[0];
++    double dOut = out - prev[1];
++    double dIn = inPk - prev[2];
++    double dDrop = dropPk - prev[3];
++    prev = {area, out, inPk, dropPk};
++    if (dIn <= 0 && dOut <= 0)
++    {
++        return false; // sem tráfego na janela
++    }
++    queueDelayMs = (dOut > 0) ? 1000.0 * dArea / dOut : 0.0;
++    dropPct = (dIn > 0) ? 100.0 * dDrop / dIn : 0.0;
++    return true;
++}
++
++bool
++E2Interface::XappRdlUeRadio(uint64_t imsi, std::map<uint16_t, double>& rsrpDbm, double& rsrqDb)
++{
++    // RSRP (dBm por elemento de recurso) = potência de TX por RE do gNB - perda de percurso do modelo de
++    // propagação do canal (3GPP: perda, sombreamento, LOS/NLOS), sem o ganho de feixe e o desvanecimento
++    // rápido. RSRQ = N x RSRP / RSSI, com o RSSI nos N RBs da servidora somando todas as células do mesmo
++    // canal (carga plena) e o ruído térmico com a figura de ruído do UE.
++    XappRdlLoadTopology();
++    auto itUe = g_xappRdlUes.find(imsi);
++    if (itUe == g_xappRdlUes.end())
++    {
++        return false;
++    }
++    Ptr<MobilityModel> ueMob = itUe->second->GetNode()->GetObject<MobilityModel>();
++    Ptr<NrUePhy> uePhy = itUe->second->GetPhy(0);
++    auto self = DynamicCast<NrGnbNetDevice>(m_netDev);
++    if (!ueMob || !uePhy || !self || !self->GetPhy(0))
++    {
++        return false;
++    }
++    Ptr<SpectrumChannel> servChannel = self->GetPhy(0)->GetSpectrumPhy()->GetSpectrumChannel();
++    const double nRb = GetPrimaryBwpPrbGeometry().rbNum;
++    double rssiW = 0.0;
++    for (const auto& g : g_xappRdlGnbs)
++    {
++        auto phy = g->GetPhy(0);
++        if (!phy || !phy->GetSpectrumPhy())
++        {
++            continue;
++        }
++        Ptr<SpectrumChannel> ch = phy->GetSpectrumPhy()->GetSpectrumChannel();
++        Ptr<MobilityModel> gMob = g->GetNode()->GetObject<MobilityModel>();
++        Ptr<PropagationLossModel> loss = ch ? ch->GetPropagationLossModel() : nullptr;
++        if (!gMob || !loss)
++        {
++            continue;
++        }
++        double perReDbm = phy->GetTxPower() - 10.0 * std::log10(12.0 * std::max<uint32_t>(1, phy->GetRbNum()));
++        double rx = loss->CalcRxPower(perReDbm, gMob, ueMob);
++        rsrpDbm[g->GetCellId()] = rx;
++        if (ch == servChannel)
++        {
++            rssiW += std::pow(10.0, (rx - 30.0) / 10.0) * 12.0 * nRb;
++        }
++    }
++    const double scsHz = 15e3 * std::pow(2.0, uePhy->GetNumerology());
++    rssiW += 1.380649e-23 * 290.0 * scsHz * 12.0 * nRb * std::pow(10.0, uePhy->GetNoiseFigure() / 10.0);
++    auto serving = rsrpDbm.find(m_cellId);
++    if (serving == rsrpDbm.end() || rssiW <= 0)
++    {
++        return !rsrpDbm.empty();
++    }
++    rsrqDb = 10.0 * std::log10(nRb * std::pow(10.0, (serving->second - 30.0) / 10.0) / rssiW);
++    return true;
++}
++
++double
++E2Interface::XappRdlAvgPowerW(double loadFraction)
++{
++    if (m_rdlLocked)
++    {
++        return kXappRdlEarthSleepW;
++    }
++    auto gnb = DynamicCast<NrGnbNetDevice>(m_netDev);
++    double txDbm = (gnb && gnb->GetPhy(0)) ? gnb->GetPhy(0)->GetTxPower() : 30.0;
++    double pOutW = std::pow(10.0, (txDbm - 30.0) / 10.0) * std::min(1.0, std::max(0.0, loadFraction));
++    return kXappRdlEarthNtrx * (kXappRdlEarthP0W + kXappRdlEarthDeltaP * pOutW);
++}
++
+ E2Interface::E2Interface()
+ {
+     NS_FATAL_ERROR("E2Interface must be created with a net device");
+@@ -1755,7 +2072,7 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+     uint32_t mac64QamCellSpecific = 0;
+     uint32_t macRetxCellSpecific = 0;
+     uint32_t macVolumeCellSpecific = 0;
+-    uint32_t macPrbsCellSpecific = 0;
++    double macPrbsCellSpecific = 0; // [xapp-rdl 0005] fracionário: truncar por UE perdia PRBs
+ 
+     uint32_t macSinrBin1Cell = 0, macSinrBin2Cell = 0, macSinrBin3Cell = 0,
+              macSinrBin4Cell = 0, macSinrBin5Cell = 0, macSinrBin6Cell = 0,
+@@ -1800,6 +2117,7 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+ 
+         double macPrb = GetUePrbUsedDl(rnti, prbGeometry);
+         macPrbsCellSpecific += macPrb;
++        rlcBufferOccupCell += static_cast<uint32_t>(XappRdlDlBacklogBytes(ue)); // [xapp-rdl 0005] fila real
+ 
+         macMac04Cell   += m_e2DuCalculator->GetMacMcs04UeSpecific(rnti, m_cellId);
+         macMac59Cell   += m_e2DuCalculator->GetMacMcs59UeSpecific(rnti, m_cellId);
+@@ -1823,7 +2141,11 @@ Ptr<KpmIndicationMessage> E2Interface::BuildNodeLevelIndicationMessage(std::stri
+ 
+     // ===== Add all node-level metrics =====
+     helper->AddNodeMeasurementInteger("DRB.PdcpSduVolumeDL", (unsigned long)cellDlTxVolume);
+-    helper->AddNodeMeasurementInteger("RRU.PrbUsedDl", (unsigned long)std::ceil(macPrbsCellSpecific));
++    const double usedPrbs = std::min<double>(std::ceil(macPrbsCellSpecific), dlAvailablePrbs); // [xapp-rdl 0005]
++    helper->AddNodeMeasurementInteger("RRU.PrbUsedDl", (unsigned long)usedPrbs);
++    helper->AddNodeMeasurementInteger("RRU.PrbTotDl",
++                                      (unsigned long)std::lround(100.0 * usedPrbs / dlAvailablePrbs));
++    helper->AddNodeMeasurementReal("PEE.AvgPower", XappRdlAvgPowerW(usedPrbs / dlAvailablePrbs));
+     helper->AddNodeMeasurementInteger("RRU.PrbAvailDl", (unsigned long)dlAvailablePrbs);
+     helper->AddNodeMeasurementInteger("RRU.PrbAvailUl", (unsigned long)ulAvailablePrbs);
+     helper->AddNodeMeasurementInteger("TB.TotNbrDlInitial", macPduInitialCellSpecific);
+@@ -1966,7 +2288,8 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+                                         m_e2DuCalculator->GetMacSinrBin7UeSpecific(rnti, m_cellId));
+ 
+         // Buffer + slice
+-        helper->AddUeMeasurementInteger("DRB.BufferSize.Qos", 0); // TODO: implement RLC buffer
++        helper->AddUeMeasurementInteger("DRB.BufferSize.Qos",
++                                        (unsigned long)XappRdlDlBacklogBytes(ue)); // [xapp-rdl 0005]
+         helper->AddUeMeasurementInteger("DRB.NetworkSlicing.SST", (unsigned long)sst);
+ 
+         // --- CU-CP per-UE: L3 SINR serving ---
+@@ -1974,6 +2297,45 @@ Ptr<KpmIndicationMessage>E2Interface::BuildUeLevelIndicationMessage(std::string
+         double convertedSinr = L3RrcMeasurements::ThreeGppMapSinr(sinrThisCell);
+         helper->AddUeMeasurementReal("HO.SrcCellQual.RS-SINR", convertedSinr);
+ 
++        // [xapp-rdl 0005] Atraso do SDU no RLC na janela (TS 28.552 DRB.RlcSduDelayDl, unidade 0,1 ms) =
++        // espera na fila (lei de Little) + atraso do PDU (MAC, HARQ e ar, do RxPDU). Sem tráfego na janela a
++        // medida não vai, para não confundir "sem tráfego" com "atraso 0". Vai junto a fração de SDUs
++        // descartados pelo RLC por buffer cheio (DRB.RlcPacketDropRateDl, em %).
++        // Relatórios de outras subscrições no mesmo instante simulado repetem o último valor calculado.
++        static std::map<uint64_t, std::array<double, 3>> s_ueLastDelay; // IMSI -> (t, atraso ms, descarte %)
++        double airMs = XappRdlDlRlcDelayMs(imsi);
++        double queueMs = 0.0;
++        double dropPct = 0.0;
++        bool hasWindow = XappRdlRlcWindow(imsi, queueMs, dropPct);
++        if (airMs >= 0 || hasWindow)
++        {
++            s_ueLastDelay[imsi] = {Simulator::Now().GetSeconds(), std::max(0.0, airMs) + queueMs, dropPct};
++        }
++        auto last = s_ueLastDelay.find(imsi);
++        if (last != s_ueLastDelay.end() && Simulator::Now().GetSeconds() - last->second[0] < 1e-6)
++        {
++            helper->AddUeMeasurementReal("DRB.RlcSduDelayDl", last->second[1] * 10.0);
++            helper->AddUeMeasurementReal("DRB.RlcPacketDropRateDl", last->second[2]);
++        }
++        // [xapp-rdl 0005] Sinal do UE: SINR L3 da servidora em dB (nome do conjunto Viavi, lido pelo AD e
++        // pelo QP do O-RAN SC) e RSRP de cada célula medida pelo UE (servidora e vizinhas), em dBm
++        helper->AddUeMeasurementReal("RF.serving.RSSINR", (double)sinrThisCell);
++        std::map<uint16_t, double> rsrp;
++        double rsrq = 0.0;
++        if (XappRdlUeRadio(imsi, rsrp, rsrq))
++        {
++            for (const auto& [cell, value] : rsrp)
++            {
++                helper->AddUeMeasurementReal("RF.RSRP.cell." + std::to_string(cell), value);
++            }
++            auto serving = rsrp.find(m_cellId);
++            if (serving != rsrp.end())
++            {
++                helper->AddUeMeasurementReal("RF.serving.RSRP", serving->second);
++                helper->AddUeMeasurementReal("RF.serving.RSRQ", rsrq);
++            }
++        }
++
+         // --- CU-CP per-UE: num DRBs ---
+         ObjectMapValue drbMap;
+         ue->GetAttribute("DataRadioBearerMap", drbMap);
+diff --git a/model/E2-interface.h b/model/E2-interface.h
+index 5deab7e..c6fdb48 100644
+--- a/model/E2-interface.h
++++ b/model/E2-interface.h
+@@ -12,6 +12,7 @@
+ #include "oran-interface.h"
+ #include "ric-control-message.h"
+ 
++#include <array>
+ #include <map>
+ #include <string>
+ 
+@@ -281,6 +282,17 @@ class E2Interface : public Object
+     void ApplyRdlCccControl(RdlControlRequest req, nlohmann::json cellDu);
+     void SendRicControlOutcome(const RdlControlRequest& req, const RdlControlOutcome& out);
+     static RdlControlRequest ReadControlRequestIds(E2AP_PDU_t* pdu, long defaultRanFunction);
++    // [xapp-rdl 0005] Medidas do KPM para as xApps em malha fechada
++    double XappRdlDlRlcDelayMs(uint64_t imsi);         //!< atraso médio de RLC na janela (ms), -1 sem PDU
++    double XappRdlDlBacklogBytes(Ptr<NrUeManager> ue); //!< fila de transmissão do RLC (bytes)
++    bool XappRdlRlcWindow(uint64_t imsi, double& queueDelayMs, double& dropPct); //!< espera e descarte
++    double XappRdlAvgPowerW(double loadFraction);      //!< potência média pelo modelo EARTH (W)
++    bool XappRdlUeRadio(uint64_t imsi, std::map<uint16_t, double>& rsrpDbm, double& rsrqDb); //!< RSRP e RSRQ
++    // Referências por IMSI comuns a todos os gNBs: os contadores de PDCP e RLC são do UE e seguem com ele
++    // no handover. Uma referência por gNB somaria na célula de destino todo o volume desde o início.
++    inline static std::map<uint64_t, std::array<double, 4>> m_xappRdlRlcPrev;
++    inline static std::map<uint64_t, std::pair<double, double>> m_xappRdlDelayPrev;
++
+     void PostRdlWork(std::function<void()> work); //!< thread do SCTP -> thread da simulação
+     std::deque<std::function<void()>> m_pendingRdlWork; //!< protegida por m_rcControlMutex
+ 
+@@ -346,10 +358,10 @@ class E2Interface : public Object
+     uint16_t m_cellId{0};                                 //<! Cell ID
+     double m_cellTxDlPackets = 0;                         //<! Number of DL packets
+     //double m_cellTxBytes = 0;                             //<! Number of DL bytes
+-    std::map <uint64_t, double> m_cellTxBytes;                             //<! Cumulative DL volume already reported at node level, per IMSI
+-    std::map <uint64_t, Time> m_ueRxLastReportTime;                        //<! Time of the previous UE-level report, per IMSI
+-    std::map <uint64_t, double> m_ueRxBytes;                               //<! Cumulative DL volume received by the UE already reported, per IMSI (kbit)
+-    std::map <uint64_t, double> m_ueTxBytes;                               //<! Cumulative DL volume already reported at UE level, per IMSI
++    inline static std::map <uint64_t, double> m_cellTxBytes;                             //<! Cumulative DL volume already reported at node level, per IMSI
++    inline static std::map <uint64_t, Time> m_ueRxLastReportTime;                        //<! Time of the previous UE-level report, per IMSI
++    inline static std::map <uint64_t, double> m_ueRxBytes;                               //<! Cumulative DL volume received by the UE already reported, per IMSI (kbit)
++    inline static std::map <uint64_t, double> m_ueTxBytes;                               //<! Cumulative DL volume already reported at UE level, per IMSI
+     
+     double m_cellRxBytes = 0;                             //<! Number of UL bytes
+     uint64_t m_startTime = 0;                             //<! Start time
+@@ -358,10 +370,10 @@ class E2Interface : public Object
+     std::map<uint64_t, uint32_t> m_drbThrDlUeid; //<! DRB throughput DL in UE ID
+     std::string m_duFileName;                    //<! DU file name
+     double macPrb;
+-    std::map<uint64_t, double> m_previousDlRxData; //<! MLSliceInterface: delivered DL bytes reference
+-    std::map<uint64_t, double> m_previousUlRxData; //<! MLSliceInterface: delivered UL bytes reference
+-    std::map<uint64_t, double> m_previousDlTxData;
+-    std::map<uint64_t, double> m_previousUlTxData;
+-    std::map<uint64_t, double> m_previousTime;
++    inline static std::map<uint64_t, double> m_previousDlRxData; //<! MLSliceInterface: delivered DL bytes reference
++    inline static std::map<uint64_t, double> m_previousUlRxData; //<! MLSliceInterface: delivered UL bytes reference
++    inline static std::map<uint64_t, double> m_previousDlTxData;
++    inline static std::map<uint64_t, double> m_previousUlTxData;
++    inline static std::map<uint64_t, double> m_previousTime;
+ };
+ } // namespace ns3
+diff --git a/model/kpm-function-description.cc b/model/kpm-function-description.cc
+index 56c5156..407d28c 100644
+--- a/model/kpm-function-description.cc
++++ b/model/kpm-function-description.cc
+@@ -149,6 +149,7 @@ KpmFunctionDescription::FillAndEncodeKpmFunctionDescription(E2SM_KPM_RANfunction
+         "TB.TotNbrDlInitial.16Qam",    // DL initial transmissions 16QAM
+         "TB.TotNbrDlInitial.64Qam",    // DL initial transmissions 64QAM
+         "RRC.ConnMean",                // Mean RRC connections (replaces numActiveUes)
++        "PEE.AvgPower",                // [xapp-rdl 0005] Average power (W), EARTH model
+     };
+ 
+     RIC_ReportStyle_Item_t* reportStyle1 = CreateReportStyleItem(
+@@ -173,6 +174,13 @@ KpmFunctionDescription::FillAndEncodeKpmFunctionDescription(E2SM_KPM_RANfunction
+         "L1M.RS-SINR",                         // L1 measurement RS-SINR
+         "DRB.BufferSize.Qos",                  // Buffer size per QoS
+         "DRB.NetworkSlicing.SST",              // Network slicing SST (custom)
++        "DRB.RlcPacketDropRateDl",             // [xapp-rdl 0005] RLC SDUs dropped (buffer full), %
++        "RF.serving.RSRP",                     // [xapp-rdl 0005] serving cell RSRP (dBm)
++        "RF.serving.RSRQ",                     // [xapp-rdl 0005] serving cell RSRQ (dB, TS 38.215)
++        "RF.serving.RSSINR",                   // [xapp-rdl 0005] serving cell L3 SINR (dB)
++        "RF.RSRP.cell",                        // [xapp-rdl 0005] RSRP per measured cell: RF.RSRP.cell.<id>
++        // [xapp-rdl 0005] Atraso do SDU no RLC na janela (TS 28.552 DRB.RlcSduDelayDl, unidade 0,1 ms) =
++        // [xapp-rdl 0005] Sinal do UE: SINR L3 da servidora em dB (nome do conjunto Viavi, lido pelo AD e
+     };
+ 
+     RIC_ReportStyle_Item_t* reportStyle4 = CreateReportStyleItem(

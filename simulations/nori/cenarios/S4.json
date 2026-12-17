@@ -1,0 +1,10 @@
+{
+  "nome": "S4", "descricao": "Célula macro sobrecarregada e célula pequena em economia de energia.",
+  "_origem": "simulations/ns3/scenario_rdl_ts_vs_energy.cc com closed_loop.json (UMa, heavyIntervalMs=1, ueRhoMax=170, simTime=60)",
+  "simTime": 60, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMa", "srs": false, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [200, 0, 15]}],
+  "ues": [{"quantidade": 40, "posicao": {"tipo": "disco", "raio": [10, 170], "z": 0},
+           "perfis": [{"quantidade": 30, "sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 1000}]},
+                      {"quantidade": 10, "sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 50000}]}]}]
+}

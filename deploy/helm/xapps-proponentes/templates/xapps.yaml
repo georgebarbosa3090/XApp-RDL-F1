@@ -88,6 +88,11 @@ spec:
             - { name: KPM_GRANULARITY_PERIOD_MS, value: {{ $.Values.kpm.granularityPeriodMs | quote }} }
             - { name: KPM_MEAS_NAMES, value: {{ join "," $.Values.kpm.measNames | quote }} }
             - { name: KPM_MEAS_PERM, value: {{ $x.measPerm | quote }} }
+            - { name: XAPP_WINDOW_MARKS, value: {{ $.Values.windowMarks | quote }} }
+            - { name: XAPP_HOUR, value: {{ $.Values.window.hour | quote }} }
+            - { name: XAPP_NEIGHBORS, value: {{ $.Values.window.neighbors | toJson | quote }} }
+            - { name: DBAAS_SERVICE_HOST, value: {{ $.Values.ric.dbaasHost | quote }} }
+            - { name: DBAAS_SERVICE_PORT, value: {{ $.Values.ric.dbaasPort | quote }} }
             - { name: A1_POLICY_TYPES, value: {{ join "," ($x.a1Types | default list) | quote }} }
             - { name: XAPP_RDL_SRC_COMMIT, value: {{ required "srcCommit ausente" $.Values.srcCommit | quote }} }
             - { name: XAPP_RDL_SRC_SHA256, value: {{ $.Values.srcSha256 | quote }} }

@@ -42,22 +42,13 @@ for p in (ROOT, ROOT / "scripts" / "certification"):
         sys.path.insert(0, str(p))
 
 import run_conflict_experiment as rce  # noqa: E402
-from src.core import baselines as bl  # noqa: E402
+from src.closed_loop import window_decision  # noqa: E402
+from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, KG_ABLATION,  # noqa: E402,F401
+                                             KG_DISABLED_THRESHOLD, SLEW_RATE)
+from scripts.closed_loop import portas  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver, XAppDriver  # noqa: E402
 
 RUNS = ROOT / "experiments" / "runs"
-EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
-        "N12G": "additive", **{b: "additive" for b in rce.KNOWLEDGE_ABLATION}}
-# N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
-# trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
-# na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
-# o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12", "N12X", "N12G"}
-# N12G: ablação do grafo de conhecimento (2026-12-14). Igual ao N12, mas o roteador não usa o critério do grafo
-# (conflito recorrente no mesmo alvo dentro de RDL_KG_LOOKBACK_S): só C(c, s) >= RDL_COMPLEXITY_THRESHOLD leva à
-# RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
-KG_ABLATION = {"N12G"}
-KG_DISABLED_THRESHOLD = 10 ** 9
 
 
 def registrar_hash(run_dir: Path, arquivo: Path) -> None:
@@ -80,7 +71,6 @@ def sdl_namespace_for(run_id: str) -> str:
 # N12X: rodada de exploração (docs/08 §10.23; docs/07 §8 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias
 # B, C, D, E e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a
 # probabilidade. Só coleta dados de treino; nunca entra em comparação de braços.
-EXPLORE_EPSILON = 0.5
 F2_ROOT = Path(os.environ.get("RDL_F2_ROOT", str(ROOT.parent / "XApp-RDL-F2")))
 
 
@@ -135,69 +125,14 @@ def hierarchical_factory():
             "min_confidence": float(os.getenv("CARDL_MIN_CONFIDENCE", "0.5")),
             "time_budget_ms": float(os.getenv("CARDL_TIME_BUDGET_MS", "20"))}
     return attach_hierarchical, info
-# B3S: ablação do slew-rate (docs/08, item 6a): o B3 com o Refinement limitando o passo em relação ao último
-# valor aplicado (3 dB de potência, 30 pontos de PRB). Desligado no B3 porque muda a semântica pré-registrada.
-SLEW_RATE = {"B3S"}
 
 
 # --------------------------------------------------------------------------- baselines por janela
-class WindowBaseline:
-    """Decide as propostas de uma janela. B0/B1/B2 como no executor; B3* pelo pipeline real."""
+class WindowBaseline(window_decision.WindowBaseline):
+    """O decisor por janela (src/closed_loop/window_decision.py) com a RDL-N2 do checkout da Fase 2."""
 
-    def __init__(self, baseline: str):
-        self.baseline = baseline
-        self.stream = None
-        self.n2_info = None
-        self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
-        self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
-        if baseline in KG_ABLATION:            # lido pelo roteador da Fase 2 ao montar o raciocínio (abaixo)
-            os.environ["RDL_KG_RECENT_THRESHOLD"] = str(KG_DISABLED_THRESHOLD)
-        if baseline in EEVS:
-            os.environ["RDL_EEVS_AGGREGATION"] = EEVS[baseline]
-            factory = None
-            if baseline in HIERARCHICAL:
-                factory, self.n2_info = hierarchical_factory()
-            self.stream = rce.HrdlStream(reasoning_factory=factory,
-                                         knowledge_ablation=rce.KNOWLEDGE_ABLATION.get(baseline, ()))
-            if self.n2_info is not None:
-                reasoning = self.stream.app.reasoning
-                self.n2_info["policy_loaded_sha256"] = getattr(reasoning, "policy_sha256", None)
-                # políticas das famílias B, D, E e M da RDL-N2 (docs/07 §8 da Fase 2): seleção e sha256 carregados
-                self.n2_info["families"] = getattr(reasoning, "families_info", None) or None
-                # N12X: ε da exploração (0 nos demais braços); a probabilidade de cada ação vai no traço da resolução
-                self.n2_info["explore_epsilon"] = float(getattr(reasoning, "explore_epsilon", 0.0) or 0.0)
-            if baseline in SLEW_RATE:
-                self.stream.app.refinement.config["enforce_slew_rate"] = True
-
-    def observe_kpm(self, kpm: Dict[str, Any], offered: Dict[str, float] | None) -> None:
-        """KPM da janela ao raciocínio que o aceita (RDL-N2: observação das políticas das famílias; docs/08 §10.23).
-        O B3 (RDL-N1) não tem ``observe_kpm`` e não muda."""
-        reasoning = getattr(getattr(self.stream, "app", None), "reasoning", None) if self.stream is not None else None
-        fn = getattr(reasoning, "observe_kpm", None)
-        if callable(fn):
-            fn(kpm, offered)
-
-    def decide(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
-        if not group:
-            return [], {"t_close": round(t_close, 6), "proposal_ids": [], "selected": [], "rule": "empty"}
-        if self.stream is not None:
-            ids, entry = self.stream.decide(group, t_close)
-            by_id = {e["id"]: e for e in group}
-            return [by_id[i] for i in ids if i in by_id], entry
-        winners = bl.select(group, self.baseline, rce._target, rce._arrival, lambda e: e["priority"])
-        rule = bl.B0_AT_WINDOW_CLOSE if self.baseline == "B0" else bl.RULES[self.baseline]
-        return winners, {"t_close": round(t_close, 6), "proposal_ids": [e["id"] for e in group],
-                         "selected": [w["id"] for w in winners], "rule": rule}
-
-    def close(self) -> None:
-        if self.stream is not None:
-            self.stream.close()
-        for name, previous in (("RDL_EEVS_AGGREGATION", self._previous_eevs),
-                               ("RDL_KG_RECENT_THRESHOLD", self._previous_kg)):
-            if previous is None:
-                os.environ.pop(name, None)
-            else:
-                os.environ[name] = previous
+    def hierarchical_factory(self):
+        return hierarchical_factory()
 
 
 # --------------------------------------------------------------------------- socket com o ns-3
@@ -261,11 +196,15 @@ CLOSED_LOOP_CFG = ROOT / "simulations" / "ns3" / "conflicts" / "closed_loop.json
 
 class RAppStep:
     """
-    rApp Resource_Optimizer_GR na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
-    políticas (``rapps/resource_optimizer_gr.plan``) com a intenção do cenário e o KPI da fatia de
-    câmeras (SST 1) medido no KPM, e as entrega como chegariam pelo A1:
+    rApp RO na malha fechada (Non-RT, A1): a cada ``period_s`` simulados planeja as três
+    políticas (``rapps/ro.plan``) com a intenção do cenário, o relatório da RDL e o KPI da fatia
+    eMBB (SST 1), e as entrega como chegariam pelo A1:
       - 20001 (RDL): ao gerenciador A1 da xApp RDL (B3*), que reaplica pesos e regras;
       - 21000 / 21001: às xApps RANSlicer-GreenRAN e EnergySaver-GreenRAN (mensagem 20010).
+    O KPI é a média desde o passo anterior, sem a subida do tráfego (``min_observation_s``): sem medida, não há SLA a
+    julgar. A vazão-alvo é ``sla_offer_fraction`` × a taxa oferecida pelos UEs da fatia (HELLO do ns-3), porque a do
+    GreenRAN (6 câmeras × 5 Mb/s) não vale nos cenários sem câmeras. A intenção do cenário, se houver, tem precedência.
+    Sem RDL no laço (B0), não há relatório.
     """
 
     INSTANCES = {"20001": "greenran-rdl", "21000": "greenran-ranslicer", "21001": "greenran-energysaver"}
@@ -274,14 +213,15 @@ class RAppStep:
     MODEL_INSTANCE = "rdl-n2-model"
 
     def __init__(self, drivers: List[XAppDriver], baseline: "WindowBaseline", intent: Dict[str, Any], hour: int,
-                 ue_sst: Dict[int, int], period_s: float = 10.0, governance: bool = True):
+                 ue_sst: Dict[int, int], period_s: float = 10.0, governance: bool = True,
+                 sla_offer_fraction: float = 0.9, min_observation_s: float = 1.0):
         import importlib.util
-        spec = importlib.util.spec_from_file_location("resource_optimizer_gr",
-                                                      ROOT / "rapps" / "resource_optimizer_gr.py")
+        spec = importlib.util.spec_from_file_location("ro",
+                                                      ROOT / "rapps" / "ro.py")
         self.rapp = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.rapp)
-        # Governança no Non-RT RIC (desde 2026-11-20, pedido do autor): o rApp de governança da Fase 1
-        # (rapps/governance_rapp.py, nível 4) lê o relatório da RDL a cada período e publica a A1 20000
+        # Governança no Non-RT RIC (desde 2026-11-20, pedido do autor): o rApp GO (governança) da Fase 1
+        # (rapps/go.py, nível 4) lê o relatório da RDL a cada período e publica a A1 20000
         # (quarentena e teto de prioridade por xApp); com a RDL-N2, a A1 20002 liga o MARL. Só com RDL no laço.
         self.governance_enabled = bool(governance) and getattr(baseline, "stream", None) is not None
         self.gov = None
@@ -289,33 +229,63 @@ class RAppStep:
         self._gov_published: Dict[str, Any] | None = None
         self._model_policy_sent = False
         if self.governance_enabled:
-            gspec = importlib.util.spec_from_file_location("governance_rapp", ROOT / "rapps" / "governance_rapp.py")
+            gspec = importlib.util.spec_from_file_location("go", ROOT / "rapps" / "go.py")
             self.gov = importlib.util.module_from_spec(gspec)
             gspec.loader.exec_module(self.gov)
         self.apps = {getattr(d, "app", None).XAPP_ID: d.app for d in drivers if getattr(d, "app", None) is not None}
         self.baseline, self.intent, self.hour, self.ue_sst, self.period_s = baseline, intent, hour, ue_sst, period_s
         self.next_t = 0.0
+        self.sla_offer_fraction, self.min_observation_s = float(sla_offer_fraction), float(min_observation_s)
+        self.offered: Dict[int, float] = {}
+        self._reset_kpi()
 
-    def _kpi(self, kpm: Dict[str, Any]) -> Dict[str, Any]:
+    def on_hello(self, hello: Dict[str, Any]) -> None:
+        self.offered = {int(u): float(v) for u, v in (hello.get("ue_offered_mbps") or {}).items()}
+
+    def _reset_kpi(self) -> None:
+        self._thp: List[float] = []
+        self._delay_sum = self._delay_n = 0.0
+        self._embb_ues: set = set()
+
+    def _observe(self, kpm: Dict[str, Any]) -> None:
+        """Acumula a vazão e o atraso (ponderado pelos pacotes) da fatia eMBB. UE sem conexão conta na oferta."""
         from src.greenran.common import ue_slice
-        thp, delays = 0.0, []
-        for u in kpm.get("ues", []):
-            if u.get("connected") and ue_slice(u, self.ue_sst) == 1:
-                thp += float(u.get("thp_mbps") or 0.0)
-                if isinstance(u.get("delay_ms"), (int, float)):
-                    delays.append(float(u["delay_ms"]))
-        return {"camera_thp_mbps": thp, "camera_delay_ms": max(delays) if delays else None}
+        ues = [u for u in kpm.get("ues", []) if ue_slice(u, self.ue_sst) == 1]
+        medidos = [u for u in ues if u.get("connected") and u.get("thp_mbps") is not None]
+        self._embb_ues.update(int(u["ue"]) for u in ues)
+        if not ues or (not medidos and any(u.get("connected") for u in ues)):
+            return                                       # sem UE na fatia ou sem medida nesta janela
+        self._thp.append(sum(float(u["thp_mbps"]) for u in medidos))
+        for u in medidos:
+            if isinstance(u.get("delay_ms"), (int, float)):
+                n = float(u.get("rx_packets") or 0)
+                self._delay_sum += float(u["delay_ms"]) * n
+                self._delay_n += n
+
+    def _kpi(self) -> Dict[str, Any]:
+        return {"embb_thp_mbps": sum(self._thp) / len(self._thp) if self._thp else None,
+                "embb_delay_ms": self._delay_sum / self._delay_n if self._delay_n else None,
+                "embb_offered_mbps": sum(self.offered.get(u, 0.0) for u in self._embb_ues) or None}
+
+    def _intent(self, offered: Optional[float]) -> Dict[str, Any]:
+        if offered and not {"embb_target_mbps", "cameras", "camera_mbps"} & set(self.intent):
+            return {**self.intent, "embb_target_mbps": self.sla_offer_fraction * offered}
+        return dict(self.intent)
 
     def step(self, kpm: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         t = float(kpm["t"])
+        if t > self.min_observation_s + 1e-9:
+            self._observe(kpm)
         if t + 1e-9 < self.next_t:
             return None
         self.next_t = t + self.period_s
-        kpi = self._kpi(kpm)
-        out = self.rapp.plan(self.intent, self.hour, kpi={"thp_mbps": kpi["camera_thp_mbps"],
-                                                           "delay_ms": kpi["camera_delay_ms"]})
+        kpi = self._kpi()
+        self._reset_kpi()
         delivered = []
         stream = getattr(self.baseline, "stream", None)
+        report = stream.app._governance_view() if stream is not None else None
+        intent = self._intent(kpi["embb_offered_mbps"])
+        out = self.rapp.plan(intent, self.hour, report=report, kpi=kpi)
         for type_id, body in out["policies"].items():
             if type_id == "20001":
                 if stream is not None:
@@ -328,13 +298,13 @@ class RAppStep:
                 app.handle_a1(json.dumps({"operation": "CREATE", "policy_type_id": int(type_id),
                                           "policy_instance_id": self.INSTANCES[type_id], "payload": body}).encode())
                 delivered.append(f"{type_id}->{target}")
-        event = {"t": t, "kpi": kpi, "policies": out["policies"], "reasons": out["reasons"], "delivered": delivered}
+        event = {"t": t, "kpi": kpi, "intent": intent, "sla_at_risk": out["sla_at_risk"], "policies": out["policies"], "reasons": out["reasons"], "delivered": delivered}
         if self.governance_enabled and stream is not None:
             event["governanca"] = self._governance(stream.app, delivered)
         return event
 
     def _governance(self, app: Any, delivered: List[str]) -> Dict[str, Any]:
-        """rApp de governança (A1 20000) e, com a RDL-N2, a política do modelo (A1 20002)."""
+        """rApp GO (governança, A1 20000) e, com a RDL-N2, a política do modelo (A1 20002)."""
         out: Dict[str, Any] = {}
         reasoning = getattr(app, "reasoning", None)
         if not self._model_policy_sent and hasattr(reasoning, "apply_model_policy"):
@@ -562,7 +532,8 @@ def run(args) -> int:
         cfg = json.loads(CLOSED_LOOP_CFG.read_text(encoding="utf-8"))
         sc_cfg = {**cfg.get("defaults", {}), **cfg["scenarios"].get(args.scenario, {})}
         rapp = RAppStep(drivers, baseline, sc_cfg.get("intent", {}), int(sc_cfg.get("hour", 2)),
-                        ue_sst_map(spec, sc_cfg), governance=not args.sem_governanca)
+                        ue_sst_map(spec, sc_cfg), governance=not args.sem_governanca,
+                        sla_offer_fraction=sc_cfg.get("sla_offer_fraction", 0.9))
     log_fh = chain_fh = chain = None
     use_chain = args.cadeia_e2 == "on" or (args.cadeia_e2 == "auto" and args.xapps == "completo")
     n_windows = n_props = n_actions = 0
@@ -583,13 +554,17 @@ def run(args) -> int:
         for d in drivers:
             # o cenário vai junto ao HELLO para o AD/QP qualificarem as células (c1/S13; docs/08 §10.24)
             d.on_hello(dict(hello, scenario=args.scenario))
+        if rapp is not None:
+            rapp.on_hello(hello)
+        # fila dupla: nenhuma porta desta execução pode ter outro processo escutando (docs/07, achado 87)
+        portas_execucao = portas.conferir_execucao()
         run_dir.joinpath("raw").mkdir(parents=True, exist_ok=True)
         log_fh = open(run_dir / "raw" / "closed_loop_log.jsonl", "w", encoding="utf-8")
         log_fh.write(json.dumps({"type": "header", "scenario": args.scenario, "baseline": args.baseline,
                                  "xapps": args.xapps, "drivers": [d.name for d in drivers], "seed": args.seed,
                                  "window_s": window, "hello": hello, "rdl_n2": baseline.n2_info,
                                  "knowledge_ablation": list(rce.KNOWLEDGE_ABLATION.get(args.baseline, ())),
-                                 "sdl_namespace": sdl_namespace,
+                                 "sdl_namespace": sdl_namespace, "portas_tcp": portas_execucao,
                                  "driver_provenance": {d.name: d.provenance for d in drivers
                                                        if getattr(d, "provenance", None)},
                                  "xapp_args_override": xapp_args or None,
@@ -631,6 +606,8 @@ def run(args) -> int:
             log_fh.flush()
             link.send_actions(actions)
             n_windows += 1
+            if n_windows % max(1, round(5.0 / window)) == 0:
+                portas.conferir_execucao()
             n_props += len(proposals)
             n_actions += len(actions)
         if chain is not None:
@@ -675,7 +652,7 @@ def main(argv=None) -> int:
                              *rce.KNOWLEDGE_ABLATION],
                     help="N12: RDL hierárquica (RDL-N1 + RDL-N2 da Fase 2; ver HIERARCHICAL)")
     ap.add_argument("--sem-governanca", action="store_true",
-                    help="desliga o rApp de governança (A1 20000) e a A1 20002 no Non-RT RIC simulado "
+                    help="desliga o rApp GO (governança, A1 20000) e a A1 20002 no Non-RT RIC simulado "
                          "(reproduz as rodadas anteriores a 2026-11-20)")
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--xapps", default="replay", help="replay (gate E1) | originais (docs/08, E2–E4)")

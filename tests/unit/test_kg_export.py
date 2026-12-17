@@ -106,8 +106,8 @@ def test_cronjob_exporter_posts_to_neo4j_http_api():
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
-            body = json.dumps(data).encode()
-            self.send_response(200); self.send_header("Content-Type", "application/json"); self.end_headers()
+            body = json.dumps(data if self.path.startswith("/kg") else {}).encode()      # fonte sem grafo de estado
+            self.send_response(200 if self.path.startswith("/kg") else 404); self.send_header("Content-Type", "application/json"); self.end_headers()
             self.wfile.write(body)
 
         def do_POST(self):
@@ -125,7 +125,8 @@ def test_cronjob_exporter_posts_to_neo4j_http_api():
     base = f"http://127.0.0.1:{srv.server_port}"
     try:
         summary = job.export_once(base, base, "neo4j", "neo4j", "segredo")
-        assert summary == {"nodes": len(data["nodes"]), "edges": len(data["edges"]), "statements": len(neo4j_batches(data))}
+        assert summary == {"nodes": len(data["nodes"]), "edges": len(data["edges"]), "statements": len(neo4j_batches(data)),
+                           "states": 0}
         (p1, auth, first), (p2, _, second) = seen
         assert p1 == p2 == "/db/neo4j/tx/commit"
         assert auth == "Basic " + base64.b64encode(b"neo4j:segredo").decode()

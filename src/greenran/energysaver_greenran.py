@@ -134,7 +134,10 @@ class EnergySaver(GreenRanXApp):
         elif result.get("parameter") == "TX_POWER" and cell in self.tx_reduced:
             # recusada: a potência em vigor não mudou; antes, a célula ficava marcada como reduzida para sempre
             self.tx_reduced[cell] = not self.tx_reduced[cell]
-            self.tx_before.pop(cell, None)
+            if not self.tx_reduced[cell]:
+                self.tx_before.pop(cell, None)      # recusou a redução
+            # recusou a restauração: guarda a potência anterior e pede de novo na próxima janela com carga. Sem isso,
+            # a célula ficava na potência reduzida e cada período de carga baixa descia mais um passo
 
     # ------------------------------------------------------------------ destino pela cobertura
     def _coverage_host(self, cell: str, hosts: List[str], pol: Dict[str, Any], now: float) -> Optional[str]:

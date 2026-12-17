@@ -10,9 +10,13 @@ data:
 {{ .Files.Get "files/entrypoint.sh" | indent 4 }}
   run.sh: |
 {{ .Files.Get "files/run.sh" | indent 4 }}
-{{- range $path, $_ := .Files.Glob "files/patches/*.patch" }}
+{{- range $path, $_ := .Files.Glob (printf "%s/*.patch" ($.Values.patchesDir | default "files/patches")) }}
   {{ base $path }}: |
 {{ $.Files.Get $path | indent 4 }}
+{{- end }}
+{{- with .Files.Get (printf "%s/DESATIVADOS.txt" (.Values.patchesDir | default "files/patches")) }}
+  DESATIVADOS.txt: |
+{{ . | indent 4 }}
 {{- end }}
 ---
 apiVersion: v1
@@ -48,7 +52,7 @@ spec:
       labels:
         {{- include "nori-ns3.selector" . | nindent 8 }}
       annotations:
-        checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/run.sh") (.Files.Glob "files/patches/*.patch" | toString) | sha256sum }}
+        checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/run.sh") (.Files.Glob (printf "%s/*.patch" ($.Values.patchesDir | default "files/patches")) | toString) | sha256sum }}
     spec:
       containers:
         - name: workbench
@@ -56,6 +60,7 @@ spec:
           command: ["bash", "/scripts/entrypoint.sh"]
           env:
             - { name: GCC11_SOURCE, value: {{ .Values.toolchain.gcc11Source | default "ppa" | quote }} }
+            - { name: NORI_VARIANTE_S8, value: {{ ternary "true" "false" (.Values.build.varianteS8 | default false) | quote }} }
             - { name: APT_MIRROR, value: {{ .Values.aptMirror | default "" | quote }} }
             - { name: NORI_REPO, value: {{ .Values.pins.nori.repo | quote }} }
             - { name: NORI_COMMIT, value: {{ .Values.pins.nori.commit | quote }} }

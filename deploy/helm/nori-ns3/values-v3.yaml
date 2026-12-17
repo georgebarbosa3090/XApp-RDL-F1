@@ -1,0 +1,16 @@
+# Bancada NORI v3.00 (ns-3.48 + 5G-LENA v5.1, a mesma pilha de simulations/ns3), ao lado da nori-ns3.
+# helm -n ricsim upgrade --install nori3 deploy/helm/nori-ns3 -f deploy/helm/nori-ns3/values-v3.yaml
+nameOverride: nori3
+patchesDir: files/patches-v3
+image: ubuntu:24.04            # base do Dockerfile do NORI v3.00 (GCC 13, CMake 3.28, Python 3.12)
+toolchain:
+  gcc11Source: imagem          # compilador da própria distribuição; sem gcc-11
+pins:
+  nori:
+    commit: 736914c3d40384016a68203815fda318e017af6c   # main em 2026-12-08 (v3.00)
+  ns3:
+    commit: d2add90b452d600cfb4859baed8e9ea633519447   # ns-3.48
+  nr:
+    commit: cedceadda17392c90587fb9400eb9b1f8c236713   # 5G-LENA v5.1
+build:
+  varianteS8: false            # o S8 vem de arquivo de cenário, como os demais

@@ -1,4 +1,4 @@
-"""rApps em serviço (Resource_Optimizer_GR e governança) não caem quando o RIC fica indisponível no A1-PMS.
+"""rApps em serviço (RO e governança) não caem quando o RIC fica indisponível no A1-PMS.
 
 Visto em 3/12/2026: o DBaaS reiniciou, o A1 Mediator perdeu os tipos de política, o A1-PMS marcou o ric1 como
 UNAVAILABLE e passou a responder 423 aos rApps, que saíam com código 1 (CrashLoopBackOff). Em serviço, a
@@ -34,8 +34,8 @@ def _sono_limitado(ciclos):
 
 
 @pytest.mark.parametrize("nome, args", [
-    ("resource_optimizer_gr", ["--interval-s", "1", "--hour", "23"]),
-    ("governance_rapp", ["--interval-s", "1", "--rdl-url", "http://rdl"]),
+    ("ro", ["--interval-s", "1", "--hour", "23"]),
+    ("go", ["--interval-s", "1", "--rdl-url", "http://rdl"]),
 ])
 def test_servico_republica_depois_de_423(monkeypatch, nome, args):
     mod = _load(nome)
@@ -58,8 +58,8 @@ def test_servico_republica_depois_de_423(monkeypatch, nome, args):
 
 
 @pytest.mark.parametrize("nome, args", [
-    ("resource_optimizer_gr", ["--once", "--hour", "23"]),
-    ("governance_rapp", ["--once", "--rdl-url", "http://rdl"]),
+    ("ro", ["--once", "--hour", "23"]),
+    ("go", ["--once", "--rdl-url", "http://rdl"]),
 ])
 def test_once_devolve_erro(monkeypatch, nome, args):
     mod = _load(nome)
@@ -70,7 +70,7 @@ def test_once_devolve_erro(monkeypatch, nome, args):
 
 
 def test_governanca_tolera_rdl_fora_do_ar(monkeypatch):
-    mod = _load("governance_rapp")
+    mod = _load("go")
 
     def falha(_u):
         raise ConnectionError("RDL fora do ar")

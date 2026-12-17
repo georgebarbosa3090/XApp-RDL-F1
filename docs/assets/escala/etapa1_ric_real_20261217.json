@@ -1,0 +1,126 @@
+{
+ "e1val_S8Dx04_N12R_seed18190": {
+  "execucao": "e1val_S8Dx04_N12R_seed18190",
+  "commit": [
+   "73c09501"
+  ],
+  "valida": true,
+  "janelas_decididas": 39,
+  "eventos_state_graph": 39,
+  "erros_gravacao": [],
+  "state_save_ms": {
+   "mediana": 0.495,
+   "max": 1.034
+  },
+  "state_bytes": {
+   "mediana": 4678,
+   "max": 9362
+  },
+  "decision_ms": {
+   "mediana": 0.744,
+   "max": 5770.733
+  },
+  "decision_wall_ms": {
+   "mediana": 0.661,
+   "max": 1.568
+  },
+  "janelas_com_controle_ou_resolucao": 10,
+  "estados_no_historico": 10,
+  "estados_no_redis": 10,
+  "redis": {
+   "chaves": {
+    "action_proposals:": 12,
+    "conflict": 5,
+    "decisions:": 5,
+    "kg:": 27,
+    "rejection:": 5,
+    "state:": 11
+   },
+   "ler_atual_ms": 0.372,
+   "ler_todos_ms": 0.363,
+   "bytes_atual": 4678,
+   "bytes_estado": 51144
+  },
+  "neo4j": [
+   "tipo, n",
+   "\"state\", 10",
+   "\"cell_state\", 10",
+   "\"slice_state\", 20",
+   "\"ue_state\", 40"
+  ],
+  "decisoes_ligadas_ao_estado_no_neo4j": "10, 10",
+  "nos_no_historico": 80,
+  "conferencias": {
+   "execução válida": true,
+   "um evento por janela": true,
+   "sem erro de gravação": true,
+   "Redis = histórico da RDL": true,
+   "estado atual é o da última janela": true,
+   "registros da decisão no Redis": true,
+   "Neo4j = histórico da RDL": true,
+   "decisões ligadas ao estado": true
+  }
+ },
+ "e1val_S8_N12R_seed18191": {
+  "execucao": "e1val_S8_N12R_seed18191",
+  "commit": [
+   "73c09501"
+  ],
+  "valida": true,
+  "janelas_decididas": 39,
+  "eventos_state_graph": 39,
+  "erros_gravacao": [],
+  "state_save_ms": {
+   "mediana": 0.484,
+   "max": 0.711
+  },
+  "state_bytes": {
+   "mediana": 3067,
+   "max": 6134
+  },
+  "decision_ms": {
+   "mediana": 0.639,
+   "max": 119.88
+  },
+  "decision_wall_ms": {
+   "mediana": 0.319,
+   "max": 5.1
+  },
+  "janelas_com_controle_ou_resolucao": 10,
+  "estados_no_historico": 10,
+  "estados_no_redis": 10,
+  "redis": {
+   "chaves": {
+    "action_proposals:": 12,
+    "conflict": 2,
+    "decisions:": 2,
+    "kg:": 24,
+    "rejection:": 2,
+    "state:": 11
+   },
+   "ler_atual_ms": 0.312,
+   "ler_todos_ms": 0.357,
+   "bytes_atual": 3067,
+   "bytes_estado": 33521
+  },
+  "neo4j": [
+   "tipo, n",
+   "\"state\", 10",
+   "\"cell_state\", 10",
+   "\"slice_state\", 20",
+   "\"ue_state\", 20"
+  ],
+  "decisoes_ligadas_ao_estado_no_neo4j": "10, 10",
+  "nos_no_historico": 60,
+  "conferencias": {
+   "execução válida": true,
+   "um evento por janela": true,
+   "sem erro de gravação": true,
+   "Redis = histórico da RDL": true,
+   "estado atual é o da última janela": true,
+   "registros da decisão no Redis": true,
+   "Neo4j = histórico da RDL": true,
+   "decisões ligadas ao estado": true
+  }
+ }
+}

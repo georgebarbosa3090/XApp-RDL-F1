@@ -6,6 +6,290 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 
 > Texto resumido em 2026-12-15; a versão completa está no histórico do git (commit `9b153425`).
 
+## Versão em uso: NORI v3.00 original, editado com patches próprios
+
+**O NORI em uso é a versão v3.00 baixada do repositório original do LASSE/UFPA (tag `nori-v3.00`, commit `736914c3`, 2026-12-08; ns-3.48 `d2add90b` e 5G-LENA v5.1 `cedceadd`), editada só pelos patches específicos deste projeto listados abaixo.** Nenhuma outra alteração é feita no código baixado. Os patches ficam em [`deploy/helm/nori-ns3/files/patches-v3`](../deploy/helm/nori-ns3/files/patches-v3) e são aplicados na ordem da tabela.
+
+| Patch | Criado em | Estado em 2026-12-15 | O que faz |
+| :-- | :-- | :-- | :-- |
+| 0001 — ACK do RIC Control | 2026-11-08 (`c04f7acc`) | **Desativado** (só para conferência) | Fazia o E2SM-RC responder ao RIC com ACK. Sanado pela v3.00, que já responde com ACK ou Failure. |
+| 0002 — Controles da RDL | 2026-11-29 (`a1e0fc60`) | Portado para a v3.00; em validação | Recebe pela E2 handover, margem do A3, peso do escalonador, estado da célula e potência, e responde a cada um com ACK ou Failure e a causa. |
+| 0003 — Network Layout Interface (NLI) | 2026-11-29 (`a1e0fc60`) | Reescrito para a v3.00; em validação | Componente (`nori-nli`) que lê a topologia e o tráfego de um arquivo JSON externo e monta a rede. Cenário novo é arquivo novo: sem patch e sem recompilar. |
+| 0004 — Controle no tempo simulado | 2026-11-29 (`a1e0fc60`) | **Desativado** (só para conferência) | Aplicava o controle no instante simulado corrente. Sanado pela v3.00, que tem fila própria para isso. |
+| 0005 — Medidas do KPM | 2026-12-03 (`34d64465`) | Portado; em validação | Acrescenta ao KPM RSRP e RSRQ, SINR em dB, fila, atraso e descarte do RLC, ocupação de PRB em % e potência média da célula. |
+| 0006 — Cota com peso e medições | 2026-12-15 | Escrito; em validação | Cota de PRB e peso do escalonador ativos ao mesmo tempo; contadores de handover; estado real da célula no CCC; relatórios KPM alinhados ao período. |
+| 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
+| 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
+
+### Onde a NLI entra
+
+![Onde a NLI entra no ns-3 com o NORI](figures/01_arquitetura_e_modelagem/nli_no_nori_ns3.svg)
+
+**Descrição:** a Network Layout Interface (NLI) é o programa principal da simulação (`contrib/nori/examples/nori-nli.cc`, patch 0003). Ela fica dentro do ns-3, acima do NORI e do módulo NR.
+
+1. **Lê o arquivo do cenário:** posições, UEs, fatias, tráfego, canal, antenas e escalonador.
+2. **Monta o módulo NR:** gNBs, canal de rádio e UEs.
+3. **Aciona o NORI:** chama `InstallE2Term`, que instala o E2Term em cada gNB com o endereço do RIC. Com `--e2=false`, este passo não ocorre.
+4. **Inicia a simulação:** o KPM e o RIC Control passam pelo E2, entre a gNB e o E2Term do RIC. A NLI não participa das decisões.
+
+O desenho mostra uma gNB e simplifica o RIC. Os campos do arquivo estão em [`simulations/nori/cenarios/LEIAME.md`](../simulations/nori/cenarios/LEIAME.md).
+
+## Como instalar a bancada
+
+Há três caminhos. Os três usam os mesmos commits e os mesmos patches; muda só quem executa os passos.
+
+| Opção | Quando usar | O que é preciso |
+| :-- | :-- | :-- |
+| [1. Helm](#opção-1--automatizada-pelo-helm) (recomendada) | uso normal | cluster Kubernetes ou k3s e Helm |
+| [2. Kubernetes sem Helm](#opção-2--manual-pelo-kubernetes-sem-helm) | cluster em que o Helm não é permitido | cluster e `kubectl` |
+| [3. Tudo à mão](#opção-3--tudo-à-mão-no-ubuntu-2404) | conferir ou depurar cada passo, sem contêiner | Ubuntu 24.04, 25 GB de disco e 4 GB de RAM livres |
+
+Nas opções 1 e 2, o pod baixa o NORI e os demais fontes, aplica os patches e compila. A primeira compilação leva horas. Ele fica `1/1` quando termina. O volume guarda o resultado, então reiniciar o pod não recompila.
+
+> **Estado em 2026-12-15:** os patches reproduzem exatamente a árvore de desenvolvimento e passaram na conferência de sintaxe. A compilação completa no cluster e a execução com o RIC ainda estão em andamento.
+
+### Ordem dos componentes
+
+O NORI é o último a subir, porque pede o E2 Setup ao conectar. A ordem completa, os sinais de pronto e as regras de reinício estão no [04 §7.0](04_instalacao_e_operacao.md#70-sequência-de-implantação-manual-e-automatizada).
+
+| Ordem | Componente | Comando | Namespace |
+| --: | :-- | :-- | :-- |
+| 1 | RtMgr com o patch das rotas de ACK (compila uma vez) | `bash deploy/ric/rtmgr-rdl/build_rtmgr_rdl.sh tudo` | `rtmgr-build` |
+| 2 | Near-RT RIC: DBaaS, AppMgr, RtMgr, E2Mgr, E2Term, SubMgr e A1 Mediator | `bash scripts/deploy_ric.sh` | `ricplt` |
+| 3 | Non-RT RIC: A1-PMS e tipos de política | `bash scripts/smo/deploy_a1pms.sh` | `nonrtric` |
+| 4 | RDL-N1 e RDL-N2 na `kpm-probe` | `RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml` | `ricxapp` |
+| 5 | xApps proponentes | `bash scripts/deploy_xapps.sh` | `ricxapp` |
+| 6 | Traffic Steering original e AD/QP | `bash scripts/deploy_ts_original.sh` | `ricxapp` |
+| 7 | rApps RO e GO | `bash scripts/deploy_rapps.sh` | `nonrtric` |
+| 8 | InfluxDB e Grafana | `bash scripts/observe/deploy_observability.sh` | `monitoring` |
+| 9 | Grafo (Neo4j) | `helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace` | `nonrtric` |
+| 10 | NORI | uma das três opções abaixo | `ricsim` |
+| 11 | Conferência da ordem | `bash scripts/bancada_ordem.sh verificar` | |
+
+Esses roteiros usam Helm. Para instalar um chart deste repositório só com `kubectl`, gere os manifestos em qualquer máquina que tenha o Helm e aplique o resultado:
+
+```bash
+helm template kg-neo4j deploy/helm/kg-neo4j -n nonrtric > kg-neo4j.yaml
+kubectl apply -n nonrtric -f kg-neo4j.yaml
+```
+
+Os charts da RDL, das xApps e dos rApps também precisam do pacote de código que o roteiro monta a partir do commit. Nesses casos, siga os comandos do próprio roteiro.
+
+O [`implantar_servidor.sh`](../scripts/implantar_servidor.sh) executa os componentes na ordem. Por enquanto, a fase `nori` dele instala a bancada anterior (`nori-ns3`); a v3.00 se instala por uma das opções abaixo.
+
+### Opção 1 — Automatizada pelo Helm
+
+```bash
+helm upgrade --install nori3 deploy/helm/nori-ns3 -n ricsim --create-namespace \
+  -f deploy/helm/nori-ns3/values-v3.yaml
+kubectl -n ricsim logs -f deploy/nori3          # acompanha o preparo e a compilação
+kubectl -n ricsim get pods                      # pronto quando nori3 estiver 1/1
+```
+
+Ajustes mais comuns, acrescentados ao comando:
+
+| Opção | Para quê |
+| :-- | :-- |
+| `--set build.jobs=8 --set resources.limits.memory=12Gi` | compilar mais rápido numa máquina com 32 GB (o padrão é 2 processos e 3,5 GiB) |
+| `--set aptMirror=http://br.archive.ubuntu.com/ubuntu/` | rede em que o espelho padrão do Ubuntu não responde |
+| `--set ric.e2termAddress=<endereço>` | E2Term fora do endereço padrão |
+
+Para trocar ou acrescentar um patch, mude o arquivo em `files/patches-v3` e repita o comando. Só o que mudou é recompilado.
+
+### Opção 2 — Manual pelo Kubernetes, sem Helm
+
+O manifesto [`deploy/kubernetes/nori3.yaml`](../deploy/kubernetes/nori3.yaml) traz o volume e o Deployment. O preparo e os patches entram por um ConfigMap, criado a partir dos arquivos do repositório:
+
+```bash
+kubectl create namespace ricsim
+F=deploy/helm/nori-ns3/files
+kubectl -n ricsim create configmap nori3-scripts \
+  --from-file=$F/entrypoint.sh --from-file=$F/run.sh --from-file=$F/patches-v3
+kubectl apply -f deploy/kubernetes/nori3.yaml
+kubectl -n ricsim logs -f deploy/nori3
+```
+
+O volume usa a StorageClass `local-path`; em outro cluster, troque `storageClassName` no manifesto. Para mudar um patch, recrie o ConfigMap e reinicie o pod:
+
+```bash
+kubectl -n ricsim create configmap nori3-scripts \
+  --from-file=$F/entrypoint.sh --from-file=$F/run.sh --from-file=$F/patches-v3 \
+  --dry-run=client -o yaml | kubectl apply --server-side --force-conflicts -f -
+kubectl -n ricsim rollout restart deploy/nori3
+```
+
+Não misture as opções 1 e 2 no mesmo namespace: os recursos têm os mesmos nomes.
+
+### Opção 3 — Tudo à mão, no Ubuntu 24.04
+
+São os passos que o pod executa ([`entrypoint.sh`](../deploy/helm/nori-ns3/files/entrypoint.sh)), na mesma ordem. Rode tudo no mesmo terminal, porque os passos usam as variáveis do primeiro bloco.
+
+**1. Pastas e dependências**
+
+```bash
+export REPO=~/XApp-RDL-F1          # este repositório
+export B=~/bancada-nori            # onde a bancada será montada
+mkdir -p $B && cd $B
+sudo apt-get update
+sudo apt-get install -y build-essential cmake libsctp-dev autoconf automake libtool bison flex \
+  libboost-all-dev git python3 libc6-dev sqlite3 libsqlite3-dev libeigen3-dev nlohmann-json3-dev \
+  wget tcpdump lksctp-tools
+```
+
+**2. NORI original, na v3.00**
+
+```bash
+git clone https://github.com/lasseufpa/nori.git
+git -C nori checkout 736914c3d40384016a68203815fda318e017af6c      # tag nori-v3.00
+```
+
+**3. Compilador ASN.1 (asn1c da Nokia)**
+
+```bash
+git clone https://github.com/nokia/asn1c.git
+git -C asn1c checkout 8b8028a80aa8f5545dfcaa9d357150ac0c475f70
+(cd asn1c && autoreconf -iv && ./configure && make -j2 && sudo make install && sudo ldconfig)
+```
+
+**4. Biblioteca E2 (e2sim) com o ASN.1 v3.01 do NORI**
+
+```bash
+git clone https://gerrit.o-ran-sc.org/r/sim/e2-interface
+git -C e2-interface checkout da6f82f286cdbb38af1178f82f85877b12c2f85b
+cd $B/e2-interface/e2sim/asn1c
+rm -f *.c *.h Makefile.am.libasncodec asn_constant.h
+mkdir -p asn/v03 && cp $B/nori/asn/v03/*.asn asn/v03/
+OPC="-fcompound-names -fno-include-deps -findirect-choice -no-gen-OER -no-gen-example"
+asn1c $OPC asn/v03/e2ap-{common,constant,container,epd,ied,pdu}-v03.01.asn
+asn1c $OPC asn/v03/e2sm-v03.01.asn asn/v03/e2sm-kpm-v03.00.asn asn/v03/e2sm-rc-v03.01.asn
+
+# Correção X.691/10.6 do CHOICE, executada a partir do Dockerfile do próprio NORI
+bash -c "$(grep -m1 '^RUN python3 -c' $B/nori/Dockerfile | sed "s/^RUN //; s#/tmp/e2-interface#$B/e2-interface#g")"
+
+cd $B/e2-interface/e2sim
+python3 - <<'PY'
+s = open("CMakeLists.txt").read()
+s = s.replace("$<TARGET_OBJECTS:def_objects>", "$<TARGET_OBJECTS:asn1_objects>;$<TARGET_OBJECTS:def_objects>")
+marca = "unset( DEV_PKG  CACHE )"
+assert marca in s
+s = s.replace(marca, "install(\n    FILES\n        src/messagerouting/e2ap_asn1c_codec.h\n"
+              "    DESTINATION\n        ${install_inc}\n)\n" + marca, 1)
+open("CMakeLists.txt", "w").write(s)
+PY
+mkdir -p build && cd build && cmake .. -DDEV_PKG=1 && make package -j2
+sudo dpkg --install e2sim-dev_1.0.0_amd64.deb && sudo ldconfig
+```
+
+**5. ns-3.48 e 5G-LENA v5.1, com o NORI em `contrib/nori`**
+
+```bash
+cd $B
+git clone https://gitlab.com/nsnam/ns-3-dev.git
+git -C ns-3-dev checkout d2add90b452d600cfb4859baed8e9ea633519447            # ns-3.48
+git clone https://gitlab.com/cttc-lena/nr.git ns-3-dev/contrib/nr
+git -C ns-3-dev/contrib/nr checkout cedceadda17392c90587fb9400eb9b1f8c236713   # 5G-LENA v5.1
+mkdir -p ns-3-dev/contrib/nori
+git -C nori archive HEAD | tar -x -C ns-3-dev/contrib/nori
+```
+
+**6. Patches do projeto, na ordem do nome**
+
+```bash
+cd $B/ns-3-dev/contrib/nori
+for p in $REPO/deploy/helm/nori-ns3/files/patches-v3/*.patch; do
+  echo "== $(basename $p)"
+  patch -p1 --dry-run -s -f < $p && patch -p1 -s -f --no-backup-if-mismatch < $p || { echo "não se aplica: $p"; break; }
+done
+```
+
+Os patches 0001 e 0004 não estão na pasta: foram desativados porque a v3.00 já traz o que eles faziam (tabela da seção anterior).
+
+**7. Compilação**
+
+```bash
+cd $B/ns-3-dev
+./ns3 configure -d optimized --enable-examples
+./ns3 build -j2            # com mais memória, use mais processos (cerca de 1,7 GB por processo)
+```
+
+**8. Conferência, sem o RIC**
+
+```bash
+./ns3 run --no-build "nori-nli --arquivo=$REPO/simulations/nori/cenarios/S0.json --validar=true"
+./ns3 run --no-build "nori-nli --arquivo=$REPO/simulations/nori/cenarios/S0.json --e2=false" --cwd /tmp
+```
+
+**9. Execução com o Near-RT RIC**
+
+Fora do cluster, o E2Term atende na porta SCTP 32222 do nó (NodePort). Cada gNB usa a porta local 38470 mais o número da célula; confira antes se nenhuma outra simulação está usando essas portas (`ss -Sap`).
+
+```bash
+IP_DO_NO=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
+./ns3 run --no-build "nori-nli --arquivo=$REPO/simulations/nori/cenarios/S0.json --ricIp=$IP_DO_NO --ricPorta=32222 --execucao=1"
+```
+
+### Rodar um cenário na bancada em pod (opções 1 e 2)
+
+```bash
+kubectl -n ricsim exec deploy/nori3 -- mkdir -p /workspace/cenarios
+POD=$(kubectl -n ricsim get pod -l app.kubernetes.io/name=nori3 -o name | cut -d/ -f2)
+for f in simulations/nori/cenarios/*.json; do kubectl -n ricsim cp "$f" "$POD:/workspace/cenarios/$(basename "$f")"; done
+kubectl -n ricsim exec -it deploy/nori3 -- bash /scripts/run.sh nori-nli nori3_S0_seed1 --seed 1 -- \
+  --arquivo=/workspace/cenarios/S0.json
+```
+
+As evidências (manifesto, log, PCAP da E2 e saídas da simulação) ficam em `/workspace/runs/<execução>`. Com `janelaDecisao` maior que zero no arquivo, a simulação só avança quando a RDL responde; para testar sem a RDL, acrescente `--janela=0`.
+
+### Decisão da RDL a cada janela
+
+Com o patch 0007, a simulação para no fim de cada janela e espera a RDL. A `kpm-probe` (a xApp em que a RDL roda) responde no modo `window`:
+
+1. junta o KPM de todos os gNBs com o mesmo instante simulado;
+2. com xApps reais, espera cada uma avisar que terminou a janela;
+3. decide com o mesmo código da malha nativa ([`window_decision.py`](../src/closed_loop/window_decision.py));
+4. envia os controles e, por último, o fim de decisão de cada gNB, que libera a simulação.
+
+Se a decisão falhar, o fim de decisão não é enviado: a simulação encerra pelo tempo-limite e a execução é inválida (evento `window_error`).
+
+```bash
+bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-window.yaml
+# antes de iniciar cada simulação: cenário, braço e nome da execução
+kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario; echo B3 > /data/rdl_baseline; echo nori3_S0_B3_seed1 > /data/rdl_run_id'
+```
+
+| Escolha | Como |
+| :-- | :-- |
+| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G`, `N12R`, `N12RM`, `N12M` ou `N12X` em `/data/rdl_baseline`. Os seis últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
+| Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
+| Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |
+
+**KPM para a RDL-N2.** Antes de cada decisão, o KPM da janela é convertido para o formato da malha nativa (`NativeKpm`, em [`ric_xapps.py`](../src/closed_loop/ric_xapps.py)) e entregue ao raciocínio. É o que as políticas das famílias B, C, D, E e M observam. Três diferenças para a malha nativa: a vazão é a da E2 sem os 30 bytes de cabeçalho por pacote; o atraso é o do RLC, menor que o fim a fim (achado 91); e o UE que sai de todas as células aparece como desconectado.
+
+**Regra fixa no lugar do modelo (`N12R`).** Igual ao N12, com o mesmo roteador e o mesmo KPM, mas na disputa de teto de PRB decide uma regra fixa da Fase 2, sem aprendizado. Mede quanto do ganho da RDL-N2 vem da informação e quanto do modelo ([pré-registro 15](preregistros/15_s8_tres_bracos.md)). Exige um pacote da Fase 2 com a regra; sem ela, a execução não começa.
+
+**Regra com medidas (`N12RM`).** A mesma regra, mais as vazões já medidas com outros tetos ([pré-registro 16](preregistros/16_s8_regra_com_medidas.md)). É também o que o `N12` usa desde 2026-12-17, porque é o valor padrão de `rdl.familiaA` no Helm. Os braços `N12R`, `N12RM` e `N12M` fixam a escolha e não mudam com a implantação.
+
+**Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. Se um lado já está em vigor, como a margem A3 aplicada antes, o sorteio é só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2, ramo `feat/n12x-sorteio-em-vigor`). A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
+
+**Registro por janela.** Ao fim de cada execução, `registro_nori3.py` grava `raw/closed_loop_log.jsonl` no formato da malha nativa, que o extrator da Fase 2 (`extrair_transicoes.py`) lê sem mudança. Ele também serve para execuções já gravadas:
+
+```bash
+python scripts/closed_loop/registro_nori3.py experiments/runs/<execução>
+```
+
+Cada execução começa com um decisor novo e um espaço próprio no SDL. Os eventos `window_decision`, `control_request` e `decision_end` registram o que foi decidido e enviado em cada janela.
+
+> **Estado em 2026-12-15:** conferido fora do cluster com dados gravados. As propostas de uma execução nativa do S5 (B3) dão as mesmas decisões em todas as janelas; as do catálogo dão as mesmas decisões em S0–S8 (B1, B2, B3 e B3C); e as Indications capturadas numa execução do S8 geram os controles e os fins de decisão na ordem certa. Ainda não rodou com o NORI v3.00 conectado ao RIC. N12 e N12G também não foram exercitados neste modo. O Traffic Steering original e o AD/QP não enviam o aviso de fim de janela.
+
+**S8 com disputa de PRB.** Com as duas xApps de origem (`qslice` e `embb_throughput`), o S8 do NORI v3.00 não gera disputa: o atraso da URLLC fica perto de 3,6 ms, e a `qslice` só propõe acima de 10 ms. Por isso o `closed_loop.json` acrescenta a `isac_radar` e a `ranslicer` ao papel do S8. Em 2026-12-16, as dez execuções do [pré-registro 14](preregistros/14_s8_mappo_familia_a.md) rodaram assim no RIC real, com 8 disputas cada. A análise é:
+
+```bash
+python scripts/closed_loop/comparar_s8.py --linha-do-tempo experiments/runs/<execução> ...
+```
+
+As seções seguintes descrevem a bancada anterior (NORI `8a30867`, ns-3.42) e valem como histórico.
+
 ## 1. Veredito
 
 | Pergunta | Resposta curta |
@@ -283,7 +567,7 @@ O DBaaS rodava sem persistência. Quando a bancada reiniciou, os tipos de polít
 
 - **Bancada** (`scripts/bancada_ordem.sh`, passo 6): verifica os 6 tipos A1 (20000, 20001, 20002, 21000, 21001 e 20008), o `ric1` AVAILABLE e os rApps prontos. O `reparar` recria os tipos pelo E2Mgr, reinicia o pod AD/QP (que registra o 20008) e reinicia os rApps parados.
 - **rApps:** 423, 503 e RDL fora do ar passam a ser transitórios, e a política é republicada no ciclo seguinte (`tests/unit/test_rapps_resiliencia.py`).
-- **Nome:** o rApp do GreenRAN passou a se chamar **Resource_Optimizer_GR** (`rapps/resource_optimizer_gr.py`, deployment `rapp-resource-optimizer-gr`). As instâncias `greenran-*` não mudaram, porque o mapa de donos usa esse ID.
+- **Nome:** o rApp do GreenRAN passou a se chamar **Resource_Optimizer_GR** (`rapps/resource_optimizer_gr.py`, deployment `rapp-resource-optimizer-gr`). As instâncias `greenran-*` não mudaram, porque o mapa de donos usa esse ID. Desde 2026-12-15, o nome é **RO** (`rapps/ro.py`, deployment `rapp-ro`).
 
 #### A.6.4 Verificação de ponta a ponta (3/12/2026, commit `e04c4b18`)
 
