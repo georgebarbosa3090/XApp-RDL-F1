@@ -73,6 +73,8 @@ RC_STYLE_CONNECTED_MODE_MOBILITY = 3
 RC_ACTION_HANDOVER = 1
 RC_ACTION_A3_OFFSET = 65001          # extensão do projeto
 RC_ACTION_SCHEDULER_WEIGHT = 65002   # extensão do projeto
+RC_ACTION_DECISION_END = 65003       # extensão do projeto: fim de decisão da janela (patch 0007 do NORI v3.00)
+DECISION_END_REQUESTOR = 1009
 RC_PARAM_TARGET_PRIMARY_CELL, RC_PARAM_CHOICE_TARGET_CELL, RC_PARAM_NR_CELL, RC_PARAM_NR_CGI = 1, 2, 3, 4
 CCC_RAN_FUNCTION_ID = 4
 CCC_STYLE_CELL_CONFIGURATION = 2
@@ -393,6 +395,8 @@ class E2smCodec:
             # TimeStamp: 4 octetos de segundos NTP + 4 de fração
             secs, frac = int.from_bytes(ts[:4], "big"), int.from_bytes(ts[4:], "big")
             out["collect_start_ntp"] = round(secs + frac / 2 ** 32, 6)
+            # NORI v3.00: os 8 octetos são o instante simulado em ms (inteiro), não um carimbo NTP
+            out["collect_start_raw"] = int.from_bytes(ts, "big")
         msg = self.kpm_lenient.decode("E2SM-KPM-IndicationMessage", message)
         fmt, body = msg["indicationMessage-formats"]
         if fmt == "indicationMessage-Format1":
@@ -521,6 +525,39 @@ class E2smCodec:
         }]}
         return self.rc.encode("E2SM-RC-ControlMessage", {"ric-controlMessage-formats": ("controlMessage-Format1", message)})
 
+    def rc_slice_quota_message_v3(self, quotas: Sequence[SlicePrbQuota], plmn: bytes) -> bytes:
+        """Cotas na árvore do E2SM-RC v03.01 (8.4.3.6: estilo 2, ação 6), que o NORI v3.00 lê:
+        1 lista > 2 grupo {3 RRM Policy > 5 lista > 6 membro {7 PLMN, 8 S-NSSAI {9 SST}}, 11 mín., 12 máx., 13 dedicado}.
+        Cada item de LIST já é a estrutura do grupo (2) ou do membro (6), sem outro nível (ric-control-message.cc)."""
+        if not quotas:
+            raise CodecError("ao menos uma cota de fatia")
+        if len(plmn) != 3:
+            raise CodecError("PLMN Identity tem 3 octetos")
+
+        def element(param_id: int, value: Tuple[str, Any]) -> Dict[str, Any]:
+            return {"ranParameter-ID": param_id,
+                    "ranParameter-valueType": ("ranP-Choice-ElementFalse", {"ranParameter-value": value})}
+
+        def structure(param_id: int, children: List[Dict[str, Any]]) -> Dict[str, Any]:
+            return {"ranParameter-ID": param_id,
+                    "ranParameter-valueType": ("ranP-Choice-Structure",
+                                               {"ranParameter-Structure": {"sequence-of-ranParameters": children}})}
+
+        def plist(param_id: int, items: List[List[Dict[str, Any]]]) -> Dict[str, Any]:
+            return {"ranParameter-ID": param_id,
+                    "ranParameter-valueType": ("ranP-Choice-List", {"ranParameter-List": {
+                        "list-of-ranParameter": [{"sequence-of-ranParameters": i} for i in items]}})}
+
+        groups = []
+        for q in quotas:
+            q.validate()
+            member = [element(7, ("valueOctS", plmn)), structure(8, [element(9, ("valueOctS", bytes([q.sst])))])]
+            groups.append([structure(3, [plist(5, [member])]), element(11, ("valueInt", q.min_prb_ratio)),
+                           element(12, ("valueInt", q.max_prb_ratio)),
+                           element(13, ("valueInt", q.dedicated_prb_ratio))])
+        return self.rc.encode("E2SM-RC-ControlMessage", {"ric-controlMessage-formats": (
+            "controlMessage-Format1", {"ranP-List": [plist(1, groups)]})})
+
     def rc_decode_header(self, data: bytes) -> Dict[str, Any]:
         return self.rc.decode("E2SM-RC-ControlHeader", data)
 
@@ -619,6 +656,16 @@ def build_rdl_control(codec: E2smCodec, parameter: str, value: float, plmn: byte
     return {"parameter": parameter, "requestor": spec["requestor"], "ran_function_id": spec["ran_function_id"],
             "service_model": spec["service_model"], "style": spec["style"], "action": spec["action"],
             "header": header, "message": message}
+
+
+def build_decision_end(codec: E2smCodec, window_ms: int, plmn: bytes) -> Dict[str, Any]:
+    """Fim de decisão da janela ``window_ms`` (instante simulado do KPM, em ms): libera a simulação (patch 0007)."""
+    if int(window_ms) < 0:
+        raise CodecError(f"instante da janela negativo: {window_ms}")
+    return {"parameter": "DECISION_END", "requestor": DECISION_END_REQUESTOR, "ran_function_id": 300,
+            "service_model": "E2SM-RC", "style": RC_STYLE_RADIO_RESOURCE_ALLOCATION, "action": RC_ACTION_DECISION_END,
+            "header": codec.rc_control_header(RC_STYLE_RADIO_RESOURCE_ALLOCATION, RC_ACTION_DECISION_END, plmn),
+            "message": codec.rc_int_param_message(1, int(window_ms))}
 
 
 def build_slice_quota_control(codec: E2smCodec, requestor: int, instance: int, ran_function_id: int,

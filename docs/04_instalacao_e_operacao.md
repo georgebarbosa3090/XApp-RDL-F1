@@ -188,6 +188,7 @@ bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 ant
 - `verificar` só lê e termina com código 0 quando os nove passos estão em ordem. `reparar` reinicia, na ordem, só o que estiver fora dela.
 - O [`run_nori_scenario.sh`](../scripts/run_nori_scenario.sh) chama o `verificar` e para com código 5 se a bancada estiver fora de ordem (`SKIP_ORDER_CHECK=1` pula).
 - **Tudo de uma vez:** [`implantar_servidor.sh`](../scripts/implantar_servidor.sh) ([Parte A](#parte-a--implantação-da-bancada-completa-em-servidor)).
+- **Laço completo com o NORI v3.00, no k3s ou no Kubernetes:** [§C.9.4](#c94-laço-completo-com-o-nori-v300-ordem-de-subida-no-k3s-e-no-kubernetes).
 - **Comando, espera e erros de cada item:** [§C.9](#c9-ordem-de-subida-comando-espera-e-erros-por-item).
 
 ### 7.1 Cluster: k3s nativo ou Kubernetes (kubeadm)
@@ -229,6 +230,8 @@ bash scripts/deploy_ric.sh --status           # pods, serviços e releases
 - **Endereços:** E2Term SCTP em `service-ricplt-e2term-sctp-alpha.ricplt:36422` (NodePort 32222). SubMgr REST na porta **8088**; a 8080 só responde ao *health check*.
 
 ### 7.3 Bancada NORI
+
+> A bancada nova usa o NORI v3.00. Instalação pelo Helm, pelo Kubernetes sem Helm ou toda à mão: [09 — Como instalar a bancada](09_bancada_nori.md#como-instalar-a-bancada). O texto abaixo é da bancada anterior (ns-3.42).
 
 O NORI oficial exige ns-3.42, 5G-LENA `78b7179`, e2sim `da6f82f` e E2AP/E2SM v3.01. O chart [`deploy/helm/nori-ns3`](../deploy/helm/nori-ns3/README.md) compila tudo dentro de um pod, sem Docker, reproduzindo o Dockerfile oficial do NORI com versões fixadas:
 
@@ -876,3 +879,46 @@ Com a bancada completa e o NORI sem simulação (2026-12-01):
 | Memória | 9,6 GiB | 3,8 GiB (39 %) | 9,2 GiB (95 %) | 2,9 GiB (29 %) |
 
 O que limita é a CPU durante a simulação: com 4 CPUs, a `nori_S8_B3_seed9401` terminou 71 s atrás do tempo real. A soma dos limites de memória já chega a 95 % do nó; ao acrescentar xApps, acompanhe `kubectl top pods -A`.
+
+#### C.9.4 Laço completo com o NORI v3.00: ordem de subida no k3s e no Kubernetes
+
+Ordem usada em 2026-12-16 na estação local, nos dois clusters. É a da §C.9.1 com a decisão por janela (NORI v3.00, um nó E2 por gNB). Os dois clusters nunca ligam ao mesmo tempo (§C.3.1).
+
+| Ordem | O que sobe | Comando | Pronto quando |
+| --: | :-- | :-- | :-- |
+| 1 | Sessão do Ubuntu aberta | PowerShell: `wsl -d Ubuntu -- sleep infinity` | `wsl -l -v` mostra `Running` |
+| 2 | Cluster (um só) | PowerShell: `wsl -d Ubuntu -u root -- bash <repo>/scripts/cluster_mode.sh k3s` (ou `k8s`) | nó em `Ready` |
+| 3 | Near-RT RIC: DBaaS, AppMgr, RtMgr, E2Mgr, E2Term, SubMgr e A1 Mediator | `bash scripts/deploy_ric.sh` | 7 pods em 1/1 |
+| 4 | Non-RT RIC (A1-PMS) e tipos de política A1 | `bash scripts/smo/deploy_a1pms.sh` | `ric1` em `AVAILABLE` |
+| 5 | NORI v3.00 (compila na primeira vez) | `helm -n ricsim upgrade --install nori3 deploy/helm/nori-ns3 -f deploy/helm/nori-ns3/values-v3.yaml` | `/workspace/READY` no pod |
+| 6 | Valores do cenário | `python scripts/closed_loop/valores_ric.py S5 sonda > sonda.yaml` e `... S5 xapps > xapps.yaml` | dois arquivos |
+| 7 | RDL-N1 + RDL-N2 (kpm-probe) | `RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml -f deploy/helm/xapp-kpm-probe/values-window.yaml -f sonda.yaml` | pod em 1/1 |
+| 8 | xApps do cenário | `bash scripts/deploy_xapps.sh -f xapps.yaml` | pods em 1/1 |
+| 9 | rApps RO e GO | `bash scripts/deploy_rapps.sh -f deploy/helm/rapps/values-window.yaml` | pods em 1/1 |
+| 10 | Conferência da ordem | `NORI=nori3 bash scripts/bancada_ordem.sh reparar` e depois `verificar` | código 0 |
+| 11 | Uma execução | `bash scripts/run_nori3.sh S5 N12 <semente> <prefixo>` | `ric/conferencia.json` com `"valida": true` |
+
+**Por que nesta ordem:**
+
+- A RDL sobe antes das xApps: elas usam o ambiente Python que a kpm-probe cria no volume, na mesma versão (3.12 com a RDL-N2).
+- As xApps mudam com o cenário. Ao trocar de cenário, repita os passos 6, 7, 8 e 10.
+- No passo 3, num cluster novo, o RtMgr reinicia até o SubMgr existir. Como isso o deixa mais novo que o E2Term, o passo 10 é obrigatório.
+
+**Erros vistos nesta subida:**
+
+| Sintoma | Causa e correção |
+| :-- | :-- |
+| `kubectl` sem permissão em `/etc/rancher/k3s/k3s.yaml` | o arquivo é do root: copie para `~/.kube/k3s.yaml` (modo 600) e exporte `KUBECONFIG` |
+| instalação do `r4-submgr` recusada no k3s | serviços de uma instalação antiga com o mesmo nome: guarde o YAML deles e apague-os |
+| xApp parada em `aguardando o venv da kpm-probe` | a imagem dela tinha outra versão do Python; o `deploy_xapps.sh` agora usa a imagem da kpm-probe implantada |
+| `certificate signed by unknown authority` | `KUBECONFIG` do outro cluster: k3s em `~/.kube/k3s.yaml`, Kubernetes em `~/.kube/config` |
+| `malloc(): invalid size` e queda da simulação na primeira janela | o `e2sim` reserva 8.192 bytes para a Indication e corta o envio em 10.000; o KPM de 20 UEs passa dos dois. O chart `nori-ns3` corrige os dois limites ao compilar. **Regra:** nenhuma simulação com E2 roda sem essa correção; o `bancada_ordem.sh verificar` confere e o `run_nori3.sh` para se ela faltar |
+| `sem fim de decisão em 30 s` e, no E2Term, `Error 1 Decoding (unpack) E2AP PDU` seguido de `Error 2` | o E2Term do O-RAN SC lê no máximo 8.192 bytes por mensagem, e o KPM de 20 UEs tinha 17.180: virava três pedaços ilegíveis. O NORI (patch 0006) manda o relatório por UE em mensagens de até 6 UEs, cerca de 5 kB. **Regra:** a RDL e as xApps só decidem com todos os UEs que a célula declara (`RRC.ConnMean`); se faltar um, a janela não fecha e a execução é inválida |
+| com duas filas, `sem fim de decisão em 30 s` numa delas e o controle aparecendo no log do NORI da outra | o AppMgr do O-RAN SC tem o endereço `service-ricxapp-%s-rmr.ricxapp` fixo no binário: o RtMgr da fila 2 mandava as rotas dela para as xApps da fila 1. O RtMgr do projeto troca o namespace pela variável `XAPP_NS`, que o `fila_nori3.sh` põe na fila 2. **Regra:** antes de uma campanha, as duas filas rodam ao mesmo tempo um teste curto; execução com contaminação não entra nos resultados |
+| simulação aborta com `unordered_map::at` segundos depois de um UE perder o enlace | a medida da fila do RLC (patch 0005) mantinha vivo o RLC do UE removido; corrigido no patch |
+| `nori-nli` aborta no S2 com `free(): invalid pointer` | defeito do 5G-LENA v5.1: um UE refaz o acesso e o coletor de estatísticas apaga uma ligação já usada; o `NS_ASSERT` que protegia esse caso não existe no perfil otimizado. O `entrypoint.sh` corrige o trecho na montagem e registra `nr_stats_connector_corrigido` no `BUILD_INFO.json` |
+| no S4, `[RDL-SYNC] sem fim de decisão em 30 s`, e o E2Term registra `Decoding (unpack) E2AP PDU` | uma célula envia ~150 KB de KPM por janela e enche a fila SCTP do E2Term (~106 KB); a mensagem chega cortada e ele para de ler. O patch 0007 faz o NORI esperar haver 60.000 bytes livres antes de cada envio; `bancada_ordem.sh` exige a correção e `conferir_nori3.py` invalida a execução com mensagem não lida |
+| com duas filas, RtMgr ou AppMgr reinicia com `too many open files` | o Linux permite 128 instâncias de inotify por usuário, pouco para dois RICs no mesmo nó. O `install_k8s_kubeadm.sh` passa a fixar `fs.inotify.max_user_instances = 1024`; em instalação já feita, aplique com `sudo sysctl` |
+| `nori-nli` aborta no S2 e no S3 com `type must be string, but is null` | erro do leitor de cenários (patch 0003), corrigido; recompile o `nori-nli` |
+
+**xApp que assina o KPM mas não avisa o fim da janela** (TS original e AD/QP): não pode propor durante a campanha, porque a RDL decidiria sem esperar por ela.

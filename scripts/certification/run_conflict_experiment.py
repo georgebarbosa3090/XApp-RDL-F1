@@ -44,6 +44,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from src.core import baselines as bl  # noqa: E402  regra única de B0–B2
+# decisão por janela, comum a este executor, ao orquestrador e à kpm-probe (RIC real)
+from src.closed_loop.window_decision import (KNOWLEDGE_ABLATION, HrdlStream, _arrival, _SimClock,  # noqa: E402,F401
+                                             _target, ablate_knowledge, expand_proposals)
 
 CATALOG = ROOT / "simulations" / "ns3" / "conflicts" / "catalog.json"
 RUNNER = ROOT / "scripts" / "certification" / "run_ns3_certified.sh"
@@ -51,42 +54,11 @@ RUNNER = ROOT / "scripts" / "certification" / "run_ns3_certified.sh"
 # execuções do pré-registro 09. B3M: RDL-N1 com o EEVS por média, para reproduzir as campanhas até a 10.
 # B3I, B3C e B3K: ablações do conhecimento da RDL-N1 (pré-registro 13); o resto do pipeline é o do B3.
 BASELINES = ("B0", "B1", "B2", "B3", "B3A", "B3M", "B3I", "B3C", "B3K")
-# O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
-KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 SCHEDULE_FIELDS = ["time_s", "gnb", "parameter", "value", "ue", "xapp_id", "action_id"]
 
 
 def load_catalog(path: Path = CATALOG) -> Dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
-
-
-def expand_proposals(spec: Dict[str, Any]) -> List[Dict[str, Any]]:
-    """Expande as propostas periódicas do catálogo em eventos ordenados no tempo."""
-    events = []
-    for p in spec["proposals"]:
-        period = float(p.get("period", 0))
-        t = float(p["start"])
-        end = float(p["end"])
-        while t < end - 1e-9:
-            events.append({
-                "t": round(t, 6),
-                "xapp_id": p["xapp_id"],
-                "gnb": int(p["gnb"]),
-                "parameter": p["parameter"],
-                "value": float(p["value"]),
-                "priority": int(p["priority"]),
-                "ue": int(p.get("ue", -1)),
-                "id": f"{p['xapp_id']}-g{p['gnb']}-{p['parameter']}-{t:.3f}",
-            })
-            if period <= 0:
-                break
-            t += period
-    events.sort(key=lambda e: (e["t"], e["id"]))
-    return events
-
-
-def _target(e: Dict[str, Any]) -> Tuple[int, str, int]:
-    return (e["gnb"], e["parameter"], e["ue"])
 
 
 def _windows(events: List[Dict[str, Any]], window: float) -> "OrderedDict[int, List[Dict[str, Any]]]":
@@ -109,10 +81,6 @@ def baseline_b0(events, window):
     return schedule, log
 
 
-def _arrival(e: Dict[str, Any]) -> Tuple[float, str]:
-    return (e["t"], e["id"])
-
-
 def _per_window(events, window, baseline):
     schedule, log = [], []
     for k, group in _windows(events, window).items():
@@ -132,140 +100,6 @@ def baseline_b1(events, window):
 def baseline_b2(events, window):
     """Prioridade estática: por janela e alvo, a maior prioridade (empate: a mais antiga)."""
     return _per_window(events, window, "B2")
-
-
-def ablate_knowledge(app, parts) -> None:
-    """Desliga partes do conhecimento da RDL-N1 nesta instância da xApp. Só existe no executor de experimentos:
-    a xApp em produção não tem essa opção, porque ela remove uma proteção.
-
-    - ``indirect``: sem a tabela parâmetro -> KPIs, a percepção não detecta conflito indireto;
-    - ``inter_cell``: nenhum par de ações viola regra entre células, nem na percepção nem no EEVS.
-
-    Continuam ativos o conflito direto (TVS), o Safety Guard (inclusive o destino conhecido do handover), o
-    Refinement e o registro das decisões."""
-    unknown = set(parts) - {"indirect", "inter_cell"}
-    if unknown:
-        raise ValueError(f"ablação desconhecida: {sorted(unknown)}")
-    if "indirect" in parts:
-        app.perception.kpi_dependency_graph = {}
-    if "inter_cell" in parts:
-        app.inter_cell_rules.pair_conflict = lambda a, b, check_time=False: None
-
-
-class _SimClock:
-    def __init__(self):
-        self.now = 0.0
-
-    def time(self) -> float:
-        return self.now
-
-
-class HrdlStream:
-    """
-    Pipeline real da xApp RDL decidindo uma janela por vez, no relógio simulado. Usado pelo
-    B3 em malha aberta (baseline_b3, todas as janelas em sequência) e pelo orquestrador da
-    malha fechada (scripts/closed_loop/orchestrator.py, uma janela a cada KPM do ns-3).
-    """
-
-    def __init__(self, reasoning_factory=None, knowledge_ablation=()):
-        """``reasoning_factory(app, clock)``: troca o raciocínio da xApp (ex.: RDL hierárquica N1 + N2 da Fase 2,
-        ``cardl.hierarchy.attach_hierarchical``) antes da captura das resoluções; ``clock`` é o relógio simulado.
-        ``knowledge_ablation``: partes do conhecimento desligadas (``ablate_knowledge``)."""
-        os.environ.setdefault("RDL_MODE", "OFFLINE_SIMULATION")
-        os.environ.setdefault("RAN_BACKEND", "NORI_NS3")   # o SDL vem do DBaaS (DBAAS_SERVICE_HOST), como no RIC
-        from src.conflict_types import XAppAction
-        from src.rdl_xapp import RDLxApp
-
-        self._XAppAction = XAppAction
-        self._clock = _SimClock()
-        logging.disable(logging.INFO)  # mantém a saída ao vivo legível; avisos continuam visíveis
-        # Sem servidores HTTP (8080/8081): o executor só chama o pipeline de decisão
-        self.app = RDLxApp(serve_http=False)
-        ablate_knowledge(self.app, knowledge_ablation)
-        # Histerese (Refinement) e janela de ping-pong entre células (Perception) no relógio simulado:
-        # as janelas são decididas em sequência, em milissegundos de tempo real. O relógio é
-        # injetado nos dois componentes; o módulo time não é mais trocado.
-        self.app.perception.clock = self._clock.time
-        self.app.refinement.clock = self._clock.time
-        if reasoning_factory is not None:
-            reasoning_factory(self.app, self._clock.time)
-        self._dispatched: List[str] = []
-        self._resolutions: List[Dict[str, Any]] = []
-
-        def capture_dispatch(decision, decision_latency_ms=None):
-            action = decision.selected_actions[0]
-            self._dispatched.append(action.action_id)
-            self.app.perception.commit_actions([action])  # aplicada na RAN simulada (sem E2/ACK)
-            return f"sim-{action.action_id}"
-
-        original_resolve = self.app.reasoning.resolve
-
-        def capture_resolve(conflict):
-            resolution = original_resolve(conflict)
-            record = {
-                "conflict_type": conflict.conflict_type.name,
-                "involved": [a.action_id for a in conflict.involved_xapps],
-                "winners": [a.action_id for a in resolution.winning_actions],
-                "strategy": resolution.strategy_used.name,
-            }
-            trace = getattr(self.app.reasoning, "trace_last", None)
-            if callable(trace):                   # RDL hierárquica: nível, C(c, s), grafo, origem e reserva
-                record.update(trace())
-            self._resolutions.append(record)
-            return resolution
-
-        self.app.dispatcher.dispatch_control = capture_dispatch
-        self.app.reasoning.resolve = capture_resolve
-
-        # Motivo de cada proposta não atendida, inclusive sem conflito (Safety Guard, histerese do alvo): vai para o
-        # registro da janela ("rejections"). Antes, uma recusa sem conflito só aparecia como proposta não selecionada
-        # (docs/08 §10.15 e §10.16).
-        self._rejections: List[Dict[str, Any]] = []
-        original_record = self.app.proposals.record
-
-        def capture_record(action, reason, detail="", *args, **kwargs):
-            entry = original_record(action, reason, detail, *args, **kwargs)
-            self._rejections.append({"action_id": entry["action_id"], "reason": entry["reason"],
-                                     "detail": entry["detail"], "winner": entry.get("winner_action_id")})
-            return entry
-
-        self.app.proposals.record = capture_record
-
-    def decide(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[str], Dict[str, Any]]:
-        """Decide as propostas de uma janela. Retorna os ids selecionados e o registro da janela."""
-        self._clock.now = t_close
-        # UE do handover no alvo (docs/08 §10.9), como no B1/B2 (_target); sem UE (catálogo: -1) o alvo não muda
-        actions = [self._XAppAction(xapp_id=e["xapp_id"], node_id=f"gnb_{e['gnb']}", parameter=e["parameter"],
-                                    value=e["value"], priority=e["priority"], action_id=e["id"],
-                                    timestamp=t_close,
-                                    ue_id=int(e["ue"]) if int(e.get("ue", -1)) >= 0 else None,
-                                    # contexto da xApp que propôs (degradação apontada pelo AD no handover do TS,
-                                    # docs/08 §A.5; previsão do QP que o TS usou, relatório "TS, AD e QP",
-                                    # alternativa 2), lido pela observação das famílias da RDL-N2
-                                    context_features={k: e[k] for k in ("ad", "qp") if e.get(k)} or None)
-                   for e in group]
-        before, res_before, rej_before = len(self._dispatched), len(self._resolutions), len(self._rejections)
-        guard = getattr(self.app, "guard_events", [])
-        guard_before = len(guard)
-        kg = getattr(self.app, "knowledge_graph", None)
-        kg_before = kg.op_totals() if kg is not None and hasattr(kg, "op_totals") else None
-        started = _time.perf_counter()
-        self.app.process_actions(actions)
-        latency_ms = (_time.perf_counter() - started) * 1000.0
-        selected = self._dispatched[before:]
-        entry = {"t_close": round(t_close, 6), "proposal_ids": [e["id"] for e in group],
-                 "selected": selected, "resolutions": self._resolutions[res_before:] + guard[guard_before:],
-                 "rejections": self._rejections[rej_before:],
-                 "decision_wall_ms": round(latency_ms, 3), "rule": "hrdl-pipeline"}
-        if kg_before is not None:                 # consultas e escritas no grafo nesta decisão (docs/08 §10.4)
-            after = kg.op_totals()
-            entry["kg_queries"] = after["queries"] - kg_before["queries"]
-            entry["kg_writes"] = after["writes"] - kg_before["writes"]
-        return selected, entry
-
-    def close(self) -> None:
-        logging.disable(logging.NOTSET)
-        self.app.stop()
 
 
 def baseline_b3(events, window, knowledge_ablation=()):

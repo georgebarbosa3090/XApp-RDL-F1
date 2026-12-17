@@ -1,0 +1,545 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index c1b97f5..d049653 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -9,6 +9,7 @@ set(source_files
+     model/nr-mac-scheduler-ue-info-rl.cc                                                                                                                                                                                             
+     model/nr-rl-mac-scheduler-ofdma.cc
+     model/nori-rdl-scheduler-ofdma.cc
++    model/nori-rdl-sync.cc
+     model/nori-rdl-mro-handover-algorithm.cc
+     model/ric-control-function-description.cc
+     model/ric-control-message.cc
+@@ -44,6 +45,7 @@ set(header_files
+     model/nr-mac-scheduler-ue-info-rl.h
+     model/nr-rl-mac-scheduler-ofdma.h
+     model/nori-rdl-scheduler-ofdma.h
++    model/nori-rdl-sync.h
+     model/nori-rdl-mro-handover-algorithm.h
+     model/ccc-function-description.h
+     model/ccc-indication-message.h
+diff --git a/examples/nori-nli.cc b/examples/nori-nli.cc
+index 8a10668..b84e339 100644
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -29,6 +29,7 @@
+ #include "ns3/network-module.h"
+ #include "ns3/nori-rdl-mro-handover-algorithm.h"
+ #include "ns3/nori-rdl-scheduler-ofdma.h"
++#include "ns3/nori-rdl-sync.h"
+ #include "ns3/nori-slicing-helper.h"
+ #include "ns3/nr-module.h"
+ #include "ns3/point-to-point-module.h"
+@@ -316,6 +317,9 @@ main(int argc, char* argv[])
+     uint16_t ricPorta = 36422;
+     uint16_t portaLocal = 38470;
+     bool validar = false;
++    double janela = -1.0;
++    uint32_t assinaturas = 1;
++    double limiteDecisao = 30.0;
+ 
+     CommandLine cmd(__FILE__);
+     cmd.AddValue("arquivo", "Arquivo JSON do cenário", arquivo);
+@@ -326,6 +330,9 @@ main(int argc, char* argv[])
+     cmd.AddValue("ricIp", "Endereço IP do E2 termination do Near-RT RIC", ricIp);
+     cmd.AddValue("ricPorta", "Porta SCTP do E2 termination", ricPorta);
+     cmd.AddValue("portaLocal", "Primeira porta SCTP local (cada gNB usa esta mais o ID da célula)", portaLocal);
++    cmd.AddValue("janela", "Janela de decisão (s): a simulação espera a RDL; 0 não espera; -1 usa o arquivo", janela);
++    cmd.AddValue("assinaturas", "Assinaturas KPM por gNB exigidas antes de começar", assinaturas);
++    cmd.AddValue("limiteDecisao", "Espera máxima (s, relógio de parede) pelo fim de decisão", limiteDecisao);
+     cmd.AddValue("validar", "Só lê e confere o arquivo, sem simular", validar);
+     cmd.Parse(argc, argv);
+ 
+@@ -338,7 +345,7 @@ main(int argc, char* argv[])
+     Conferir(c,
+              "cenário",
+              {"nome", "descricao", "simTime", "periodoKpi", "radio", "escalonador", "handover", "gnbs", "ues",
+-              "fatiamento", "atributos"});
++              "fatiamento", "janelaDecisao", "atributos"});
+     const double simTime = c.at("simTime").get<double>();
+     const json radio = c.value("radio", json::object());
+     Conferir(radio,
+@@ -558,13 +565,31 @@ main(int argc, char* argv[])
+ 
+     // 6. E2: uma terminação por gNB. O auxiliar precisa existir até o fim da execução
+     Ptr<E2TermHelper> e2Helper;
++    Ptr<NoriRdlSync> sincronia;
+     if (e2)
+     {
+         e2Helper = CreateObject<E2TermHelper>();
+         e2Helper->SetAttribute("E2TermIp", StringValue(ricIp));
+         e2Helper->SetAttribute("E2Port", UintegerValue(ricPorta));
+         e2Helper->SetAttribute("E2LocalPort", UintegerValue(portaLocal));
++        e2Helper->SetAttribute("StartStagger", TimeValue(MilliSeconds(1)));
++        if (janela < 0)
++        {
++            janela = c.value("janelaDecisao", 0.0);
++        }
++        if (janela > 0)
++        {
++            // O CCC e as assinaturas sem período seguem a janela
++            Config::SetDefault("ns3::E2Interface::E2Periodicity", DoubleValue(janela));
++        }
+         e2Helper->InstallE2Term(gnbDevs);
++        if (janela > 0)
++        {
++            sincronia = CreateObject<NoriRdlSync>();
++            sincronia->SetAttribute("MinSubscriptions", UintegerValue(assinaturas));
++            sincronia->SetAttribute("DecisionTimeout", TimeValue(Seconds(limiteDecisao)));
++            sincronia->Install(gnbDevs, Seconds(janela));
++        }
+     }
+ 
+     // 7. Medidas e execução
+@@ -579,6 +604,11 @@ main(int argc, char* argv[])
+     Simulator::Run();
+     monitor->SerializeToXmlFile("flowmonitor.xml", true, true);
+     std::cout << "[NLI] fim: " << Simulator::Now().GetSeconds() << " s simulados" << std::endl;
++    if (sincronia)
++    {
++        std::cout << "[RDL-SYNC] " << sincronia->GetWindows() << " janela(s), " << sincronia->GetTimeouts()
++                  << " sem fim de decisão" << std::endl;
++    }
+     Simulator::Destroy();
+     return 0;
+ }
+diff --git a/model/E2-interface.cc b/model/E2-interface.cc
+index 57ac5cb..9e516d1 100644
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -1469,6 +1469,7 @@ E2Interface::ControlMessageReceivedCallback(E2AP_PDU_t* sub_req_pdu)
+     }
+     case RicControlMessage::RDL_HANDOVER:
+     case RicControlMessage::RDL_A3_OFFSET:
++    case RicControlMessage::RDL_DECISION_END: // [xapp-rdl 0007]
+     case RicControlMessage::RDL_SCHEDULER_WEIGHT: {
+         // [xapp-rdl 0002] Decodificado aqui (o PDU não sobrevive ao retorno) e posto na fila da v3.00:
+         // aplicado na thread da simulação, no tempo simulado corrente, com ACK ou Failure
+@@ -1788,6 +1789,21 @@ E2Interface::ApplyRdlRcControl(RdlControlRequest req,
+         out.detail = d.str();
+         break;
+     }
++    case RicControlMessage::RDL_DECISION_END: {
++        // [xapp-rdl 0007] A RDL terminou a janela: os controles dela já passaram por esta fila
++        req.kind = "FIM_DE_DECISAO";
++        auto p = params.find(1);
++        if (p == params.end() || p->second < 0)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "parâmetro 1 (instante da janela, ms) ausente";
++            break;
++        }
++        m_rdlDecisionEndMs = std::max<int64_t>(m_rdlDecisionEndMs, p->second);
++        out.ok = true;
++        out.detail = "janela " + std::to_string(p->second) + " ms";
++        break;
++    }
+     default:
+         out.cause = CauseRICrequest_action_not_supported;
+         out.detail = "tipo de controle sem atuação";
+@@ -1857,8 +1873,24 @@ E2Interface::OnHandoverFailure(uint64_t imsi, uint16_t, uint16_t)
+     s_rdlHoPending.erase(imsi);
+ }
+ 
++bool
++E2Interface::IsE2SetupDone() const
++{
++    auto e2Term = m_netDev->GetObject<E2Termination>();
++    return e2Term && e2Term->IsE2SetupDone();
++}
++
+ void
+ E2Interface::DrainSctpQueues()
++{
++    ProcessSctpQueues();
++    // Called on the simulation thread: the next drain is scheduled in simulation time.
++    m_rcControlDrainEvent =
++        Simulator::Schedule(m_rcControlDrainPeriod, &E2Interface::DrainSctpQueues, this);
++}
++
++void
++E2Interface::ProcessSctpQueues()
+ {
+     std::deque<E2Termination::RicSubscriptionRequest_rval_s> subscriptions;
+     std::deque<E2Termination::RicSubscriptionRequest_rval_s> cccSubscriptions;
+@@ -1938,10 +1970,6 @@ E2Interface::DrainSctpQueues()
+     {
+         work();
+     }
+-
+-    // Called on the simulation thread: the next drain is scheduled in simulation time.
+-    m_rcControlDrainEvent =
+-        Simulator::Schedule(m_rcControlDrainPeriod, &E2Interface::DrainSctpQueues, this);
+ }
+ 
+ void
+diff --git a/model/E2-interface.h b/model/E2-interface.h
+index 353bf18..da67b8b 100644
+--- a/model/E2-interface.h
++++ b/model/E2-interface.h
+@@ -195,6 +195,21 @@ class E2Interface : public Object
+     
+     void MLSliceInterface(double macPrb, uint64_t imsi);
+ 
++    // [xapp-rdl 0007] Usados pelo NoriRdlSync, na thread da simulação
++    /** Atende agora as filas da thread do SCTP (assinaturas e controles) */
++    void ProcessSctpQueues();
++    bool IsE2SetupDone() const;
++    /** Assinaturas KPM já iniciadas neste gNB */
++    uint32_t GetNumKpmSubscriptions() const
++    {
++        return m_rdlKpmSubscriptions;
++    }
++    /** Instante (ms) da última janela encerrada pela RDL, ou -1 */
++    int64_t GetDecisionEndMs() const
++    {
++        return m_rdlDecisionEndMs;
++    }
++
+   private:
+     /// Geometry of the primary BWP used by the PRB metrics
+     struct PrbGeometry
+@@ -314,6 +329,7 @@ class E2Interface : public Object
+ 
+     KpmCache m_kpmCache;
+     double m_rdlCellQuotaPct{100.0};
++    int64_t m_rdlDecisionEndMs{-1}; //!< [xapp-rdl 0007]
+     uint32_t m_rdlKpmSubscriptions{0}; //!< assinaturas KPM já iniciadas
+     uint32_t m_hoAtt{0};
+     uint32_t m_hoSucc{0};
+diff --git a/model/nori-rdl-sync.cc b/model/nori-rdl-sync.cc
+new file mode 100644
+index 0000000..6150b2e
+--- /dev/null
++++ b/model/nori-rdl-sync.cc
+@@ -0,0 +1,171 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0007).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#include "nori-rdl-sync.h"
++
++#include "ns3/log.h"
++#include "ns3/nr-gnb-net-device.h"
++#include "ns3/simulator.h"
++#include "ns3/uinteger.h"
++
++#include <chrono>
++#include <iostream>
++#include <thread>
++
++namespace ns3
++{
++
++NS_LOG_COMPONENT_DEFINE("NoriRdlSync");
++NS_OBJECT_ENSURE_REGISTERED(NoriRdlSync);
++
++TypeId
++NoriRdlSync::GetTypeId()
++{
++    static TypeId tid =
++        TypeId("ns3::NoriRdlSync")
++            .SetParent<Object>()
++            .AddConstructor<NoriRdlSync>()
++            .AddAttribute("SetupTimeout",
++                          "Espera máxima, no relógio de parede, por E2 Setup de cada gNB e pelas assinaturas KPM",
++                          TimeValue(Seconds(180)),
++                          MakeTimeAccessor(&NoriRdlSync::m_setupTimeout),
++                          MakeTimeChecker(Seconds(1)))
++            .AddAttribute("DecisionTimeout",
++                          "Espera máxima, no relógio de parede, pelo fim de decisão de cada janela",
++                          TimeValue(Seconds(30)),
++                          MakeTimeAccessor(&NoriRdlSync::m_decisionTimeout),
++                          MakeTimeChecker(MilliSeconds(1)))
++            .AddAttribute("MinSubscriptions",
++                          "Assinaturas KPM por gNB exigidas antes de a simulação começar",
++                          UintegerValue(1),
++                          MakeUintegerAccessor(&NoriRdlSync::m_minSubscriptions),
++                          MakeUintegerChecker<uint32_t>())
++            .AddAttribute("MaxTimeouts",
++                          "Janelas sem fim de decisão toleradas; acima disso a execução é encerrada com erro",
++                          UintegerValue(0),
++                          MakeUintegerAccessor(&NoriRdlSync::m_maxTimeouts),
++                          MakeUintegerChecker<uint32_t>());
++    return tid;
++}
++
++void
++NoriRdlSync::Install(NetDeviceContainer gnbDevs, Time window)
++{
++    NS_ABORT_MSG_IF(window <= Seconds(0), "janela de decisão deve ser positiva");
++    m_window = window;
++    for (uint32_t i = 0; i < gnbDevs.GetN(); ++i)
++    {
++        auto e2 = gnbDevs.Get(i)->GetObject<E2Interface>();
++        NS_ABORT_MSG_UNLESS(e2, "gNB " << i << " sem terminação E2");
++        m_e2.push_back(e2);
++    }
++    m_log.open("rdl_sync.csv");
++    m_log << "t_s,espera_ms,completa\n";
++    // Uma associação E2 por vez: com StartStagger = 1 ms a célula N inicia em (N-1) ms simulados, e o relógio só
++    // passa dela quando o E2 Setup termina (o E2 termination do O-RAN SC atrasa associações simultâneas)
++    for (uint32_t i = 0; i < m_e2.size(); ++i)
++    {
++        Simulator::Schedule(MilliSeconds(i) + MicroSeconds(500), &NoriRdlSync::WaitSetup, this, i);
++    }
++    Simulator::Schedule(MilliSeconds(m_e2.size()) + MicroSeconds(500), &NoriRdlSync::WaitSubscriptions, this);
++    Simulator::Schedule(m_window, &NoriRdlSync::CloseWindow, this);
++}
++
++uint32_t
++NoriRdlSync::GetTimeouts() const
++{
++    return m_timeouts;
++}
++
++uint32_t
++NoriRdlSync::GetWindows() const
++{
++    return m_windows;
++}
++
++bool
++NoriRdlSync::WaitUntil(const std::function<bool()>& ready, Time limit)
++{
++    const auto start = std::chrono::steady_clock::now();
++    const auto max = std::chrono::nanoseconds(limit.GetNanoSeconds());
++    while (true)
++    {
++        for (const auto& e2 : m_e2)
++        {
++            e2->ProcessSctpQueues();
++        }
++        if (ready())
++        {
++            return true;
++        }
++        if (std::chrono::steady_clock::now() - start > max)
++        {
++            return false;
++        }
++        std::this_thread::sleep_for(std::chrono::microseconds(200));
++    }
++}
++
++void
++NoriRdlSync::WaitSetup(uint32_t index)
++{
++    const bool ok = WaitUntil([&]() { return m_e2[index]->IsE2SetupDone(); }, m_setupTimeout);
++    NS_ABORT_MSG_UNLESS(ok, "gNB " << index << ": E2 Setup não concluído em " << m_setupTimeout.GetSeconds() << " s");
++    std::cout << "[RDL-SYNC] gNB " << index << ": E2 Setup concluído" << std::endl;
++}
++
++void
++NoriRdlSync::WaitSubscriptions()
++{
++    const bool ok = WaitUntil(
++        [&]() {
++            return std::all_of(m_e2.begin(), m_e2.end(), [&](const auto& e2) {
++                return e2->GetNumKpmSubscriptions() >= m_minSubscriptions;
++            });
++        },
++        m_setupTimeout);
++    NS_ABORT_MSG_UNLESS(ok,
++                        "menos de " << m_minSubscriptions << " assinatura(s) KPM por gNB em "
++                                    << m_setupTimeout.GetSeconds() << " s");
++    std::cout << "[RDL-SYNC] assinaturas KPM prontas; janela de " << m_window.GetSeconds() << " s" << std::endl;
++}
++
++void
++NoriRdlSync::CloseWindow()
++{
++    Simulator::Schedule(m_window, &NoriRdlSync::CloseWindow, this);
++    // Depois de todos os eventos já marcados para este instante, entre eles os relatórios KPM
++    Simulator::ScheduleNow(&NoriRdlSync::WaitDecision, this);
++}
++
++void
++NoriRdlSync::WaitDecision()
++{
++    const int64_t tMs = Simulator::Now().GetMilliSeconds();
++    const auto start = std::chrono::steady_clock::now();
++    const bool ok = WaitUntil(
++        [&]() {
++            return std::all_of(m_e2.begin(), m_e2.end(), [&](const auto& e2) {
++                return e2->GetDecisionEndMs() >= tMs;
++            });
++        },
++        m_decisionTimeout);
++    const double waitedMs =
++        std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - start).count();
++    ++m_windows;
++    m_log << Simulator::Now().GetSeconds() << "," << waitedMs << "," << ok << std::endl;
++    if (!ok)
++    {
++        ++m_timeouts;
++        std::cout << "[RDL-SYNC] t=" << Simulator::Now().GetSeconds() << "s: sem fim de decisão em "
++                  << m_decisionTimeout.GetSeconds() << " s" << std::endl;
++        NS_ABORT_MSG_IF(m_timeouts > m_maxTimeouts,
++                        "a RDL não respondeu a " << m_timeouts << " janela(s); execução inválida");
++    }
++}
++
++} // namespace ns3
+diff --git a/model/nori-rdl-sync.h b/model/nori-rdl-sync.h
+new file mode 100644
+index 0000000..1c97012
+--- /dev/null
++++ b/model/nori-rdl-sync.h
+@@ -0,0 +1,64 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0007).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#pragma once
++
++#include "E2-interface.h"
++
++#include "ns3/net-device-container.h"
++#include "ns3/nr-gnb-rrc.h"
++
++#include <fstream>
++#include <vector>
++
++namespace ns3
++{
++
++/**
++ * @ingroup nori-e2
++ * @brief A simulação espera a RDL a cada janela de decisão.
++ *
++ * Sem isto a simulação e o RIC correm em relógios diferentes: a decisão tomada sobre o KPM de um instante é aplicada
++ * num instante que depende da velocidade do computador. Aqui o relógio simulado para no fim de cada janela, depois
++ * dos relatórios KPM, e só anda quando todos os gNBs receberem o "fim de decisão" da RDL. Enquanto espera, a fila E2
++ * é atendida: os controles são aplicados e respondidos no próprio instante da janela.
++ *
++ * Fim de decisão: RIC Control E2SM-RC, estilo 2, ação 65003 (extensão do projeto), parâmetro 1 = instante da janela
++ * em ms (o colletStartTime do KPM). A RDL o envia a cada nó depois dos controles da janela.
++ */
++class NoriRdlSync : public Object
++{
++  public:
++    static TypeId GetTypeId();
++
++    /** Programa as esperas. Chamar depois de instalar a E2 em todos os gNBs e antes de Simulator::Run() */
++    void Install(NetDeviceContainer gnbDevs, Time window);
++
++    /** Janelas encerradas pelo tempo-limite, sem o fim de decisão de todos os gNBs */
++    uint32_t GetTimeouts() const;
++    uint32_t GetWindows() const;
++
++  private:
++    void WaitSetup(uint32_t index);
++    void WaitSubscriptions();
++    void CloseWindow();
++    void WaitDecision();
++    /** Atende a fila E2 até a condição valer ou o tempo-limite (relógio de parede) estourar */
++    bool WaitUntil(const std::function<bool()>& ready, Time limit);
++
++    std::vector<Ptr<E2Interface>> m_e2;
++    Time m_window;
++    Time m_setupTimeout;
++    Time m_decisionTimeout;
++    uint32_t m_minSubscriptions{1};
++    uint32_t m_maxTimeouts{0};
++    uint32_t m_timeouts{0};
++    uint32_t m_windows{0};
++    std::ofstream m_log;
++};
++
++} // namespace ns3
+diff --git a/model/ric-control-function-description.cc b/model/ric-control-function-description.cc
+index 66a87ac..9e52f9b 100644
+--- a/model/ric-control-function-description.cc
++++ b/model/ric-control-function-description.cc
+@@ -193,6 +193,7 @@ RicControlFunctionDescription::FillAndEncodeRCFunctionDescription(
+     };
+     // O estilo 2 já existe na v3.00 (cota de PRB por fatia): recebe mais uma ação
+     newAction(controlStyle2, 65002, "x-rdl Scheduler weight", {{1, "Scheduler weight"}});
++    newAction(controlStyle2, 65003, "x-rdl Decision end", {{1, "Window time (ms)"}}); // [xapp-rdl 0007]
+     auto* controlStyle3 = newStyle(3, "Connected Mode Mobility Control");
+     newAction(controlStyle3,
+               1,
+diff --git a/model/ric-control-message.cc b/model/ric-control-message.cc
+index d97f275..3b8d7e4 100644
+--- a/model/ric-control-message.cc
++++ b/model/ric-control-message.cc
+@@ -446,6 +446,11 @@ RicControlMessage::DecodeControlHeader(const RICcontrolHeader_t& headerIe)
+             {
+                 m_requestType = ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT;
+             }
++            else if (m_ricStyleType == kRdlStyleRadioResourceAllocation &&
++                     m_ricControlActionId == kRdlActionDecisionEnd) // [xapp-rdl 0007]
++            {
++                m_requestType = ControlMessageRequestIdType::RDL_DECISION_END;
++            }
+             else if (m_ricControlActionId == RC_CONTROL_ACTION_SLICE_PRB_QUOTA)
+             {
+                 // E2SM-RC v03.00 section 7.6.3: Slice-level PRB quota is Control Action 6 of
+@@ -525,7 +530,8 @@ RicControlMessage::DecodeControlMessage(const RICcontrolMessage_t& messageIe)
+                     // [xapp-rdl 0002] Handover, A3 e peso têm leiaute próprio: não passam pelo leitor de cotas
+                     if (m_requestType == ControlMessageRequestIdType::RDL_HANDOVER ||
+                         m_requestType == ControlMessageRequestIdType::RDL_A3_OFFSET ||
+-                        m_requestType == ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT)
++                        m_requestType == ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT ||
++                        m_requestType == ControlMessageRequestIdType::RDL_DECISION_END)
+                     {
+                         ParseRdlParameter(item->ranParameter_ID, &item->ranParameter_valueType);
+                         continue;
+diff --git a/model/ric-control-message.h b/model/ric-control-message.h
+index f7e37be..a26a48c 100644
+--- a/model/ric-control-message.h
++++ b/model/ric-control-message.h
+@@ -74,7 +74,8 @@ class RicControlMessage : public SimpleRefCount<RicControlMessage>
+         // o ricRequestorID antigo (1004 a 1006) continua aceito.
+         RDL_HANDOVER = 1004,        // E2SM-RC estilo 3, ação 1 (Handover Control)
+         RDL_A3_OFFSET = 1005,       // E2SM-RC estilo 3, ação 65001 (extensão do projeto)
+-        RDL_SCHEDULER_WEIGHT = 1006 // E2SM-RC estilo 2, ação 65002 (extensão do projeto)
++        RDL_SCHEDULER_WEIGHT = 1006, // E2SM-RC estilo 2, ação 65002 (extensão do projeto)
++        RDL_DECISION_END = 1007     // [xapp-rdl 0007] E2SM-RC estilo 2, ação 65003 (extensão do projeto)
+     };
+ 
+     // [xapp-rdl 0002] Identificadores E2SM-RC dos controles da RDL
+@@ -83,6 +84,7 @@ class RicControlMessage : public SimpleRefCount<RicControlMessage>
+     static constexpr long kRdlActionHandover = 1;            // E2SM-RC: Handover Control
+     static constexpr long kRdlActionA3Offset = 65001;        // extensão do projeto
+     static constexpr long kRdlActionSchedulerWeight = 65002; // extensão do projeto
++    static constexpr long kRdlActionDecisionEnd = 65003;     // [xapp-rdl 0007] fim de decisão da janela
+ 
+     /** ID da célula NR de destino (NR CGI do parâmetro 1 > 2 > 3 > 4 do Handover Control), ou -1 */
+     long GetTargetNrCellId() const
+--- a/model/e2sim-mod.h
++++ b/model/e2sim-mod.h
+@@ -175,6 +175,26 @@ public:
+             }
+             return false;
+         }
++        // [xapp-rdl] Flow control: the E2Term queue holds ~106 kB and a cell may report more than
++        // that per window. With the queue full SCTP delivers a message in pieces, the E2Term cannot
++        // decode it and stops reading. Wait (wall clock only, up to 5 s) for 60000 free bytes.
++        for (int i = 0; i < 25000; i++)
++        {
++            struct sctp_status st;
++            socklen_t len = sizeof(st);
++            memset(&st, 0, sizeof(st));
++            if (getsockopt(fd, IPPROTO_SCTP, SCTP_STATUS, &st, &len) != 0 ||
++                st.sstat_rwnd >= 60000)
++            {
++                break;
++            }
++            if (i == 24999)
++            {
++                LOG_E("[E2SimMod-gNB%s] E2Term queue still full after 5 s (%u free bytes)",
++                      mod_gnb_id.c_str(), st.sstat_rwnd);
++            }
++            usleep(200);
++        }
+         ssize_t sent = send(fd, data.buffer, data.len, MSG_NOSIGNAL);
+         if (sent == -1)
+         {

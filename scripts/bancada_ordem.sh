@@ -26,7 +26,8 @@
 # =============================================================================
 set -uo pipefail
 export KUBECONFIG="${KUBECONFIG:-$(systemctl is-active --quiet k3s 2>/dev/null && echo /etc/rancher/k3s/k3s.yaml || echo "$HOME/.kube/config")}"   # cluster ativo: k3s ou k8s (scripts/cluster_mode.sh)
-RIC=ricplt; XNS=ricxapp; SIM=ricsim
+F="${FILA:-}"; [ "$F" = 1 ] && F=""      # FILA=2: segunda fila (scripts/fila_nori3.sh)
+RIC="ricplt$F"; XNS="ricxapp$F"; SIM="ricsim$F"; NORI="${NORI:-nori-ns3}"   # bancada conferida (NORI=nori3 para a v3.00)
 PLAT=(dbaas-server appmgr rtmgr e2mgr e2term-alpha submgr a1mediator)
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 FALHAS=0
@@ -55,6 +56,18 @@ tabela_12001() {  # epoch da última tabela completa (com 12001 -> E2Mgr) empurr
   [ -n "$t" ] && date -d "${t}Z" +%s
 }
 
+rtmgr_log_desde() {  # epoch da primeira linha que o log do RtMgr ainda guarda (o kubelet o rotaciona em 10 MB); 0 sem log
+  local t
+  t=$(kubectl -n $RIC logs deploy/deployment-ricplt-rtmgr 2>/dev/null | head -200 | grep -o '"time":"[^"]*"' | head -1 | cut -d'"' -f4)
+  if [ -n "$t" ]; then date -d "${t}Z" +%s; else echo 0; fi
+}
+
+e2t_anterior_ao_e2mgr() {  # o E2Mgr reiniciou depois do E2Term: o RMR do E2Term fica preso à ligação antiga, e o
+  # E2 Setup das gNBs não chega ao E2Mgr, embora ele liste a instância lida do SDL (docs/07, achado 99)
+  local a b; a=$(started $RIC ricplt-e2mgr); b=$(started $RIC ricplt-e2term-alpha)
+  [ -n "$a" ] && [ -n "$b" ] && [ "$a" -gt "$b" ]
+}
+
 e2t_registrado() {  # o E2Mgr tem ao menos uma instância de E2T (achado 49: a lista esvazia e o E2 Setup
   # fica sem resposta; o keep-alive 1101 do E2Mgr para o E2Term depende da rota que o RtMgr monta a partir
   # dessa mesma lista, e sem ela o E2Mgr dá o E2Term por morto)
@@ -67,7 +80,7 @@ except Exception:
 }
 
 A1_URL=http://service-ricplt-a1mediator-http.$RIC:10000
-NRT=nonrtric
+NRT="nonrtric$F"
 REPO="${REPO:-$(cd "$(dirname "$0")/.." 2>/dev/null && pwd)}"
 nonrt_implantado() { kubectl -n $NRT get deploy a1pms >/dev/null 2>&1; }
 a1_tipos_esperados() {  # tipos da RDL e do GreenRAN (src/interfaces/a1_rmr.py) e 20008 se o pod AD/QP do TS existe
@@ -99,16 +112,24 @@ e2term_rmr_pronto() {  # o E2Term atual já recebeu mensagem RMR de outro compon
   # E2_TERM_INIT") e, depois disso, não registrou "GOT No messages" nem RMR_ERR_NOENDPT para o 12001. Antes
   # disso ele aceita o SCTP do NORI mas descarta o E2 Setup (visto em 3/12, nori_S8_B3_p5e_seed9705: conexão
   # às 13:10:03, RMR pronto só às 13:10:35). O /v1/e2t/list sozinho não basta: o endereço é o IP do serviço,
-  # que continua registrado no RNIB depois de o E2Term reiniciar.
-  kubectl -n $RIC logs deploy/deployment-ricplt-e2term-alpha 2>/dev/null | grep -v 'RMR \[INFO\]' | python3 -c '
-import re, sys
-ok = False
+  # que continua registrado no RNIB depois de o E2Term reiniciar. O kubelet descarta o começo do log (10 MB): se a
+  # primeira linha guardada é de mais de 2 min depois do início do E2Term, a ausência do aviso não é falha.
+  # A hora vem do kubelet (--timestamps): depois de uma troca do arquivo, o log pode ter só linhas "RMR [INFO]".
+  kubectl -n $RIC logs --timestamps deploy/deployment-ricplt-e2term-alpha 2>/dev/null | python3 -c '
+import sys
+from datetime import datetime
+ok, inicio, primeira = False, int(sys.argv[1]), True
 for linha in sys.stdin:
+    if primeira:
+        hora = linha.split(" ", 1)[0].replace("Z", "+00:00")
+        ok, primeira = datetime.fromisoformat(hora[:19] + hora[-6:]).timestamp() > inicio + 120, False
+    if "RMR [INFO]" in linha:
+        continue
     if "stop sending E2_TERM_INIT" in linha:
         ok = True
     elif "GOT No messages from any xApp" in linha or ("RMR_ERR_NOENDPT" in linha and "12001" in linha):
         ok = False
-sys.exit(0 if ok else 1)'
+sys.exit(0 if ok else 1)' "$(started $RIC ricplt-e2term-alpha || echo 9999999999)"
 }
 
 verificar() {
@@ -131,11 +152,19 @@ verificar() {
   else
     erro "E2Mgr sem instância de E2T (/v1/e2t/list vazio): o E2 Setup do NORI fica sem resposta; reinicie o E2Term"
   fi
+  say "2c. E2Term subiu depois do E2Mgr (achado 99)"
+  if e2t_anterior_ao_e2mgr; then
+    erro "E2Mgr reiniciou às $(date -d @"$(started $RIC ricplt-e2mgr)" +%T), depois do E2Term: o E2 Setup não chega a ele; reinicie o E2Term"
+  else
+    ok "E2Mgr não reiniciou depois do E2Term"
+  fi
   say "3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term"
   local t_last
-  t_last=$(tabela_12001 30m)
+  t_last=$(tabela_12001 30m); [ -n "$t_last" ] || t_last=$(tabela_12001 48h)
   if [ -n "$t_last" ] && [ "$t_last" -ge "${t_e2t:-0}" ]; then
     ok "tabela de $(date -d @"$t_last" +%T) com 12001 -> E2Mgr"
+  elif [ -n "$t_e2t" ] && [ "$(rtmgr_log_desde)" -gt "$t_e2t" ] && e2term_rmr_pronto; then
+    ok "o log do RtMgr já descartou o início do E2Term, que está com RMR pronto"
   else
     erro "nenhuma tabela com 12001 -> E2Mgr depois do início do E2Term (espere a distribuição do RtMgr)"
   fi
@@ -161,11 +190,22 @@ except Exception:
     if [ -n "$t_x" ] && [ -n "$t_rt" ] && [ "$t_x" -lt "$t_rt" ]; then erro "$d subiu antes do RtMgr: reinicie a xApp"; fi
   done
   say "5. NORI pronto e sem simulação em andamento"
-  if kubectl -n $SIM exec deploy/nori-ns3 -- test -f /workspace/READY 2>/dev/null; then ok "NORI pronto"; else erro "NORI sem /workspace/READY"; fi
+  if kubectl -n $SIM exec "deploy/$NORI" -- test -f /workspace/READY 2>/dev/null; then ok "NORI pronto"; else erro "NORI sem /workspace/READY"; fi
+  # o e2sim de origem reserva 8192 B para a Indication e corta o envio em 10000 B: um KPM com muitos UEs (20 no S1)
+  # corrompe a memória e derruba a simulação na primeira janela. O entrypoint do chart corrige; aqui se confere.
+  if kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
+cd /workspace/src/e2-interface/e2sim/src || exit 1
+grep -Eq '^#define MAX_SCTP_BUFFER +262144$' DEF/e2sim_defs.h &&
+  grep -q 'RICindicationMessage.buf = (uint8_t\*)calloc(1, message_length);' encoding/encode_e2apv1.cpp &&
+  grep -q 'sstat_rwnd >= 60000' /workspace/ns-3-dev/contrib/nori/model/e2sim-mod.h &&
+  ls /workspace/.stamp-e2sim-*-ind >/dev/null
+EOF
+  then ok "limites de mensagem do e2sim corrigidos e envio do NORI com controle de fluxo"
+  else erro "e2sim sem a correção dos limites de 8192 e 10000 bytes, ou NORI sem o controle de fluxo: atualize o chart nori-ns3 e recrie o pod do NORI"; fi
   # ignora processos zumbis (<defunct>) que sobram de execuções interrompidas
   local vivos
-  vivos=$(kubectl -n $SIM exec -i deploy/nori-ns3 -- sh -s 2>/dev/null <<'EOF'
-ps -eo stat=,args= | awk '$1 !~ /^Z/' | grep -E "nori-rc|nori-rdl|ns3 run" | grep -v grep
+  vivos=$(kubectl -n $SIM exec -i "deploy/$NORI" -- sh -s 2>/dev/null <<'EOF'
+ps -eo stat=,args= | awk '$1 !~ /^Z/' | grep -E "nori-rc|nori-rdl|nori-nli|ns3 run" | grep -v grep
 EOF
 )
   if [ -n "$vivos" ]; then
@@ -231,7 +271,8 @@ for d in json.load(sys.stdin):
   parados=$(rapps_sem_pod)
   if [ -n "$parados" ]; then
     say "reiniciando os rApps parados: $(echo $parados)"
-    for d in $parados; do kubectl -n $NRT rollout restart "deploy/$d"; done
+    # um rApp em zero réplicas é de execução interrompida no meio (run_nori3.sh)
+    for d in $parados; do kubectl -n $NRT scale "deploy/$d" --replicas=1; kubectl -n $NRT rollout restart "deploy/$d"; done
     for d in $parados; do kubectl -n $NRT rollout status "deploy/$d" --timeout=300s; done
   fi
 }
@@ -240,8 +281,8 @@ reparar() {
   local t_rt t_e2t agora
   t_rt=$(started $RIC ricplt-rtmgr); t_e2t=$(started $RIC ricplt-e2term-alpha)
   if [ -z "$t_rt" ]; then say "RtMgr sem pod pronto: rode bash scripts/deploy_ric.sh"; return 1; fi
-  if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || ! e2t_registrado; then
-    say "E2Term anterior ao RtMgr ou sem registro no E2Mgr: reiniciando o E2Term"
+  if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || e2t_anterior_ao_e2mgr || ! e2t_registrado; then
+    say "E2Term anterior ao RtMgr ou ao E2Mgr, ou sem registro no E2Mgr: reiniciando o E2Term"
     agora=$(date +%s)
     # Recria em vez de rollout restart: com o pod antigo vivo, o novo pode cair com "Failed to init
     # inotify (inotify_init1) Too many open files" (fs.inotify.max_user_instances=128 do WSL).

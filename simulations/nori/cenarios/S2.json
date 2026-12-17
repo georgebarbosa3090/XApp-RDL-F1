@@ -1,0 +1,15 @@
+{
+  "nome": "S2", "descricao": "Reserva de PRB e mudança de célula: 30 UEs em três fatias, duas células.",
+  "_origem": "simulations/ns3/scenario_rdl_tvs_conflict.cc com closed_loop.json (UMa)",
+  "simTime": 20, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMa", "srs": false, "antenaGnb": [4, 8], "antenaUe": [2, 4]},
+  "atributos": {"ns3::ThreeGppChannelModel::UpdatePeriod": "100ms",
+                "ns3::ThreeGppChannelConditionModel::UpdatePeriod": "100ms",
+                "ns3::ThreeGppPropagationLossModel::ShadowingEnabled": "true"},
+  "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [80, 0, 25]}],
+  "ues": [{"quantidade": 30,
+           "posicao": {"tipo": "caixa", "x": [0, 200], "y": [0, 120], "z": 1.5, "relativaAoGnb": true},
+           "perfis": [{"sst": 2, "trafego": [{"bytes": 128, "intervaloUs": 1000, "fim": 19}]},
+                      {"sst": 1, "trafego": [{"bytes": 1400, "intervaloUs": 200, "inicio": 1.5, "fim": 19}]},
+                      {"sst": 3, "trafego": [{"bytes": 64, "intervaloUs": 100000, "fim": 19}]}]}]
+}

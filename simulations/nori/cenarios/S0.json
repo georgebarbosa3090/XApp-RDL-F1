@@ -1,0 +1,9 @@
+{
+  "nome": "S0", "descricao": "Sem conflito: duas células, 30 UEs com carga baixa.",
+  "_origem": "simulations/ns3/scenario_rdl_no_conflict.cc",
+  "simTime": 20, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [250, 0, 25]}],
+  "ues": [{"quantidade": 30, "posicao": {"tipo": "caixa", "x": [10, 240], "y": [-60, 60], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 256, "intervaloUs": 20000}]}]}]
+}

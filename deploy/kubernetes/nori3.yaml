@@ -1,0 +1,85 @@
+# Bancada NORI v3.00 sem Helm. Equivale a helm template com deploy/helm/nori-ns3/values-v3.yaml.
+# Antes, crie o ConfigMap nori3-scripts com o preparo e os patches (docs/09, "Opção 2").
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nori3-workspace
+  namespace: ricsim
+  labels:
+    app.kubernetes.io/name: nori3
+    app.kubernetes.io/instance: nori3
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 25Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nori3
+  namespace: ricsim
+  labels:
+    app.kubernetes.io/name: nori3
+    app.kubernetes.io/instance: nori3
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nori3
+      app.kubernetes.io/instance: nori3
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nori3
+        app.kubernetes.io/instance: nori3
+    spec:
+      containers:
+        - name: workbench
+          image: ubuntu:24.04
+          command: ["bash", "/scripts/entrypoint.sh"]
+          env:
+            - { name: GCC11_SOURCE, value: "imagem" }
+            - { name: NORI_VARIANTE_S8, value: "false" }
+            - { name: APT_MIRROR, value: "" }
+            - { name: NORI_REPO, value: "https://github.com/lasseufpa/nori.git" }
+            - { name: NORI_COMMIT, value: "736914c3d40384016a68203815fda318e017af6c" }
+            - { name: NS3_REPO, value: "https://gitlab.com/nsnam/ns-3-dev.git" }
+            - { name: NS3_COMMIT, value: "d2add90b452d600cfb4859baed8e9ea633519447" }
+            - { name: NR_REPO, value: "https://gitlab.com/cttc-lena/nr.git" }
+            - { name: NR_COMMIT, value: "cedceadda17392c90587fb9400eb9b1f8c236713" }
+            - { name: E2SIM_REPO, value: "https://gerrit.o-ran-sc.org/r/sim/e2-interface" }
+            - { name: E2SIM_COMMIT, value: "da6f82f286cdbb38af1178f82f85877b12c2f85b" }
+            - { name: ASN1C_REPO, value: "https://github.com/nokia/asn1c.git" }
+            - { name: ASN1C_COMMIT, value: "8b8028a80aa8f5545dfcaa9d357150ac0c475f70" }
+            - { name: BUILD_JOBS, value: "2" }
+            - { name: BUILD_PROFILE, value: "optimized" }
+            - { name: ENABLE_EXAMPLES, value: "true" }
+            - { name: E2TERM_ADDRESS, value: "service-ricplt-e2term-sctp-alpha.ricplt" }
+            - { name: E2TERM_PORT, value: "36422" }
+          securityContext:
+            capabilities:
+              add: ["NET_RAW", "NET_ADMIN"]   # tcpdump da interface SCTP/E2
+          readinessProbe:
+            exec:
+              command: ["test", "-f", "/workspace/READY"]
+            periodSeconds: 30
+          resources:
+            limits:
+              memory: 3584Mi
+            requests:
+              cpu: "1"
+              memory: 1Gi
+          volumeMounts:
+            - { name: workspace, mountPath: /workspace }
+            - { name: scripts, mountPath: /scripts }
+      volumes:
+        - name: workspace
+          persistentVolumeClaim:
+            claimName: nori3-workspace
+        - name: scripts
+          configMap:
+            name: nori3-scripts

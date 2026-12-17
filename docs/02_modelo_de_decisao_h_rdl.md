@@ -132,7 +132,7 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 
 | Regra | Condição | Severidade |
 | :-- | :-- | :-: |
-| `HANDOVER_INTO_REDUCED_CELL` | uma xApp move UEs para a célula X enquanto outra desliga X (`CELL_STATE = 0`) ou reduz a potência de X para ≤ `low_power_threshold_dbm` (padrão 10 dBm) | HIGH |
+| `HANDOVER_INTO_REDUCED_CELL` | uma xApp move UEs para a célula X enquanto outra desliga X (`CELL_STATE = 0`) ou reduz a potência de X para ≤ `low_power_threshold_dbm` (padrão 10 dBm). Só redução conta: a proposta, em relação à potência atual; a potência já confirmada, em relação à inicial. Sem esses valores, vale só o limiar | HIGH |
 | `HANDOVER_PING_PONG` | handovers em sentidos opostos entre o mesmo par de células, de xApps diferentes, a até `pingpong_window_s` (padrão 5 s) um do outro | MEDIUM |
 | `NEIGHBOR_SLEEP` | duas células vizinhas desligadas por xApps diferentes na mesma decisão; só com topologia configurada e `allow_neighbor_sleep = false` | MEDIUM |
 
@@ -201,6 +201,16 @@ Os carimbos de tempo da histerese só são gravados depois que o lote inteiro é
 - conflitos (`INVOLVES`) e decisões (`RESOLVED_BY`, `SELECTED`), com a política A1 efetiva no momento (`GOVERNS`).
 
 A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxApp` registra cada conflito e cada decisão; eventos antigos saem com as arestas depois de `RDL_KG_MAX_EVENTS` (padrão 5000). Consulta: `GET /kg` (contagens) e `GET /kg?full=true` (grafo em JSON) na porta 8080. Na Fase 2, `context_features` dá ao MAPPO o histórico de conflitos e decisões por alvo.
+
+**Cópia no SDL.** A decisão consulta só a memória. Depois do despacho, a RDL grava no SDL (DBaaS) os eventos que mudaram: propostas, conflitos e decisões, uma chave `kg:<hash>` por evento, com as arestas dele. Ao voltar de uma queda, ela remonta o grafo a partir dessas chaves. A topologia e o grafo parâmetro → KPI não são gravados, porque vêm da configuração.
+
+| Onde a RDL roda | Grava no SDL | Recarrega na partida |
+| :-- | :-- | :-- |
+| xApp RDL autônoma e decisor persistente da `kpm-probe` (modo `xapps`) | sim | sim |
+| `kpm-probe` no modo `window` (uma decisão por janela) | sim, no espaço da execução | não: cada execução começa com o grafo vazio |
+| Simulação nativa e modos `catalog`, `hrdl` e `multicell` | não | não |
+
+Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram na próxima gravação. Os conflitos recarregados levam `restored: true` e mantêm a idade real, para um conflito de antes da queda não contar como recente no roteamento da RDL-N2.
 
 ### 4.6 Seleção e despacho
 
@@ -522,7 +532,7 @@ O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RE
 | :-- | :-- |
 | O dbaas (Redis) é do Near-RT ou do Non-RT? | Do **Near-RT RIC**: o `dbaas` roda no namespace `ricplt` e é o SDL das xApps. O Non-RT RIC (A1-PMS) tem banco próprio, desligado na bancada. |
 | O modo catálogo fica no dbaas? | **Não.** O cenário e o baseline da kpm-probe ficam em arquivos no volume dela (`/data/rdl_scenario`, `/data/rdl_baseline`). No modo `O_RAN_INTEROP`, a RDL grava no SDL (dbaas) os pedidos de controle, as decisões e as recusas (`rejection:<id>`). |
-| Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, consultado a cada decisão (contexto da RDL-N2, disputa do modo sob demanda) e exposto em `GET /kg`. |
+| Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, consultado a cada decisão (contexto da RDL-N2, disputa do modo sob demanda) e exposto em `GET /kg`. Uma cópia dos eventos fica no SDL, para a RDL remontar o grafo depois de uma queda (seção 4.5 da Parte A). |
 | Onde atua o NetworkX? | **Fora do laço de decisão:** análise do grafo exportado (centralidade, componentes, caminhos de conflito) num notebook, num teste ou no rApp (`src/core/kg_export.py: to_networkx`; extra `kg`). |
 | Onde atua o Neo4j? | **No SMO / Non-RT RIC:** histórico persistente, que sobrevive ao reinício da RDL e é consultado pelos rApps. A RDL não depende dele. Um banco de grafos externo no caminho de cada decisão poria latência de rede dentro da janela de 200 ms. Na bancada, roda pelo chart `kg-neo4j` (seção 6.1); para uma exportação avulsa, há `scripts/kg/export_kg.py` (Cypher para `cypher-shell`, ou gravação direta com `--neo4j-uri` e senha em `NEO4J_PASSWORD`). |
 

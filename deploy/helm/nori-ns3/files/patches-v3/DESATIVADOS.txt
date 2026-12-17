@@ -1,0 +1,2 @@
+0001-rc-control-ack | criado em 2026-11-08 (commit c04f7acc) | desativado em 2026-12-15 | sanado pelo NORI v3.00 (2026-12-08): o RIC Control E2SM-RC já recebe ACK ou Failure (SendRcControlOutcome, commit bf3581a do NORI)
+0004-rdl-control-no-tempo-simulado | criado em 2026-11-29 (commit a1e0fc60) | desativado em 2026-12-15 | sanado pelo NORI v3.00 (2026-12-08): controles e assinaturas entram numa fila e são aplicados no tempo simulado (DrainSctpQueues, commits e6db8c1 e b607788 do NORI)

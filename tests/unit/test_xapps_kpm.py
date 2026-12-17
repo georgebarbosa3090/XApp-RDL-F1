@@ -79,10 +79,11 @@ def test_load_balancer_beamformer_isac_embb():
     assert [(p["node_id"], p["parameter"], p["value"]) for p in lb.decide(1)] == [("gnb_0", "HANDOVER", 1.0)]
 
     bf = Beamformer(transport=_T(), )
-    bf.DEFAULTS = {**Beamformer.DEFAULTS, "bf_nominal_tx_dbm": 37.0}
     s = CellSample("gnb_0", 0)
     s.ues = [UeKpi("1", "gnb_0", 4.0, {})]
     bf.observe(s)
+    assert bf.decide(0) == []              # sem a potência medida, espera (docs/07, achado 100)
+    s.tx_power_dbm = 37.0
     assert [p["value"] for p in bf.decide(1)] == [40.0]
 
     isac = IsacRadar(transport=_T())
@@ -233,6 +234,19 @@ def test_load_balancer_prb_branch_is_off_by_default():
     assert [(p["parameter"], p["value"]) for p in lb.decide(2.0)] == [("PRB_QUOTA", 90.0)]
 
 
+def test_beamformer_waits_for_the_first_power_measurement():
+    """docs/07, achado 100: na 1ª janela da bancada NORI a potência ainda não chegou à xApp, que supunha 37 dBm e
+    levava células de 4 dBm a 40 dBm. Agora ela espera e fica no máximo 6 dB acima da inicial."""
+    bf = Beamformer(transport=_T())
+    pedidos = []
+    for i, power in enumerate((None, 4.0, 7.0, 10.0, None)):
+        s = CellSample("gnb_0", i, tx_power_dbm=power)
+        s.ues = [UeKpi("1", "gnb_0", 4.0, {})]
+        bf.observe(s)
+        pedidos.append([p["value"] for p in bf.decide(i)])
+    assert pedidos == [[], [7.0], [10.0], [], []]
+
+
 def test_beamformer_uses_the_power_measured_in_the_kpm():
     """docs/08 §10.16: nos cenários do ns-3 a gNB transmite com 4 dBm (padrão do 5G-LENA). Com SINR baixo, o
     Beamformer sobe a partir da potência medida, até a nominal mais 6 dB; com nominal e máximo iguais (antes), nunca
@@ -265,6 +279,26 @@ def test_energysaver_never_raises_power_when_it_reduces():
     assert [q["value"] for q in es.decide(11.0) if q["parameter"] == "TX_POWER"] == [1.0]
     es.observe(CellSample("gnb_0", 12.0, load_pct=40.0, tx_power_dbm=1.0))
     assert [q["value"] for q in es.decide(12.0) if q["parameter"] == "TX_POWER"] == [4.0]   # restaura a medida
+
+
+def test_energysaver_asks_again_after_refused_restore():
+    """docs/07, achado 90: a restauração recusada por histerese apagava a potência anterior, e a xApp não pedia de
+    novo; no S1 a potência só descia, de 4 para -8 dBm."""
+    from src.greenran.energysaver_greenran import EnergySaver
+    es = EnergySaver(transport=_T(), neighbors={}, hour_of=lambda t: 12)
+    tx = lambda t: [q["value"] for q in es.decide(t) if q["parameter"] == "TX_POWER"]  # noqa: E731
+    for t in (0.0, 10.0):
+        es.observe(CellSample("gnb_0", t, load_pct=20.0, tx_power_dbm=4.0))
+    assert tx(10.0) == [1.0]
+    es.observe(CellSample("gnb_0", 10.2, load_pct=40.0, tx_power_dbm=1.0))
+    assert tx(10.2) == [4.0]
+    es.on_result({"node_id": "gnb_0", "parameter": "TX_POWER", "reason": "HYSTERESIS"})
+    es.observe(CellSample("gnb_0", 10.4, load_pct=20.0, tx_power_dbm=1.0))
+    assert tx(10.4) == []                       # carga baixa de novo: já está reduzida, não desce outro passo
+    es.observe(CellSample("gnb_0", 11.2, load_pct=40.0, tx_power_dbm=1.0))
+    assert tx(11.2) == [4.0]                    # pede de novo, com o valor de antes da redução
+    es.observe(CellSample("gnb_0", 11.4, load_pct=20.0, tx_power_dbm=4.0))
+    assert tx(11.4) == [1.0]                    # aceita: o próximo ciclo parte da potência restaurada
 
 
 def test_ranslicer_treats_zero_throughput_with_prb_in_use_as_missing_measure():

@@ -1,0 +1,116 @@
+"""xApps reais na decisão por janela (``src/closed_loop/ric_xapps.py``) e valores do Helm por cenário.
+
+O KPM dos testes são as Indications capturadas na E2 (``tests/fixtures/e2``) e os cenários do repositório."""
+
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+from src.closed_loop.ric_xapps import RanState, SlaMeter, offered_mbps, samples_from_nori
+from src.e2.v3 import codec
+
+ROOT = Path(__file__).resolve().parents[2]
+FIXTURE = ROOT / "tests/fixtures/e2/nori_S8_B3_seed9501_indications.jsonl"
+MEID = "gnb_001_001_00000001"
+
+
+def scenario(name):
+    return json.loads((ROOT / f"simulations/nori/cenarios/{name}.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def windows():
+    """Janelas completas (nó e UEs) das Indications capturadas: instante -> KPM do nó."""
+    e2sm, out = codec.E2smCodec(), {}
+    for line in FIXTURE.read_text(encoding="utf-8").splitlines():
+        pdu = codec.decode_e2ap_pdu(bytes.fromhex(json.loads(line)["pdu_hex"]))
+        kpm = e2sm.kpm_decode_indication(pdu["indication_header"], pdu["indication_message"])
+        out.setdefault(kpm["collect_start_raw"], {})["node" if kpm["format"] == 1 else "ues"] = \
+            kpm["node"] if kpm["format"] == 1 else kpm["ues"]
+    return {t: e for t, e in sorted(out.items()) if {"node", "ues"} <= set(e)}
+
+
+def test_samples_follow_the_captured_kpm(windows):
+    assert windows
+    for t, entry in windows.items():
+        s = samples_from_nori({MEID: entry}, t / 1000.0)["gnb_0"]
+        assert s.load_pct == entry["node"].get("RRU.PrbTotDl")
+        assert [u.ue_id for u in s.ues] == [str(u["ue_id"]) for u in entry["ues"]]
+        total = sum(u["measurements"].get("DRB.UEThpDl", 0.0) for u in entry["ues"]) / 1000.0
+        assert sum(x.thp_mbps for x in s.slices.values()) == pytest.approx(total)
+        assert sum(x.ues for x in s.slices.values()) == len(entry["ues"])
+        assert all(set(u.rsrp_dbm) <= {"gnb_0"} for u in s.ues)
+
+
+def test_ran_state_changes_only_with_the_ack_and_goes_to_the_sdl():
+    from src.infrastructure.sdl_repository import SdlRepository
+    repo = SdlRepository(namespace="teste-ran-state")
+    try:
+        state = RanState(scenario("S5"), repo)
+        assert repo.load_ran_state()["gnb_1"]["a3_offset_db"] == 3.0
+        assert state.acknowledged(1, "A3_OFFSET", 4.0) and state.acknowledged(0, "CELL_STATE", 0)
+        assert not state.acknowledged(1, "A3_OFFSET", 4.0) and not state.acknowledged(0, "HANDOVER", 1)
+        seen = repo.load_ran_state()
+        assert (seen["gnb_1"]["a3_offset_db"], seen["gnb_0"]["sleeping"], seen["gnb_0"]["a3_offset_db"]) == (4.0, True, 3.0)
+        s = samples_from_nori({MEID: {"node": {}}}, 1.0, seen)["gnb_0"]
+        assert s.tx_power_dbm is None and s.a3_offset_db == 3.0
+    finally:
+        repo.clear()
+        repo.close()
+    assert RanState(scenario("S1")).cells["gnb_0"]["a3_offset_db"] is None    # sem handover de margem ajustável
+
+
+def test_offer_of_the_slice_comes_from_the_scenario():
+    assert offered_mbps(scenario("S5")) == pytest.approx(24 * 512 * 8 / 1000)
+    assert offered_mbps(scenario("S1")) == pytest.approx(14 * 1024 * 8 / 200)
+    assert offered_mbps(scenario("S2")) == pytest.approx(10 * 1400 * 8 / 200)          # um terço dos 30 UEs
+    assert offered_mbps(scenario("S1"), sst=2) == pytest.approx(6 * 128 * 8 / 1000)
+
+
+def test_sla_meter_uses_the_last_seconds(windows):
+    meter = SlaMeter(scenario("S8"), span_s=3.0)
+    assert meter.view()["embb_thp_mbps"] is None
+    for t, entry in windows.items():
+        meter.add(t / 1000.0, {MEID: entry})
+    used = [t for t in windows if t > 1000 and t > max(windows) - 3000
+            and any(u["measurements"].get("DRB.NetworkSlicing.SST", 1) == 1 for u in windows[t]["ues"])]
+    assert meter.view()["windows"] == len(used)
+
+
+def _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod):
+    """S6E: cada degrau contém o anterior; o de 6 tem as xApps do S6 e o de 12, todas as do projeto com pod."""
+    previous = set()
+    for n in (2, 4, 6, 8, 10, 12):
+        v = mod.values(f"S6Ex{n:02d}", "xapps")
+        names = {x["name"] for x in v["xapps"]}
+        assert len(names) == n and previous < names and len({x["measPerm"] for x in v["xapps"]}) == n
+        assert mod.values(f"S6Ex{n:02d}", "assinaturas") == n + 1
+        sonda = mod.values(f"S6Ex{n:02d}", "sonda")["rc"]
+        assert sonda["scenario"] == "S6E" and len(sonda["window"]["xapps"]) == n
+        assert set(v["window"]["neighbors"]) == {"gnb_0", "gnb_1", "gnb_2", "gnb_3"}
+        previous = names
+        if n == 6:
+            assert names == {x["name"] for x in mod.values("S6", "xapps")["xapps"]}
+    assert previous == {p[0] for p in mod.PODS.values()}
+    for wrong in ("S6E", "S6Ex03", "S6x04"):
+        with pytest.raises(SystemExit):
+            mod.values(wrong, "xapps")
+    per_slice = [offered_mbps(scenario("S6E"), sst) for sst in (1, 2, 3)]
+    assert per_slice[0] > per_slice[1] > per_slice[2] > 0                                # três demandas diferentes
+
+
+def test_helm_values_list_the_xapps_of_the_native_loop():
+    spec = importlib.util.spec_from_file_location("valores_ric", ROOT / "scripts/closed_loop/valores_ric.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    s5 = mod.values("S5", "xapps")
+    assert [x["name"] for x in s5["xapps"]] == ["load-balancer", "mro", "ts-gr"]
+    assert s5["window"]["neighbors"] == {"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]} and s5["kpm"]["reportingPeriodMs"] == 200
+    assert mod.values("S5", "sonda")["rc"]["window"]["xapps"] == ["load_balancer", "mro", "traffic_steering"]
+    assert mod.values("S5", "assinaturas") == 4
+    _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod)
+    for sc in ("S1", "S2", "S3", "S4", "S7"):
+        perms = [x["measPerm"] for x in mod.values(sc, "xapps")["xapps"]]
+        assert perms and len(perms) == len(set(perms))

@@ -89,7 +89,9 @@ def expand_actions(actions: Sequence[Dict[str, Any]], nodes: Dict[int, str],
             continue
         ue_ids = [u.get("ue_id") for u in (last_kpm.get(meid) or {}).get("ues") or [] if u.get("ue_id") is not None]
         wanted = a.get("ues", "all")
-        if wanted != "all":
+        if int(a.get("ue_id", -1)) >= 0:           # proposta para um UE: só ele, pelo IMSI
+            ue_ids = [int(a["ue_id"])]
+        elif wanted != "all":
             ue_ids = ue_ids[:int(wanted)]
         if not ue_ids:
             not_actuated.append({**base, "reason": "nenhum UE no último KPM por UE do nó de origem"})

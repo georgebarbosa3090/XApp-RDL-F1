@@ -1,0 +1,33 @@
+# Cenários da Network Layout Interface (NLI)
+
+Cada arquivo JSON descreve uma rede e o tráfego dela. O componente `nori-nli` (patch 0003) lê o arquivo e monta a simulação no NORI. **Cenário novo é arquivo novo:** não precisa de patch nem de recompilar.
+
+## De onde vêm os valores
+
+- **S0 a S7:** são os parâmetros dos programas nativos do projeto (`simulations/ns3/scenario_rdl_*.cc`) com os ajustes usados quando a RDL decide a cada janela (`simulations/ns3/conflicts/catalog.json` e `closed_loop.json`). O campo `_origem` de cada arquivo diz o programa e os ajustes.
+- **S6E:** escala do S6, só para o RIC. Usa a grade de gNBs do S6, as fatias e o tráfego do S2 e o canal, a mobilidade e o handover ajustável do S5. O campo `_xapps` traz a ordem de entrada das xApps e os degraus (2 a 12).
+- **S8:** vem do exemplo `nori-rc-slicing-demo` do próprio NORI, com 300 Mb/s por UE.
+
+Os parâmetros são iguais aos da simulação nativa, mas o sorteio não: as posições aleatórias seguem a mesma regra e caem em pontos diferentes. No S1, o escalonador é o `NoriRdlSchedulerOfdma`, um proporcional justo com peso ajustável, equivalente ao nativo. Compare os dois ambientes por conjuntos de sementes, não execução a execução.
+
+## Campos
+
+| Campo | Significado | Padrão |
+| :-- | :-- | :-- |
+| `nome`, `descricao` | identificação | |
+| `simTime` | duração simulada, em s | ver o programa |
+| `janelaDecisao` | a cada tantos segundos a simulação para e espera a RDL; 0 não espera | 0 |
+| `periodoKpi` | período da série de KPIs gravada em CSV, em s | ver o programa |
+| `radio` | `frequenciaHz`, `larguraHz`, `numerologia`, `canal`, `condicao`, `modeloCanal`, `srs`, `antenaGnb` e `antenaUe` (linhas, colunas), `elementoIsotropico`, `potenciaDbm` | os do 5G-LENA |
+| `escalonador`, `handover` | `tipo` (classe do ns-3) e `atributos` | os do 5G-LENA |
+| `fatiamento` | divide os PRBs da célula entre as fatias dos UEs; exige o `NoriRdlSchedulerOfdma`. `true`: cada fatia pode usar até 100 %, e com a célula cheia a de menor SST leva tudo. `{"1": 80, "2": 20}`: teto inicial de cada SST, em %, até o primeiro controle | falso |
+| `gnbs` | lista com `posicao` [x, y, z], em m, e `potenciaDbm` | |
+| `ues` | grupos com `quantidade`, `posicao`, `perfis` e `mobilidade` | |
+| `ues[].posicao` | `tipo` `lista` (`pontos`), `caixa` (`x`, `y`, `z`) ou `disco` (`centro`, `raio`, `z`); `relativaAoGnb` soma a posição do gNB | |
+| `ues[].perfis` | `quantidade`, `sst` (fatia) e `trafego` (`bytes`, `intervaloUs`, `inicio`, `fim`); sem `quantidade`, os perfis se alternam entre os UEs | |
+| `ues[].mobilidade` | `fracao` dos UEs que anda, `velocidade` em m/s e limites `x` | parados |
+| `atributos` | qualquer atributo do ns-3, como `"ns3::Classe::Atributo": "valor"` | |
+
+Campo desconhecido encerra a execução com erro. Campos iniciados por `_` são comentários.
+
+Para conferir um arquivo sem simular, use `nori-nli --arquivo=<arquivo> --validar=true`. Instalação e execução: [docs/09](../../../docs/09_bancada_nori.md#como-instalar-a-bancada).

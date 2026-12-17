@@ -22,6 +22,10 @@ Usos:
 
 Os eventos (ações, conflitos, decisões) têm retenção limitada (``max_events``): os mais antigos
 saem com suas arestas, para o grafo não crescer sem limite.
+
+A decisão consulta sempre a memória. Com ``track_changes``, o grafo anota o que mudou, para a ``RDLxApp`` guardar os
+eventos no SDL (``take_changes``) e remontá-los depois de uma queda (``restore``). A topologia e as dependências
+parâmetro → KPI não vão para o SDL: vêm da configuração a cada partida.
 """
 
 import json
@@ -74,6 +78,11 @@ class KnowledgeGraph:
         self._out: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {}
         self._in: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {}
         self._events: Deque[str] = deque()
+        self._tracking = False
+        self._seq: Dict[str, int] = {}              # ordem de criação dos eventos, mantida entre partidas
+        self._next_seq = 0
+        self._dirty: Set[str] = set()               # eventos criados ou alterados desde o último take_changes
+        self._gone: Set[str] = set()                # eventos que saíram pela retenção
         self._lock = threading.RLock()
 
     # ------------------------------------------------------------------ básico
@@ -84,10 +93,14 @@ class KnowledgeGraph:
                 node = Node(node_id, kind, dict(attrs))
                 self._nodes[node_id] = node
                 if kind in EVENT_KINDS:
+                    self._seq[node_id] = self._next_seq
+                    self._next_seq += 1
                     self._events.append(node_id)
                     self._evict()
             else:
                 node.attrs.update(attrs)
+            if self._tracking and node.kind in EVENT_KINDS:
+                self._dirty.add(node_id)
             return node
 
     def add_edge(self, src: str, relation: str, dst: str, **attrs: Any) -> None:
@@ -96,6 +109,8 @@ class KnowledgeGraph:
                 raise KeyError(f"aresta {src} -{relation}-> {dst}: nó inexistente")
             self._out.setdefault(relation, {}).setdefault(src, {})[dst] = dict(attrs)
             self._in.setdefault(relation, {}).setdefault(dst, {})[src] = dict(attrs)
+            if self._tracking:
+                self._dirty.update(n for n in (src, dst) if self._nodes[n].kind in EVENT_KINDS)
 
     def has_node(self, node_id: str) -> bool:
         return node_id in self._nodes
@@ -121,6 +136,10 @@ class KnowledgeGraph:
                 for other in list(adjacency.pop(node_id, {})):
                     reverse.get(relation, {}).get(other, {}).pop(node_id, None)
         self._nodes.pop(node_id, None)
+        self._seq.pop(node_id, None)
+        self._dirty.discard(node_id)
+        if self._tracking:
+            self._gone.add(node_id)
 
     def _evict(self) -> None:
         while len(self._events) > self.max_events:
@@ -236,6 +255,66 @@ class KnowledgeGraph:
                 "edges": [{"src": s, "relation": r, "dst": d, **a}
                           for r, adj in self._out.items() for s, dsts in adj.items() for d, a in dsts.items()],
             }
+
+    # ------------------------------------------------------------------ persistência (SDL)
+    def track_changes(self) -> None:
+        """Passa a anotar as mudanças; os eventos que já estão no grafo entram na primeira gravação."""
+        with self._lock:
+            self._tracking = True
+            self._dirty.update(self._events)
+
+    def _event_record(self, node_id: str) -> Dict[str, Any]:
+        """Evento com as arestas dele e os nós que não são eventos (xApp, célula, política) a que se liga."""
+        node = self._nodes[node_id]
+        edges, linked = [], {}
+        for relation, adjacency in self._out.items():
+            edges += [[node_id, relation, dst, attrs] for dst, attrs in adjacency.get(node_id, {}).items()]
+        for relation, adjacency in self._in.items():
+            edges += [[src, relation, node_id, attrs] for src, attrs in adjacency.get(node_id, {}).items()]
+        for src, _, dst, _ in edges:
+            other = self._nodes[dst if src == node_id else src]
+            if other.kind not in EVENT_KINDS:
+                linked[other.id] = {"kind": other.kind, "attrs": other.attrs}
+        return {"id": node_id, "kind": node.kind, "seq": self._seq[node_id], "attrs": node.attrs, "edges": edges,
+                "linked": linked}
+
+    def take_changes(self) -> Tuple[Dict[str, Dict[str, Any]], List[str]]:
+        """(eventos a gravar, ids a apagar) desde a chamada anterior."""
+        with self._lock:
+            changed = {n: self._event_record(n) for n in self._dirty}
+            gone = sorted(self._gone)
+            self._dirty, self._gone = set(), set()
+            return changed, gone
+
+    def return_changes(self, changed: Iterable[str], gone: Iterable[str]) -> None:
+        """A gravação falhou: as mudanças voltam para a próxima tentativa."""
+        with self._lock:
+            self._dirty.update(n for n in changed if n in self._nodes)
+            self._gone.update(gone)
+
+    def restore(self, records: Iterable[Dict[str, Any]], clock=time.time) -> Dict[str, int]:
+        """Remonta os eventos gravados, na ordem original. ``clock``: relógio do roteador da RDL-N2, que recomeça com
+        o processo; o instante do roteamento é refeito pela idade real do conflito, para um conflito de antes da
+        queda não passar por recente."""
+        with self._lock:
+            counts = dict(self.op_counts)
+            ordered = sorted(records, key=lambda r: int(r["seq"]))
+            wall, now = time.time(), float(clock())
+            for r in ordered:
+                attrs = dict(r["attrs"], restored=True)
+                if attrs.get("t_route") is not None:
+                    attrs["t_route"] = now - max(0.0, wall - float(attrs.get("detected_at", 0.0)))
+                self._next_seq = max(self._next_seq, int(r["seq"]))
+                self.add_node(r["id"], r["kind"], **attrs)
+                for other, data in r["linked"].items():
+                    if other not in self._nodes:
+                        self.add_node(other, data["kind"], **data["attrs"])
+            for r in ordered:
+                for src, relation, dst, attrs in r["edges"]:
+                    if src in self._nodes and dst in self._nodes:     # o outro evento pode ter saído pela retenção
+                        self.add_edge(src, relation, dst, **attrs)
+            self.op_counts = counts                                    # a recarga não conta como uso na decisão
+            return {"events": sum(1 for r in ordered if r["id"] in self._nodes)}
 
     def to_json(self, path: Optional[str] = None) -> str:
         text = json.dumps(self.to_dict(), ensure_ascii=False, indent=1, default=str)
