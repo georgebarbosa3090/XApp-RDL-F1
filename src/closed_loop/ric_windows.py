@@ -20,6 +20,7 @@ Sem dependência de RMR nem de HTTP, para ser testado fora do pod.
 from __future__ import annotations
 
 import json
+import logging
 import math
 import os
 import re
@@ -246,6 +247,7 @@ class RicWindows:
             self.state_graph = StateGraph(run_id, int(os.getenv("RDL_STATE_MAX_SNAPSHOTS", "500")))
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
+            self.app.memory.deferred = True   # nada vai ao SDL dentro da decisão: quem chama usa save_window
             self.app.inter_cell_rules.initial_power_dbm = {k: float(v) for k, v in (initial_power_dbm or {}).items()}
         info = self.baseline.n2_info or {}
         # essas políticas observam o KPM da janela: sem ele, a RDL-N2 cairia na reserva sem avisar
@@ -267,7 +269,7 @@ class RicWindows:
     def observe_state(self, t_ms: int, kpm: Dict[str, Dict[str, Any]],
                       cells: Optional[Dict[str, Dict[str, Any]]] = None) -> None:
         """Monta o estado da rede no fim da janela, antes da decisão, para ela ficar ligada a ele. Nunca impede a
-        decisão: em caso de erro, a janela fica sem estado e o motivo vai para ``save_state``."""
+        decisão: em caso de erro, a janela fica sem estado e o motivo vai para ``save_window``."""
         self._state_info = {}
         if self.state_graph is None:
             return
@@ -285,8 +287,13 @@ class RicWindows:
             self._state_info = {"error": f"{type(exc).__name__}: {exc}"}
         self._state_info["build_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
 
-    def save_state(self) -> Optional[Dict[str, Any]]:
-        """Grava o grafo de estado no SDL, depois dos controles. Devolve o registro da janela, ou None se desligado."""
+    def save_window(self) -> Optional[Dict[str, Any]]:
+        """Grava no SDL, depois dos controles, os registros da decisão, o grafo de conhecimento e o de estado.
+
+        Devolve o registro do grafo de estado, ou None se ele estiver desligado. Sem o SDL, os registros da decisão
+        falham (``SdlIndisponivel``) e a execução não vale; os grafos esperam a próxima gravação."""
+        if self.app is not None:
+            self.app.save_to_sdl()
         if self.state_graph is None:
             return None
         info = dict(self._state_info, **{k: v for k, v in self.state_graph.stats().items() if k != "state_id"})
@@ -337,6 +344,11 @@ class RicWindows:
                 "nodes": {str(g): m for g, m in sorted(nodes.items())}, **out}
 
     def close(self) -> None:
+        if self.app is not None:
+            try:
+                self.app.save_to_sdl()              # o que uma janela interrompida deixou à espera
+            except Exception as exc:  # noqa: BLE001 - o encerramento segue; a falha já invalidou a execução
+                logging.getLogger(__name__).error("registros da última janela não gravados no SDL: %s", exc)
         self.baseline.close()
         if self._topology_file:
             Path(self._topology_file).unlink(missing_ok=True)

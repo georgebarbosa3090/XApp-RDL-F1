@@ -413,6 +413,20 @@ def test_probe_decides_every_window_and_releases_the_simulation(probe):
     assert probe.RUN["windows"] is None and probe.ASSEMBLER.last_closed == -1
 
 
+def test_late_kpm_of_a_dead_run_does_not_enter_the_next_one(probe):
+    """Achado 106: o KPM da execução que morreu no meio chega depois do encerramento dela."""
+    meid, pdus = meid_of(0), captured()
+    feed(probe, meid, pdus[-2:])                       # nenhum nó ativo: a execução anterior já foi encerrada
+    assert not probe.ASSEMBLER.pending and probe.RUN["windows"] is None
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    feed(probe, meid, pdus)
+    ev = probe.test_events()
+    assert [e for e in ev if e["event"] == "kpm_late"] and not [e for e in ev if e["event"] == "kpm_outside_window"]
+    decided = [e["t_ms"] for e in ev if e["event"] == "window_decision"]
+    assert len(decided) > 1 and decided == sorted(decided)
+
+
 def test_recorded_log_has_the_kpm_the_decision_saw(probe, tmp_path):
     """O registro por janela, refeito dos eventos, traz o KPM e a decisão do laço ao vivo."""
     meid, live = meid_of(0), []

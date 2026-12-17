@@ -1,6 +1,6 @@
 # 11 — Arquitetura em escala: grafos e fluxos para 5G-Advanced e 6G
 
-> **Estado em 2026-12-17: proposta.** Só o que está marcado como "existe" funciona hoje. As medidas são de processamento, com carga sintética; não são evidência de desempenho de rede. O 6G ainda não tem arquitetura fechada no 3GPP nem na O-RAN Alliance, então o desenho se apoia em adaptadores, não em interfaces que podem mudar.
+> **Estado em 2026-12-17: proposta, com parte da etapa 1 implementada** ([seção 8.1](#81-etapa-1-o-que-foi-feito)), ainda sem teste no RIC real. Só o que está marcado como "existe" funciona hoje. As medidas são de processamento, com carga sintética; não são evidência de desempenho de rede. O 6G ainda não tem arquitetura fechada no 3GPP nem na O-RAN Alliance, então o desenho se apoia em adaptadores, não em interfaces que podem mudar.
 
 ## 1. Cenário de referência
 
@@ -12,7 +12,9 @@
 
 Há mais de 100 aplicações (xApps, rApps e agentes de IA), de vários fornecedores, e operadoras que dividem a mesma RAN. Cerca de 20 delas atuam em cada célula a cada janela. Os agentes traduzem a intenção dos usuários em objetivos.
 
-## 2. Onde a RDL de hoje para de crescer
+## 2. Onde a RDL parava de crescer
+
+"RDL de hoje", nesta seção, é a de antes da etapa 1.
 
 Medido com [`scripts/escala/medir_decisao.py`](../scripts/escala/medir_decisao.py) (RDL-N1, um núcleo, 100 xApps). Dados: [`medidas_20261217.json`](assets/escala/medidas_20261217.json).
 
@@ -44,6 +46,7 @@ A projeção vem de [`projetar.py`](../scripts/escala/projetar.py) ([resultado](
 - usa medianas; o p95 medido chegou a 2 vezes a mediana, e por isso a meta de mediana por partição é 100 ms, metade da janela;
 - só até 19 células com 20 propostas foi medido; o resto é extrapolação em linha reta;
 - não inclui a RDL-N2, o caminho RMR/E2 nem a conversa entre partições, que ainda não existe;
+- **a linha "RDL de hoje" é otimista:** soma só o tempo de rede do Redis (0,155 ms por ida). Medida depois no Redis do cluster, com 19 células e 20 propostas, a decisão levou 492 ms, e não 217 ms ([seção 8.1](#81-etapa-1-o-que-foi-feito));
 - as medidas foram feitas com a campanha do pré-registro 16 rodando ao lado. Devem ser refeitas com a máquina livre.
 
 ## 3. Princípios
@@ -153,7 +156,7 @@ sequenceDiagram
     end
     R->>C: RIC Control
     C-->>R: ACK ou falha
-    R-)S: grafos e registros, numa só gravação
+    R-)S: registros e grafos, em até três gravações
 ```
 
 **Regra da fronteira:** handover para outra partição, célula que dorme e potência reduzida exigem reserva da dona da célula afetada. A dona usa as regras entre células que já existem (`src/core/inter_cell.py`). O resto é decidido sem falar com ninguém. Com partições de células contíguas, a fronteira encolhe em relação ao total conforme a partição cresce.
@@ -199,11 +202,43 @@ São alvos de projeto, sem medida ainda. Devem ir a um pré-registro antes da ca
 
 | Etapa | O que entra | Até onde leva, pela projeção |
 | :-- | :-- | :-- |
-| **1. Arrumar a RDL única** | gravação em lote depois do controle, índice no histórico, UEs em grupos, validade das chaves no Redis | cerca de 32 células com 20 propostas (hoje, 8), com folga de metade da janela |
+| **1. Arrumar a RDL única** | gravação em lote depois do controle e índice no histórico (**feitos**); UEs em grupos e limpeza das chaves antigas no Redis (faltam) | cerca de 32 células com 20 propostas (hoje, 8), com folga de metade da janela |
 | **2. Partições** | divisão das células, dono único, reserva de fronteira, teste de igualdade com a RDL única | centenas de células |
 | **3. Muitas aplicações** | contrato, cota, portaria e um KPM por célula | mais de 100 aplicações |
 | **4. Conhecimento** | padrões no Neo4j, descida às partições, modelos em sombra | decisão melhor, sem custo na janela |
 | **5. Intenção e várias redes** | tradutor, isolamento por operadora, adaptadores novos | agentes de IA e 6G |
+
+### 8.1 Etapa 1: o que foi feito
+
+| Mudança | Antes | Depois |
+| :-- | :-- | :-- |
+| Registros da decisão no SDL (propostas, conflitos, resoluções, recusas) | uma ida por registro, no meio da decisão | todos numa ida. No modo window do RIC, só depois do fim de decisão; nos outros modos, no fim da decisão |
+| Conflitos de um alvo | percorria todas as ações da célula | índice por célula e parâmetro |
+| Conflitos recentes, que decidem o roteamento para a RDL-N2 | percorria todo o histórico do alvo, em cada conflito | lista em ordem de tempo: lê só os recentes |
+| Aresta repetida no grafo | regravada em cada conflito da mesma proposta | ignorada se não mudou |
+
+**O que não mudou:**
+
+- **As decisões.** As mesmas propostas, de 40 execuções gravadas e de 2 cargas sintéticas, passaram pelo código antigo e pelo novo, com RDL-N1 e com N1+N2. Nas 1.022 janelas, seleção, vencedores, nível, motivo do roteamento e recusas foram iguais.
+- **A regra de falha.** Sem o SDL, os registros da decisão falham e a execução não vale. Antes a falha vinha antes do controle; agora vem depois dele.
+- **O registro do pedido de controle**, que segue gravado antes do envio, para auditoria.
+
+**Medida no Redis do cluster** (mediana de 3 rodadas alternadas, carga sintética, só RDL-N1; dados em [`etapa1_20261217.json`](assets/escala/etapa1_20261217.json)):
+
+| Células | Propostas por célula | Decisão antes | Decisão depois | Gravação, já depois da decisão | Idas na decisão |
+| --: | --: | --: | --: | --: | :-: |
+| 1 | 4 | 8,7 ms | 1,8 ms | 0,5 ms | 19,5 → 0 |
+| 7 | 4 | 62 ms | 11 ms | 1,4 ms | 136 → 0 |
+| 19 | 4 | 164 ms | 28 ms | 2,5 ms | 364,5 → 0 |
+| 1 | 20 | 25 ms | 4,6 ms | 0,8 ms | 56 → 0 |
+| 7 | 20 | 159 ms | 36 ms | 3,1 ms | 391 → 0 |
+| 19 | 20 | 492 ms | 85 ms | 7,3 ms | 1.069 → 0 |
+
+Com 1.600 conflitos no mesmo alvo, a busca dos recentes passou de 12,8 ms para 0,004 ms, e o contexto da RDL-N2, de 32 ms para 1,8 ms.
+
+**Para comparar campanhas:** o tempo de decisão (`decision_wall_ms`) e as consultas ao grafo (`kg_queries`) ficam menores do que nas campanhas anteriores. Não se deve comparar esses dois números entre versões.
+
+**Falta:** rodar no RIC real, refazer as medidas e a projeção com a máquina livre e na tomada, agrupar os UEs e limpar as chaves antigas. O cliente do SDL (`ricsdl`) não tem prazo de validade; a limpeza terá de ser da própria RDL.
 
 A ordem importa: a etapa 1 é pequena, não muda decisão e multiplica a capacidade por 4. Sem ela, cada partição já nasceria lenta.
 

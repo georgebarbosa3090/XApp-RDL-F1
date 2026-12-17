@@ -1067,10 +1067,16 @@ class RDLxApp:
         grupo de propostas já fechado. Usada pelos executores de experimento e pelo orquestrador da
         malha fechada, que não passam pela janela nem pelo transporte RMR. A quarentena e o teto de
         prioridade valem aqui como na entrada por RMR (docs/07, achado 94)."""
-        actions = [a for a in actions if self._admit(a)]
-        return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
+        with self.memory.batch():
+            actions = [a for a in actions if self._admit(a)]
+            return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
 
     def _process_action_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
+        """Decide o grupo. Os registros da decisão vão ao SDL juntos, depois do despacho (docs/11, etapa 1)."""
+        with self.memory.batch():
+            self._decide_group(actions, fast_path=fast_path, on_demand=on_demand)
+
+    def _decide_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
         """
         Processa todas as acoes acumuladas na Decision Window (Feature 2):
         1. Identifica conflitos diretos (por alvo) e indiretos (por par de parâmetros);
@@ -1388,7 +1394,14 @@ class RDLxApp:
             self._reject(act, reason, detail, decision_id=decision.decision_id, winner=winner)
 
         # 7. Grafo no SDL, depois do despacho: não atrasa o controle
+        if not self.memory.deferred:
+            self._save_knowledge_graph()
+
+    def save_to_sdl(self) -> int:
+        """Com ``memory.deferred``, grava o grafo e os registros da decisão; quem decide chama depois de enviar os
+        controles. Sem o SDL, falha (``SdlIndisponivel``), como a decisão falhava ao gravar cada registro."""
         self._save_knowledge_graph()
+        return self.memory.flush()
 
     # ------------------------------------------------------------------ grafo de conhecimento no SDL
     def persist_knowledge_graph(self, restore: bool, clock=time.time) -> Dict[str, Any]:

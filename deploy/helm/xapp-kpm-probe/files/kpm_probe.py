@@ -806,6 +806,12 @@ def window_tick(rmr, ctx) -> None:
     if RUN["failed"] or not RC_ENABLED or not ASSEMBLER.pending:
         return
     nodes = set(ACTIVE_NODES)
+    if not nodes and RUN["windows"] is None:
+        # entre execuções: KPM atrasado da que morreu no meio. Se ficasse, seria a primeira janela da próxima, que
+        # perderia todas as janelas até esse instante (docs/07, achado 106)
+        event("kpm_late", t_ms=sorted(ASSEMBLER.pending))
+        ASSEMBLER.reset()
+        return
     try:
         scenario = nori_scenario(current_scenario())
         if len(nodes) < max(RC_EXPECTED_NODES, expected_gnbs(scenario)):
@@ -839,7 +845,7 @@ def window_tick(rmr, ctx) -> None:
         for meid in sorted(nodes):
             _send_window_control(rmr, ctx, t_ms, {"meid": meid, "parameter": "DECISION_END", "value": t_ms}, sliced, 0,
                                  len(controls))
-        saved = run.save_state()                  # depois do fim de decisão: não atrasa o controle
+        saved = run.save_window()                 # depois do fim de decisão: não atrasa o controle
         if saved is not None:
             event("state_graph", run_id=run.run_id, t_ms=t_ms, **saved)
     except Exception as exc:  # noqa: BLE001 - sem fim de decisão, a simulação encerra com erro: execução inválida

@@ -7,7 +7,9 @@ Custo da decisão da RDL-N1 quando crescem as células e as xApps (docs/11).
 Mede só o processamento: carga sintética, sem RAN, sem KPM e sem RIC. **Não é evidência de desempenho de rede.** Cada
 célula tem até 6 vizinhas. A cada janela, ``--por-celula`` xApps, sorteadas entre ``--xapps``, propõem em cada célula.
 
-Por configuração: mediana e p95 do tempo da decisão, conflitos e idas síncronas ao SDL dentro dela.
+Por configuração: mediana e p95 do tempo da decisão, conflitos e idas síncronas ao SDL dentro dela. Com ``--adiada``,
+os registros são gravados depois da decisão, como no modo window do RIC, e o tempo dessa gravação sai à parte. Usa um
+namespace próprio do SDL, apagado no fim.
 
 Uso: DBAAS_SERVICE_HOST=... python scripts/escala/medir_decisao.py --celulas 1,7,19 --por-celula 4,20 --janelas 12
 """
@@ -41,13 +43,17 @@ def neighbors(n: int):
     return out
 
 
-def measure(cells: int, per_cell: int, xapps: int, windows: int, budget_s: float, seed: int = 1):
+def measure(cells: int, per_cell: int, xapps: int, windows: int, budget_s: float, seed: int = 1,
+            deferred: bool = False):
     from src.closed_loop.window_decision import HrdlStream
     rng = random.Random(seed)
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
         json.dump({"neighbors": neighbors(cells)}, fh)
     os.environ["RDL_TOPOLOGY_FILE"] = fh.name
+    os.environ["RDL_SDL_NAMESPACE"] = "escala-medida-temporaria"
     stream = HrdlStream()
+    if deferred:
+        stream.app.memory.deferred = True
     memory, calls = stream.app.memory, [0]
     original = memory._storage
 
@@ -63,7 +69,7 @@ def measure(cells: int, per_cell: int, xapps: int, windows: int, budget_s: float
             return wrapped
 
     memory._storage = Counting()
-    times, conflicts, sdl, started = [], [], [], time.monotonic()
+    times, after, conflicts, sdl, started = [], [], [], [], time.monotonic()
     params = list(VALUES)
     try:
         for w in range(windows):
@@ -78,9 +84,14 @@ def measure(cells: int, per_cell: int, xapps: int, windows: int, budget_s: float
             times.append((time.perf_counter() - t0) * 1000.0)
             conflicts.append(len(entry["resolutions"]))
             sdl.append(calls[0])
+            if deferred:
+                t0 = time.perf_counter()
+                stream.app.save_to_sdl()
+                after.append((time.perf_counter() - t0) * 1000.0)
             if time.monotonic() - started > budget_s:
                 break
     finally:
+        memory.clear()
         stream.close()
         os.unlink(fh.name)
     ordered = sorted(times)
@@ -88,6 +99,7 @@ def measure(cells: int, per_cell: int, xapps: int, windows: int, budget_s: float
             "propostas_janela": cells * min(per_cell, xapps), "janelas": len(times),
             "decisao_ms_mediana": round(statistics.median(times), 2),
             "decisao_ms_p95": round(ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)], 2),
+            **({"gravacao_depois_ms_mediana": round(statistics.median(after), 2)} if deferred else {}),
             "resolucoes_mediana": statistics.median(conflicts), "idas_sdl_mediana": statistics.median(sdl)}
 
 
@@ -100,11 +112,22 @@ def history(sizes, per_call: int = 200):
         kg = KnowledgeGraph(max_events=10 ** 9)
         for i in range(n):
             a, b = (XAppAction(f"x{j}", "gnb_0", "PRB_QUOTA", 10.0 * j + 20, 50) for j in (1, 2))
-            kg.record_conflict(ConflictEvent(ConflictType.DIRECT, ConflictSeverity.HIGH, [a, b]))
+            cid = kg.record_conflict(ConflictEvent(ConflictType.DIRECT, ConflictSeverity.HIGH, [a, b]))
+            kg.add_node(cid, "conflict", t_route=float(i))
         t0 = time.perf_counter()
         for _ in range(per_call):
             kg.conflicts_on("gnb_0", "PRB_QUOTA")
-        out.append({"conflitos_na_celula": n, "consulta_ms": round((time.perf_counter() - t0) * 1000 / per_call, 4)})
+        row = {"conflitos_na_celula": n, "consulta_ms": round((time.perf_counter() - t0) * 1000 / per_call, 4)}
+        t0 = time.perf_counter()
+        for _ in range(per_call):
+            kg.context_features("gnb_0", "PRB_QUOTA")
+        row["contexto_ms"] = round((time.perf_counter() - t0) * 1000 / per_call, 4)
+        if hasattr(kg, "routed_conflicts"):            # consulta do roteador da RDL-N2: só os recentes
+            t0 = time.perf_counter()
+            for _ in range(per_call):
+                kg.routed_conflicts("gnb_0", "PRB_QUOTA", n - 10.0, float(n))
+            row["recentes_ms"] = round((time.perf_counter() - t0) * 1000 / per_call, 4)
+        out.append(row)
     return out
 
 
@@ -115,13 +138,14 @@ def main() -> int:
     p.add_argument("--xapps", type=int, default=100)
     p.add_argument("--janelas", type=int, default=12)
     p.add_argument("--orcamento-s", type=float, default=20.0, help="limite de tempo por configuração")
+    p.add_argument("--adiada", action="store_true", help="grava no SDL depois da decisão")
     p.add_argument("--historico", default="", help="tamanhos do histórico do grafo, ex.: 100,1000")
     p.add_argument("--saida", default="")
     a = p.parse_args()
     rows = []
     for per_cell in (int(x) for x in a.por_celula.split(",")):
         for cells in (int(x) for x in a.celulas.split(",")):
-            rows.append(measure(cells, per_cell, a.xapps, a.janelas, a.orcamento_s))
+            rows.append(measure(cells, per_cell, a.xapps, a.janelas, a.orcamento_s, deferred=a.adiada))
             print(json.dumps(rows[-1]), flush=True)
     hist = history([int(x) for x in a.historico.split(",")]) if a.historico else []
     for h in hist:

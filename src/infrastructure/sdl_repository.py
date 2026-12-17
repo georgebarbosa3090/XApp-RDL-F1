@@ -4,11 +4,13 @@
 variáveis do próprio ``ricsdl`` (``DBAAS_SERVICE_HOST`` e ``DBAAS_SERVICE_PORT``); no cluster, o serviço
 ``service-ricplt-dbaas-tcp.ricplt:6379``. Sem DBaaS acessível, a criação do repositório falha.
 """
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 import hashlib
 import json
 import os
+import threading
 import time
+from contextlib import contextmanager
 
 from src.observability.logging import setup_logger
 
@@ -72,14 +74,63 @@ class SdlRepository:
         self._storage = storage if storage is not None else conectar_dbaas()
         # Ações recentes como objetos, para quem consulta o histórico curto; cada uma também vai ao SDL
         self._recent_actions: List[Any] = []
+        # Registros da decisão à espera de gravação (``batch``); quem lê pelo repositório já os vê
+        self._pending: Dict[str, bytes] = {}
+        self._pending_lock = threading.Lock()
+        self._batch = threading.local()
+        self.deferred = False                       # True: só ``flush`` grava (quem chama grava depois do controle)
 
     def _set(self, key: str, value: Any) -> None:
+        data = _encode(value)
+        with self._pending_lock:
+            self._pending.pop(key, None)            # o valor novo vale sobre o que esperava gravação
         try:
-            self._storage.set(self.namespace, {key: _encode(value)})
+            self._storage.set(self.namespace, {key: data})
         except Exception as exc:
             raise SdlIndisponivel(f"falha ao gravar {key} no SDL ({self.namespace}): {exc}") from exc
 
+    def _record(self, key: str, value: Any) -> None:
+        """Registro da decisão: dentro de ``batch``, espera; fora, grava na hora."""
+        if getattr(self._batch, "depth", 0) == 0:
+            self._set(key, value)
+            return
+        data = _encode(value)
+        with self._pending_lock:
+            self._pending[key] = data
+
+    @contextmanager
+    def batch(self) -> Iterator[None]:
+        """Junta numa só ida ao SDL os registros feitos por esta thread. Grava ao sair do bloco mais externo, também
+        se ele falhou; com ``deferred``, fica para quem chamar ``flush``."""
+        depth = getattr(self._batch, "depth", 0)
+        self._batch.depth = depth + 1
+        try:
+            yield
+        finally:
+            self._batch.depth = depth
+            if depth == 0 and not self.deferred:
+                self.flush()
+
+    def flush(self) -> int:
+        """Grava os registros à espera. Devolve quantos; se falhar, eles continuam à espera."""
+        with self._pending_lock:
+            pending, self._pending = self._pending, {}
+        if not pending:
+            return 0
+        try:
+            self._storage.set(self.namespace, pending)
+        except Exception as exc:
+            with self._pending_lock:
+                self._pending = {**pending, **self._pending}
+            raise SdlIndisponivel(f"falha ao gravar {len(pending)} registros da decisão no SDL "
+                                  f"({self.namespace}): {exc}") from exc
+        return len(pending)
+
     def _get(self, key: str) -> Optional[Any]:
+        with self._pending_lock:
+            waiting = self._pending.get(key)
+        if waiting is not None:
+            return _decode(waiting)
         try:
             return _decode(self._storage.get(self.namespace, {key}).get(key))
         except Exception as exc:
@@ -90,7 +141,9 @@ class SdlRepository:
         return sorted(self._storage.find_keys(self.namespace, pattern))
 
     def clear(self) -> None:
-        """Apaga todas as chaves deste namespace."""
+        """Apaga todas as chaves deste namespace, e os registros à espera."""
+        with self._pending_lock:
+            self._pending = {}
         chaves = set(self._storage.find_keys(self.namespace, "*"))
         if chaves:
             self._storage.remove(self.namespace, chaves)
@@ -109,16 +162,16 @@ class SdlRepository:
         self._set(f"latest_kpm_state:{node_id}", state)
 
     def save_action_proposal(self, proposal_id: str, data: dict):
-        self._set(f"action_proposals:{proposal_id}", data)
+        self._record(f"action_proposals:{proposal_id}", data)
 
     def save_rejection(self, rejection_id: str, data: dict):
-        self._set(f"rejection:{rejection_id}", data)
+        self._record(f"rejection:{rejection_id}", data)
 
     def get_rejection(self, rejection_id: str) -> Optional[dict]:
         return self._get(f"rejection:{rejection_id}")
 
     def save_decision(self, decision_id: str, data: dict):
-        self._set(f"decisions:{decision_id}", data)
+        self._record(f"decisions:{decision_id}", data)
 
     def save_control_request(self, control_id: str, data: dict):
         self._set(f"control_requests:{control_id}", data if isinstance(data, dict) else {"raw": data})
@@ -216,10 +269,11 @@ class SdlRepository:
         self._recent_actions.append(action)
         if len(self._recent_actions) > self.MAX_RECENT_ACTIONS:
             del self._recent_actions[:-self.MAX_RECENT_ACTIONS]
-        self.save_action_proposal(f"act_{time.time()}", {"parameter": action.parameter, "value": action.value})
+        # o id entra na chave: sem a ida ao SDL entre uma proposta e outra, o instante pode se repetir
+        self.save_action_proposal(f"act_{time.time()}_{action.action_id}", {"parameter": action.parameter, "value": action.value})
 
     def add_conflict(self, conflict):
-        self._set(f"conflict_{conflict.conflict_id}", {"type": conflict.conflict_type.name})
+        self._record(f"conflict_{conflict.conflict_id}", {"type": conflict.conflict_type.name})
 
     def add_resolution(self, resolution):
         self.save_decision(f"res_{resolution.conflict_id}", {"strategy": resolution.strategy_used.name})

@@ -38,7 +38,7 @@ def _run(monkeypatch, on, windows=None, run_id="estado"):
         t_ms, kpm = int(round(w["t"] * 1000)), kpm_of(w)
         run.observe_state(t_ms, kpm)
         out.append(run.decide(t_ms, kpm, messages))
-        run.save_state()
+        run.save_window()
     return run, out
 
 
@@ -50,7 +50,7 @@ def test_the_graph_does_not_change_any_decision(monkeypatch):
     run, on = _run(monkeypatch, True)
     run.close()
     other, off = _run(monkeypatch, False)
-    assert other.state_graph is None and other.save_state() is None
+    assert other.state_graph is None and other.save_window() is None
     other.close()
     assert [_choice(d) for d in on] == [_choice(d) for d in off] and any(d["controls"] for d in on)
     assert [(d["decision"].get("kg_queries"), d["decision"].get("kg_writes")) for d in on] \
@@ -119,7 +119,7 @@ def test_sdl_failure_does_not_stop_the_decision(monkeypatch):
             t_ms = int(round(w["t"] * 1000))
             run.observe_state(t_ms, kpm_of(w))
             assert run.decide(t_ms, kpm_of(w), messages)["decision"]["proposal_ids"]
-            info = run.save_state()
+            info = run.save_window()
             assert ("error" in info) == (save is fail)
         times = {int(round(w["t"] * 1000)) for w in rows}          # a segunda gravação levou a primeira
         assert {f"state:{t}" for t in times} <= set(run.app.memory.keys("state:*"))

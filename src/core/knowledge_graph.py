@@ -27,11 +27,15 @@ saem com suas arestas, para o grafo não crescer sem limite.
 A decisão consulta sempre a memória. Com ``track_changes``, o grafo anota o que mudou, para a ``RDLxApp`` guardar os
 eventos no SDL (``take_changes``) e remontá-los depois de uma queda (``restore``). A topologia e as dependências
 parâmetro → KPI não vão para o SDL: vêm da configuração a cada partida.
+
+Um índice por alvo (célula e parâmetro) responde quais conflitos passaram por ele sem percorrer as ações do histórico,
+e outro, em ordem do instante do roteamento (``t_route``), quais são recentes (docs/11, etapa 1).
 """
 
 import json
 import threading
 import time
+from bisect import bisect_left, insort
 from collections import OrderedDict, deque
 from dataclasses import dataclass, field
 from typing import Any, Deque, Dict, Iterable, List, Optional, Set, Tuple
@@ -47,7 +51,7 @@ class Node:
 
 
 _QUERIES = ("has_node", "node", "successors", "predecessors", "edge", "nodes", "neighbors", "neighbor_map",
-            "affected_kpis", "shared_kpis", "conflicts_on", "context_features")
+            "affected_kpis", "shared_kpis", "conflicts_on", "routed_conflicts", "context_features")
 _WRITES = ("add_node", "add_edge", "add_cell", "add_neighbors", "add_parameter", "record_action", "record_conflict",
            "record_decision")
 
@@ -85,6 +89,10 @@ class KnowledgeGraph:
         self._dirty: Set[str] = set()               # eventos criados ou alterados desde o último take_changes
         self._gone: Set[str] = set()                # eventos que saíram pela retenção
         self._lock = threading.RLock()
+        # célula -> parâmetro -> conflitos que o envolveram, na ordem em que entraram
+        self._by_target: Dict[str, Dict[Any, Dict[str, None]]] = {}
+        self._routed: Dict[Tuple[str, Any], List[Tuple[float, str]]] = {}       # alvo -> (t_route, conflito), ordenado
+        self._targets: Dict[str, Dict[Tuple[str, Any], int]] = {}               # conflito -> alvo -> nº de ações
 
     # ------------------------------------------------------------------ básico
     def add_node(self, node_id: str, kind: str, **attrs: Any) -> Node:
@@ -99,7 +107,11 @@ class KnowledgeGraph:
                     self._events.append(node_id)
                     self._evict()
             else:
+                before = node.attrs.get("t_route")
                 node.attrs.update(attrs)
+                if node.kind == "conflict" and node.attrs.get("t_route") != before:
+                    for target in self._targets.get(node_id, ()):
+                        self._set_routed(target, node_id, before, node.attrs.get("t_route"))
             if self._tracking and node.kind in EVENT_KINDS:
                 self._dirty.add(node_id)
             return node
@@ -108,10 +120,69 @@ class KnowledgeGraph:
         with self._lock:
             if src not in self._nodes or dst not in self._nodes:
                 raise KeyError(f"aresta {src} -{relation}-> {dst}: nó inexistente")
-            self._out.setdefault(relation, {}).setdefault(src, {})[dst] = dict(attrs)
+            targets = self._out.setdefault(relation, {}).setdefault(src, {})
+            old = targets.get(dst)
+            if old == attrs:                        # a mesma proposta volta em cada conflito de que participa
+                return
+            if relation in ("TARGETS", "INVOLVES"):
+                self._index_edge(src, relation, dst, old, attrs)
+            targets[dst] = dict(attrs)
             self._in.setdefault(relation, {}).setdefault(dst, {})[src] = dict(attrs)
             if self._tracking:
                 self._dirty.update(n for n in (src, dst) if self._nodes[n].kind in EVENT_KINDS)
+
+    # ------------------------------------------------------------------ índice dos conflitos por alvo
+    def _index_edge(self, src: str, relation: str, dst: str, old: Optional[Dict[str, Any]],
+                    attrs: Dict[str, Any]) -> None:
+        """Antes de gravar a aresta: ``INVOLVES`` (conflito -> ação) ou ``TARGETS`` (ação -> célula). ``old``: os
+        atributos que ela já tinha, ou None."""
+        if relation == "INVOLVES":
+            if old is None:
+                for cell, edge in self._out.get("TARGETS", {}).get(dst, {}).items():
+                    self._link(src, (cell, edge.get("parameter")))
+            return
+        if old is not None and old.get("parameter") == attrs.get("parameter"):
+            return
+        for conflict in self._in.get("INVOLVES", {}).get(src, {}):
+            if old is not None:
+                self._unlink(conflict, (dst, old.get("parameter")))
+            self._link(conflict, (dst, attrs.get("parameter")))
+
+    def _link(self, conflict: str, target: Tuple[str, Any]) -> None:
+        count = self._targets.setdefault(conflict, {})
+        count[target] = count.get(target, 0) + 1
+        if count[target] == 1:
+            self._by_target.setdefault(target[0], {}).setdefault(target[1], {})[conflict] = None
+            self._set_routed(target, conflict, None, self._nodes[conflict].attrs.get("t_route"))
+
+    def _unlink(self, conflict: str, target: Tuple[str, Any]) -> None:
+        count = self._targets.get(conflict, {})
+        if target not in count:
+            return
+        count[target] -= 1
+        if count[target] == 0:
+            del count[target]
+            self._by_target[target[0]][target[1]].pop(conflict, None)
+            self._set_routed(target, conflict, self._nodes[conflict].attrs.get("t_route"), None)
+
+    def _set_routed(self, target: Tuple[str, Any], conflict: str, old: Any, new: Any) -> None:
+        times = self._routed.setdefault(target, [])
+        if old is not None:
+            i = bisect_left(times, (old, conflict))
+            if i < len(times) and times[i] == (old, conflict):
+                del times[i]
+        if new is not None:
+            insort(times, (new, conflict))
+
+    def _unindex_node(self, node_id: str) -> None:
+        """Antes de remover um conflito ou uma ação."""
+        for target in list(self._targets.get(node_id, {})):
+            self._targets[node_id][target] = 1
+            self._unlink(node_id, target)
+        self._targets.pop(node_id, None)
+        for cell, edge in self._out.get("TARGETS", {}).get(node_id, {}).items():
+            for conflict in self._in.get("INVOLVES", {}).get(node_id, {}):
+                self._unlink(conflict, (cell, edge.get("parameter")))
 
     def has_node(self, node_id: str) -> bool:
         return node_id in self._nodes
@@ -132,6 +203,7 @@ class KnowledgeGraph:
         return [n for n in self._nodes.values() if kind is None or n.kind == kind]
 
     def _remove_node(self, node_id: str) -> None:
+        self._unindex_node(node_id)
         for index, reverse in ((self._out, self._in), (self._in, self._out)):
             for relation, adjacency in index.items():
                 for other in list(adjacency.pop(node_id, {})):
@@ -222,22 +294,34 @@ class KnowledgeGraph:
     # ------------------------------------------------------------------ consultas de contexto
     def conflicts_on(self, cell_id: str, parameter: Optional[str] = None, since: float = 0.0) -> List[str]:
         """Conflitos recentes que envolveram ações sobre a célula (e parâmetro)."""
-        found: Set[str] = set()
-        for aid in self.predecessors(cell_id, "TARGETS"):
-            if parameter is not None and self.edge(aid, "TARGETS", cell_id).get("parameter") != parameter:
-                continue
-            for cid in self.predecessors(aid, "INVOLVES"):
-                if self._nodes[cid].attrs.get("detected_at", 0.0) >= since:
-                    found.add(cid)
-        return sorted(found)
+        with self._lock:
+            by_parameter = self._by_target.get(cell_id, {})
+            chosen = by_parameter.values() if parameter is None else [by_parameter.get(parameter, {})]
+            return sorted({cid for conflicts in chosen for cid in conflicts
+                           if self._nodes[cid].attrs.get("detected_at", 0.0) >= since})
+
+    def routed_conflicts(self, cell_id: str, parameter: str, since: float, until: float) -> List[str]:
+        """Conflitos do alvo roteados entre ``since`` e ``until`` (inclusive), no relógio do roteador da RDL-N2. Custa
+        o número de conflitos recentes, não o tamanho do histórico."""
+        with self._lock:
+            times = self._routed.get((cell_id, parameter), [])
+            found = []
+            for t, cid in times[bisect_left(times, (since, "")):]:
+                if t > until:
+                    break
+                found.append(cid)
+            return found
 
     def context_features(self, cell_id: str, parameter: str, since: float = 0.0) -> Dict[str, float]:
         """Atributos numéricos para o raciocínio (usados pela RDL-N2 da Fase 2)."""
-        conflicts = self.conflicts_on(cell_id, parameter, since)
-        inter_cell = sum(1 for c in conflicts if self._nodes[c].attrs.get("type") == "INTER_CELL")
-        decisions = {d for c in conflicts for d in self.successors(c, "RESOLVED_BY")}
-        xapps = {self.predecessors(a, "PROPOSED")[0] for a in self.predecessors(cell_id, "TARGETS")
-                 if self.predecessors(a, "PROPOSED")}
+        with self._lock:
+            conflicts = self.conflicts_on(cell_id, parameter, since) if since > 0.0 \
+                else self._by_target.get(cell_id, {}).get(parameter, {})          # todos: não precisa ordenar
+            inter_cell = sum(1 for c in conflicts if self._nodes[c].attrs.get("type") == "INTER_CELL")
+            resolved, proposed = self._out.get("RESOLVED_BY", {}), self._in.get("PROPOSED", {})
+            decisions = {d for c in conflicts for d in resolved.get(c, ())}
+            authors = [proposed[a] for a in self._in.get("TARGETS", {}).get(cell_id, ()) if proposed.get(a)]
+            xapps = {min(x) if len(x) > 1 else next(iter(x)) for x in authors}
         return {
             "neighbor_count": float(len(self.neighbors(cell_id))),
             "recent_conflicts": float(len(conflicts)),

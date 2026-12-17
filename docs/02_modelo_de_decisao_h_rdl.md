@@ -212,6 +212,8 @@ A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxAp
 
 Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram na próxima gravação. Os conflitos recarregados levam `restored: true` e mantêm a idade real, para um conflito de antes da queda não contar como recente no roteamento da RDL-N2.
 
+**Custo das consultas (17/12, [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito)):** o grafo mantém um índice dos conflitos por alvo, e outro em ordem do instante do roteamento, que a RDL-N2 lê para saber se a disputa é recorrente. Os registros da decisão vão ao SDL juntos e, no modo window, depois do fim de decisão.
+
 #### 4.5.1 Grafo de estado da rede
 
 `src/core/state_graph.py`: como a RAN estava no fim de cada janela. O grafo de conhecimento guarda o que a RDL decidiu; este guarda o que ela via ao decidir. **Só registra: nenhuma decisão o consulta**, e um teste confere que as decisões são as mesmas com ele ligado e desligado.
