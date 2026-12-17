@@ -47,7 +47,7 @@ Cada proposta insegura é descartada sozinha. Depois disso, o TVS escolhe um ven
 | Nativa | ns-3.48 + 5G-LENA v5.1 | S0–S7, S9–S15, G1 e G2, em malha aberta ou fechada; RIC real só para o SDL |
 | NORI | ns-3.42 + 5G-LENA + NORI (E2AP v3.01) | S8 com E2 real até o Near-RT RIC |
 
-Baselines: **B0** sem coordenação, **B1** FIFO, **B2** prioridade estática e **B3** RDL-N1. Na malha fechada há também **N12** (RDL-N1 com a RDL-N2) , **N12G** (N12 sem o critério do grafo) e **N12R** e **N12M** (teto de PRB decidido pela regra fixa ou pelo modelo; o N12 usa a regra desde 2026-12-17). Metodologia no [docs/06](docs/06_metodologia_e_resultados.md).
+Baselines: **B0** sem coordenação, **B1** FIFO, **B2** prioridade estática e **B3** RDL-N1. Na malha fechada há também **N12** (RDL-N1 com a RDL-N2) , **N12G** (N12 sem o critério do grafo) e **N12R**, **N12RM** e **N12M** (teto de PRB decidido pela regra fixa, pela regra com medidas ou pelo modelo; o N12 usa a regra desde 2026-12-17). Metodologia no [docs/06](docs/06_metodologia_e_resultados.md).
 
 ## Início rápido
 

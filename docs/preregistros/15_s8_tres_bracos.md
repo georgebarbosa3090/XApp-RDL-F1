@@ -167,4 +167,4 @@ Daqui em diante, o braço `N12` usa a regra, e o modelo fica no braço `N12M`. N
 
 **Conferência no cluster local.** Uma execução do S8 no braço `N12` (semente 17950, commit `5d4c0989` da Fase 1 e `9e9582d` da Fase 2) foi válida. A regra trocou 79 % por 40 % na primeira disputa que chegou à RDL-N2, e a satisfação ponderada foi de 0,48. É só uma verificação de funcionamento.
 
-Fica em aberto o caso da S8D, em que a regra não vê que os feixes dividem o tempo da célula.
+O caso da S8D, em que a regra não vê que os feixes dividem o tempo da célula, é tratado no [pré-registro 16](16_s8_regra_com_medidas.md).

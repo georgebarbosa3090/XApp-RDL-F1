@@ -492,7 +492,8 @@ def _f2_factory():
 @needs_f2
 @pytest.mark.parametrize("arm, deployed, expected", [("N12", "regra", "regra"), ("N12", "modelo", "modelo"),
                                                      ("N12", None, "modelo"), ("N12R", "modelo", "regra"),
-                                                     ("N12M", "regra", "modelo")])
+                                                     ("N12M", "regra", "modelo"), ("N12RM", "regra", "regra_medida"),
+                                                     ("N12", "regra_medida", "regra_medida")])
 def test_family_a_follows_the_deployment_unless_the_arm_fixes_it(monkeypatch, arm, deployed, expected):
     for name in ("CARDL_SELECTION", "CARDL_CHECKPOINT"):
         monkeypatch.delenv(name, raising=False)
@@ -505,8 +506,8 @@ def test_family_a_follows_the_deployment_unless_the_arm_fixes_it(monkeypatch, ar
     run, (_, second) = _s8_windows(arm, f"teste-ric_S8B_{arm}_seed7")
     assert run.info()["rdl_n2"]["family_a"] == expected and os.environ.get("CARDL_FAMILIA_A") == deployed
     resolution = second["resolutions"][0]
-    if expected == "regra":
-        assert resolution["source"] == "REGRA_KPM" and "PRB_QUOTA" in second["selected"][0]
+    if expected != "modelo":
+        assert resolution["source"] == {"regra": "REGRA_KPM", "regra_medida": "REGRA_MEDIDA"}[expected] and "PRB_QUOTA" in second["selected"][0]
         assert resolution["fallback_reason"] == "" and "isac_radar" in second["selected"][0]
     else:                                                            # sem modelo: a RDL-N1 mantém os 79 %
         assert resolution["fallback_reason"] == "sem checkpoint" and not second["selected"]

@@ -64,7 +64,7 @@ def analisa(run: Path):
         em_vigor = por_janela.get(w["t_ms"], em_vigor)
         if em_vigor is not None and w["t_ms"] >= 1000 * INICIO_S:
             teto[f"{em_vigor:g}"] += 1
-    m = re.search(r"_(S8[BCD]?)(?:x\d\d)?_(\w+)_seed(\d+)$", run.name)
+    m = re.search(r"_(S8[BCDE]?)(?:x\d\d)?_(\w+)_seed(\d+)$", run.name)
     if m is None:
         raise SystemExit(f"{run.name}: nome de execução inesperado")
     conf = json.loads((run / "ric/conferencia.json").read_text(encoding="utf-8"))
