@@ -66,7 +66,7 @@ def analisa(run: Path, mostra: bool = False):
                 print(f"  t={w['t_ms'] / 1000:4.0f} s  teto em vigor: {em_vigor:g} % ({c['xapp_id']})")
         teto[w["t_ms"]] = em_vigor
     n2 = next((e.get("rdl_n2") for e in ev if e["event"] == "window_run_start"), None) or {}
-    m = re.search(r"_S8_(\w+)_seed(\d+)", run.name)
+    m = re.search(r"_S8[BCD]?(?:x\d\d)?_(\w+)_seed(\d+)", run.name)
     valida = json.loads((run / "ric/conferencia.json").read_text(encoding="utf-8"))["valida"]
     return {"execucao": run.name, "braco": m[1], "semente": int(m[2]), "valida": valida,
             "modelo": (n2.get("policy_loaded_sha256") or "")[:8] or None,

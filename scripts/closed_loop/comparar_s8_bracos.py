@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
-"""S8 com três braços e três cargas no NORI v3.00 (docs/preregistros/15): medidas e critério fixados antes das execuções.
+"""S8 com três braços e três cargas, mais a S8D (emenda 1), no NORI v3.00 (docs/preregistros/15): medidas e critério fixados antes das execuções.
 
     python scripts/closed_loop/comparar_s8_bracos.py [--json saida.json] <execução> ...
 
@@ -29,7 +29,7 @@ from scripts.closed_loop.comparar_s8 import INICIO_S, eventos  # noqa: E402
 from src.closed_loop.ric_xapps import profile_mbps, ue_profiles  # noqa: E402
 
 PESO_URLLC, MARGEM, SEMENTES = 0.6, 0.02, 5
-BRACOS, CARGAS = ("B3", "N12R", "N12"), ("S8", "S8B", "S8C")
+BRACOS, CARGAS, COMPLEMENTO = ("B3", "N12R", "N12"), ("S8", "S8B", "S8C"), "S8D"
 FONTE_N2 = {"N12": "MAPPO", "N12R": "REGRA_KPM"}
 
 
@@ -64,7 +64,7 @@ def analisa(run: Path):
         em_vigor = por_janela.get(w["t_ms"], em_vigor)
         if em_vigor is not None and w["t_ms"] >= 1000 * INICIO_S:
             teto[f"{em_vigor:g}"] += 1
-    m = re.search(r"_(S8[BC]?)(?:x\d\d)?_(\w+)_seed(\d+)$", run.name)
+    m = re.search(r"_(S8[BCD]?)(?:x\d\d)?_(\w+)_seed(\d+)$", run.name)
     if m is None:
         raise SystemExit(f"{run.name}: nome de execução inesperado")
     conf = json.loads((run / "ric/conferencia.json").read_text(encoding="utf-8"))
@@ -93,9 +93,12 @@ def compara(linhas, x, y, carga):
 
 
 def decide(linhas):
+    """A tabela do pré-registro sobre as três cargas e, quando ela já rodou, a S8D; sem a S8D, a conclusão é provisória."""
+    tem_s8d = any(r["carga"] == COMPLEMENTO for r in linhas)
+    cargas = (*CARGAS, COMPLEMENTO) if tem_s8d else CARGAS
     comp = {c: {f"{x} contra {y}": compara(linhas, x, y, c) for x, y in (("N12R", "B3"), ("N12", "B3"), ("N12", "N12R"))}
-            for c in CARGAS}
-    v = lambda par: [comp[c][par]["veredito"] for c in CARGAS]          # noqa: E731
+            for c in cargas}
+    v = lambda par: [comp[c][par]["veredito"] for c in cargas]          # noqa: E731
     # a carga só responde se o decisor da N2 decidiu ao menos uma disputa em cada execução
     mudos = [r["execucao"] for r in linhas if r["braco"] in FONTE_N2 and not r["disputas_por_fonte"].get(FONTE_N2[r["braco"]])]
     todos = v("N12R contra B3") + v("N12 contra B3") + v("N12 contra N12R")
@@ -108,7 +111,8 @@ def decide(linhas):
         saida = "propor a regra fixa no lugar do modelo"
     else:
         saida = "manter o que está em uso"
-    return {"comparacoes": comp, "execucoes_sem_decisao_da_n2": mudos, "conclusao": saida}
+    return {"comparacoes": comp, "execucoes_sem_decisao_da_n2": mudos, "conclusao": saida,
+            "provisoria": not tem_s8d}
 
 
 def main() -> None:

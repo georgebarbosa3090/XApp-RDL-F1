@@ -86,3 +86,18 @@ bash cluster-leve/tres_bracos_s8.sh rodar       # 45 execuções
 bash cluster-leve/tres_bracos_s8.sh analisar    # medidas e critério
 bash cluster-leve/tres_bracos_s8.sh restaurar   # volta à RDL e às xApps do S5
 ```
+
+## Emenda 1 (2026-12-16, depois da validação e antes das execuções com as sementes 17901 a 17905)
+
+**Motivo.** A validação com a semente 17900 foi válida nas duas cargas, e a S8B saiu como no cálculo (0,79 contra 0,78). A S8C não serve de controle. Com os três UEs eMBB em direções diferentes da antena, a fatia ficou em 144 Mb/s, mesmo com teto de 82 %, e a URLLC, em 38 dos 60 Mb/s. A previsão supunha que os três UEs somariam vazão, o que estava declarado como limite.
+
+| Teto | eMBB (Mb/s) | URLLC (Mb/s) | Satisfação ponderada |
+| --: | --: | --: | --: |
+| 35 % | 113 | 60 | 0,79 |
+| 82 % | 146 | 36 | 0,60 |
+
+Descrição: segundos 2 e 30 da validação da S8C com a semente 17900 (`raw/rdl_kpi_por_ue.csv`), na disposição antiga. Ali, baixar o teto seria o certo, e a regra fixa manteve 78 a 82 %: ela supõe a mesma eficiência de rádio nas duas fatias.
+
+**Mudança na S8C.** Os três UEs passam para 20, 25 e 30 m, na mesma direção da URLLC, como os UEs do S8. Tráfego, braços, sementes e critério não mudam. Uma segunda validação, com a semente 17910, confere se o teto alto ajuda a eMBB. Se não ajudar, a comparação não começa.
+
+**Carga nova, S8D.** É a disposição antiga da S8C. Ela fica porque a regra fixa foi mal nela: tirá-la depois de ver isso favoreceria a regra. São mais 15 execuções, com as mesmas sementes, rodadas depois das 45. A S8D entra na tabela do critério como as outras cargas. Enquanto ela não rodar, a conclusão é provisória.

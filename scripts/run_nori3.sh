@@ -5,7 +5,7 @@
 # FILA=2: usa a segunda fila (scripts/fila_nori3.sh), com RIC, xApps, rApps e NORI próprios.
 # ASSINATURAS_EXTRA: outras xApps implantadas que também assinam o KPM, fora das do cenário.
 # Cenário com escala de xApps: o degrau vai no nome (S6Ex02, S6Ex04 ... S6Ex12); a rede é a do S6E.json. As cargas do
-# pré-registro 15 têm um degrau só: S8Bx04 e S8Cx04.
+# pré-registro 15 têm um degrau só: S8Bx04, S8Cx04 e S8Dx04.
 # Uso (Ubuntu do WSL, sem sudo): bash scripts/run_nori3.sh <cenário> <braço> <semente> [prefixo] [args do nori-nli]
 set -uo pipefail
 [ $# -ge 3 ] || { grep -m1 "^# Uso" "$0" >&2; exit 64; }

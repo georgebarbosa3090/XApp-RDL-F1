@@ -1,6 +1,6 @@
 {
   "nome": "S8C", "descricao": "S8 com três UEs eMBB e URLLC leve: aqui o teto alto é o certo, e baixar prejudica a eMBB.",
-  "_origem": "S8.json; três UEs eMBB de 80 Mb/s a 20 m (1024 B a cada 102,4 us) e URLLC de 60 Mb/s (a cada 136,533 us). Pré-registro 15.",
+  "_origem": "S8.json; três UEs eMBB de 80 Mb/s a 20, 25 e 30 m, na mesma direção da URLLC (1024 B a cada 102,4 us) e URLLC de 60 Mb/s (a cada 136,533 us). Pré-registro 15, emenda 1.",
   "_xapps": {"degraus": [4], "ordem": ["xslice", "embb_throughput", "isac_radar", "ranslicer"],
              "topology": {"neighbors": {"gnb_0": []}}},
   "simTime": 40, "janelaDecisao": 1.0,
@@ -8,7 +8,7 @@
             "antenaGnb": [4, 8], "antenaUe": [2, 4]},
   "escalonador": {"tipo": "ns3::NoriRdlSchedulerOfdma"}, "fatiamento": true,
   "gnbs": [{"posicao": [0, 0, 10]}],
-  "ues": [{"quantidade": 4, "posicao": {"tipo": "lista", "pontos": [[20, 0, 1.5], [0, 20, 1.5], [0, -20, 1.5], [40, 0, 1.5]]},
+  "ues": [{"quantidade": 4, "posicao": {"tipo": "lista", "pontos": [[20, 0, 1.5], [25, 0, 1.5], [30, 0, 1.5], [40, 0, 1.5]]},
            "perfis": [{"quantidade": 3, "sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 102.4}]},
                       {"quantidade": 1, "sst": 2, "trafego": [{"bytes": 1024, "intervaloUs": 136.533}]}]}]
 }

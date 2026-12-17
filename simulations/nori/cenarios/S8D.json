@@ -1,0 +1,14 @@
+{
+  "nome": "S8D", "descricao": "S8 com três UEs eMBB em direções diferentes da antena e URLLC leve: a eMBB não aproveita o teto alto.",
+  "_origem": "S8.json; três UEs eMBB de 80 Mb/s a 20 m, em três direções (1024 B a cada 102,4 us) e URLLC de 60 Mb/s (a cada 136,533 us). Pré-registro 15, emenda 1.",
+  "_xapps": {"degraus": [4], "ordem": ["xslice", "embb_throughput", "isac_radar", "ranslicer"],
+             "topology": {"neighbors": {"gnb_0": []}}},
+  "simTime": 40, "janelaDecisao": 1.0,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "numerologia": 1, "canal": "UMi", "condicao": "LOS",
+            "antenaGnb": [4, 8], "antenaUe": [2, 4]},
+  "escalonador": {"tipo": "ns3::NoriRdlSchedulerOfdma"}, "fatiamento": true,
+  "gnbs": [{"posicao": [0, 0, 10]}],
+  "ues": [{"quantidade": 4, "posicao": {"tipo": "lista", "pontos": [[20, 0, 1.5], [0, 20, 1.5], [0, -20, 1.5], [40, 0, 1.5]]},
+           "perfis": [{"quantidade": 3, "sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 102.4}]},
+                      {"quantidade": 1, "sst": 2, "trafego": [{"bytes": 1024, "intervaloUs": 136.533}]}]}]
+}

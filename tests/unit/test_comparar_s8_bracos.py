@@ -8,7 +8,7 @@ def _linhas(notas, muda=None):
     """``notas``: carga -> (B3, N12R, N12)."""
     return [{"execucao": f"{c}_{b}_{s}", "carga": c, "braco": b, "semente": s, "valida": True,
              "satisfacao_ponderada": v + 0.001 * s, "disputas_por_fonte": {} if (c, b) == muda else {FONTE_N2.get(b, "H_RDL"): 7}}
-            for c in CARGAS for b, v in zip(("B3", "N12R", "N12"), notas[c]) for s in range(5)]
+            for c in notas for b, v in zip(("B3", "N12R", "N12"), notas[c]) for s in range(5)]
 
 
 @pytest.mark.parametrize("notas,saida", [
@@ -19,6 +19,13 @@ def _linhas(notas, muda=None):
     ({"S8": (.34, .35, .35), "S8B": (.62, .62, .62), "S8C": (.99, .99, .99)}, "manter o que está em uso")])
 def test_conclusion_follows_the_table_of_the_preregistration(notas, saida):
     assert decide(_linhas(notas))["conclusao"] == saida
+
+
+def test_s8d_counts_when_it_has_run():
+    notas = {"S8": (.34, .48, .48), "S8B": (.62, .78, .62), "S8C": (.99, .99, .99)}
+    assert decide(_linhas(notas))["provisoria"] is True
+    out = decide(_linhas({**notas, "S8D": (.79, .62, .62)}))            # a regra perde da RDL-N1 na S8D
+    assert out["conclusao"] == "manter o que está em uso" and out["provisoria"] is False
 
 
 def test_no_answer_with_missing_runs_or_without_rdl_n2_decisions():
