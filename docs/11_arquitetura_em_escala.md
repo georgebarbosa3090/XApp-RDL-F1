@@ -245,6 +245,8 @@ Com 1.600 conflitos no mesmo alvo, a busca dos recentes passou de 12,8 ms para 0
 - Nas janelas com conflito, a decisão levou 1,0 ms na S8D e 3,6 ms no S8 (medianas). No código anterior, com as sementes 18101 a 18105, foram 2,8 e 5,4 ms. São poucas janelas (5 e 2, contra 40 e 16): indicam a direção, não o tamanho do ganho.
 - A primeira janela depois de implantar ainda demora (5,8 s), porque a RDL-N2 carrega o modelo. Já era assim.
 
+**Em uso no cluster local desde 2026-12-17,** junto com o grafo de estado e a regra com medidas ([pré-registro 16](preregistros/16_s8_regra_com_medidas.md)). Na execução de conferência (S8D, semente 18200), os estados das 14 janelas com decisão estavam iguais na RDL, no Redis e no Neo4j.
+
 O ganho com 7 e 19 células só foi medido com carga sintética; a bancada roda uma célula.
 
 **Falta:** refazer as medidas e a projeção com a máquina livre e na tomada, agrupar os UEs e limpar as chaves antigas. O cliente do SDL (`ricsdl`) não tem prazo de validade; a limpeza terá de ser da própria RDL.
