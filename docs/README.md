@@ -49,6 +49,7 @@ Antes de 2026-11-30 havia outra numeração: nos registros dessa época, 16 é a
 | RDL-N1 / RDL-N2 | nível de regras (Fase 1) / nível aprendido com o MAPPO (Fase 2) |
 | B0–B3 | sem coordenação, FIFO, prioridade estática, RDL-N1 |
 | N12 / N12G | RDL-N1 com a RDL-N2 / o mesmo sem o critério do grafo |
+| N12R | o N12 com uma regra fixa no lugar do modelo, na disputa de teto de PRB |
 | Malha aberta / fechada | propostas de um catálogo fixo / das xApps em execução lendo o KPM |
 | NORI | módulo E2 para ns-3 + 5G-LENA; o gNB simulado fala E2 real com o RIC |
 | G0–G6 | gates de evidência avaliados pelo certificador |

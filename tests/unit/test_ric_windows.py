@@ -436,3 +436,48 @@ def test_catalog_numbers_ues_by_imsi():
     for spec in CATALOG["scenarios"].values():
         for group in CatalogProposals(spec, 0.2).by_window.values():
             assert all(p["ue"] == -1 or p["ue"] >= 1 for p in group)
+
+
+# --------------------------------------------------------------------------- N12R: a regra fixa no lugar do modelo
+def _s8_windows(arm, run_id):
+    """S8 com os valores medidos no NORI v3.00: teto em 79 % com a URLLC sem PRB, e a isac_radar pede 40 % no segundo 5."""
+    topology = json.loads((ROOT / "simulations/nori/cenarios/S8B.json").read_text(encoding="utf-8"))["_xapps"]["topology"]
+    run = RicWindows("S8B", arm, CATALOG, run_id, closed_loop=CLOSED_LOOP, proposals="xapps", topology=topology,
+                     factory=_f2_factory if arm != "B3" else None)
+    nodes = {meid_of(0): {"node": {}, "ues": [{"ue_id": 1}, {"ue_id": 2}]}}
+    ue = {"cell_id": 1, "gnb": 0, "connected": True, "delay_ms": 2.0}
+    native = {"cells": [{"gnb": 0, "cell_id": 1, "prb_util": 0.52}],
+              "ues": [{**ue, "ue": 1, "sst": 1, "thp_mbps": 147.5}, {**ue, "ue": 2, "sst": 2, "thp_mbps": 77.2}]}
+    out = []
+    try:
+        for t, props in ((4, (("ranslicer_greenran", 79, 90), ("embb_throughput", 80, 60))), (5, (("isac_radar", 40, 85),))):
+            msgs = [{"xapp_id": x, "node_id": meid_of(0), "parameter": "PRB_QUOTA", "value": v, "priority": p}
+                    for x, v, p in props]
+            d = run.decide(1000 * t, nodes, msgs, None, {**native, "t": t}, {1: 300.0, 2: 300.0})
+            out.append(d["decision"])
+    finally:
+        run.close()
+    return run, out
+
+
+def _f2_factory():
+    if str(F2_ROOT) not in sys.path:
+        sys.path.insert(0, str(F2_ROOT))
+    from cardl.hierarchy import attach_hierarchical
+    return attach_hierarchical, {"checkpoint": None}
+
+
+@needs_f2
+def test_n12r_decides_by_the_fixed_rule_and_only_in_its_arm(monkeypatch):
+    for name in ("CARDL_SELECTION", "CARDL_CHECKPOINT"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("CARDL_FAMILIES_SELECTION", "off")
+    monkeypatch.setenv("CARDL_TIME_BUDGET_MS", "10000")
+    monkeypatch.setenv("CARDL_FAMILIA_A", "regra")                   # valor do pod: quem manda é o braço
+    run, (_, second) = _s8_windows("N12R", "teste-ric_S8B_N12R_seed7")
+    assert run.info()["rdl_n2"]["family_a"] == "regra" and os.environ["CARDL_FAMILIA_A"] == "regra"
+    assert second["resolutions"][0]["source"] == "REGRA_KPM" and "PRB_QUOTA" in second["selected"][0]
+    assert second["resolutions"][0]["fallback_reason"] == "" and "isac_radar" in second["selected"][0]
+    run, (_, second) = _s8_windows("N12", "teste-ric_S8B_N12_seed7")  # sem modelo: a RDL-N1 mantém os 79 %
+    assert run.info()["rdl_n2"]["family_a"] == "modelo"
+    assert second["resolutions"][0]["fallback_reason"] == "sem checkpoint" and not second["selected"]

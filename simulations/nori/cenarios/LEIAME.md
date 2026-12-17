@@ -7,6 +7,7 @@ Cada arquivo JSON descreve uma rede e o tráfego dela. O componente `nori-nli` (
 - **S0 a S7:** são os parâmetros dos programas nativos do projeto (`simulations/ns3/scenario_rdl_*.cc`) com os ajustes usados quando a RDL decide a cada janela (`simulations/ns3/conflicts/catalog.json` e `closed_loop.json`). O campo `_origem` de cada arquivo diz o programa e os ajustes.
 - **S6E:** escala do S6, só para o RIC. Usa a grade de gNBs do S6, as fatias e o tráfego do S2 e o canal, a mobilidade e o handover ajustável do S5. O campo `_xapps` traz a ordem de entrada das xApps e os degraus (2 a 12).
 - **S8:** vem do exemplo `nori-rc-slicing-demo` do próprio NORI, com 300 Mb/s por UE.
+- **S8B e S8C:** o S8 com outras cargas, só para o RIC ([pré-registro 15](../../../docs/preregistros/15_s8_tres_bracos.md)). Usam as quatro xApps do S8, num degrau só (`S8Bx04` e `S8Cx04`).
 
 Os parâmetros são iguais aos da simulação nativa, mas o sorteio não: as posições aleatórias seguem a mesma regra e caem em pontos diferentes. No S1, o escalonador é o `NoriRdlSchedulerOfdma`, um proporcional justo com peso ajustável, equivalente ao nativo. Compare os dois ambientes por conjuntos de sementes, não execução a execução.
 

@@ -1,0 +1,88 @@
+# 15 — S8 no RIC real com três braços: o ganho vem da informação ou do aprendizado?
+
+Registrado em 2026-12-16, antes da primeira execução. Teste para decidir se a RDL-N2 troca de decisor na disputa de teto de PRB. Não é campanha para publicação.
+
+**Por que este teste.** No ambiente simulado, o modelo novo (Fase 2, docs/05 §8) superou a RDL-N1 com folga e uma regra fixa por pouco. A regra usa as mesmas medidas do modelo, sem aprendizado. Falta saber se isso vale no RIC real.
+
+**Perguntas.**
+
+1. **Informação:** ver a vazão de cada fatia melhora a rede em relação à RDL-N1?
+2. **Aprendizado:** o modelo faz melhor que a regra fixa? Se não fizer, não há motivo para usá-lo.
+
+## Desenho
+
+| Item | Valor |
+| :-- | :-- |
+| Caminho | NORI v3.00, E2Term, RMR, xApps em pods, rApps pelo A1; executor `scripts/run_nori3.sh` |
+| xApps | as quatro do pré-registro 14: `qslice`, `embb_throughput`, `isac_radar` e `ranslicer`, com os parâmetros de fábrica |
+| Braços | `B3`: só RDL-N1. `N12R`: RDL-N1 e RDL-N2 com a regra fixa. `N12`: RDL-N1 e RDL-N2 com o modelo (sha256 `60e5f053…`) |
+| Cargas | `S8`, `S8B` e `S8C` (abaixo) |
+| Sementes | 17901 a 17905, pareadas, com a ordem dos braços em rodízio: 45 execuções |
+| Validação antes | semente 17900, fora da comparação: `S8B` e `S8C` no braço `N12R` |
+| Duração | cerca de 3 horas: as 10 execuções do pré-registro 14 levaram 38 minutos |
+
+`N12R` e `N12` têm o mesmo roteador, o mesmo KPM, as mesmas opções e as mesmas reservas. Muda só quem escolhe. Os três braços rodam com a mesma implantação; o braço é lido no começo de cada execução.
+
+**Cargas.** Uma política que sempre baixasse o teto iria bem no S8. Por isso entram uma carga vizinha e uma em que baixar é errado:
+
+| Carga | eMBB | URLLC | O que testa |
+| :-- | :-- | :-- | :-- |
+| S8 | 1 UE, 300 Mb/s | 300 Mb/s | o caso do pré-registro 14: baixar para 40 % é o certo |
+| S8B | 1 UE, 300 Mb/s | 100 Mb/s | só muda a URLLC: baixar ainda é o certo, mas a falta é menos visível |
+| S8C | 3 UEs, 80 Mb/s cada | 60 Mb/s | controle: o certo é recusar os 40 % |
+
+## Medida e critério
+
+**Medida principal,** do segundo 2 ao fim: satisfação ponderada = 0,6 × URLLC + 0,4 × eMBB. A satisfação de cada fatia é a vazão dividida pela oferta, no máximo 1. São os pesos do treino. Junto, sem decidir nada: vazão por fatia e total, segundos em cada teto, número de controles e quem decidiu cada disputa.
+
+**Comparação, por carga:** um braço é melhor que o outro se a diferença tem o mesmo sinal nas cinco sementes e a média passa de 0,02. Senão, são iguais.
+
+| Resultado | Conclusão |
+| :-- | :-- |
+| O modelo supera a regra e a RDL-N1 em alguma carga, sem perder de nenhuma das duas em nenhuma carga | propor o modelo |
+| Senão, a regra supera a RDL-N1 em alguma carga e não perde em nenhuma | propor a regra fixa no lugar do modelo |
+| Senão | manter o que está em uso |
+| Falta execução válida, ou a RDL-N2 não decidiu nenhuma disputa em alguma execução | sem resposta |
+
+A conta está em `scripts/closed_loop/comparar_s8_bracos.py`, com testes, escrita antes das execuções. Nenhuma conclusão muda o que está em uso: a troca depende do autor.
+
+## O que se espera
+
+Cálculo com o modelo de célula da Fase 2 e os valores medidos no NORI (`experiments/closed_loop/previsao_s8_tres_bracos.json`, na Fase 2):
+
+| Carga | RDL-N1 (`B3`) | Regra fixa (`N12R`) | Modelo (`N12`) | Melhor possível |
+| :-- | --: | --: | --: | --: |
+| S8 | 0,34 (teto 81 %) | 0,48 (teto 40 %) | 0,48 (teto 40 %) | 0,49 (teto 40 %) |
+| S8B | 0,62 (teto 81 %) | 0,78 (teto 40 %) | 0,62 (teto 81 %) | 0,80 (teto 40 %) |
+| S8C | 0,99 (teto 65 %) | 0,99 (teto 65 %) | 0,99 (teto 65 %) | 1,00 (teto 80 %) |
+
+Descrição: satisfação ponderada e o teto que fica mais tempo em vigor. É cálculo, não medida.
+
+- **S8:** a regra e o modelo devem ganhar da RDL-N1 e empatar entre si.
+- **S8B:** só a regra deve ganhar. O modelo deve manter o teto alto, como a RDL-N1.
+- **S8C:** os três devem empatar, recusando os 40 %.
+
+**O resultado mais provável é a conclusão "propor a regra fixa".** As cargas não foram escolhidas para isso. Numa varredura de 108 cargas do S8, a regra superou a RDL-N1 em 14 e o modelo em 11; nenhum dos dois perdeu dela. O modelo não superou a regra em nenhuma e perdeu em 3, entre elas a S8B. Não há carga do S8 em que se espere vantagem do modelo.
+
+**Já conferido fora do cluster:** as dez execuções gravadas do pré-registro 14 passaram pelo mesmo código que roda no pod. Na primeira disputa que chega à RDL-N2, no segundo 6, a regra e o modelo trocam 79 % por 40 % nas dez, e a RDL-N1 mantém.
+
+## Limites conhecidos antes de rodar
+
+- As sementes quase não variam a rede, com UEs parados. As cinco repetem o mesmo caso: servem para ver se o resultado se repete, e não para inferência estatística.
+- O S8 tem uma célula e uma família de conflito. O resultado não vale para mobilidade nem para várias células.
+- Três UEs eMBB no NORI ainda não foram medidos. A previsão da S8C supõe que, juntos, eles usam mais de 40 % dos PRBs.
+- A oferta de cada UE vem do arquivo do cenário. Numa rede real, teria de ser estimada.
+- A validação só pode mudar o desenho antes da primeira execução da comparação, por emenda.
+- Uma execução inválida é repetida uma vez; a inválida fica guardada e é informada.
+
+## Execução
+
+Em primeiro plano, com a bancada em ordem e sem commits nos clones do WSL até o fim:
+
+```bash
+bash cluster-leve/tres_bracos_s8.sh preparar    # implanta a RDL e as quatro xApps; confere os cenários novos
+bash cluster-leve/tres_bracos_s8.sh validar     # semente 17900
+bash cluster-leve/tres_bracos_s8.sh rodar       # 45 execuções
+bash cluster-leve/tres_bracos_s8.sh analisar    # medidas e critério
+bash cluster-leve/tres_bracos_s8.sh restaurar   # volta à RDL e às xApps do S5
+```

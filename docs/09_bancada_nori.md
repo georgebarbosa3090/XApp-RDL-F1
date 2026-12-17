@@ -246,12 +246,14 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 | Escolha | Como |
 | :-- | :-- |
-| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G` ou `N12X` em `/data/rdl_baseline`. Os três últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G`, `N12R` ou `N12X` em `/data/rdl_baseline`. Os quatro últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
 | Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
 | Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
 | Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |
 
 **KPM para a RDL-N2.** Antes de cada decisão, o KPM da janela é convertido para o formato da malha nativa (`NativeKpm`, em [`ric_xapps.py`](../src/closed_loop/ric_xapps.py)) e entregue ao raciocínio. É o que as políticas das famílias B, C, D, E e M observam. Três diferenças para a malha nativa: a vazão é a da E2 sem os 30 bytes de cabeçalho por pacote; o atraso é o do RLC, menor que o fim a fim (achado 91); e o UE que sai de todas as células aparece como desconectado.
+
+**Regra fixa no lugar do modelo (`N12R`).** Igual ao N12, com o mesmo roteador e o mesmo KPM, mas na disputa de teto de PRB decide uma regra fixa da Fase 2, sem aprendizado. Mede quanto do ganho da RDL-N2 vem da informação e quanto do modelo ([pré-registro 15](preregistros/15_s8_tres_bracos.md)). Exige um pacote da Fase 2 com a regra; sem ela, a execução não começa.
 
 **Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. Se um lado já está em vigor, como a margem A3 aplicada antes, o sorteio é só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2, ramo `feat/n12x-sorteio-em-vigor`). A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
 
