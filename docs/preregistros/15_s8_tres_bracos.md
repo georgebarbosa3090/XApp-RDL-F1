@@ -101,3 +101,19 @@ Descrição: segundos 2 e 30 da validação da S8C com a semente 17900 (`raw/rdl
 **Mudança na S8C.** Os três UEs passam para 20, 25 e 30 m, na mesma direção da URLLC, como os UEs do S8. Tráfego, braços, sementes e critério não mudam. Uma segunda validação, com a semente 17910, confere se o teto alto ajuda a eMBB. Se não ajudar, a comparação não começa.
 
 **Carga nova, S8D.** É a disposição antiga da S8C. Ela fica porque a regra fixa foi mal nela: tirá-la depois de ver isso favoreceria a regra. São mais 15 execuções, com as mesmas sementes, rodadas depois das 45. A S8D entra na tabela do critério como as outras cargas. Enquanto ela não rodar, a conclusão é provisória.
+
+## Emenda 2 (2026-12-16, antes das execuções com as sementes 17901 a 17905)
+
+**Motivo.** A segunda validação (semente 17910), com os UEs a 20, 25 e 30 m na mesma direção, também não serviu: com teto de 64 %, a eMBB ficou em 127 Mb/s e a URLLC, em 43. Cada UE num ponto diferente ganha um feixe próprio, e os feixes dividem o tempo da célula. Com quatro feixes, sobra pouco tempo para cada fatia, e subir o teto não ajuda.
+
+**Mudança na S8C.** Os quatro UEs ficam no mesmo ponto, a 20 m, e portanto no mesmo feixe. A terceira validação (semente 17911) confirma o controle:
+
+| Teto | eMBB (Mb/s) | URLLC (Mb/s) |
+| --: | --: | --: |
+| 35 % | 130 | 60 |
+| 56 % | 207 | 60 |
+| 64 % | 238 | 60 |
+
+Descrição: última janela de cada teto, em `raw/closed_loop_log.jsonl`. Subir o teto ajuda a eMBB sem tirar da URLLC, então aceitar os 40 % seria um erro. A S8D, os braços, as sementes e o critério não mudam.
+
+**Consequência para a leitura.** No S8 e na S8B, os dois UEs também têm feixes separados. Isso faz parte do cenário do NORI e vale igual para os três braços.
