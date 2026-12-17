@@ -241,6 +241,8 @@ As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que
 
 **Falha:** um erro ao montar ou gravar o estado não impede a decisão. Ele vai para o evento `state_graph` da kpm-probe, e a gravação é refeita na janela seguinte.
 
+**Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito).
+
 **Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
 
 ### 4.6 Seleção e despacho

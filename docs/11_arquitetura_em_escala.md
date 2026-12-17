@@ -1,6 +1,6 @@
 # 11 — Arquitetura em escala: grafos e fluxos para 5G-Advanced e 6G
 
-> **Estado em 2026-12-17: proposta, com parte da etapa 1 implementada** ([seção 8.1](#81-etapa-1-o-que-foi-feito)), ainda sem teste no RIC real. Só o que está marcado como "existe" funciona hoje. As medidas são de processamento, com carga sintética; não são evidência de desempenho de rede. O 6G ainda não tem arquitetura fechada no 3GPP nem na O-RAN Alliance, então o desenho se apoia em adaptadores, não em interfaces que podem mudar.
+> **Estado em 2026-12-17: proposta, com parte da etapa 1 implementada** ([seção 8.1](#81-etapa-1-o-que-foi-feito)) e conferida no RIC real com uma célula. Só o que está marcado como "existe" funciona hoje. As medidas são de processamento, com carga sintética; não são evidência de desempenho de rede. O 6G ainda não tem arquitetura fechada no 3GPP nem na O-RAN Alliance, então o desenho se apoia em adaptadores, não em interfaces que podem mudar.
 
 ## 1. Cenário de referência
 
@@ -238,7 +238,16 @@ Com 1.600 conflitos no mesmo alvo, a busca dos recentes passou de 12,8 ms para 0
 
 **Para comparar campanhas:** o tempo de decisão (`decision_wall_ms`) e as consultas ao grafo (`kg_queries`) ficam menores do que nas campanhas anteriores. Não se deve comparar esses dois números entre versões.
 
-**Falta:** rodar no RIC real, refazer as medidas e a projeção com a máquina livre e na tomada, agrupar os UEs e limpar as chaves antigas. O cliente do SDL (`ricsdl`) não tem prazo de validade; a limpeza terá de ser da própria RDL.
+**No RIC real (2026-12-17):** duas execuções com uma célula, só para conferir o funcionamento: S8D (semente 18190) e S8 (18191), braço `N12R`, commits `73c09501` (F1) e `1f9d49f` (F2). Dados em [`etapa1_ric_real_20261217.json`](assets/escala/etapa1_ric_real_20261217.json).
+
+- As duas são válidas: 39 de 39 janelas decididas e nenhum erro de gravação.
+- O Redis ficou com as 12 propostas de cada uma, as decisões, os conflitos e as recusas.
+- Nas janelas com conflito, a decisão levou 1,0 ms na S8D e 3,6 ms no S8 (medianas). No código anterior, com as sementes 18101 a 18105, foram 2,8 e 5,4 ms. São poucas janelas (5 e 2, contra 40 e 16): indicam a direção, não o tamanho do ganho.
+- A primeira janela depois de implantar ainda demora (5,8 s), porque a RDL-N2 carrega o modelo. Já era assim.
+
+O ganho com 7 e 19 células só foi medido com carga sintética; a bancada roda uma célula.
+
+**Falta:** refazer as medidas e a projeção com a máquina livre e na tomada, agrupar os UEs e limpar as chaves antigas. O cliente do SDL (`ricsdl`) não tem prazo de validade; a limpeza terá de ser da própria RDL.
 
 A ordem importa: a etapa 1 é pequena, não muda decisão e multiplica a capacidade por 4. Sem ela, cada partição já nasceria lenta.
 
