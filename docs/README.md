@@ -51,7 +51,7 @@ Antes de 2026-11-30 havia outra numeração: nos registros dessa época, 16 é a
 | RDL-N1 / RDL-N2 | nível de regras (Fase 1) / nível aprendido com o MAPPO (Fase 2) |
 | B0–B3 | sem coordenação, FIFO, prioridade estática, RDL-N1 |
 | N12 / N12G | RDL-N1 com a RDL-N2 / o mesmo sem o critério do grafo |
-| N12R / N12RM / N12M | o N12 com a disputa de teto de PRB decidida pela regra fixa / pela regra com as vazões já medidas em outros tetos / pelo modelo. O N12 segue a implantação: regra fixa desde 2026-12-17, modelo antes disso |
+| N12R / N12RM / N12M | o N12 com a disputa de teto de PRB decidida pela regra fixa / pela regra com as vazões já medidas em outros tetos / pelo modelo. O N12 segue a implantação, e a escolha fica gravada em `rdl_n2.family_a` de cada execução: regra com medidas desde o fim de 2026-12-17, regra fixa no começo desse dia, modelo antes disso |
 | Malha aberta / fechada | propostas de um catálogo fixo / das xApps em execução lendo o KPM |
 | NORI | módulo E2 para ns-3 + 5G-LENA; o gNB simulado fala E2 real com o RIC |
 | G0–G6 | gates de evidência avaliados pelo certificador |

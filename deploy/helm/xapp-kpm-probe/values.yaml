@@ -88,10 +88,10 @@ rdl:
   # release, como o do src/); aqui só o commit e o sha256 do pacote, preenchidos pelo script
   f2Commit: ""
   f2Sha256: ""
-  # Quem decide a disputa de teto de PRB na RDL-N2 (CARDL_FAMILIA_A): "regra" (fixa, sobre o KPM por fatia; em uso desde
-  # 2026-12-17, pré-registro 15), "regra_medida" (a mesma, com as vazões já medidas em outros tetos; em teste, pré-registro
-  # 16) ou "modelo" (checkpoint). Os braços N12R, N12RM e N12M não dependem deste valor.
-  familiaA: regra
+  # Quem decide a disputa de teto de PRB na RDL-N2 (CARDL_FAMILIA_A): "regra_medida" (regra fixa sobre o KPM por fatia, com as
+  # vazões já medidas em outros tetos; em uso desde 2026-12-17, pré-registro 16), "regra" (a mesma, sem as medidas; a
+  # anterior, pré-registro 15) ou "modelo" (checkpoint). Os braços N12R, N12RM e N12M não dependem deste valor.
+  familiaA: regra_medida
   # Grafo de estado da rede a cada janela, na memória e no SDL (modo window; docs/02 §4.5.1). Só registra.
   stateGraph: true
   # O torch 2.15.0 (o das campanhas N12, venv xapp-rdl) não tem roda para o Python 3.10

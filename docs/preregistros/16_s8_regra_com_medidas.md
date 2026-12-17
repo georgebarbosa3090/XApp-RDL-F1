@@ -54,7 +54,7 @@ O critério não exige o mesmo sinal nas cinco sementes, como o do pré-registro
 
 Se o ganho aparecer só na S8D, o resultado será dito assim: a regra corrige o caso conhecido, e não há prova de que ajude em outros.
 
-A conta está em `scripts/closed_loop/comparar_s8_regras.py`, com testes, escrita antes das execuções. Nenhuma conclusão muda o que está em uso: a troca depende do autor.
+A conta está em `scripts/closed_loop/comparar_s8_regras.py`, com testes, escrita antes das execuções. Nenhuma conclusão muda o que está em uso sozinha: a troca depende do autor (decisão no fim do documento).
 
 ## O que se espera
 
@@ -120,6 +120,14 @@ Descrição: satisfação ponderada e, entre parênteses, o teto que ficou mais 
 - Uma célula, UEs parados e uma família de conflito. Nada se conclui para mobilidade nem para várias células.
 - Na S8D e na S8E, a URLLC ainda fica com 69 a 75 % do que pede. A regra escolhe entre os tetos propostos pelas xApps e não cria outros.
 - Em parte das sementes, as duas regras empatam porque a rede quase não varia (S8, S8B e S8C).
+
+## Decisão do autor (2026-12-17)
+
+A regra com medidas passa a decidir a disputa de teto de PRB na RDL-N2, no lugar da regra fixa do pré-registro 15. No Helm, o valor é `rdl.familiaA: regra_medida`; `regra` desfaz a troca. Neste documento, "regra em uso" é a anterior (`N12R`).
+
+Daqui em diante, o braço `N12` usa a regra com medidas. Para comparar com a anterior, use o braço `N12R`, e confira `family_a` em `rdl_n2` antes de juntar execuções de datas diferentes.
+
+Entram em uso junto o grafo de estado da rede ([02 §4.5.1](../02_modelo_de_decisao_h_rdl.md#451-grafo-de-estado-da-rede)) e a etapa 1 da escala ([11 §8.1](../11_arquitetura_em_escala.md)), que não mudam as decisões.
 
 ## Execução
 

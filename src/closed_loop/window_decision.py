@@ -42,9 +42,9 @@ EXPLORE_EPSILON = 0.5
 KG_ABLATION = {"N12G"}
 KG_DISABLED_THRESHOLD = 10 ** 9
 # Quem decide a disputa de teto de PRB (família A) na RDL-N2: o valor da implantação (CARDL_FAMILIA_A; no Helm,
-# rdl.familiaA, "regra" desde 2026-12-17, pelo pré-registro 15). Três braços fixam a escolha, para comparação: N12R, a
-# regra fixa sobre o KPM por fatia; N12RM, a mesma regra com as vazões já medidas em outros tetos (pré-registro 16);
-# N12M, o modelo. No pré-registro 15 e antes, o N12 usava o modelo.
+# rdl.familiaA, "regra_medida" desde 2026-12-17, pelo pré-registro 16; antes dela, "regra"). Três braços fixam a
+# escolha, para comparação: N12R, a regra fixa sobre o KPM por fatia; N12RM, a mesma regra com as vazões já medidas em
+# outros tetos (pré-registro 16); N12M, o modelo. No pré-registro 15 e antes, o N12 usava o modelo.
 FAMILY_A = {"N12R": "regra", "N12RM": "regra_medida", "N12M": "modelo"}
 # B3S: ablação do slew-rate (docs/08, item 6a): o B3 com o Refinement limitando o passo em relação ao último
 # valor aplicado (3 dB de potência, 30 pontos de PRB). Desligado no B3 porque muda a semântica pré-registrada.
