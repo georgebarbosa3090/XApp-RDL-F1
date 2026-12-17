@@ -8,6 +8,9 @@ subconjuntos fisicamente incompatíveis na arbitragem (EEVS):
 
 - HANDOVER_INTO_REDUCED_CELL: uma xApp move UEs para uma célula enquanto outra
   desliga essa célula (``CELL_STATE = 0``) ou reduz sua potência abaixo de um limiar.
+  Só redução conta (docs/07, achado 92): a proposta, em relação à potência atual da
+  célula; a potência já confirmada, em relação à inicial. Sem esses valores, vale só o
+  limiar.
   O handover é um evento, mas seu efeito (UEs servidos pela célula de destino) persiste:
   um handover confirmado continua valendo até ser substituído por outro do mesmo nó de
   origem, ou por ``handover_hold_s`` segundos quando configurado.
@@ -95,6 +98,9 @@ class InterCellRules:
     # confirmado em pelo menos esta margem (docs/08 §10.10); a ação confirmada não pode ser desfeita
     pingpong_override_margin: float = 20.0
     handover_target: Callable[[XAppAction], Optional[str]] = default_handover_target
+    # Potência por célula: a inicial (informada por quem conhece a RAN) e a última ação confirmada (Perception)
+    initial_power_dbm: Dict[str, float] = field(default_factory=dict)
+    committed_power: Dict[str, XAppAction] = field(default_factory=dict)
 
     @classmethod
     def from_config(cls, config: Optional[dict]) -> "InterCellRules":
@@ -125,8 +131,19 @@ class InterCellRules:
         if action.parameter == "CELL_STATE":
             return value == 0.0
         if action.parameter == "TX_POWER":
-            return value <= self.low_power_threshold_dbm
+            return value <= self.low_power_threshold_dbm and self._lowers_power(action, value)
         return False
+
+    def _lowers_power(self, action: XAppAction, value: float) -> bool:
+        committed = self.committed_power.get(action.node_id)
+        initial = self.initial_power_dbm.get(action.node_id)
+        below_initial = initial is None or value < initial
+        if committed is None:
+            return below_initial
+        if committed is action:
+            return below_initial
+        current = float(committed.value)
+        return value < current or (value == current and below_initial)
 
     def is_sleep(self, action: XAppAction) -> bool:
         return action.parameter == "CELL_STATE" and self.reduces_cell(action)

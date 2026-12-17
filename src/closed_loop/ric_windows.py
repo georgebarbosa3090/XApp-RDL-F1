@@ -192,8 +192,10 @@ class RicWindows:
     def __init__(self, scenario: str, arm: str, catalog: Dict[str, Any], run_id: str,
                  closed_loop: Optional[Dict[str, Any]] = None, proposals: str = "catalog",
                  window_s: Optional[float] = None, factory: Optional[Callable[[], Any]] = None,
-                 topology: Optional[Dict[str, Any]] = None) -> None:
-        """``topology``: do arquivo do cenário (``_xapps``), para cenário só do RIC, fora do catálogo nativo."""
+                 topology: Optional[Dict[str, Any]] = None,
+                 initial_power_dbm: Optional[Dict[str, float]] = None) -> None:
+        """``topology``: do arquivo do cenário (``_xapps``), para cenário só do RIC, fora do catálogo nativo.
+        ``initial_power_dbm``: potência inicial por célula (``gnb_<índice>``), para a regra entre células."""
         if arm not in ARMS:
             raise ValueError(f"braço desconhecido: {arm} ({', '.join(ARMS)})")
         if proposals not in ("catalog", "xapps"):
@@ -235,6 +237,7 @@ class RicWindows:
         self.windows = 0
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
+            self.app.inter_cell_rules.initial_power_dbm = {k: float(v) for k, v in (initial_power_dbm or {}).items()}
         info = self.baseline.n2_info or {}
         # essas políticas observam o KPM da janela: sem ele, a RDL-N2 cairia na reserva sem avisar
         self.needs_kpm = any((info.get("families") or {}).get("families", {}).values())

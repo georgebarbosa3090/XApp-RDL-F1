@@ -132,7 +132,7 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 
 | Regra | Condição | Severidade |
 | :-- | :-- | :-: |
-| `HANDOVER_INTO_REDUCED_CELL` | uma xApp move UEs para a célula X enquanto outra desliga X (`CELL_STATE = 0`) ou reduz a potência de X para ≤ `low_power_threshold_dbm` (padrão 10 dBm) | HIGH |
+| `HANDOVER_INTO_REDUCED_CELL` | uma xApp move UEs para a célula X enquanto outra desliga X (`CELL_STATE = 0`) ou reduz a potência de X para ≤ `low_power_threshold_dbm` (padrão 10 dBm). Só redução conta: a proposta, em relação à potência atual; a potência já confirmada, em relação à inicial. Sem esses valores, vale só o limiar | HIGH |
 | `HANDOVER_PING_PONG` | handovers em sentidos opostos entre o mesmo par de células, de xApps diferentes, a até `pingpong_window_s` (padrão 5 s) um do outro | MEDIUM |
 | `NEIGHBOR_SLEEP` | duas células vizinhas desligadas por xApps diferentes na mesma decisão; só com topologia configurada e `allow_neighbor_sleep = false` | MEDIUM |
 

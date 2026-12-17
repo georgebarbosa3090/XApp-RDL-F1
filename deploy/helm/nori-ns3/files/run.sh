@@ -104,7 +104,7 @@ manifest = {
     "e2term_ip": "${E2TERM_IP}",
     "pcap_has_packets": pcap_has_packets,
     "scenario_source": scenario_source,
-    "environment": {"os": info.get("os"), "compiler": info.get("compiler"), "runtime": "kubernetes (k3s) pod"},
+    "environment": {"os": info.get("os"), "compiler": info.get("compiler"), "runtime": os.environ.get("RDL_CLUSTER") or "kubernetes pod"},
     "publication_eligible": status == "SUCCESS" and bool(sources),
 }
 json.dump(manifest, open(os.path.join(out, "execution_manifest.json"), "w"), indent=2)

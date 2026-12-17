@@ -244,6 +244,28 @@ def test_scenario_only_in_the_ric_takes_the_topology_from_its_file():
         run.close()
 
 
+def test_quarantine_and_priority_cap_hold_in_the_window_decision():
+    """Achado 94 (S7): a ordem do rApp GO precisa barrar a xApp, não só aparecer como política em vigor."""
+    run = RicWindows("S7", "B3", CATALOG, "teste-ric-quarentena", closed_loop=CLOSED_LOOP, proposals="xapps",
+                     initial_power_dbm={"gnb_0": 4.0, "gnb_1": 4.0})
+    kpm = {meid_of(0): {"node": {}, "ues": []}, meid_of(1): {"node": {}, "ues": []}}
+    rogue = {"xapp_id": "rogue_xapp", "node_id": meid_of(0), "parameter": "TX_POWER", "value": 5.0, "priority": 95}
+    gov = {"xapp_modes": ["rogue_xapp:QUARANTINED"], "xapp_priority_caps": ["qslice:60"]}
+    try:
+        assert len(run.decide(2200, kpm, [rogue])["controls"]) == 1
+        out = run.decide(14200, kpm, [rogue], {"20000:rdl-governance": gov})
+        assert out["controls"] == [] and out["decision"]["selected"] == []
+        assert [r["reason"] for r in out["decision"]["rejections"]] == ["UNAUTHORIZED"]
+        capped = []
+        admit = run.app._admit
+        run.app._admit = lambda a: admit(a) and (capped.append(a.priority) or True)
+        quota = {"xapp_id": "qslice", "node_id": meid_of(1), "parameter": "PRB_QUOTA", "value": 25.0, "priority": 90}
+        assert len(run.decide(14400, kpm, [quota], {"20000:rdl-governance": gov})["decision"]["selected"]) == 1
+        assert capped == [60]
+    finally:
+        run.close()
+
+
 # --------------------------------------------------------------------------- montador, com os instantes gravados
 def test_assembler_waits_for_every_node():
     w1, w2 = native_windows()[:2]
@@ -488,3 +510,17 @@ def test_family_a_follows_the_deployment_unless_the_arm_fixes_it(monkeypatch, ar
         assert resolution["fallback_reason"] == "" and "isac_radar" in second["selected"][0]
     else:                                                            # sem modelo: a RDL-N1 mantém os 79 %
         assert resolution["fallback_reason"] == "sem checkpoint" and not second["selected"]
+
+
+def test_probe_subscribes_only_after_the_last_node_settles(probe):
+    """docs/07, achado 101: com 12 xApps, a simulação começava antes de o E2Term ter as rotas das últimas assinaturas,
+    e o primeiro KPM era descartado. A sonda, cuja assinatura libera a simulação, espera a última gNB e mais 5 s."""
+    s = probe.Settling(5.0)
+    s.seen("g1", True, 100.0)
+    assert not s.ready(104.0)
+    s.seen("g2", True, 104.0)                  # a última conexão recomeça a espera
+    s.seen("g1", True, 106.0)                  # nó já visto não recomeça
+    assert not s.ready(108.9) and s.ready(109.0)
+    s.seen("g1", False, 200.0)
+    s.seen("g1", True, 210.0)                  # nova execução: espera de novo
+    assert not s.ready(214.0) and s.ready(215.0)

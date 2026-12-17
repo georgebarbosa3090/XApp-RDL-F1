@@ -43,6 +43,9 @@ HTTP_HOST = ENV["XAPP_HTTP_HOST"]
 RMR_HOST = ENV["XAPP_RMR_HOST"]
 HTTP_PORT, RMR_PORT = 8080, 4560
 E2MGR, SUBMGR, APPMGR = ENV["E2MGR_URL"], ENV["SUBMGR_URL"], ENV["APPMGR_URL"]
+# No modo window a simulação começa quando a última assinatura chega à gNB. A sonda assina por último, este tempo (s)
+# depois da última conexão, para o E2Term já ter carregado as rotas das xApps (docs/07, achado 101)
+SUBSCRIBE_DELAY_S = float(ENV.get("SUBSCRIBE_DELAY_S") or 0)
 RAN_FUNCTION_ID = int(ENV.get("KPM_RAN_FUNCTION_ID", "200"))
 REPORT_STYLE = int(ENV.get("KPM_REPORT_STYLE", "1"))
 REPORTING_PERIOD_MS = int(ENV.get("KPM_REPORTING_PERIOD_MS", "1000"))
@@ -313,6 +316,25 @@ def subscribe(meid: str, trigger: bytes, action: bytes):
     if status and 200 <= status < 300 and isinstance(resp, dict):
         return resp.get("SubscriptionId")
     return None
+
+
+class Settling:
+    """Espera ``delay_s`` desde a última conexão de nó E2 antes de a sonda assinar."""
+
+    def __init__(self, delay_s: float) -> None:
+        self.delay_s = delay_s
+        self.connected: set = set()
+        self.last = 0.0
+
+    def seen(self, meid: str, connected: bool, now: float) -> None:
+        if connected and meid not in self.connected:
+            self.connected.add(meid)
+            self.last = now
+        elif not connected:
+            self.connected.discard(meid)
+
+    def ready(self, now: float) -> bool:
+        return now - self.last >= self.delay_s
 
 
 def unsubscribe(sub_id: str, meid: str) -> None:
@@ -744,13 +766,14 @@ def start_window_run(scenario: dict):
         raise ValueError(f"período do KPM ({REPORTING_PERIOD_MS} ms) diferente da janela do cenário "
                          f"({scenario['janelaDecisao']} s): ajuste kpm.reportingPeriodMs")
     run_id = _read_file(RC_RUN_ID_FILE, "exec") + datetime.now(timezone.utc).strftime("-%Y%m%dT%H%M%S%fZ")
+    state = RanState(scenario, ran_state_repo())
     run = RicWindows(current_scenario(), _read_file(RC_BASELINE_FILE, "B3").upper(),
                      _app_json("ns3", "conflicts", "catalog.json"), run_id,
                      closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
                      window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory,
-                     topology=(scenario.get("_xapps") or {}).get("topology"))
-    RUN.update(state=RanState(scenario, ran_state_repo()), meter=SlaMeter(scenario),
-               native=NativeKpm(scenario))
+                     topology=(scenario.get("_xapps") or {}).get("topology"),
+                     initial_power_dbm={g: cell["tx_power_dbm"] for g, cell in state.cells.items()})
+    RUN.update(state=state, meter=SlaMeter(scenario), native=NativeKpm(scenario))
     rdl_pod.publish(run, run.info())
     event("window_run_start", ran_state=RUN["state"].cells, embb_offered_mbps=RUN["meter"].offered, src_commit=SRC_COMMIT, nodes=sorted(ACTIVE_NODES), **run.info())
     return run
@@ -1094,11 +1117,15 @@ def main() -> int:
     subs = {}      # meid -> subscription id
     attempts = {}  # meid -> tentativas na conexão atual
     status_seen = {}
+    settling = Settling(SUBSCRIBE_DELAY_S)
     while not STOP.is_set():
         code, nodes = http("GET", f"{E2MGR}/v1/nodeb/states")
         if code != 200 or not isinstance(nodes, list):
             STOP.wait(2)
             continue
+        for node in nodes:
+            if node.get("inventoryName"):
+                settling.seen(node["inventoryName"], node.get("connectionStatus") == "CONNECTED", time.monotonic())
         for node in nodes:
             meid, state = node.get("inventoryName"), node.get("connectionStatus")
             if not meid:
@@ -1109,6 +1136,8 @@ def main() -> int:
             plmn = (node.get("globalNbId") or {}).get("plmnId")
             if plmn and len(plmn) == 6:
                 PLMN[meid] = bytes.fromhex(plmn)
+            if state == "CONNECTED" and meid not in subs and not settling.ready(time.monotonic()):
+                continue
             if state == "CONNECTED" and meid not in subs and attempts.get(meid, 0) < 5:
                 attempts[meid] = attempts.get(meid, 0) + 1
                 sub_id = subscribe(meid, trigger, action)

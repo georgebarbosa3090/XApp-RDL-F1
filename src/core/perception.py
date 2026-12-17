@@ -250,6 +250,8 @@ class Perception:
             if action.node_id not in self._action_registry:
                 self._action_registry[action.node_id] = {}
             self._action_registry[action.node_id][target_parameter(action)] = action
+            if action.parameter == "TX_POWER":
+                self.inter_cell_rules.committed_power[action.node_id] = action
 
     def get_committed_action(self, node_id: str, parameter: str) -> Optional[XAppAction]:
         """Return the last control acknowledged by the RAN, if known. ``parameter`` é a chave do alvo
@@ -262,6 +264,8 @@ class Perception:
         if not node_actions or parameter not in node_actions:
             return False
         del node_actions[parameter]
+        if parameter == "TX_POWER":
+            self.inter_cell_rules.committed_power.pop(node_id, None)
         if not node_actions:
             del self._action_registry[node_id]
         return True
