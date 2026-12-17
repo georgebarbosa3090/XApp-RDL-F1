@@ -116,6 +116,9 @@ spec:
             - { name: RC_SLICE_QUOTAS, value: {{ .Values.rc.sliceQuotas | quote }} }
             - { name: RC_DECISION, value: {{ .Values.rc.decision | quote }} }
             - { name: RC_SCENARIO, value: {{ .Values.rc.scenario | default "S8" | quote }} }
+            {{- with .Values.rc.backendProfile }}
+            - { name: RDL_BACKEND_PROFILE, value: {{ . | quote }} }
+            {{- end }}
             - { name: RC_PROPOSALS, value: {{ .Values.rc.window.proposals | quote }} }
             - { name: RC_WINDOW_XAPPS, value: {{ join "," .Values.rc.window.xapps | quote }} }
             - { name: RC_PROPOSAL_WAIT_S, value: {{ .Values.rc.window.proposalWaitS | quote }} }

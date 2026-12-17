@@ -5,6 +5,9 @@
 #
 #   bash scripts/bancada_ordem.sh verificar   # só lê; código 0 = pronta, 1 = algo fora de ordem
 #   bash scripts/bancada_ordem.sh reparar     # reinicia, na ordem, só o que estiver fora de ordem
+#   bash scripts/bancada_ordem.sh recriar     # recria RtMgr, E2Term e xApps, nessa ordem, e confere o resto
+#
+# RAN=externa: rádio real ou simulador fora do cluster. No lugar do pod do NORI (passo 5), confere se há nó E2 conectado.
 #
 # Dependências que a ordem precisa respeitar (achados de 27 e 29/11, docs/01 §B.6.4):
 #   1. DBaaS antes de tudo (estado do RNIB e das subscrições).
@@ -16,6 +19,9 @@
 #      perder, ignora o E2 Setup sem log de erro no E2Term (visto de novo em 3/12, execuções 9702-9704).
 #   3. A tabela do RtMgr precisa chegar ao E2Term (rota 12001 E2 Setup -> E2Mgr) antes de o NORI
 #      conectar; sem ela o E2Term descarta o E2 Setup (RMR_ERR_NOENDPT).
+#   3c. Enviar não é aceitar: o E2Term grava em router.txt.stash a tabela que aceitou. Sem ela, usa a tabela inicial
+#      da imagem, que não tem a 12001 nem a 1102 (resposta ao keep-alive do E2Mgr); seis minutos depois, o E2Mgr o
+#      apaga da lista (achado 105, 17/12). Se recriar o E2Term não resolver, o defeito está no RtMgr.
 #   4. No AppMgr, só xApps com pod: xApp registrada sem pod faz o RtMgr esperar ~12 s por xApp a cada
 #      distribuição de rotas, o que atrasa as rotas das subscrições além do prazo do SubMgr.
 #   5. NORI por último, pronto (/workspace/READY) e sem simulação em andamento.
@@ -132,6 +138,23 @@ for linha in sys.stdin:
 sys.exit(0 if ok else 1)' "$(started $RIC ricplt-e2term-alpha || echo 9999999999)"
 }
 
+e2term_tabela_aceita() {  # o E2Term aceitou uma tabela do RtMgr com as rotas para o E2Mgr há menos de 5 min (o RtMgr
+  # reenvia a cada 65 s, e cada envio aceito regrava o arquivo)
+  kubectl -n $RIC exec deploy/deployment-ricplt-e2term-alpha -- sh -c '
+    f="${RMR_SEED_RT:-router.txt}.stash"
+    [ -f "$f" ] && grep -q "mse|12001|-1|service-ricplt-e2mgr" "$f" && grep -q "mse|1102|-1|service-ricplt-e2mgr" "$f" &&
+      [ $(($(date +%s) - $(stat -c %Y "$f"))) -lt 300 ]' 2>/dev/null
+}
+
+nos_e2_conectados() {  # quantos nós E2 (gNB) o E2Mgr dá como conectados
+  e2mgr_get http://localhost:3800/v1/nodeb/states | python3 -c '
+import json, sys
+try:
+    print(sum(n.get("connectionStatus") == "CONNECTED" for n in json.load(sys.stdin)))
+except Exception:
+    print(0)'
+}
+
 verificar() {
   FALHAS=0
   say "1. Plataforma do RIC pronta"
@@ -174,6 +197,12 @@ verificar() {
   else
     erro "E2Term ainda sem RMR pronto (sem 'stop sending E2_TERM_INIT' ou com RMR_ERR_NOENDPT 12001 depois): espere ou reinicie o E2Term"
   fi
+  say "3c. Tabela de rotas aceita pelo E2Term (achado 105)"
+  if e2term_tabela_aceita; then
+    ok "E2Term com as rotas 12001 e 1102 para o E2Mgr"
+  else
+    erro "E2Term sem a tabela do RtMgr: o E2 Setup e o keep-alive se perdem; use reparar, que recria o RtMgr se preciso"
+  fi
   say "4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod"
   local reg com_pod
   reg=$(e2mgr_get http://service-ricplt-appmgr-http.$RIC:8080/ric/v1/xapps | python3 -c '
@@ -189,6 +218,20 @@ except Exception:
     local t_x; t_x=$(started $XNS "$d-")
     if [ -n "$t_x" ] && [ -n "$t_rt" ] && [ "$t_x" -lt "$t_rt" ]; then erro "$d subiu antes do RtMgr: reinicie a xApp"; fi
   done
+  if [ "${RAN:-nori}" = externa ]; then verifica_ran_externa; else verifica_nori; fi
+  verifica_nonrt
+  if [ "$FALHAS" -eq 0 ]; then say "bancada em ordem"; return 0; fi
+  say "$FALHAS verificação(ões) falharam"; return 1
+}
+
+verifica_ran_externa() {
+  local n; n=$(nos_e2_conectados)
+  say "5. RAN externa: nó E2 conectado ao E2Term"
+  if [ "${n:-0}" -ge 1 ]; then ok "$n nó(s) E2 em CONNECTED"
+  else erro "nenhum nó E2 conectado: ligue o agente E2 da RAN agora, com os passos 1 a 4 em ordem"; fi
+}
+
+verifica_nori() {
   say "5. NORI pronto e sem simulação em andamento"
   if kubectl -n $SIM exec "deploy/$NORI" -- test -f /workspace/READY 2>/dev/null; then ok "NORI pronto"; else erro "NORI sem /workspace/READY"; fi
   # o e2sim de origem reserva 8192 B para a Indication e corta o envio em 10000 B: um KPM com muitos UEs (20 no S1)
@@ -213,6 +256,9 @@ EOF
   else
     ok "nenhuma simulação rodando"
   fi
+}
+
+verifica_nonrt() {
   say "6. Laço Non-RT: tipos A1 no A1 Mediator, ric1 no A1-PMS e rApps"
   if nonrt_implantado; then
     local falta estado parados
@@ -226,8 +272,31 @@ EOF
   else
     ok "A1-PMS não implantado (sem laço Non-RT nesta bancada)"
   fi
-  if [ "$FALHAS" -eq 0 ]; then say "bancada em ordem"; return 0; fi
-  say "$FALHAS verificação(ões) falharam"; return 1
+}
+
+recria() {  # recria <deployment>: escala 0 e 1. Com o pod antigo vivo, o novo pode cair com "Failed to init inotify
+  # (inotify_init1) Too many open files" (fs.inotify.max_user_instances=128 do WSL).
+  kubectl -n $RIC scale "deploy/deployment-ricplt-$1" --replicas=0
+  kubectl -n $RIC wait --for=delete pod -l "app=ricplt-$1" --timeout=120s || true
+  kubectl -n $RIC scale "deploy/deployment-ricplt-$1" --replicas=1
+  kubectl -n $RIC rollout status "deploy/deployment-ricplt-$1" --timeout=300s
+}
+
+recria_e2term() {
+  local agora; agora=$(date +%s)
+  recria e2term-alpha
+  espera_rota "$agora"
+  for _ in $(seq 1 18); do e2t_registrado && break; sleep 10; done
+  e2t_registrado && say "E2Term registrado no E2Mgr" || say "AVISO: E2Mgr ainda sem instância de E2T"
+  espera_tabela
+}
+
+espera_tabela() {  # até 4 min para o E2Term aceitar a tabela do RtMgr (medido: até 2,5 min depois de recriado)
+  for _ in $(seq 1 24); do
+    if e2term_tabela_aceita; then say "E2Term aceitou a tabela do RtMgr"; return 0; fi
+    sleep 10
+  done
+  say "AVISO: o E2Term não aceitou a tabela do RtMgr em 4 min"; return 1
 }
 
 espera_rota() {  # espera uma tabela com 12001 -> E2Mgr empurrada depois de $1 (epoch), até 5 min
@@ -278,21 +347,17 @@ for d in json.load(sys.stdin):
 }
 
 reparar() {
-  local t_rt t_e2t agora
+  local t_rt t_e2t
   t_rt=$(started $RIC ricplt-rtmgr); t_e2t=$(started $RIC ricplt-e2term-alpha)
   if [ -z "$t_rt" ]; then say "RtMgr sem pod pronto: rode bash scripts/deploy_ric.sh"; return 1; fi
   if [ -z "$t_e2t" ] || [ "$t_e2t" -lt "$t_rt" ] || e2t_anterior_ao_e2mgr || ! e2t_registrado; then
-    say "E2Term anterior ao RtMgr ou ao E2Mgr, ou sem registro no E2Mgr: reiniciando o E2Term"
-    agora=$(date +%s)
-    # Recria em vez de rollout restart: com o pod antigo vivo, o novo pode cair com "Failed to init
-    # inotify (inotify_init1) Too many open files" (fs.inotify.max_user_instances=128 do WSL).
-    kubectl -n $RIC scale deploy/deployment-ricplt-e2term-alpha --replicas=0
-    kubectl -n $RIC wait --for=delete pod -l app=ricplt-e2term-alpha --timeout=120s || true
-    kubectl -n $RIC scale deploy/deployment-ricplt-e2term-alpha --replicas=1
-    kubectl -n $RIC rollout status deploy/deployment-ricplt-e2term-alpha --timeout=300s
-    espera_rota "$agora"
-    for _ in $(seq 1 18); do e2t_registrado && break; sleep 10; done
-    e2t_registrado && say "E2Term registrado no E2Mgr" || say "AVISO: E2Mgr ainda sem instância de E2T"
+    say "E2Term anterior ao RtMgr ou ao E2Mgr, ou sem registro no E2Mgr: recriando o E2Term"
+    recria_e2term
+  fi
+  if ! e2term_tabela_aceita && ! espera_tabela; then
+    say "recriar o E2Term não bastou: recriando o RtMgr e, depois dele, o E2Term (achado 105)"
+    recria rtmgr; recria_e2term
+    t_rt=$(started $RIC ricplt-rtmgr)
   fi
   if ! e2term_rmr_pronto; then
     say "esperando o RMR do E2Term ficar pronto (até 3 min)"
@@ -315,5 +380,6 @@ reparar() {
 case "${1:-}" in
   verificar) verificar ;;
   reparar) reparar ;;
-  *) sed -n 2,21p "$0"; exit 64 ;;
+  recriar) say "recriando o RtMgr"; recria rtmgr; reparar ;;   # o E2Term e as xApps ficam anteriores a ele e são refeitos
+  *) sed -n 2,27p "$0"; exit 64 ;;
 esac

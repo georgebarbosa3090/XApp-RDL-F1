@@ -185,9 +185,11 @@ helm upgrade --install nori-ns3 deploy/helm/nori-ns3 -n ricsim   # passo 9 (só 
 bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 antes de rodar
 ```
 
-- `verificar` só lê e termina com código 0 quando os nove passos estão em ordem. `reparar` reinicia, na ordem, só o que estiver fora dela.
+- `verificar` só lê e termina com código 0 quando os nove passos estão em ordem. `reparar` reinicia, na ordem, só o que estiver fora dela. `recriar` refaz RtMgr, E2Term e xApps, nessa sequência.
+- **Rota enviada não é rota aceita:** o passo 3c confere a tabela que o E2Term gravou (`router.txt.stash`). Se ela faltar, o `reparar` recria o E2Term e, se não bastar, também o RtMgr (achado 105).
 - O [`run_nori_scenario.sh`](../scripts/run_nori_scenario.sh) chama o `verificar` e para com código 5 se a bancada estiver fora de ordem (`SKIP_ORDER_CHECK=1` pula).
 - **Tudo de uma vez:** [`implantar_servidor.sh`](../scripts/implantar_servidor.sh) ([Parte A](#parte-a--implantação-da-bancada-completa-em-servidor)).
+- **Projeto completo no laço de governança, com RAN simulada ou real:** [§7.7](#77-projeto-completo-no-laço-de-governança-rdl-n1--rdl-n2-rapps-ro-e-go).
 - **Laço completo com o NORI v3.00, no k3s ou no Kubernetes:** [§C.9.4](#c94-laço-completo-com-o-nori-v300-ordem-de-subida-no-k3s-e-no-kubernetes).
 - **Comando, espera e erros de cada item:** [§C.9](#c9-ordem-de-subida-comando-espera-e-erros-por-item).
 
@@ -301,6 +303,118 @@ root/usr/bin/tshark --version | head -1
 ### 7.6 Cenários de conflito S0–S8 na bancada NORI e observabilidade ao vivo
 
 Um cenário: `bash scripts/run_nori_scenario.sh S1 1001`. A campanha S0–S8 × 5 sementes: `bash scripts/run_nori_campaign.sh`. Só a cota de PRB no gNB 0 é atuável. Comandos de cada aba ao vivo e painel tmux no [05](05_observabilidade_e_campanhas.md).
+
+### 7.7 Projeto completo no laço de governança (RDL-N1 + RDL-N2, rApps RO e GO)
+
+Esta opção roda a Fase 1 e a Fase 2 juntas. As xApps do cenário propõem, a RDL decide e os rApps RO e GO ditam as regras pelo A1. A RAN pode ser simulada (NORI v3.00) ou real.
+
+```mermaid
+flowchart LR
+  subgraph NRT["Non-RT RIC (nonrtric)"]
+    RO["rApp RO<br/>metas e pesos"] --> PMS["A1-PMS"]
+    GO["rApp GO (governança)<br/>regras para as xApps e a RDL-N2"] --> PMS
+  end
+  subgraph RT["Near-RT RIC (ricplt, ricxapp)"]
+    A1["A1 Mediator"] --> RDL["RDL-N1 + RDL-N2<br/>(kpm-probe)"]
+    X["xApps do cenário"] -->|"propostas, RMR 30000"| RDL
+    RDL --> E2T["E2Term"]
+  end
+  PMS -->|"políticas A1"| A1
+  RDL -->|"relatório /governance e /kpi"| NRT
+  E2T <-->|"E2: KPM e RIC Control"| RAN["RAN: NORI v3.00 ou gNB real"]
+```
+
+**O que cada rApp manda:**
+
+| rApp | Tipo A1 | Destino | Efeito |
+| :-- | :-- | :-- | :-- |
+| RO | 20001 | RDL | metas e pesos usados na decisão |
+| RO | 21000 e 21001 | RANSlicer e EnergySaver, quando estão no cenário | metas de fatia e de energia dessas xApps |
+| GO | 20000 | RDL | modo e teto de prioridade de cada xApp, a partir do relatório `GET /governance` |
+| GO | 20002 | RDL | liga a RDL-N2 e fixa a confiança mínima para aceitar a decisão dela (0,5) |
+
+**xApps por cenário.** Saem do próprio cenário; não é preciso escolhê-las à mão:
+
+```bash
+python scripts/closed_loop/valores_ric.py S5 xapps      # valores do chart xapps-proponentes: nome, papel e tipos A1
+```
+
+Exemplos: o S5 usa `ts-gr`, `load-balancer` e `mro`; o S8Dx04, `qslice`, `embb-throughput`, `isac-radar` e `ranslicer`.
+
+#### 7.7.1 Opção automatizada, pelo Helm
+
+[`subir_laco.sh`](../scripts/subir_laco.sh) instala os charts na ordem, espera cada um ficar pronto e termina com a conferência da bancada:
+
+```bash
+bash scripts/subir_laco.sh S5                                # RAN simulada, tudo do zero ou do ponto em que parou
+bash scripts/subir_laco.sh S8Dx04 --fases rdl,xapps,ordem    # trocar de cenário com a plataforma já no ar
+bash scripts/run_nori3.sh S5 N12 <semente> <prefixo>         # uma execução
+```
+
+O que já está no ar é pulado (`REFAZER=1` aplica de novo). O Helm sozinho não garante a ordem: ele instala uma release de cada vez, e depois de um reinício o kubelet sobe tudo junto. Quem confere e corrige a ordem é o `bancada_ordem.sh`, chamado na última fase.
+
+#### 7.7.2 Opção manual
+
+Rode na raiz do repositório, um passo de cada vez. Só passe ao seguinte quando o sinal de pronto aparecer. Antes, defina `export NORI=nori3`.
+
+| Ordem | Componente | Comando | Pronto quando |
+| --: | :-- | :-- | :-- |
+| 1 | Near-RT RIC: DBaaS, AppMgr, RtMgr, E2Mgr, E2Term, SubMgr e A1 Mediator | `bash scripts/deploy_ric.sh` | 7 pods em 1/1 |
+| 2 | Non-RT RIC: A1-PMS e tipos de política | `bash scripts/smo/deploy_a1pms.sh` | `ric1` em `AVAILABLE` |
+| 3 | RAN simulada: NORI v3.00 (ns-3.48 e 5G-LENA v5.1) | `helm upgrade --install nori3 deploy/helm/nori-ns3 -n ricsim --create-namespace -f deploy/helm/nori-ns3/values-v3.yaml` | existe `/workspace/READY` no pod |
+| 4 | Valores do cenário | `python scripts/closed_loop/valores_ric.py S5 sonda > sonda.yaml` e `python scripts/closed_loop/valores_ric.py S5 xapps > xapps.yaml` | dois arquivos |
+| 5 | RDL-N1 e RDL-N2 | `RDL_LEVEL=N12 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-rdl-pods.yaml -f deploy/helm/xapp-kpm-probe/values-window.yaml -f sonda.yaml` | pod `kpm-probe` em 1/1 |
+| 6 | xApps do cenário | `bash scripts/deploy_xapps.sh -f xapps.yaml` | todos os pods em 1/1 |
+| 7 | rApps RO e GO | `bash scripts/deploy_rapps.sh -f deploy/helm/rapps/values-window.yaml` | 2 pods em 1/1 |
+| 8 | Grafo de conhecimento (Neo4j) | `helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --create-namespace` | pod em 1/1 |
+| 9 | Ordem entre RtMgr, E2Term e xApps | `bash scripts/bancada_ordem.sh reparar` | `bancada em ordem` |
+
+O NORI pode subir no passo 3 porque só conecta ao E2Term quando uma simulação começa. Nada roda antes do passo 9.
+
+**Depois de reiniciar o WSL ou o cluster:** espere o NORI (passo 3) e repita só o passo 9. Se a ordem continuar errada, `bash scripts/bancada_ordem.sh recriar` refaz RtMgr, E2Term e xApps, nessa sequência.
+
+#### 7.7.3 RAN real
+
+> **Estado:** ainda não executado com rádio. Os perfis do srsRAN e do OAI têm 14 e 15 campos `A_CONFIRMAR` ([10 §5](10_testbed_greenran_energia_fatiamento.md#5-backends-do-testbed-srsran-gercom-e-oai-lacis)). Enquanto houver um deles, a RDL não envia controle.
+
+Muda só a parte da RAN. O gNB é ligado **por último**, com a ordem já conferida:
+
+```bash
+bash scripts/subir_laco.sh S5 --ran externa --perfil SRSRAN_PROJECT     # ou OAI_FLEXRIC
+```
+
+| Passo do §7.7.2 | Com RAN real |
+| :-- | :-- |
+| 3 | não há NORI |
+| 5 | sem `values-window.yaml` e sem `sonda.yaml`; use `--set rc.backendProfile=SRSRAN_PROJECT --set rc.enabled=false` |
+| 6 | acrescente `--set windowMarks=false --set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000` |
+| 7 | sem `values-window.yaml` |
+| 9 | rode `RAN=externa bash scripts/bancada_ordem.sh reparar`; em seguida ligue o agente E2 do gNB em `<IP do nó>:32222` (SCTP) e rode `RAN=externa bash scripts/bancada_ordem.sh verificar` |
+
+- **Sem controle por padrão.** A RDL recebe o KPM e não decide nem envia RIC Control. Para decidir, use `--controlar` (ou `rc.enabled=true`), só depois de preencher o perfil e com o responsável pelo rádio de acordo.
+- **Ritmo da decisão.** No NORI, a simulação para e espera a RDL a cada janela. O rádio não espera: a RDL decide quando as propostas chegam (`rc.decision: xapps`).
+- **xApps.** Escolha um cenário cujas xApps controlem algo que o gNB aceite. O testbed informado em 2026-11-12 não tem fatiamento, o que exclui a cota de PRB por fatia.
+
+#### 7.7.4 Conferir se a governança está valendo
+
+```bash
+export NORI=nori3
+bash scripts/bancada_ordem.sh verificar
+E2MGR="kubectl -n ricplt exec deploy/deployment-ricplt-e2mgr --"
+$E2MGR curl -s http://a1pms.nonrtric:8081/a1-policy/v2/policy-instances                  # políticas do RO e do GO
+$E2MGR curl -s http://service-ricxapp-kpm-probe-http.ricxapp:8080/governance             # o que a RDL recebeu e aplicou
+kubectl -n nonrtric logs deploy/rapp-go --tail=5                                         # respostas do A1-PMS ao GO
+```
+
+O `run_nori3.sh` guarda as mesmas informações em cada execução (`ric/a1_politicas.json`, `ric/governance.json`, `ric/rapp-ro.log` e `ric/rapp-go.log`).
+
+As NetworkPolicies, que impedem uma xApp de mandar controle direto ao E2Term, são outra camada: `bash scripts/implantar_servidor.sh governanca` ([§A.6.2](#a62-governança-na-bancada-de-pods)).
+
+| Sintoma | Causa e correção |
+| :-- | :-- |
+| `E2 Setup não concluído em 180 s` no NORI e `RMR_ERR_NOENDPT` para o 12001 no E2Term | o E2Term não aceitou a tabela do RtMgr (passo 3c do `verificar`): `reparar`, que recria o RtMgr se preciso (achado 105) |
+| `/v1/e2t/list` vazio no E2Mgr | em geral, consequência do anterior: sem rota de resposta, o E2Mgr dá o E2Term por morto em 6 min |
+| tudo desliga pouco depois de um comando | nenhuma sessão do WSL aberta: deixe `wsl -d Ubuntu -- sleep infinity` num PowerShell |
 
 ## 8. Implantação da xApp no Kubernetes
 

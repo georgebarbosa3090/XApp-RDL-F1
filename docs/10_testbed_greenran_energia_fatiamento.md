@@ -108,7 +108,7 @@ O carregador ([`src/e2/backends/testbed_profiles.py`](../src/e2/backends/testbed
 
 1. Preencher o perfil com a equipe: versões e commits, endereço do E2Term, RAN Function IDs anunciados no E2 Setup, nomes das métricas KPM por fatia, Style/Action e IDs da cota de PRB, canais de potência e de desligamento. Fecha o gate TB0.
 2. Subir o Near-RT RIC (O-RAN SC; a bancada usa a Release J, `scripts/deploy_ric.sh`) e ligar o agente E2 da CU/DU ao E2Term. Gates TB1–TB4: E2 Setup, subscrição e KPM.
-3. Implantar a kpm-probe com `RDL_BACKEND_PROFILE` e conferir RIC Control e ACK de cota de PRB (TB5–TB6).
+3. Implantar a kpm-probe com `rc.backendProfile` (chart `xapp-kpm-probe`; roteiro no [04 §7.7.3](04_instalacao_e_operacao.md#773-ran-real)) e conferir RIC Control e ACK de cota de PRB (TB5–TB6).
 4. Implantar a xApp RDL, a RANSlicer-GreenRAN e a EnergySaver-GreenRAN (papéis `ranslicer` e `energysaver` em `src/main.py`), o chart `ric-governance` e o registro de xApps; conferir a arbitragem entre as duas (TB7).
 5. Implantar o A1-PMS (chart `a1pms`) e o rApp RO; conferir a política mudando a decisão (GR1).
 6. Rodar o cenário GreenRAN pré-registrado com energia medida (GR4).

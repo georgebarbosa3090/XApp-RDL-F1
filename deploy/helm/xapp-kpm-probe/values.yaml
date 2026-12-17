@@ -58,6 +58,7 @@ kpm:
 rc:
   enabled: true
   decision: hrdl
+  backendProfile: ""          # RAN real: SRSRAN_PROJECT ou OAI_FLEXRIC (configs/testbed_ufpa/backends; docs/10 §5). Vazio: NORI
   scenario: S8                # cenário do catálogo no modo catalog, se /data/rdl_scenario não existir
   ranFunctionId: 300          # RAN function E2SM-RC do NORI (OID 1.3.6.1.4.1.53148.1.3.2.3)
   requestorId: 1003           # o NORI também trata o requestor 1003 como RAN slicing

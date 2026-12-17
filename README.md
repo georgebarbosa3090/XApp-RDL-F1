@@ -51,7 +51,7 @@ Baselines: **B0** sem coordenação, **B1** FIFO, **B2** prioridade estática e 
 
 ## Início rápido
 
-Pré-requisitos: Python 3.10+, [`uv`](https://docs.astral.sh/uv/) e WSL2/Ubuntu com ns-3.48 + 5G-LENA v5.1 compilados. Os testes exigem o DBaaS do RIC. Instalação completa no [docs/04](docs/04_instalacao_e_operacao.md).
+Pré-requisitos: Python 3.10+, [`uv`](https://docs.astral.sh/uv/) e WSL2/Ubuntu com ns-3.48 + 5G-LENA v5.1 compilados. Os testes exigem o DBaaS do RIC. Instalação completa no [docs/04](docs/04_instalacao_e_operacao.md); para subir o laço inteiro, com a RDL-N1, a RDL-N2 e os rApps RO e GO, `bash scripts/subir_laco.sh <cenário>` ([§7.7](docs/04_instalacao_e_operacao.md#77-projeto-completo-no-laço-de-governança-rdl-n1--rdl-n2-rapps-ro-e-go)).
 
 ```bash
 uv sync --extra test && uv run pytest -q

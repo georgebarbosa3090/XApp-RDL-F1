@@ -8,6 +8,7 @@
 | entender como a RDL-N1 decide | [02](02_modelo_de_decisao_h_rdl.md) |
 | saber o que cada cenário testa | [03](03_cenarios_e_conflitos.md) |
 | instalar e rodar a bancada | [04](04_instalacao_e_operacao.md) (servidor e k8s nas partes A–C) |
+| subir o projeto completo (N1 + N2) com os rApps RO e GO, com RAN simulada ou real | [04 §7.7](04_instalacao_e_operacao.md#77-projeto-completo-no-laço-de-governança-rdl-n1--rdl-n2-rapps-ro-e-go) |
 | acompanhar uma execução ao vivo | [05](05_observabilidade_e_campanhas.md) |
 | ver os resultados | [06](06_metodologia_e_resultados.md) |
 | entender a malha fechada | [08](08_malha_fechada.md) e [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) |

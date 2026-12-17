@@ -75,6 +75,10 @@ A conta está em `scripts/closed_loop/comparar_s8_regras.py`, com testes, escrit
 - A validação confere só se as execuções são válidas e se a RDL-N2 decide. A nota dela não muda o desenho. Se a S8E não servir por motivo técnico, a mudança entra por emenda antes da comparação.
 - Uma execução inválida é repetida uma vez; a inválida fica guardada e é informada.
 
+## Registro antes da comparação
+
+**2026-12-17, validação interrompida por falha da bancada.** As primeiras tentativas com a semente 18100 (`S8Dx04` e `S8Ex04`) pararam no E2 Setup, sem nenhuma janela decidida: o E2Term não tinha aceitado a tabela de rotas do RtMgr (achado 105). Nenhum resultado foi visto. Mudou só a infraestrutura: a conferência e a recuperação da bancada, e uma opção do chart para RAN real, que fica vazia aqui. Braços, cargas, sementes e critério são os mesmos. A validação recomeça com a mesma semente.
+
 ## Execução
 
 Em primeiro plano, com a bancada em ordem e sem commits nos clones do WSL até o fim:
