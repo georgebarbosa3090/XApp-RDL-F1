@@ -42,7 +42,9 @@ kubectl -n "ricsim$F" exec -i deploy/nori3 -- sh -c "mkdir -p /workspace/cenario
 
 say "simulação ($ASSIN assinaturas por gNB)"
 SRC="$(kubectl -n "ricxapp$F" get deploy kpm-probe -o jsonpath='{.spec.template.spec.containers[0].env[?(@.name=="XAPP_RDL_SRC_COMMIT")].value}')"
+CLUSTER="$(kubectl get nodes -o jsonpath='{.items[0].status.nodeInfo.kubeletVersion}')"   # k3s traz "+k3s" na versão
 kubectl -n "ricsim$F" exec deploy/nori3 -- env RDL_SCENARIO="$SC" RDL_BASELINE="$ARM" RDL_XAPP_SRC_COMMIT="$SRC" \
+  RDL_CLUSTER="kubernetes pod, kubelet $CLUSTER" \
   RDL_REPO_GIT_SHA="$(git rev-parse HEAD)" bash /scripts/run.sh nori-nli "$RUN" --seed "$SEED" -- \
   "--arquivo=/workspace/cenarios/$BASE.json" "--assinaturas=$((ASSIN + ${ASSINATURAS_EXTRA:-0}))" "$@"
 RC=$?
