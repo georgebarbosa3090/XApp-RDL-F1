@@ -165,4 +165,6 @@ A regra fixa passa a decidir a disputa de teto de PRB na RDL-N2, no lugar do mod
 
 Daqui em diante, o braço `N12` usa a regra, e o modelo fica no braço `N12M`. Nas execuções deste pré-registro e nas anteriores, `N12` é o modelo: confira `family_a` em `rdl_n2` antes de comparar.
 
+**Conferência no cluster local.** Uma execução do S8 no braço `N12` (semente 17950, commit `5d4c0989` da Fase 1 e `9e9582d` da Fase 2) foi válida. A regra trocou 79 % por 40 % na primeira disputa que chegou à RDL-N2, e a satisfação ponderada foi de 0,48. É só uma verificação de funcionamento.
+
 Fica em aberto o caso da S8D, em que a regra não vê que os feixes dividem o tempo da célula.
