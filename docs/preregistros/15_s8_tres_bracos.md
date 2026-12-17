@@ -117,3 +117,44 @@ Descrição: segundos 2 e 30 da validação da S8C com a semente 17900 (`raw/rdl
 Descrição: última janela de cada teto, em `raw/closed_loop_log.jsonl`. Subir o teto ajuda a eMBB sem tirar da URLLC, então aceitar os 40 % seria um erro. A S8D, os braços, as sementes e o critério não mudam.
 
 **Consequência para a leitura.** No S8 e na S8B, os dois UEs também têm feixes separados. Isso faz parte do cenário do NORI e vale igual para os três braços.
+
+## Resultado (2026-12-17)
+
+**Pelo critério: propor a regra fixa no lugar do modelo.** A regra superou a RDL-N1 no S8, na S8B e na S8C e não perdeu na S8D. O modelo perdeu da regra na S8B, e isso basta para não propô-lo. As 60 execuções foram válidas. Nada foi posto em uso: a troca depende do autor.
+
+| Carga | RDL-N1 (`B3`) | Regra fixa (`N12R`) | Modelo (`N12`) | Regra contra RDL-N1 | Modelo contra RDL-N1 | Modelo contra regra |
+| :-- | --: | --: | --: | :-- | :-- | :-- |
+| S8 | 0,35 (147 / 79) | 0,48 (147 / 143) | 0,48 (147 / 142) | melhor (+0,13) | melhor (+0,13) | igual (0,00) |
+| S8B | 0,67 (147 / 78) | 0,79 (147 / 98) | 0,67 (147 / 78) | melhor (+0,12) | igual (0,00) | pior (−0,12) |
+| S8C | 0,95 (208 / 60) | 0,97 (221 / 60) | 0,97 (221 / 60) | melhor (+0,02) | melhor (+0,02) | igual (0,00) |
+| S8D | 0,50 (138 / 27) | 0,55 (123 / 35) | 0,62 (104 / 45) | igual (+0,06) | igual (+0,13) | igual (+0,07) |
+
+Descrição: satisfação ponderada média das cinco sementes e, entre parênteses, vazão da eMBB / da URLLC em Mb/s. Nos vereditos, a diferença média. Fonte: `experiments/s8_tres_bracos/resultado.json`, de `scripts/closed_loop/comparar_s8_bracos.py`.
+
+**1. Informação.** Ver a vazão de cada fatia melhora a rede. No S8, a regra e o modelo trocaram 79 % por 40 %, e a URLLC passou de 79 para mais de 141 Mb/s, sem perda para a eMBB.
+
+**2. Aprendizado.** Não houve vantagem pelo critério. Na S8B, o modelo manteve 79 % e deixou a URLLC com 78 dos 100 Mb/s; a regra baixou para 40 % e chegou a 98.
+
+**A S8D vai no sentido contrário e merece atenção.** Na média, o modelo foi o melhor dos três, mas o critério exige o mesmo sinal nas cinco sementes, e isso não ocorreu:
+
+| Semente | RDL-N1 | Regra fixa | Modelo |
+| :-: | --: | --: | --: |
+| 17901 | 0,79 (80 %) | 0,78 (80 %) | 0,78 (80 %) |
+| 17902 | 0,41 (90 %) | 0,42 (90 %) | 0,55 (40 %) |
+| 17903 | 0,38 (90 %) | 0,56 (40 %) | 0,56 (40 %) |
+| 17904 | 0,42 (90 %) | 0,42 (90 %) | 0,60 (40 %) |
+| 17905 | 0,48 (90 %) | 0,60 (40 %) | 0,62 (40 %) |
+
+Descrição: satisfação ponderada na S8D e, entre parênteses, o teto que ficou mais tempo em vigor.
+
+- Nas sementes 17902 e 17904, a regra manteve 90 % com a URLLC perto de 20 dos 60 Mb/s. O modelo baixou para 40 %, e a URLLC passou de 41.
+- Com os UEs em direções diferentes, os feixes dividem o tempo da célula. A conta da regra não considera isso e supõe que a eMBB aproveitaria o teto alto.
+- A confiança do modelo nessas duas escolhas foi de 53 e 56 %, perto do mínimo de 50 %.
+
+**Limites.**
+
+- No S8, na S8B e na S8C as sementes quase não variam a rede: são três casos repetidos, e não quinze. A S8D é a única em que elas variam.
+- O critério foi aplicado como escrito. Por exigir o mesmo sinal em todas as sementes, ele detecta melhor as diferenças nas cargas que não variam.
+- A S8D entrou por emenda, depois da validação e antes das execuções.
+- Na S8C, a vantagem sobre a RDL-N1 é de 0,022, pouco acima da margem de 0,02.
+- Houve 1 volta à RDL-N1 por estouro do orçamento de 20 ms (S8B, modelo, semente 17903), sem efeito no teto.
