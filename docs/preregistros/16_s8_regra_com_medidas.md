@@ -79,6 +79,10 @@ A conta está em `scripts/closed_loop/comparar_s8_regras.py`, com testes, escrit
 
 **2026-12-17, validação interrompida por falha da bancada.** As primeiras tentativas com a semente 18100 (`S8Dx04` e `S8Ex04`) pararam no E2 Setup, sem nenhuma janela decidida: o E2Term não tinha aceitado a tabela de rotas do RtMgr (achado 105). Nenhum resultado foi visto. Mudou só a infraestrutura: a conferência e a recuperação da bancada, e uma opção do chart para RAN real, que fica vazia aqui. Braços, cargas, sementes e critério são os mesmos. A validação recomeça com a mesma semente.
 
+**2026-12-17, 16:57, desvio: terceira tentativa da `s8rm_S8_N12RM_seed18104`.** O notebook suspendeu das 14:43 às 15:46 (tampa ou botão) e a simulação abortou na janela de 38 s, sem resposta em 30 s. A repetição prevista terminou, mas só 2 das 39 janelas foram decididas: um KPM atrasado da execução morta entrou nela como primeira janela, e a sonda recusou as anteriores (achado 106, no ramo `feat/etapa1-escala`). A conferência reprovou as duas, e elas ficam guardadas em `runs_failed`.
+
+O desenho permite repetir uma vez só. O autor aprovou **uma tentativa a mais, e só uma**, para essa execução: carga S8, braço `N12RM`, semente 18104. A causa foi a máquina, e não o braço. A decisão foi tomada com o teste em andamento e sem nenhuma comparação entre os braços feita ou consultada. Ela roda depois das outras 49, fora da ordem alternada, com o mesmo código, sem a correção do achado 106. Se sair inválida, o teste fica sem resposta, como previsto. A análise que o roteiro faz ao terminar as outras não vale, por ter uma execução a menos. O resultado será informado com este desvio.
+
 ## Execução
 
 Em primeiro plano, com a bancada em ordem e sem commits nos clones do WSL até o fim:
