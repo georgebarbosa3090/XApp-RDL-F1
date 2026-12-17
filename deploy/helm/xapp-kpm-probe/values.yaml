@@ -86,6 +86,9 @@ rdl:
   # release, como o do src/); aqui só o commit e o sha256 do pacote, preenchidos pelo script
   f2Commit: ""
   f2Sha256: ""
+  # Quem decide a disputa de teto de PRB na RDL-N2 (CARDL_FAMILIA_A): "regra" (fixa, sobre o KPM por fatia; em uso desde
+  # 2026-12-17, pré-registro 15) ou "modelo" (checkpoint). Os braços N12R e N12M não dependem deste valor.
+  familiaA: regra
   # O torch 2.15.0 (o das campanhas N12, venv xapp-rdl) não tem roda para o Python 3.10
   n12Image: python:3.12-slim-bookworm
   torch:

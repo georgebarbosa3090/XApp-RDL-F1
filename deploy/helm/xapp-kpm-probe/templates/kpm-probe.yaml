@@ -128,6 +128,7 @@ spec:
             {{- if eq .Values.rdl.level "N12" }}
             - { name: RDL_F2_COMMIT, value: {{ required "f2Commit ausente" .Values.rdl.f2Commit | quote }} }
             - { name: RDL_F2_SHA256, value: {{ required "f2Sha256 ausente: use scripts/deploy_kpm_probe.sh com RDL_LEVEL=N12" .Values.rdl.f2Sha256 | quote }} }
+            - { name: CARDL_FAMILIA_A, value: {{ .Values.rdl.familiaA | quote }} }
             - { name: PIP_TORCH, value: {{ .Values.rdl.torch.spec | quote }} }
             - { name: PIP_TORCH_INDEX, value: {{ .Values.rdl.torch.index | quote }} }
             - { name: PIP_TORCH_DEPS, value: {{ join " " .Values.rdl.torch.deps | quote }} }

@@ -246,7 +246,7 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 | Escolha | Como |
 | :-- | :-- |
-| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G`, `N12R` ou `N12X` em `/data/rdl_baseline`. Os quatro últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G`, `N12R`, `N12M` ou `N12X` em `/data/rdl_baseline`. Os cinco últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
 | Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
 | Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
 | Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |

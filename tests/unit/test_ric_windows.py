@@ -438,7 +438,7 @@ def test_catalog_numbers_ues_by_imsi():
             assert all(p["ue"] == -1 or p["ue"] >= 1 for p in group)
 
 
-# --------------------------------------------------------------------------- N12R: a regra fixa no lugar do modelo
+# --------------------------------------------------------------------------- família A: regra fixa ou modelo
 def _s8_windows(arm, run_id):
     """S8 com os valores medidos no NORI v3.00: teto em 79 % com a URLLC sem PRB, e a isac_radar pede 40 % no segundo 5."""
     topology = json.loads((ROOT / "simulations/nori/cenarios/S8B.json").read_text(encoding="utf-8"))["_xapps"]["topology"]
@@ -468,16 +468,23 @@ def _f2_factory():
 
 
 @needs_f2
-def test_n12r_decides_by_the_fixed_rule_and_only_in_its_arm(monkeypatch):
+@pytest.mark.parametrize("arm, deployed, expected", [("N12", "regra", "regra"), ("N12", "modelo", "modelo"),
+                                                     ("N12", None, "modelo"), ("N12R", "modelo", "regra"),
+                                                     ("N12M", "regra", "modelo")])
+def test_family_a_follows_the_deployment_unless_the_arm_fixes_it(monkeypatch, arm, deployed, expected):
     for name in ("CARDL_SELECTION", "CARDL_CHECKPOINT"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("CARDL_FAMILIES_SELECTION", "off")
     monkeypatch.setenv("CARDL_TIME_BUDGET_MS", "10000")
-    monkeypatch.setenv("CARDL_FAMILIA_A", "regra")                   # valor do pod: quem manda é o braço
-    run, (_, second) = _s8_windows("N12R", "teste-ric_S8B_N12R_seed7")
-    assert run.info()["rdl_n2"]["family_a"] == "regra" and os.environ["CARDL_FAMILIA_A"] == "regra"
-    assert second["resolutions"][0]["source"] == "REGRA_KPM" and "PRB_QUOTA" in second["selected"][0]
-    assert second["resolutions"][0]["fallback_reason"] == "" and "isac_radar" in second["selected"][0]
-    run, (_, second) = _s8_windows("N12", "teste-ric_S8B_N12_seed7")  # sem modelo: a RDL-N1 mantém os 79 %
-    assert run.info()["rdl_n2"]["family_a"] == "modelo"
-    assert second["resolutions"][0]["fallback_reason"] == "sem checkpoint" and not second["selected"]
+    if deployed is None:
+        monkeypatch.delenv("CARDL_FAMILIA_A", raising=False)
+    else:
+        monkeypatch.setenv("CARDL_FAMILIA_A", deployed)
+    run, (_, second) = _s8_windows(arm, f"teste-ric_S8B_{arm}_seed7")
+    assert run.info()["rdl_n2"]["family_a"] == expected and os.environ.get("CARDL_FAMILIA_A") == deployed
+    resolution = second["resolutions"][0]
+    if expected == "regra":
+        assert resolution["source"] == "REGRA_KPM" and "PRB_QUOTA" in second["selected"][0]
+        assert resolution["fallback_reason"] == "" and "isac_radar" in second["selected"][0]
+    else:                                                            # sem modelo: a RDL-N1 mantém os 79 %
+        assert resolution["fallback_reason"] == "sem checkpoint" and not second["selected"]

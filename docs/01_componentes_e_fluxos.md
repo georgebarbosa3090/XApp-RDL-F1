@@ -740,7 +740,7 @@ A RDL é a `kpm-probe` no modo `xapps`: o caminho E2 verificado e a decisão pel
 
 - **Decisor persistente** (`files/rdl_pod.py`): registro de xApps, recusas, grafo, histerese e políticas A1 continuam entre as decisões. `RDL_PERSISTENT=false` desliga.
 - **Governança:** `GET /governance`, `GET /rejections` e `GET /rdl` na porta 8080 (doc 02, Parte B).
-- **RDL-N2:** com `RDL_LEVEL=N12`, o raciocínio é o hierárquico da Fase 2 (`cardl.hierarchy.attach_hierarchical`), como no braço N12.
+- **RDL-N2:** com `RDL_LEVEL=N12`, o raciocínio é o hierárquico da Fase 2 (`cardl.hierarchy.attach_hierarchical`), como no braço N12. A disputa de teto de PRB é decidida por uma regra fixa sobre a vazão de cada fatia (`rdl.familiaA: regra` no Helm), adotada em 2026-12-17 pelo [pré-registro 15](preregistros/15_s8_tres_bracos.md); `modelo` volta ao checkpoint da Fase 2.
   - O pacote vem de um commit do XApp-RDL-F2 e leva só o checkpoint selecionado, pelo limite de 1 MiB do segredo do Helm.
   - Usa a imagem `python:3.12-slim-bookworm` e um venv próprio (`venv-py312`), com PyTorch 2.15.0+cpu.
   - A falha ao montar a N2 derruba o pod: a RDL não cai em silêncio para a N1.

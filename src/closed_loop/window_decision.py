@@ -25,12 +25,12 @@ from src.core import baselines as bl
 # O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
 KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
-        "N12G": "additive", "N12R": "additive", **{b: "additive" for b in KNOWLEDGE_ABLATION}}
+        "N12G": "additive", "N12R": "additive", "N12M": "additive", **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12", "N12X", "N12G", "N12R"}
+HIERARCHICAL = {"N12", "N12X", "N12G", "N12R", "N12M"}
 # N12X: coleta para o treino (docs/07 §8 e §10 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias B, C, D, E
 # e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a probabilidade. Nunca
 # entra em comparação de braços.
@@ -40,9 +40,10 @@ EXPLORE_EPSILON = 0.5
 # RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
 KG_ABLATION = {"N12G"}
 KG_DISABLED_THRESHOLD = 10 ** 9
-# N12R: ablação do aprendizado (2026-12-16, pré-registro 15). Igual ao N12, com o mesmo roteador e o mesmo KPM por fatia,
-# mas na disputa de teto de PRB decide uma regra fixa da Fase 2 (CARDL_FAMILIA_A=regra) no lugar do modelo.
-LEARNING_ABLATION = {"N12R"}
+# Quem decide a disputa de teto de PRB (família A) na RDL-N2: o valor da implantação (CARDL_FAMILIA_A; no Helm,
+# rdl.familiaA, "regra" desde 2026-12-17, pelo pré-registro 15). Dois braços fixam a escolha, para comparação: N12R, a
+# regra fixa sobre o KPM por fatia; N12M, o modelo. No pré-registro 15 e antes, o N12 usava o modelo.
+FAMILY_A = {"N12R": "regra", "N12M": "modelo"}
 # B3S: ablação do slew-rate (docs/08, item 6a): o B3 com o Refinement limitando o passo em relação ao último
 # valor aplicado (3 dB de potência, 30 pontos de PRB). Desligado no B3 porque muda a semântica pré-registrada.
 SLEW_RATE = {"B3S"}
@@ -224,9 +225,10 @@ class WindowBaseline:
         self.n2_info = None
         self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
         self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
-        self._previous_family_a = os.environ.pop("CARDL_FAMILIA_A", None)     # quem decide a família A é o braço
-        if baseline in LEARNING_ABLATION:
-            os.environ["CARDL_FAMILIA_A"] = "regra"
+        self._previous_family_a = os.environ.get("CARDL_FAMILIA_A")
+        family_a = FAMILY_A.get(baseline) or self._previous_family_a or "modelo"
+        if baseline in FAMILY_A:
+            os.environ["CARDL_FAMILIA_A"] = family_a
         if baseline in KG_ABLATION:            # lido pelo roteador da Fase 2 ao montar o raciocínio (abaixo)
             os.environ["RDL_KG_RECENT_THRESHOLD"] = str(KG_DISABLED_THRESHOLD)
         if baseline in EEVS:
@@ -244,9 +246,10 @@ class WindowBaseline:
                 # N12X: ε da exploração (0 nos demais braços); a probabilidade de cada ação vai no traço da resolução
                 self.n2_info["explore_epsilon"] = float(getattr(reasoning, "explore_epsilon", 0.0) or 0.0)
                 self.n2_info["family_a"] = getattr(reasoning, "family_a", "modelo")
-                if baseline in LEARNING_ABLATION and self.n2_info["family_a"] != "regra":
+                if self.n2_info["family_a"] != family_a:
                     self.close()
-                    raise RuntimeError(f"{baseline}: o pacote da Fase 2 não tem a regra fixa da família A")
+                    raise RuntimeError(f"{baseline}: família A pedida com {family_a!r}, mas o pacote da Fase 2 usa "
+                                       f"{self.n2_info['family_a']!r}")
             if baseline in SLEW_RATE:
                 self.stream.app.refinement.config["enforce_slew_rate"] = True
 

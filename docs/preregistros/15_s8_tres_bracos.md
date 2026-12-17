@@ -120,7 +120,7 @@ Descrição: última janela de cada teto, em `raw/closed_loop_log.jsonl`. Subir 
 
 ## Resultado (2026-12-17)
 
-**Pelo critério: propor a regra fixa no lugar do modelo.** A regra superou a RDL-N1 no S8, na S8B e na S8C e não perdeu na S8D. O modelo perdeu da regra na S8B, e isso basta para não propô-lo. As 60 execuções foram válidas. Nada foi posto em uso: a troca depende do autor.
+**Pelo critério: propor a regra fixa no lugar do modelo.** A regra superou a RDL-N1 no S8, na S8B e na S8C e não perdeu na S8D. O modelo perdeu da regra na S8B, e isso basta para não propô-lo. As 60 execuções foram válidas. O autor adotou a regra fixa em 2026-12-17 (abaixo).
 
 | Carga | RDL-N1 (`B3`) | Regra fixa (`N12R`) | Modelo (`N12`) | Regra contra RDL-N1 | Modelo contra RDL-N1 | Modelo contra regra |
 | :-- | --: | --: | --: | :-- | :-- | :-- |
@@ -158,3 +158,11 @@ Descrição: satisfação ponderada na S8D e, entre parênteses, o teto que fico
 - A S8D entrou por emenda, depois da validação e antes das execuções.
 - Na S8C, a vantagem sobre a RDL-N1 é de 0,022, pouco acima da margem de 0,02.
 - Houve 1 volta à RDL-N1 por estouro do orçamento de 20 ms (S8B, modelo, semente 17903), sem efeito no teto.
+
+## Decisão do autor (2026-12-17)
+
+A regra fixa passa a decidir a disputa de teto de PRB na RDL-N2, no lugar do modelo que estava em uso (`bbbef58d…`). Esse modelo antigo não participou desta comparação. No Helm, o valor é `rdl.familiaA: regra`; `modelo` desfaz a troca.
+
+Daqui em diante, o braço `N12` usa a regra, e o modelo fica no braço `N12M`. Nas execuções deste pré-registro e nas anteriores, `N12` é o modelo: confira `family_a` em `rdl_n2` antes de comparar.
+
+Fica em aberto o caso da S8D, em que a regra não vê que os feixes dividem o tempo da célula.

@@ -92,7 +92,8 @@ def check(run: Path) -> Dict[str, Any]:
     n2 = (starts[0].get("rdl_n2") if starts else None) or {}
     if starts and (starts[0]["arm"] == "N12X") != bool(n2.get("explore_epsilon")):
         problems.append(f"braço {starts[0]['arm']} com sorteio ε = {n2.get('explore_epsilon')}")
-    if starts and n2 and (starts[0]["arm"] == "N12R") != (n2.get("family_a", "modelo") == "regra"):
+    fixed = {"N12R": "regra", "N12M": "modelo"}.get(starts[0]["arm"]) if starts else None
+    if n2 and fixed and n2.get("family_a", "modelo") != fixed:
         problems.append(f"braço {starts[0]['arm']} com a família A decidida por: {n2.get('family_a')}")
     resolved = [r for d in dec for r in d["decision"].get("resolutions") or []]
     ms = sorted(d["decision_ms"] for d in dec)
