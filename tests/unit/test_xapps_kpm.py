@@ -79,10 +79,11 @@ def test_load_balancer_beamformer_isac_embb():
     assert [(p["node_id"], p["parameter"], p["value"]) for p in lb.decide(1)] == [("gnb_0", "HANDOVER", 1.0)]
 
     bf = Beamformer(transport=_T(), )
-    bf.DEFAULTS = {**Beamformer.DEFAULTS, "bf_nominal_tx_dbm": 37.0}
     s = CellSample("gnb_0", 0)
     s.ues = [UeKpi("1", "gnb_0", 4.0, {})]
     bf.observe(s)
+    assert bf.decide(0) == []              # sem a potência medida, espera (docs/07, achado 100)
+    s.tx_power_dbm = 37.0
     assert [p["value"] for p in bf.decide(1)] == [40.0]
 
     isac = IsacRadar(transport=_T())
@@ -231,6 +232,19 @@ def test_load_balancer_prb_branch_is_off_by_default():
     assert lb.decide(1.0) == []
     lb.DEFAULTS = {**LoadBalancer.DEFAULTS, "lb_open_cap_enabled": True}
     assert [(p["parameter"], p["value"]) for p in lb.decide(2.0)] == [("PRB_QUOTA", 90.0)]
+
+
+def test_beamformer_waits_for_the_first_power_measurement():
+    """docs/07, achado 100: na 1ª janela da bancada NORI a potência ainda não chegou à xApp, que supunha 37 dBm e
+    levava células de 4 dBm a 40 dBm. Agora ela espera e fica no máximo 6 dB acima da inicial."""
+    bf = Beamformer(transport=_T())
+    pedidos = []
+    for i, power in enumerate((None, 4.0, 7.0, 10.0, None)):
+        s = CellSample("gnb_0", i, tx_power_dbm=power)
+        s.ues = [UeKpi("1", "gnb_0", 4.0, {})]
+        bf.observe(s)
+        pedidos.append([p["value"] for p in bf.decide(i)])
+    assert pedidos == [[], [7.0], [10.0], [], []]
 
 
 def test_beamformer_uses_the_power_measured_in_the_kpm():
