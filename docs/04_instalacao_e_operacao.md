@@ -563,6 +563,13 @@ As sugestões de 32 GB são pontos de partida, não medições; confira com `bas
 
 A RDL da `kpm-probe` serve `GET /kg` na porta 8080: contagens por tipo de nó ou, com `full=true`, o grafo inteiro. O CronJob do `kg-neo4j` o grava no Neo4j a cada minuto.
 
+Na decisão por janela, ela serve também `GET /state`, o grafo de estado da rede ([02 §4.5.1](02_modelo_de_decisao_h_rdl.md#451-grafo-de-estado-da-rede)). O mesmo CronJob leva ao Neo4j os estados das janelas com decisão. Para ver a rede como a RDL a via em cada decisão:
+
+```cypher
+MATCH (d:RdlNode {kind: 'decision'})-[:OBSERVED]->(s:RdlNode)-[:HAS_CELL]->(c:RdlNode)
+RETURN s.run_id, s.t_ms, d.strategy, c.cell, c.load_pct, c.prb_quota ORDER BY s.run_id, s.t_ms
+```
+
 - `KG_FONTE=teste` grava o grafo do RDL-N1 decidindo o catálogo, sem ns-3. Não é evidência experimental.
 - Com a xApp RDL autônoma, use `--set source.url=http://service-ricxapp-iqos-xapp-rdl-http.ricxapp:8080`.
 

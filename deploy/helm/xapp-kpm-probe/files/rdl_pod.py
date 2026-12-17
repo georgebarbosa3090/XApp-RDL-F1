@@ -178,6 +178,20 @@ def knowledge_graph(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
     return None
 
 
+def state_graph(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
+    """``GET /state``: contagens do estado da última janela; ``full=true``: o grafo dele; ``history=true``: os estados das
+    janelas com decisão, que o CronJob do kg-neo4j grava no Neo4j (``since``, em ms, e ``limit`` pedem em lotes). Só no
+    modo window."""
+    graph = getattr(_decider, "state_graph", None)
+    if graph is None:
+        return None
+    on = {k for k, v in query.items() if v[0].strip().lower() in ("1", "true", "yes")}
+    if "history" in on:
+        one = {k: int(v[0]) for k, v in query.items() if k in ("since", "limit")}
+        return graph.history(one.get("since", -1), one.get("limit"))
+    return (graph.current() or {}) if "full" in on else graph.stats()
+
+
 def rejections(query: Dict[str, List[str]]) -> Optional[Dict[str, Any]]:
     d = _decider
     if d is None:

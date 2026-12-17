@@ -13,6 +13,7 @@ Nós (``kind``)                       Arestas (``relation``)
 - ``conflict``                       - ``RESOLVED_BY``: conflict → decision
 - ``decision``                       - ``SELECTED``: decision → action
 - ``policy``: política A1            - ``GOVERNS``: policy → decision (política efetiva no momento)
+- ``state``: estado da rede na janela - ``OBSERVED``: decision → state (``core/state_graph.py``)
 
 Usos:
 - **Fase 1:** fonte da vizinhança entre células e das dependências parâmetro → KPI usadas pela
@@ -135,15 +136,20 @@ class KnowledgeGraph:
             for relation, adjacency in index.items():
                 for other in list(adjacency.pop(node_id, {})):
                     reverse.get(relation, {}).get(other, {}).pop(node_id, None)
-        self._nodes.pop(node_id, None)
+        node = self._nodes.pop(node_id, None)
         self._seq.pop(node_id, None)
         self._dirty.discard(node_id)
-        if self._tracking:
+        if self._tracking and node is not None and node.kind in EVENT_KINDS:
             self._gone.add(node_id)
 
     def _evict(self) -> None:
         while len(self._events) > self.max_events:
-            self._remove_node(self._events.popleft())
+            old = self._events.popleft()
+            states = list(self._out.get("OBSERVED", {}).get(old, {}))
+            self._remove_node(old)
+            for state in states:                    # o estado sai com a última decisão que o viu
+                if not self._in.get("OBSERVED", {}).get(state):
+                    self._remove_node(state)
 
     # ------------------------------------------------------------------ topologia
     def add_cell(self, cell_id: str, **attrs: Any) -> None:
@@ -193,7 +199,9 @@ class KnowledgeGraph:
         return cid
 
     def record_decision(self, decision_id: str, strategy: str, selected: Iterable, conflict_ids: Iterable[str] = (),
-                        policy: Optional[Dict[str, Any]] = None, source: str = "H_RDL") -> str:
+                        policy: Optional[Dict[str, Any]] = None, source: str = "H_RDL",
+                        state: Optional[Dict[str, Any]] = None) -> str:
+        """``state``: estado da rede que a RDL via ao decidir (``id`` e onde está no SDL)."""
         did = f"decision:{decision_id}"
         self.add_node(did, "decision", strategy=strategy, source=source, timestamp=time.time())
         for action in selected:
@@ -206,6 +214,9 @@ class KnowledgeGraph:
             pid = "policy:" + json.dumps(policy, sort_keys=True)
             self.add_node(pid, "policy", **{k: v for k, v in policy.items()})
             self.add_edge(pid, "GOVERNS", did)
+        if state:
+            self.add_node(state["id"], "state", **{k: v for k, v in state.items() if k != "id"})
+            self.add_edge(did, "OBSERVED", state["id"])
         return did
 
     # ------------------------------------------------------------------ consultas de contexto

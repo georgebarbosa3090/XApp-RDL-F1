@@ -7,6 +7,9 @@ com ``kind`` e arestas com o nome da relação, por ``MERGE`` (idempotente; nada
 a RDL descarta da memória continua no Neo4j). Um teste (``tests/unit/test_kg_export.py``) garante que
 os comandos daqui e de ``kg_export.neo4j_batches`` são os mesmos.
 
+Grava também o grafo de estado (``GET $SOURCE_URL/state?history=true``, ``src/core/state_graph.py``): o estado da rede nas
+janelas com decisão, em lotes e só os que faltam. Fonte sem ``/state`` (xApp autônoma, outros modos) fica só com o ``/kg``.
+
 Variáveis: SOURCE_URL, NEO4J_HTTP, NEO4J_DATABASE, NEO4J_USER, NEO4J_PASSWORD.
 """
 import base64
@@ -15,6 +18,8 @@ import os
 import re
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from typing import Any, Dict, Iterable, List, Tuple
 
@@ -62,6 +67,41 @@ def _post(url: str, user: str, password: str, statements: List[Dict[str, Any]], 
     return body
 
 
+STATE_BATCH = 10           # janelas por transação: cabe na memória do CronJob e do Neo4j da bancada
+LAST_STATE = ("MATCH (n:RdlNode) WHERE n.id STARTS WITH $prefix AND n.exported RETURN max(n.t_ms)")
+MARK_STATE = ("MATCH (n:RdlNode) WHERE n.id IN $ids SET n.exported = true")
+
+
+def _states(source_url: str, since: int) -> Dict[str, Any]:
+    query = urllib.parse.urlencode({"history": "true", "since": since, "limit": STATE_BATCH})
+    try:
+        with urllib.request.urlopen(f"{source_url.rstrip('/')}/state?{query}", timeout=15) as resp:
+            return json.load(resp)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (404, 503):
+            return {}
+        raise
+
+
+def export_states(source_url: str, url: str, user: str, password: str) -> int:
+    """Janelas gravadas agora. A marca ``exported`` entra na mesma transação do lote: um lote que falha é refeito."""
+    data, total = _states(source_url, -1), 0
+    if not data.get("run_id") or data.get("last_t_ms") is None:
+        return 0
+    run_id = data["run_id"]
+    reply = _post(url, user, password, [{"statement": LAST_STATE, "parameters": {"prefix": f"state:{run_id}:"}}])
+    last = reply["results"][0]["data"][0]["row"][0]
+    if last is not None:
+        data = _states(source_url, int(last))
+    while data.get("run_id") == run_id and data.get("last_t_ms") is not None:
+        ids = [n["id"] for n in data["nodes"] if n["kind"] == "state"]
+        _post(url, user, password, [{"statement": q, "parameters": p} for q, p in
+                                    [*neo4j_batches(data), (MARK_STATE, {"ids": ids})]])
+        total += len(ids)
+        data = _states(source_url, int(data["last_t_ms"]))
+    return total
+
+
 def export_once(source_url: str, neo4j_http: str, database: str, user: str, password: str) -> Dict[str, Any]:
     with urllib.request.urlopen(f"{source_url.rstrip('/')}/kg?full=true", timeout=15) as resp:
         data = json.load(resp)
@@ -69,7 +109,8 @@ def export_once(source_url: str, neo4j_http: str, database: str, user: str, pass
     _post(url, user, password, [{"statement": CONSTRAINT}])          # esquema em transação própria
     batches = neo4j_batches(data)
     _post(url, user, password, [{"statement": q, "parameters": p} for q, p in batches])
-    return {"nodes": len(data.get("nodes", [])), "edges": len(data.get("edges", [])), "statements": len(batches)}
+    return {"nodes": len(data.get("nodes", [])), "edges": len(data.get("edges", [])), "statements": len(batches),
+            "states": export_states(source_url, url, user, password)}
 
 
 def main() -> int:

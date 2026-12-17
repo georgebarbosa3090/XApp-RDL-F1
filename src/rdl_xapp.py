@@ -171,6 +171,8 @@ class RDLxApp:
         self.inter_cell_rules = InterCellRules.from_config(load_inter_cell_config())
         self.knowledge_graph = KnowledgeGraph(max_events=int(os.getenv("RDL_KG_MAX_EVENTS", "5000")))
         self.perception = Perception(inter_cell_rules=self.inter_cell_rules, knowledge_graph=self.knowledge_graph)
+        # Referência ao estado da rede desta janela, para ligar a decisão a ele (core/state_graph.py); None: sem grafo de estado
+        self.observed_state: Optional[Dict[str, Any]] = None
         self.reasoning = Reasoning(self.memory, config={}, inter_cell_rules=self.inter_cell_rules)
         self.refinement = Refinement(
             self.memory,
@@ -1339,7 +1341,8 @@ class RDLxApp:
             source = getattr(getattr(self.reasoning, "last_decision", None), "source", "H_RDL")
             self.knowledge_graph.record_decision(decision.decision_id, decision.strategy_used, all_selected,
                                                  [c.conflict_id for c in conflicts],
-                                                 policy=self.a1_policies.effective_policy() or None, source=source)
+                                                 policy=self.a1_policies.effective_policy() or None, source=source,
+                                                 state=self.observed_state)
         except Exception as exc:
             logger.warning("Falha ao registrar decisão no grafo de conhecimento", error=str(exc))
 

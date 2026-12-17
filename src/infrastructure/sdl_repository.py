@@ -157,6 +157,32 @@ class SdlRepository:
     def load_ran_state(self) -> Dict[str, Any]:
         return self._get("ran_state") or {}
 
+    # Grafo de estado (core/state_graph.py): o da última janela e o de cada janela com decisão
+    STATE_PREFIX = "state:"
+
+    @classmethod
+    def state_key(cls, t_ms: Optional[int] = None) -> str:
+        return cls.STATE_PREFIX + ("current" if t_ms is None else str(int(t_ms)))
+
+    def save_state_graph(self, current: Optional[Dict[str, Any]], changed: Dict[int, Dict[str, Any]],
+                         gone: List[int]) -> int:
+        """Grava numa só ida ao SDL. Devolve os bytes gravados."""
+        values = {self.state_key(t): _encode(g) for t, g in changed.items()}
+        if current is not None:
+            values[self.state_key()] = _encode(current)
+        try:
+            if values:
+                self._storage.set(self.namespace, values)
+            if gone:
+                self._storage.remove(self.namespace, {self.state_key(t) for t in gone})
+        except Exception as exc:
+            raise SdlIndisponivel(f"falha ao gravar o grafo de estado no SDL ({self.namespace}): {exc}") from exc
+        return sum(len(v) for v in values.values())
+
+    def load_state_graph(self, t_ms: Optional[int] = None) -> Optional[Dict[str, Any]]:
+        """Estado da última janela ou, com ``t_ms``, o de uma janela com decisão."""
+        return self._get(self.state_key(t_ms))
+
     # Grafo de conhecimento: uma chave por evento (proposta, conflito ou decisão), com as arestas dele
     KG_PREFIX = "kg:"
     KG_BATCH = 500

@@ -92,6 +92,8 @@ rdl:
   # 2026-12-17, pré-registro 15), "regra_medida" (a mesma, com as vazões já medidas em outros tetos; em teste, pré-registro
   # 16) ou "modelo" (checkpoint). Os braços N12R, N12RM e N12M não dependem deste valor.
   familiaA: regra
+  # Grafo de estado da rede a cada janela, na memória e no SDL (modo window; docs/02 §4.5.1). Só registra.
+  stateGraph: true
   # O torch 2.15.0 (o das campanhas N12, venv xapp-rdl) não tem roda para o Python 3.10
   n12Image: python:3.12-slim-bookworm
   torch:

@@ -212,6 +212,35 @@ A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxAp
 
 Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram na próxima gravação. Os conflitos recarregados levam `restored: true` e mantêm a idade real, para um conflito de antes da queda não contar como recente no roteamento da RDL-N2.
 
+#### 4.5.1 Grafo de estado da rede
+
+`src/core/state_graph.py`: como a RAN estava no fim de cada janela. O grafo de conhecimento guarda o que a RDL decidiu; este guarda o que ela via ao decidir. **Só registra: nenhuma decisão o consulta**, e um teste confere que as decisões são as mesmas com ele ligado e desligado.
+
+| Nó | Conteúdo | Ligações |
+| :-- | :-- | :-- |
+| `state` | a janela: execução e instante simulado | `HAS_CELL` às células |
+| `cell_state` | carga, número de UEs, teto de PRB, peso, potência, margem do A3 e célula dormindo | `STATE_OF` à célula do grafo de conhecimento, `NEIGHBOR_OF`, `HAS_SLICE` |
+| `slice_state` | UEs, vazão, PRBs e atraso da fatia | |
+| `ue_state` | fatia, SINR, vazão e atraso do UE | `CONNECTED_TO` (servidora), `IN_SLICE`, `MEASURES` (RSRP por célula) |
+
+As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que o KPM não trouxe fica ausente, não vira zero.
+
+**Ligação com a decisão.** No grafo de conhecimento, cada decisão aponta para o estado da janela dela (`decision -OBSERVED-> state`). O nó `state` traz o namespace e a chave do SDL em que o estado está.
+
+| Onde | O que guarda | Quando grava |
+| :-- | :-- | :-- |
+| Memória da RDL (Near-RT) | o estado atual e os das janelas com decisão | antes da decisão |
+| SDL, no namespace da execução | `state:current` e `state:<t_ms>` | depois do fim de decisão, para não atrasar o controle |
+| Neo4j (Non-RT) | os estados das janelas com decisão | pelo CronJob, a cada minuto (Parte B, §B.6.1) |
+
+**Consulta:** `GET /state` na porta 8080 (contagens), `GET /state?full=true` (estado atual) e `GET /state?history=true` (janelas com decisão; `since` e `limit` pedem em lotes).
+
+**Configuração:** `rdl.stateGraph: false` no Helm (`RDL_STATE_GRAPH`) desliga. `RDL_STATE_MAX_SNAPSHOTS` (500) limita os estados guardados por execução; acima disso, sai o mais antigo, também do SDL.
+
+**Falha:** um erro ao montar ou gravar o estado não impede a decisão. Ele vai para o evento `state_graph` da kpm-probe, e a gravação é refeita na janela seguinte.
+
+**Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
+
 ### 4.6 Seleção e despacho
 
 Uma ação por alvo é selecionada: o vencedor arbitrado ou, sem conflito, a proposta de maior prioridade (convergentes têm o mesmo valor). A `RDLDecision` é formalizada antes do despacho e cada ação gera um `RIC_CONTROL_REQUEST`.
@@ -272,7 +301,7 @@ Um E2 Node conforme rejeitaria os controles. O NORI oficial usa E2AP/E2SM **v3.0
 
 | Interface | Porta | Conteúdo |
 | :-- | :-: | :-- |
-| HTTP (`/health`, `/ready`, `/status`, `/ric/v1/subscriptions/response`, `/kg`, `/rejections`, `/decisions`, `/governance`) | 8080 | saúde, callback do SubMgr, grafo de conhecimento, propostas não atendidas e relatório de governança para o SMO ([doc 02, Parte B](02_modelo_de_decisao_h_rdl.md#parte-b--governança-hierárquica-das-xapps-sob-a-rdl)) |
+| HTTP (`/health`, `/ready`, `/status`, `/ric/v1/subscriptions/response`, `/kg`, `/state` (na `kpm-probe`), `/rejections`, `/decisions`, `/governance`) | 8080 | saúde, callback do SubMgr, grafo de conhecimento, propostas não atendidas e relatório de governança para o SMO ([doc 02, Parte B](02_modelo_de_decisao_h_rdl.md#parte-b--governança-hierárquica-das-xapps-sob-a-rdl)) |
 | Prometheus | 8081 | contadores de KPM, conflitos, resoluções, controles, ACKs, falhas, timeouts, recusas por motivo, adiamentos e caminho crítico |
 
 O `CausalTracker` (`src/observability/causal_tracker.py`) registra propostas, conflitos, decisões e respostas de controle por correlação.
@@ -533,6 +562,8 @@ O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RE
 | O dbaas (Redis) é do Near-RT ou do Non-RT? | Do **Near-RT RIC**: o `dbaas` roda no namespace `ricplt` e é o SDL das xApps. O Non-RT RIC (A1-PMS) tem banco próprio, desligado na bancada. |
 | O modo catálogo fica no dbaas? | **Não.** O cenário e o baseline da kpm-probe ficam em arquivos no volume dela (`/data/rdl_scenario`, `/data/rdl_baseline`). No modo `O_RAN_INTEROP`, a RDL grava no SDL (dbaas) os pedidos de controle, as decisões e as recusas (`rejection:<id>`). |
 | Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, consultado a cada decisão (contexto da RDL-N2, disputa do modo sob demanda) e exposto em `GET /kg`. Uma cópia dos eventos fica no SDL, para a RDL remontar o grafo depois de uma queda (seção 4.5 da Parte A). |
+| E o grafo de estado da rede? | Também no **Near-RT RIC**: na memória da RDL, com cópia no SDL depois de cada janela (seção 4.5.1 da Parte A). O estado muda a cada janela, e quem decide precisa dele na hora. Ao Non-RT vão só os estados das janelas com decisão, para o histórico no Neo4j. |
+| A governança e o treino leem o Neo4j? | **Não.** Os rApps GO e RO leem `GET /governance` da RDL, e o treino da RDL-N2 usa os registros das execuções. O Neo4j é histórico para consulta. |
 | Onde atua o NetworkX? | **Fora do laço de decisão:** análise do grafo exportado (centralidade, componentes, caminhos de conflito) num notebook, num teste ou no rApp (`src/core/kg_export.py: to_networkx`; extra `kg`). |
 | Onde atua o Neo4j? | **No SMO / Non-RT RIC:** histórico persistente, que sobrevive ao reinício da RDL e é consultado pelos rApps. A RDL não depende dele. Um banco de grafos externo no caminho de cada decisão poria latência de rede dentro da janela de 200 ms. Na bancada, roda pelo chart `kg-neo4j` (seção 6.1); para uma exportação avulsa, há `scripts/kg/export_kg.py` (Cypher para `cypher-shell`, ou gravação direta com `--neo4j-uri` e senha em `NEO4J_PASSWORD`). |
 
@@ -545,6 +576,7 @@ O chart [`deploy/helm/kg-neo4j`](../deploy/helm/kg-neo4j) instala, no namespace 
 | Deployment `kg-neo4j` | Neo4j 5.26 Community: heap de 256 MiB, page cache de 64 MiB, limite de 768 MiB; `emptyDir` por padrão (`neo4j.persistence.enabled=true` usa PVC `local-path`) |
 | Secret `kg-neo4j-auth` | senha do usuário `neo4j`, gerada na primeira instalação e mantida nas atualizações |
 | CronJob `kg-neo4j-export` | a cada minuto, lê `GET /kg?full=true` da RDL e grava pela API HTTP transacional do Neo4j. Usa `python:alpine` e só a biblioteca padrão; o script é `files/export_kg_job.py`, com os mesmos comandos de `src/core/kg_export.py`, o que um teste garante |
+| (o mesmo CronJob) | lê também `GET /state?history=true` e grava os estados da rede das janelas com decisão (seção 4.5.1 da Parte A), em lotes de 10 janelas. A marca `exported` evita reenvio; uma fonte sem `/state` fica só com o `/kg` |
 | `kg-test-source` (opcional) | para a bancada sem RDL implantada: serve um grafo gravado por `scripts/kg/dump_catalog_kg.py`, produzido pelo RDL-N1 real decidindo o catálogo (sem ns-3). Não é evidência experimental, e as células de cenários diferentes se fundem |
 
 ```bash

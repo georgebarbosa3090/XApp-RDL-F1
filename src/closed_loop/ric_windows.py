@@ -24,14 +24,17 @@ import math
 import os
 import re
 import tempfile
+import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_actions, gnb_index_of_cell, nodes_by_gnb
+from src.closed_loop.ric_xapps import samples_from_nori, ue_delay_ms
 from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline,
                                              expand_proposals)
 
 ARMS = ("B0", "B1", "B2", *EEVS)
+STATE_GRAPH_OFF = ("0", "false", "no")
 UES_DECLARED = "RRC.ConnMean"      # UEs conectados à célula (TS 28.552, 5.1.1.4.1)
 
 
@@ -235,6 +238,12 @@ class RicWindows:
             sdl.close()
         self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None)
         self.windows = 0
+        # grafo de estado da rede (core/state_graph.py): só registra o que a RDL via; nenhuma decisão o consulta
+        self.state_graph = None
+        self._state_info: Dict[str, Any] = {}
+        if self.app is not None and os.getenv("RDL_STATE_GRAPH", "true").strip().lower() not in STATE_GRAPH_OFF:
+            from src.core.state_graph import StateGraph
+            self.state_graph = StateGraph(run_id, int(os.getenv("RDL_STATE_MAX_SNAPSHOTS", "500")))
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
             self.app.inter_cell_rules.initial_power_dbm = {k: float(v) for k, v in (initial_power_dbm or {}).items()}
@@ -254,6 +263,42 @@ class RicWindows:
         return {"scenario": self.scenario, "arm": self.arm, "run_id": self.run_id, "window_s": self.window_s,
                 "proposals": self.proposals, "sdl_namespace": self.sdl_namespace if self.app is not None else None,
                 "rdl_n2": self.baseline.n2_info, "engine": "src/closed_loop/window_decision.py WindowBaseline"}
+
+    def observe_state(self, t_ms: int, kpm: Dict[str, Dict[str, Any]],
+                      cells: Optional[Dict[str, Dict[str, Any]]] = None) -> None:
+        """Monta o estado da rede no fim da janela, antes da decisão, para ela ficar ligada a ele. Nunca impede a
+        decisão: em caso de erro, a janela fica sem estado e o motivo vai para ``save_state``."""
+        self._state_info = {}
+        if self.state_graph is None:
+            return
+        self.app.observed_state = None
+        started = time.perf_counter()
+        try:
+            delays = {str(u["ue_id"]): ue_delay_ms(u.get("measurements") or {})
+                      for e in kpm.values() for u in e.get("ues") or []}
+            sid = self.state_graph.observe(t_ms, samples_from_nori(kpm, t_ms / 1000.0, cells), cells,
+                                           self.app.inter_cell_rules.neighbors, delays)
+            self.app.observed_state = {"id": sid, "run_id": self.run_id, "t_ms": int(t_ms),
+                                       "sdl_namespace": self.sdl_namespace, "sdl_key": self.app.memory.state_key(t_ms)}
+            self._state_info = {"state_id": sid}
+        except Exception as exc:  # noqa: BLE001
+            self._state_info = {"error": f"{type(exc).__name__}: {exc}"}
+        self._state_info["build_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+
+    def save_state(self) -> Optional[Dict[str, Any]]:
+        """Grava o grafo de estado no SDL, depois dos controles. Devolve o registro da janela, ou None se desligado."""
+        if self.state_graph is None:
+            return None
+        info = dict(self._state_info, **{k: v for k, v in self.state_graph.stats().items() if k != "state_id"})
+        current, changed, gone = self.state_graph.take_changes()
+        started = time.perf_counter()
+        try:
+            info["bytes"] = self.app.memory.save_state_graph(current, changed, gone)
+        except Exception as exc:  # noqa: BLE001 - a próxima gravação leva estas mudanças
+            self.state_graph.return_changes(changed, gone)
+            info["error"] = f"{type(exc).__name__}: {exc}"
+        info["save_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+        return info
 
     def decide(self, t_ms: int, kpm: Dict[str, Dict[str, Any]], messages: Sequence[Dict[str, Any]] = (),
                a1_policies: Optional[Dict[str, Dict[str, Any]]] = None, native: Optional[Dict[str, Any]] = None,
@@ -279,6 +324,8 @@ class RicWindows:
                 self.app.a1_policies.put_policy(type_id, instance_id, body)
             effective = self.app.a1_policies.effective_policy()
         actions, entry = self.baseline.decide(group, t_s)
+        if group and self.app is not None and self.app.observed_state is not None:
+            self.state_graph.keep()
         nodes = nodes_by_gnb(list(kpm))
         out = expand_actions([{"gnb": a["gnb"], "parameter": a["parameter"], "value": a["value"],
                                "xapp_id": a["xapp_id"], "action_id": a["id"], "ues": "all", "ue_id": a["ue"]}

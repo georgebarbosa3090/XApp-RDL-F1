@@ -129,6 +129,7 @@ spec:
             - { name: PIP_SDL_DEPS, value: {{ join " " .Values.pins.python.sdl | quote }} }
             - { name: RDL_LEVEL, value: {{ .Values.rdl.level | quote }} }
             - { name: RDL_PERSISTENT, value: {{ .Values.rdl.persistent | quote }} }
+            - { name: RDL_STATE_GRAPH, value: {{ .Values.rdl.stateGraph | quote }} }
             {{- if eq .Values.rdl.level "N12" }}
             - { name: RDL_F2_COMMIT, value: {{ required "f2Commit ausente" .Values.rdl.f2Commit | quote }} }
             - { name: RDL_F2_SHA256, value: {{ required "f2Sha256 ausente: use scripts/deploy_kpm_probe.sh com RDL_LEVEL=N12" .Values.rdl.f2Sha256 | quote }} }

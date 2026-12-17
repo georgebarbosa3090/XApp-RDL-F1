@@ -187,7 +187,7 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/kpi" and ASSEMBLER is not None:
             # KPI da fatia eMBB da execução corrente, para o SLA do rApp RO
             self._reply(200, json.dumps({} if RUN["meter"] is None or previous_run_report() else RUN["meter"].view()).encode())
-        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg"):
+        elif self.path.split("?")[0] in ("/governance", "/rejections", "/rdl", "/kg", "/state"):
             # Visões da RDL (doc 02, Parte B; lidas pelos rApps no nonrtric e, o /kg, pelo CronJob do kg-neo4j): as mesmas da
             # RDLxApp, do decisor persistente
             import rdl_pod
@@ -201,6 +201,8 @@ class Handler(BaseHTTPRequestHandler):
                     body = {}         # execução nova: os rApps não podem agir pelo relatório da anterior
             elif url.path == "/kg":
                 body = rdl_pod.knowledge_graph(parse_qs(url.query))
+            elif url.path == "/state":
+                body = rdl_pod.state_graph(parse_qs(url.query))
             else:
                 body = rdl_pod.rejections(parse_qs(url.query))
             if body is None:
@@ -820,6 +822,7 @@ def window_tick(rmr, ctx) -> None:
         RUN["meter"].add(t_ms / 1000.0, kpm)
         sliced = bool(scenario.get("fatiamento"))
         native = RUN["native"].convert(kpm, t_ms / 1000.0, RUN["state"].cells)
+        run.observe_state(t_ms, kpm, RUN["state"].cells)
         decision = run.decide(t_ms, kpm, WINDOW.drain() if WINDOW is not None else (),
                               dict(A1.active_policies) if A1 is not None else None, native, RUN["native"].offered())
         # o registro vem antes do envio: a simulação anda assim que recebe o último fim de decisão
@@ -836,6 +839,9 @@ def window_tick(rmr, ctx) -> None:
         for meid in sorted(nodes):
             _send_window_control(rmr, ctx, t_ms, {"meid": meid, "parameter": "DECISION_END", "value": t_ms}, sliced, 0,
                                  len(controls))
+        saved = run.save_state()                  # depois do fim de decisão: não atrasa o controle
+        if saved is not None:
+            event("state_graph", run_id=run.run_id, t_ms=t_ms, **saved)
     except Exception as exc:  # noqa: BLE001 - sem fim de decisão, a simulação encerra com erro: execução inválida
         RUN["failed"] = True
         event("window_error", detail=f"{type(exc).__name__}: {exc}", last_closed_ms=ASSEMBLER.last_closed)
