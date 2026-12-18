@@ -28,6 +28,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_actions, gnb_index_of_cell, nodes_by_gnb
 from src.closed_loop.window_decision import EEVS, HIERARCHICAL, WindowBaseline, expand_proposals
+from src.core.network_state import NetworkStateGraph
 
 # N12X (exploração para treino) fica de fora: só a malha nativa coleta
 ARMS = ("B0", "B1", "B2", *(a for a in EEVS if a != "N12X"))
@@ -174,10 +175,15 @@ def events_from_messages(messages: Sequence[Dict[str, Any]],
     return events, refused
 
 
+def _gnb_of_meid(meid: str) -> Optional[int]:
+    cell = cell_of_meid(meid)
+    return gnb_index_of_cell(cell) if cell is not None and cell >= 1 else None
+
+
 class _PodBaseline(WindowBaseline):
-    def __init__(self, baseline: str, factory: Optional[Callable[[], Any]]) -> None:
+    def __init__(self, baseline: str, factory: Optional[Callable[[], Any]], network_state=None, run_id: str = "") -> None:
         self._factory = factory
-        super().__init__(baseline)
+        super().__init__(baseline, network_state=network_state, run_id=run_id)
 
     def hierarchical_factory(self):
         if self._factory is None:
@@ -224,7 +230,10 @@ class RicWindows:
             sdl = SdlRepository(namespace=self.sdl_namespace)
             sdl.clear()
             sdl.close()
-        self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None)
+        # grafo de estado da rede, refeito a cada janela com o KPM dela (auditoria e braço N12A)
+        self.network_state = NetworkStateGraph(gnb_of_cell=gnb_index_of_cell)
+        self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None,
+                                     network_state=self.network_state, run_id=run_id)
         self.windows = 0
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
@@ -242,7 +251,10 @@ class RicWindows:
     def info(self) -> Dict[str, Any]:
         return {"scenario": self.scenario, "arm": self.arm, "run_id": self.run_id, "window_s": self.window_s,
                 "proposals": self.proposals, "sdl_namespace": self.sdl_namespace if self.app is not None else None,
-                "rdl_n2": self.baseline.n2_info, "engine": "src/closed_loop/window_decision.py WindowBaseline"}
+                "rdl_n2": self.baseline.n2_info, "learned_knowledge": self.baseline.learned_info,
+                "footprint_routing": self.baseline.footprint_info,
+                "network_state": {"hear_margin_db": self.network_state.hear_margin_db},
+                "engine": "src/closed_loop/window_decision.py WindowBaseline"}
 
     def decide(self, t_ms: int, kpm: Dict[str, Dict[str, Any]], messages: Sequence[Dict[str, Any]] = (),
                a1_policies: Optional[Dict[str, Dict[str, Any]]] = None) -> Dict[str, Any]:
@@ -260,6 +272,7 @@ class RicWindows:
                 type_id, _, instance_id = key.partition(":")
                 self.app.a1_policies.put_policy(type_id, instance_id, body)
             effective = self.app.a1_policies.effective_policy()
+        self.network_state.update(t_s, kpm, _gnb_of_meid)
         actions, entry = self.baseline.decide(group, t_s)
         nodes = nodes_by_gnb(list(kpm))
         out = expand_actions([{"gnb": a["gnb"], "parameter": a["parameter"], "value": a["value"],

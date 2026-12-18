@@ -18,19 +18,27 @@ from __future__ import annotations
 import logging
 import os
 import time as _time
-from typing import Any, Dict, List, Tuple, cast
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from src.core import baselines as bl
 
 # O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
 KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
-        "N12G": "additive", **{b: "additive" for b in KNOWLEDGE_ABLATION}}
+        "N12G": "additive", "N12A": "additive", "B3L": "additive", **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12", "N12X", "N12G"}
+HIERARCHICAL = {"N12", "N12X", "N12G", "N12A"}
+# N12A: o N12 com mais um critério de encaminhamento à RDL-N2, o alcance do conflito no grafo de estado da rede
+# (src/core/network_state.py): vai ao MAPPO o conflito que atinge pelo menos RDL_FOOTPRINT_CELLS células (padrão 2)
+# ou RDL_FOOTPRINT_UES_FRAC dos UEs da rede (padrão 0,25), mesmo com complexidade baixa e sem recorrência.
+# Limiares fixados antes de qualquer execução do braço; não se ajustam pelo resultado.
+FOOTPRINT_ROUTING = {"N12A"}
+# B3L: o B3 com as dependências parâmetro -> KPI e o efeito na célula vizinha aprendidos dos registros
+# (src/core/learned_knowledge.py), em vez da tabela fixa; a tabela usada nunca contém a semente da execução.
+LEARNED = {"B3L"}
 # N12G: ablação do grafo de conhecimento (2026-12-14). Igual ao N12, mas o roteador não usa o critério do grafo
 # (conflito recorrente no mesmo alvo dentro de RDL_KG_LOOKBACK_S): só C(c, s) >= RDL_COMPLEXITY_THRESHOLD leva à
 # RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
@@ -92,6 +100,41 @@ def ablate_knowledge(app, parts) -> None:
         app.inter_cell_rules.pair_conflict = lambda a, b, check_time=False: None
 
 
+def route_by_footprint(reasoning, network_state, cells: Optional[int] = None,
+                       ues_frac: Optional[float] = None) -> Dict[str, Any]:
+    """Braço N12A: acrescenta ao roteador da RDL hierárquica o critério do alcance no grafo de estado da rede.
+    O roteador continua o mesmo (complexidade e recorrência no grafo de conhecimento); este critério só pode levar
+    à RDL-N2 um conflito que iria à RDL-N1, nunca o contrário."""
+    if network_state is None or not hasattr(reasoning, "route"):
+        raise RuntimeError("N12A exige a RDL hierárquica e o grafo de estado da rede")
+    cells = int(cells if cells is not None else os.environ.get("RDL_FOOTPRINT_CELLS", "2"))
+    ues_frac = float(ues_frac if ues_frac is not None else os.environ.get("RDL_FOOTPRINT_UES_FRAC", "0.25"))
+    original = reasoning.route
+
+    def route(conflict):
+        level, info = original(conflict)
+        fp = network_state.footprint(conflict.involved_xapps) if network_state.t_s is not None else None
+        if fp is not None:
+            info["footprint_cells"], info["footprint_ues"] = len(fp["cells"]), fp["ues"]
+            wide = len(fp["cells"]) >= cells or (fp["ues_total"] and fp["ues"] >= ues_frac * fp["ues_total"])
+            if wide and level != "N2":
+                level = "N2"
+                info["level"] = level
+                reason = f"alcance: {len(fp['cells'])} célula(s), {fp['ues']} de {fp['ues_total']} UEs"
+                info["route_reason"] = reason if info.get("route_reason") in (None, "", "baixa complexidade") \
+                    else f"{info['route_reason']}; {reason}"
+                kg = getattr(reasoning, "knowledge_graph", None)
+                if kg is not None:
+                    try:
+                        kg.add_node(f"conflict:{conflict.conflict_id}", "conflict", level=level)
+                    except Exception:  # noqa: BLE001 - o registro no grafo não pode derrubar a decisão
+                        pass
+        return level, info
+
+    reasoning.route = route
+    return {"cells": cells, "ues_frac": ues_frac}
+
+
 class _SimClock:
     def __init__(self):
         self.now = 0.0
@@ -107,10 +150,13 @@ class HrdlStream:
     malha fechada (scripts/closed_loop/orchestrator.py, uma janela a cada KPM do ns-3).
     """
 
-    def __init__(self, reasoning_factory=None, knowledge_ablation=()):
+    def __init__(self, reasoning_factory=None, knowledge_ablation=(), network_state=None):
         """``reasoning_factory(app, clock)``: troca o raciocínio da xApp (ex.: RDL hierárquica N1 + N2 da Fase 2,
         ``cardl.hierarchy.attach_hierarchical``) antes da captura das resoluções; ``clock`` é o relógio simulado.
-        ``knowledge_ablation``: partes do conhecimento desligadas (``ablate_knowledge``)."""
+        ``knowledge_ablation``: partes do conhecimento desligadas (``ablate_knowledge``).
+        ``network_state``: grafo de estado da rede da janela (``src/core/network_state.py``); com ele, cada resolução
+        registra as células e os UEs que o conflito atinge (``vizinhanca``), sem mudar a decisão."""
+        self.network_state = network_state
         os.environ.setdefault("RDL_MODE", "OFFLINE_SIMULATION")
         os.environ.setdefault("RAN_BACKEND", "NORI_NS3")   # o SDL vem do DBaaS (DBAAS_SERVICE_HOST), como no RIC
         from src.conflict_types import XAppAction
@@ -151,6 +197,9 @@ class HrdlStream:
             trace = getattr(self.app.reasoning, "trace_last", None)
             if callable(trace):                   # RDL hierárquica: nível, C(c, s), grafo, origem e reserva
                 record.update(cast(Dict[str, Any], trace()))
+            ns = self.network_state
+            if ns is not None and ns.t_s is not None:   # auditoria: a vizinhança afetada no instante da decisão
+                record["vizinhanca"] = ns.footprint(conflict.involved_xapps)
             self._resolutions.append(record)
             return resolution
 
@@ -211,10 +260,12 @@ class HrdlStream:
 class WindowBaseline:
     """Decide as propostas de uma janela. B0/B1/B2 como no executor; B3* pelo pipeline real."""
 
-    def __init__(self, baseline: str):
+    def __init__(self, baseline: str, network_state=None, run_id: str = ""):
         self.baseline = baseline
         self.stream = None
         self.n2_info = None
+        self.learned_info = None
+        self.footprint_info = None
         self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
         self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
         if baseline in KG_ABLATION:            # lido pelo roteador da Fase 2 ao montar o raciocínio (abaixo)
@@ -225,7 +276,13 @@ class WindowBaseline:
             if baseline in HIERARCHICAL:
                 factory, self.n2_info = self.hierarchical_factory()
             self.stream = HrdlStream(reasoning_factory=factory,
-                                         knowledge_ablation=KNOWLEDGE_ABLATION.get(baseline, ()))
+                                     knowledge_ablation=KNOWLEDGE_ABLATION.get(baseline, ()),
+                                     network_state=network_state)
+            if baseline in LEARNED:
+                from src.core.learned_knowledge import apply_learned, load_fold
+                self.learned_info = apply_learned(self.stream.app, load_fold(run_id))
+            if baseline in FOOTPRINT_ROUTING:
+                self.footprint_info = route_by_footprint(self.stream.app.reasoning, network_state)
             if self.n2_info is not None:
                 reasoning = self.stream.app.reasoning
                 self.n2_info["policy_loaded_sha256"] = getattr(reasoning, "policy_sha256", None)

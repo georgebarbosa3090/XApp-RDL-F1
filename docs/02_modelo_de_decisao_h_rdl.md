@@ -676,3 +676,49 @@ Implementar a etapa A, mapear as regiões, medir os cronogramas novos, escolher 
 ### C.9 Rascunho do pré-registro 13 (não registrado)
 
 Previa comparar B3, B3S (modelo de efeito, pesos padrão) e B3C (pesos calibrados), no ns-3 com as sementes 14001–14005 e no NORI com S8 (5101–5110) e um S8b novo (5201–5210). Hipóteses, critérios e comandos estão no texto original; precisam ser reescritos para malha fechada antes de qualquer registro.
+
+## Parte D — Grafo de estado da rede
+
+O grafo de conhecimento (`src/core/knowledge_graph.py`) guarda o que a RDL sabe e decidiu: células, parâmetros, xApps, conflitos e decisões. Faltava o retrato da rede no instante da decisão. O grafo de estado (`src/core/network_state.py`) é refeito a cada janela com o KPM que a RAN enviou, sem nenhum dado inventado:
+
+| Nó | Aresta |
+| :-- | :-- |
+| `cell:<gNB>`, com a ocupação de PRBs, a vazão somada, o SINR e o atraso médios dos UEs | `SERVES`: célula → UE que ela atende |
+| `ue:<id>` | `HEARS`: UE → célula vizinha com RSRP a até 6 dB do RSRP da célula que o atende (interfere e é candidata a handover) |
+| `slice:<SST>` | `IN_SLICE`: UE → fatia |
+
+O alcance de cada parâmetro segue a física do controle, fixada antes de qualquer resultado. `TX_POWER` e `CELL_STATE` atingem a célula, os UEs dela e os UEs de outras células que a escutam. `HANDOVER` atinge o UE movido (todos da célula, sem UE indicado), a origem e o destino. `A3_OFFSET` atinge os UEs da célula que escutam alguma vizinha, e essas vizinhas. Os demais (`PRB_QUOTA`, `SCHEDULER_WEIGHT` ...) atingem a célula e os UEs dela.
+
+### D.1 Auditoria e explicação
+
+Em todos os braços com a RDL, cada resolução registrada no `window_decision` ganha o campo `vizinhanca`: células e UEs atingidos, UEs por fatia, total de UEs e os indicadores das células atingidas no instante da decisão. Isso responde "por que a RDL decidiu isso" sem reconstruir a rede depois. Só observa: nenhuma decisão muda. O manifesto da execução registra a margem usada (`network_state.hear_margin_db`).
+
+### D.2 Encaminhamento ao MAPPO pelo alcance (braço N12A)
+
+O N12 manda um conflito à RDL-N2 pela complexidade C(c, s) ou pela recorrência no grafo de conhecimento. O N12A acrescenta o alcance: vai ao MAPPO o conflito que atinge pelo menos `RDL_FOOTPRINT_CELLS` células (padrão 2) ou `RDL_FOOTPRINT_UES_FRAC` dos UEs da rede (padrão 0,25), mesmo com complexidade baixa. O critério só leva um conflito da RDL-N1 para a RDL-N2, nunca o contrário, e o motivo entra em `route_reason` (por exemplo, "alcance: 2 célula(s), 4 de 5 UEs"). Os limiares foram fixados antes de qualquer execução do braço e não se ajustam pelo resultado. A F2 não muda. O N12G, já agendado, mede quanto o critério atual do grafo ajuda; o N12A mede o critério novo. O N12A ainda não está agendado.
+
+### D.3 Dependências aprendidas dos registros (braço B3L)
+
+A RDL-N1 detecta conflito indireto por uma tabela fixa parâmetro → KPI (`Perception.kpi_dependency_graph`) e conflito entre células por regras escritas à mão (`inter_cell.py`), as mesmas peças que o B3I e o B3C desligam. O B3L troca a tabela pelo que as execuções mostram.
+
+`scripts/closed_loop/aprender_dependencias.py` lê os eventos da `kpm-probe` de execuções reais. Para cada controle confirmado pela RAN (ACK), compara cada indicador da célula 0,8 s antes e entre 0,2 s e 1,0 s depois, e divide a diferença pela variação normal do mesmo indicador, medida do mesmo jeito em instantes sem controle (|z|). Controles com outro controle na mesma célula a menos de 1 s ficam de fora. Vizinha é a célula com UE que escuta a controlada. Um parâmetro move um indicador quando há pelo menos 5 controles e a mediana de |z| chega a 1,5. A saída traz uma tabela por semente deixada de fora: a execução da semente S usa a tabela aprendida sem nenhuma execução dela, e o braço recusa rodar sem essa tabela. Parâmetro sem dados suficientes fica com a linha fixa, e isso vai para o manifesto (`learned_knowledge.fixed_fallback`). O efeito aprendido na vizinha vira a regra entre células `LEARNED_NEIGHBOR_EFFECT`: controles em células vizinhas em que um move, na vizinha, um indicador que o outro move na própria célula. Fora do B3L nada disso é carregado.
+
+**Primeira aplicação (2026-12-17):** com as execuções N12 do nori3 (S1–S5 e S7) e do S6E (sementes 9901–9905), mais as execuções anteriores às correções, usadas só para treino, nenhuma dependência passou os limiares. Houve 325 controles de `PRB_QUOTA`, 235 de `TX_POWER`, 20 de `HANDOVER`, 4 de `A3_OFFSET` e 3 de `SCHEDULER_WEIGHT`. As maiores medianas de |z| com eventos suficientes foram `TX_POWER` → SINR da célula (1,40) e `HANDOVER` → atraso (1,01); a de `PRB_QUOTA` → ocupação de PRBs da célula foi 0,13. Com esses dados, o B3L seria igual ao B3, por isso não foi agendado e o arquivo de dependências não foi versionado. Os limiares não foram afrouxados para obter um resultado. Uma leitura possível, ainda não conferida, é que a janela de 1 s e o indicador da célula inteira diluem o efeito de controles por fatia ou por UE.
+
+### D.4 Proposta futura mais ambiciosa
+
+Entrada para um MAPPO com rede neural em grafo: a mesma política serviria para 2 ou 4 células sem retreinar. Isso ataca a principal causa de volta às regras, o parâmetro fora do escopo do MAPPO.
+
+### D.5 Outras técnicas de aprendizado (justificativa)
+
+Para o artigo atual não é necessário: a comparação com B0, B3 e a política não treinada já sustenta as conclusões. Para um trabalho seguinte, a prioridade seria:
+
+- **Bandido contextual (por exemplo, LinUCB):** cada conflito é praticamente uma decisão de um passo só. Se um método simples empatar com o MAPPO, isso é um resultado importante. É o teste mais barato e mais revelador. O ganho do modelo sobre a regra com medidas é pequeno, +0,43 de recompensa (cerca de 1,7 %). Se um método que decide cada janela sozinho alcançar isso, o horizonte temporal do MAPPO não está compensando.
+- **IPPO (PPO independente por agente):** mostra se o crítico central do MAPPO faz diferença. O MAPPO tem crítico central, mas só dois agentes, um por fatia. O IPPO testa isso trocando só essa peça.
+- **Aprendizado por reforço offline (CQL ou IQL):** treina só com registros, sem explorar na rede. Combina com a regra de usar as simulações antigas só para treino.
+- **Árvore de decisão imitando o MAPPO:** dá uma versão explicável, útil para a auditoria.
+- **Para melhorar o próprio MAPPO:**
+  - ampliar os parâmetros que ele cobre: hoje o motor só o consulta em conflito de cota de PRB;
+  - usar aprendizado seguro, com as restrições dentro do treino;
+  - calibrar a confiança: a probabilidade da ação é comparada com o limiar de 0,5, mas nunca foi calibrada;
+  - treinar com sementes diferentes das de avaliação, como as 17101 a 17105 do outro ambiente, para não testar com dados de treino.
