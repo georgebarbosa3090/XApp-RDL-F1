@@ -184,7 +184,7 @@ Escrito em 2026-12-18, depois da validação e antes da primeira execução das 
 - **Fase 1:** `b1e99a1b3dd14715dc96df94d822ae33742b7630`, na `main`, fixado pelo roteiro na primeira preparação.
 - **Fase 2:** `b2730d5eed169625894d981434ab383e4e14d419`. Vai no pod, mas nenhum braço a chama.
 - **Validação:** 2026-12-18, das 15:47 às 18:38. As 19 execuções foram válidas na primeira tentativa.
-- **Emendas:** nenhuma.
+- **Emendas:** nenhuma até o começo da campanha; depois, a [emenda 1](#emenda-1-2026-12-18).
 
 | Cenário | Braços | Válidas | Tempo por execução (min) | 20 execuções (h) |
 | :-- | :-- | --: | --: | --: |
@@ -211,6 +211,30 @@ Descrição: tempo medido em cada cenário e projeção para as 20 execuções. 
 - **S0:** nenhuma proposta, nos dois braços. Se isso se repetir, a verificação do S0 fica satisfeita por falta de propostas e não prova nada. O relato terá de dizer isso.
 - **S1:** uma proposta em cada braço. A previsão de muitas recusas por causa do achado 90 pode não se cumprir.
 - **Disputas pelo mesmo alvo:** só no S8 (1 por execução) e no S6 (4 em `B0`; 11 em `B3`, em 8 janelas). Sem disputa, `B0`, `B1` e `B2` aplicam as mesmas propostas, e as diferenças entre eles devem ser pequenas em S0 a S3, S5 e S7.
+
+## Emenda 1 (2026-12-18)
+
+Escrita antes de qualquer execução válida da comparação. Nenhuma medida foi calculada.
+
+**O que houve.** As três primeiras tentativas pararam na primeira janela simulada (0,2 s no S7), entre 19:49 e 19:56:
+
+| Execução | Tentativa | Pasta em `runs_failed` |
+| :-- | --: | :-- |
+| `n1sbrc_S7_B0_seed18301` | 1 | `n1sbrc_S7_B0_seed18301_t1_20261218195200` |
+| `n1sbrc_S7_B0_seed18301` | 2 | `n1sbrc_S7_B0_seed18301_t2_20261218195408` |
+| `n1sbrc_S7_B1_seed18301` | 1 | `n1sbrc_S7_B1_seed18301_t1_20261218195549` |
+
+Descrição: as três tentativas sem valor. As pastas ficam guardadas.
+
+**Causa.** Defeito da bancada, e não do braço. O WSL desligou por ociosidade depois da validação e religou às 19:43. A `kpm-probe` ficou sem a tabela de rotas do RtMgr e não conseguiu responder ao E2Term (RMR 2, sem destino). Nas 19 execuções da validação, todas as respostas da sonda saíram; nessas três, nenhuma. O sintoma é o do achado 105 noutro destino, e a conferência da bancada só examinava o E2Term ([achado 109](../07_certificacao_e_achados.md)). Refeitas as rotas, um teste do S7 em `B0` com a semente 18299, fora da comparação, foi válido (`n1diag_S7_B0_seed18299`).
+
+**O que muda.**
+
+1. As três tentativas não contam para o limite de duas. Cada uma dessas execuções volta a ter duas, com a mesma semente. As três serão informadas no resultado.
+2. Antes de cada execução, o roteiro exige que a sonda e as xApps do cenário tenham recebido a tabela de rotas, pelo que o RMR de cada uma lista no próprio log.
+3. Se uma simulação cair na primeira janela, a campanha para, em vez de gastar a segunda tentativa.
+
+**O que não muda.** Commits, cenários, braços, sementes, ordem, medidas, hipóteses, critérios e prazo.
 
 ## Resultado
 
