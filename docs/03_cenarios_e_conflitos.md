@@ -58,13 +58,13 @@ Observações dos experimentos:
   | 10,14 s | xslice | 3 | PRB_QUOTA | 90 | 90 | (mesmo alvo) |
 
   No B0, as 80 propostas chegam à RAN (57 oscilações por execução). No B3, a RDL escolhe um vencedor por alvo, e o intervalo mínimo de 1000 ms barra a repetição seguinte (25 ações, nenhuma oscilação).
-- **S6 de referência (decisão do autor de 2026-11-18):** o da malha fechada, sem nenhuma proposta do catálogo. qSlice, EnergySaver-GreenRAN, Load Balancer, Beamformer e ISAC Radar leem o KPM do ns-3 e propõem por conta própria; se a tempestade não ocorrer, isso é o resultado.
+- **S6 de referência (decisão do autor de 2026-11-18; na campanha `nori3`, substituído pelo S6E):** o da malha fechada, sem nenhuma proposta do catálogo. qSlice, EnergySaver-GreenRAN, Load Balancer, Beamformer e ISAC Radar leem o KPM do ns-3 e propõem por conta própria; se a tempestade não ocorrer, isso é o resultado.
 - A rede de base do S7 é limitada por interferência entre as duas células (atraso de 75–150 ms antes do conflito); restringir PRB numa célula reduz o atraso das duas.
 - Até 2026-11-10, a RDL-N1 não detectava os conflitos entre células do S4 e do S5, e as campanhas até essa data refletem isso. Hoje, no S4 a redução de potência perde para o handover (`HANDOVER_INTO_REDUCED_CELL`), e no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`). Execuções novas não são comparáveis às anteriores sem declarar a mudança.
 
 #### S6E: de 2 a 12 xApps sobre a mesma rede
 
-O S6E mede como a RDL se comporta quando o número de xApps cresce. O S6 de referência não muda. A rede, o tráfego e as sementes são iguais em todos os degraus; só muda o número de xApps, e cada degrau contém o anterior.
+O S6E mede como a RDL se comporta quando o número de xApps cresce. Na campanha `nori3` (NORI v3.00 com o RIC real), ele ocupa o lugar do S6: o S6 de referência não roda nessa campanha (decisão do autor de 2026-12-17), porque o degrau de 6 xApps já reúne as do S6 e os outros degraus vão além. As campanhas anteriores com o S6 continuam valendo como estão. A rede, o tráfego e as sementes são iguais em todos os degraus; só muda o número de xApps, e cada degrau contém o anterior.
 
 | Degrau | xApps que entram | Parâmetro que disputam |
 | :-- | :-- | :-- |
