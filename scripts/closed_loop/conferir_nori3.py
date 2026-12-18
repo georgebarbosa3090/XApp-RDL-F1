@@ -57,7 +57,9 @@ def check(run: Path) -> Dict[str, Any]:
     dec, step = by("window_decision"), int(round(scenario["janelaDecisao"] * 1000))
     t = [d["t_ms"] for d in dec]
     stdout = (run / "logs/stdout.log").read_text(encoding="utf-8", errors="replace")
-    sync = re.search(r"\[RDL-SYNC\] (\d+) janela\(s\), (\d+) sem fim de decisão", stdout)
+    # resumo do patch 0007: em inglês desde 2026-12-17; as execuções anteriores têm a forma em português
+    sync = re.search(r"\[RDL-SYNC\] (\d+) (?:window|janela)\(s\), (\d+) (?:without decision end|sem fim de decisão)",
+                     stdout)
     controls, outcomes = by("control_request"), by("control_outcome")
     problems = []
     if manifest["run_status"] != "SUCCESS":
@@ -105,6 +107,9 @@ def check(run: Path) -> Dict[str, Any]:
             "janelas_com_acao": sum(bool(d["decision"].get("selected")) for d in dec),
             "controles": dict(Counter(c["parameter"] for c in controls)),
             "respostas": dict(Counter(f"{o['parameter']}:{o['outcome']}" for o in outcomes)),
+            # pedidos aceitos pelo braço que o modelo de serviço não representa: não vão à RAN e não invalidam
+            "nao_codificaveis": dict(Counter(f"{a['parameter']}:{a['value']:g}" for d in dec
+                                             for a in d.get("not_actuated") or [] if a.get("code") == "NOT_ENCODABLE")),
             "fila_e2term_livre_min": free,
             "recusas_as_xapps": len(by("action_result")), "politicas_a1": len(by("a1_policy")),
             "decisao_ms": {"mediana": ms[len(ms) // 2], "maximo": ms[-1]} if ms else None}

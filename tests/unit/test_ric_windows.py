@@ -6,6 +6,7 @@ Indications capturadas na E2 (``experiments/e2_dissection``)."""
 import gzip
 import hashlib
 import importlib.util
+import itertools
 import json
 import os
 import sys
@@ -15,6 +16,7 @@ import pytest
 
 from src.closed_loop.ric_windows import CatalogProposals, RicWindows, WindowAssembler, gnb_of_node_id
 from src.closed_loop.ric_xapps import NativeKpm, RanState
+from src.closed_loop.xapps_loop import ProposalWindow
 from src.e2.v3 import codec
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -323,6 +325,38 @@ def test_assembler_requires_every_declared_ue():
     assert asm.ready({meid}, 2.0) == t + 200           # célula sem UE declarada: fecha na hora
 
 
+def _quota_window(arm, names):
+    """Uma janela em que as xApps ``names``, nesta ordem de chegada, pedem tetos diferentes na mesma célula."""
+    pedidos = {"ranslicer_greenran": (35.0, 90), "isac_radar": (40.0, 85), "embb_throughput": (80.0, 60),
+               "qslice": (25.0, 90)}
+    window = ProposalWindow()
+    for n in names:
+        value, priority = pedidos[n]
+        assert window.add(json.dumps({"xapp_id": n, "node_id": meid_of(0), "parameter": "PRB_QUOTA", "value": value,
+                                      "priority": priority}).encode(), 0.0)
+    run = RicWindows("S8", arm, CATALOG, f"teste-ric-chegada-{arm}".lower(), closed_loop=CLOSED_LOOP, proposals="xapps",
+                     window_s=1.0)
+    try:
+        return run.decide(1000, {meid_of(0): {"node": {}, "ues": []}}, window.drain())
+    finally:
+        run.close()
+
+
+@pytest.mark.parametrize("names", list(itertools.permutations(["ranslicer_greenran", "isac_radar", "embb_throughput"])))
+def test_arms_without_rdl_follow_the_order_of_arrival(names):
+    """A ordem é a de recepção no RMR. Antes valia o id da proposta, que começa pelo nome da xApp (achado 107)."""
+    out = _quota_window("B1", names)
+    assert [p["xapp_id"] for p in out["proposals"]] == list(names) and [p["arrival"] for p in out["proposals"]] == [1, 2, 3]
+    assert [c["xapp_id"] for c in out["controls"]] == [names[0]]
+    assert [c["xapp_id"] for c in _quota_window("B0", names)["controls"]] == list(names)
+    assert [c["xapp_id"] for c in _quota_window("B2", names)["controls"]] == ["ranslicer_greenran"]
+
+
+def test_static_priority_breaks_ties_by_arrival():
+    for names in (("qslice", "ranslicer_greenran"), ("ranslicer_greenran", "qslice")):
+        assert [c["xapp_id"] for c in _quota_window("B2", names)["controls"]] == [names[0]]
+
+
 # --------------------------------------------------------------------------- kpm-probe, com Indications capturadas
 class Rmr:
     RMR_OK, RMR_ERR_RETRY = 0, 10
@@ -466,6 +500,66 @@ def test_probe_does_not_release_the_simulation_when_the_decision_fails(probe, tm
     rmr = feed(probe, meid, captured())
     ev = probe.test_events()
     assert rmr.sent == [] and len([e for e in ev if e["event"] == "window_error"]) == 1
+
+
+def _with_proposal(mod, monkeypatch, arm, tmp_path, parameter, value):
+    """Roda as Indications gravadas com a Rogue pedindo ``value`` na primeira janela."""
+    (tmp_path / "baseline").write_text(arm)
+    meid = meid_of(0)
+    mod.ACTIVE_NODES.add(meid)
+    mod.OWN_SUBID[meid], mod.PLMN[meid] = 241, bytes.fromhex("00f110")
+    original, sent = mod.RicWindows.decide, []
+
+    def decide(self, t_ms, kpm, messages=(), *a):
+        if self.catalog is not None:                       # as propostas vêm da xApp, não do catálogo
+            self.catalog = None
+        msg = [] if sent else [{"xapp_id": "rogue_xapp", "node_id": meid, "parameter": parameter, "value": value,
+                                "priority": 95}]
+        sent.append(t_ms)
+        return original(self, t_ms, kpm, msg, *a)
+
+    monkeypatch.setattr(mod.RicWindows, "decide", decide)
+    rmr = feed(mod, meid, captured())
+    return rmr, mod.test_events()
+
+
+@pytest.mark.parametrize("arm", ["B0", "B1", "B2"])
+def test_value_without_e2_message_is_recorded_and_the_run_goes_on(probe, monkeypatch, tmp_path, arm):
+    """S7 sem guarda: a cota de 150 % não cabe no E2SM-RC; a execução não pode parar por isso (achado 108)."""
+    rmr, ev = _with_proposal(probe, monkeypatch, arm, tmp_path, "PRB_QUOTA", 150.0)
+    decisions = [e for e in ev if e["event"] == "window_decision"]
+    assert not [e for e in ev if e["event"] in ("window_error", "control_request")]
+    assert len(decisions) > 1 and len(rmr.sent) == len(decisions)          # só os fins de decisão foram à RAN
+    first = decisions[0]
+    assert len(first["decision"]["selected"]) == 1 and first["controls"] == []
+    assert [(a["code"], a["value"], a["xapp_id"]) for a in first["not_actuated"]] == [("NOT_ENCODABLE", 150.0, "rogue_xapp")]
+
+
+def test_unsafe_power_reaches_the_ran_only_without_the_rdl(probe, monkeypatch, tmp_path):
+    """45 dBm cabe na mensagem E2: sem a RDL, o comando sai."""
+    _, ev = _with_proposal(probe, monkeypatch, "B2", tmp_path, "TX_POWER", 45.0)
+    assert [(e["parameter"], e["value"]) for e in ev if e["event"] == "control_request"] == [("TX_POWER", 45.0)]
+
+
+@pytest.mark.parametrize("parameter,value", [("TX_POWER", 45.0), ("PRB_QUOTA", 150.0)])
+def test_rdl_refuses_both_unsafe_requests_with_a_reason(probe, monkeypatch, tmp_path, parameter, value):
+    _, ev = _with_proposal(probe, monkeypatch, "B3", tmp_path, parameter, value)
+    first = next(e for e in ev if e["event"] == "window_decision")
+    assert not [e for e in ev if e["event"] in ("window_error", "control_request")]
+    assert first["not_actuated"] == [] and [r["reason"] for r in first["decision"]["rejections"]] == ["SAFETY"]
+
+
+def test_other_encoding_errors_still_invalidate_the_run(probe, monkeypatch, tmp_path):
+    def broken(*_a, **_k):
+        raise codec.CodecError("falha qualquer")
+
+    monkeypatch.setattr(probe, "build_window_control", broken)
+    meid = meid_of(0)
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    feed(probe, meid, captured())
+    ev = [e["event"] for e in probe.test_events()]
+    assert ev.count("window_error") == 1 and ev.count("window_decision") == 1
 
 
 def test_catalog_numbers_ues_by_imsi():

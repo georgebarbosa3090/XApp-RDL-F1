@@ -46,7 +46,7 @@ index 8a10668..b84e339 100644
      cmd.AddValue("portaLocal", "Primeira porta SCTP local (cada gNB usa esta mais o ID da célula)", portaLocal);
 +    cmd.AddValue("janela", "Janela de decisão (s): a simulação espera a RDL; 0 não espera; -1 usa o arquivo", janela);
 +    cmd.AddValue("assinaturas", "Assinaturas KPM por gNB exigidas antes de começar", assinaturas);
-+    cmd.AddValue("limiteDecisao", "Espera máxima (s, relógio de parede) pelo fim de decisão", limiteDecisao);
++    cmd.AddValue("limiteDecisao", "Maximum wall-clock wait (s) for the decision end", limiteDecisao);
      cmd.AddValue("validar", "Só lê e confere o arquivo, sem simular", validar);
      cmd.Parse(argc, argv);
  
@@ -97,8 +97,8 @@ index 8a10668..b84e339 100644
      std::cout << "[NLI] fim: " << Simulator::Now().GetSeconds() << " s simulados" << std::endl;
 +    if (sincronia)
 +    {
-+        std::cout << "[RDL-SYNC] " << sincronia->GetWindows() << " janela(s), " << sincronia->GetTimeouts()
-+                  << " sem fim de decisão" << std::endl;
++        std::cout << "[RDL-SYNC] " << sincronia->GetWindows() << " window(s), " << sincronia->GetTimeouts()
++                  << " without decision end" << std::endl;
 +    }
      Simulator::Destroy();
      return 0;
@@ -250,7 +250,7 @@ index 0000000..6150b2e
 +                          MakeTimeAccessor(&NoriRdlSync::m_setupTimeout),
 +                          MakeTimeChecker(Seconds(1)))
 +            .AddAttribute("DecisionTimeout",
-+                          "Espera máxima, no relógio de parede, pelo fim de decisão de cada janela",
++                          "Maximum wall-clock wait for the decision end of each window",
 +                          TimeValue(Seconds(30)),
 +                          MakeTimeAccessor(&NoriRdlSync::m_decisionTimeout),
 +                          MakeTimeChecker(MilliSeconds(1)))
@@ -260,7 +260,7 @@ index 0000000..6150b2e
 +                          MakeUintegerAccessor(&NoriRdlSync::m_minSubscriptions),
 +                          MakeUintegerChecker<uint32_t>())
 +            .AddAttribute("MaxTimeouts",
-+                          "Janelas sem fim de decisão toleradas; acima disso a execução é encerrada com erro",
++                          "Windows without decision end tolerated; above that the run aborts with an error",
 +                          UintegerValue(0),
 +                          MakeUintegerAccessor(&NoriRdlSync::m_maxTimeouts),
 +                          MakeUintegerChecker<uint32_t>());
@@ -376,7 +376,7 @@ index 0000000..6150b2e
 +    if (!ok)
 +    {
 +        ++m_timeouts;
-+        std::cout << "[RDL-SYNC] t=" << Simulator::Now().GetSeconds() << "s: sem fim de decisão em "
++        std::cout << "[RDL-SYNC] t=" << Simulator::Now().GetSeconds() << "s: no decision end within "
 +                  << m_decisionTimeout.GetSeconds() << " s" << std::endl;
 +        NS_ABORT_MSG_IF(m_timeouts > m_maxTimeouts,
 +                        "a RDL não respondeu a " << m_timeouts << " janela(s); execução inválida");

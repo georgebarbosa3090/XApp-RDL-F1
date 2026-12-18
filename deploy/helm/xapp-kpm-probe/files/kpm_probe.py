@@ -831,17 +831,21 @@ def window_tick(rmr, ctx) -> None:
         run.observe_state(t_ms, kpm, RUN["state"].cells)
         decision = run.decide(t_ms, kpm, WINDOW.drain() if WINDOW is not None else (),
                               dict(A1.active_policies) if A1 is not None else None, native, RUN["native"].offered())
+        decision_ms = round((time.monotonic() - started) * 1000, 3)
+        built, refused = encode_window_controls(decision["controls"], sliced)
+        decision["controls"] = [ctl for ctl, _ in built]
+        decision["not_actuated"] = [*decision["not_actuated"], *refused]
         # o registro vem antes do envio: a simulação anda assim que recebe o último fim de decisão
         event("window_decision", src_commit=SRC_COMMIT, run_id=run.run_id,
-              decision_ms=round((time.monotonic() - started) * 1000, 3), missing_marks=closed["missing_marks"],
+              decision_ms=decision_ms, missing_marks=closed["missing_marks"],
               skipped_windows=closed["skipped"], prb_by_slice=sliced,
               kpm_sha256={m: {"node": e.get("node_sha256"), "ues": e.get("ues_sha256")} for m, e in kpm.items()},
               **decision)
         if WINDOW is not None:
             notify_window_refusals(rmr, ctx, decision)
         controls = decision["controls"]
-        for order, ctl in enumerate(controls, start=1):
-            _send_window_control(rmr, ctx, t_ms, ctl, sliced, order, len(controls))
+        for order, (ctl, message) in enumerate(built, start=1):
+            _send_window_control(rmr, ctx, t_ms, ctl, sliced, order, len(controls), message)
         for meid in sorted(nodes):
             _send_window_control(rmr, ctx, t_ms, {"meid": meid, "parameter": "DECISION_END", "value": t_ms}, sliced, 0,
                                  len(controls))
@@ -882,12 +886,27 @@ def build_window_control(ctl, plmn: bytes, sliced: bool):
             "header": E2SM.rc_slice_quota_header(plmn), "message": E2SM.rc_slice_quota_message_v3(quotas, plmn)}
 
 
-def _send_window_control(rmr, ctx, t_ms: int, ctl, sliced: bool, order: int, total: int) -> None:
+def encode_window_controls(controls, sliced: bool):
+    """(controle, mensagem) de cada um, e à parte os que o modelo de serviço não representa (cota de 150 %, por
+    exemplo): não há mensagem E2 para eles, então ficam em ``not_actuated`` e a simulação segue. A regra é a mesma em
+    todos os braços. Qualquer outro erro continua invalidando a execução, no envio."""
+    built, refused = [], []
+    for ctl in controls:
+        try:
+            built.append((ctl, build_window_control(ctl, PLMN[ctl["meid"]], sliced) if ctl["meid"] in PLMN else None))
+        except codec.ValueNotEncodable as exc:
+            refused.append({**ctl, "code": "NOT_ENCODABLE", "reason": f"sem mensagem E2 para o valor: {exc}"})
+        except codec.CodecError:
+            built.append((ctl, None))             # levanta de novo no envio, com a decisão já registrada
+    return built, refused
+
+
+def _send_window_control(rmr, ctx, t_ms: int, ctl, sliced: bool, order: int, total: int, built=None) -> None:
     meid = ctl["meid"]
     instance = OWN_SUBID.get(meid)
     if instance is None or meid not in PLMN:
         raise RuntimeError(f"nó {meid} sem subscrição própria ou sem PLMN conhecido")
-    built = build_window_control(ctl, PLMN[meid], sliced)
+    built = built or build_window_control(ctl, PLMN[meid], sliced)
     pdu = codec.encode_ric_control_request(built["requestor"], instance, built["ran_function_id"], built["header"],
                                            built["message"], ack_request=True)
     _control_seq[0] += 1
