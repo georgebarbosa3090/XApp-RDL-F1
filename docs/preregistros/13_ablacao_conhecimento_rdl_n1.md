@@ -101,3 +101,18 @@ Comparação pareada por semente, na janela de conflito do catálogo, com as mé
 - Sementes com resultado idêntico contam como uma observação, e isso é dito no texto (achado 70 de [07](../07_certificacao_e_achados.md)).
 - Execução com falha do ns-3 é repetida uma vez com a mesma semente; se falhar de novo, entra como falha.
 - Nada fixado aqui muda depois de ver os dados. Uma correção da regra que ignora a capacidade da célula de destino (S9 e S10) exige outro pré-registro.
+
+## 7. Emenda 1 (2026-12-18), antes de qualquer execução
+
+Registrada antes de qualquer execução deste pré-registro: em 2026-12-18 não há no repositório nenhuma execução com as sementes 18001 a 18005.
+
+**Motivo.** A §4 diz que a ablação roda "depois do fim da `cl_pr11`". Essa campanha foi interrompida em 2026-12-15, sem chegar ao fim ([pré-registro 11, §7](11_campanha_malha_fechada_s0_s15.md#7-resultados)), e a campanha corrigida terá pré-registro próprio. A condição da §4 não vai acontecer.
+
+**Mudanças.**
+
+1. **Parte A (malha aberta): roda sem esperar outra campanha**, a partir desta emenda, na pilha da §4 (ns-3.48 `d2add90`, 5G-LENA v5.1 `cedcead`) e com o comando da §4. As propostas vêm do catálogo fixo, sem xApps, sem o Traffic Steering e sem rApps. Os dois defeitos que interromperam a `cl_pr11` (a porta RMR 4560 compartilhada entre as filas e a regra de SLA do rApp RO sem efeito; achados 87 e 88 de [07](../07_certificacao_e_achados.md)) não atingem esta parte.
+2. **Parte B (malha fechada): continua suspensa** até existir uma campanha em malha fechada com o código corrigido (PR 25 em diante). A pilha dela, nativa ou NORI v3.00 com o RIC real, será fixada numa nova emenda antes da primeira execução. Desenho, cenários, sementes, H14.4 e critérios não mudam.
+3. **Relato separado.** Os resultados da parte A (H14.1 a H14.3 e os descritivos) podem ser relatados antes da parte B, desde que o texto diga que H14.4 ainda não foi avaliada.
+4. **Decisões da `cl_pr11` na §3.** As decisões refeitas de S0 a S5 (sementes 17001 e 17002) vêm de execuções anteriores às correções. Ficam como auditoria do que a ablação mudaria e não entram como resultado em relatório, artigo ou documento.
+
+**O que não muda.** Braços (B3 e B3C), sementes 18001 a 18005, cenários de cada parte, hipóteses H14.1 a H14.4, critérios (§5) e regras de relato (§6). A ablação continua antes da coleta N12X da RDL-N2.
