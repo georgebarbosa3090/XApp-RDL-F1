@@ -57,7 +57,9 @@ def check(run: Path) -> Dict[str, Any]:
     dec, step = by("window_decision"), int(round(scenario["janelaDecisao"] * 1000))
     t = [d["t_ms"] for d in dec]
     stdout = (run / "logs/stdout.log").read_text(encoding="utf-8", errors="replace")
-    sync = re.search(r"\[RDL-SYNC\] (\d+) janela\(s\), (\d+) sem fim de decisão", stdout)
+    # resumo do patch 0007: em inglês desde 2026-12-17; as execuções anteriores têm a forma em português
+    sync = re.search(r"\[RDL-SYNC\] (\d+) (?:window|janela)\(s\), (\d+) (?:without decision end|sem fim de decisão)",
+                     stdout)
     controls, outcomes = by("control_request"), by("control_outcome")
     problems = []
     if manifest["run_status"] != "SUCCESS":
