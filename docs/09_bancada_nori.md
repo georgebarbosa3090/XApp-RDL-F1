@@ -251,6 +251,10 @@ Com o patch 0007, a simulação para no fim de cada janela e espera a RDL. A `kp
 
 Se a decisão falhar, o fim de decisão não é enviado: a simulação encerra pelo tempo-limite e a execução é inválida (evento `window_error`).
 
+**Ordem de chegada.** As propostas da janela são decididas na ordem em que o RMR as entregou, gravada em `arrival`. É ela que define o `B1`, a ordem de aplicação do `B0` e os empates do `B2` (achado 107). Como a simulação fica parada enquanto as xApps respondem, essa ordem pode variar entre repetições.
+
+**Valor sem mensagem E2.** Um valor aceito pelo braço que o modelo de serviço não representa, como cota de 150 %, não é enviado e não invalida a execução. Fica em `not_actuated`, com `code: NOT_ENCODABLE` (achado 108).
+
 ```bash
 bash scripts/deploy_kpm_probe.sh -f deploy/helm/xapp-kpm-probe/values-window.yaml
 # antes de iniciar cada simulação: cenário, braço e nome da execução
@@ -269,6 +273,8 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 **Regra fixa no lugar do modelo (`N12R`).** Igual ao N12, com o mesmo roteador e o mesmo KPM, mas na disputa de teto de PRB decide uma regra fixa da Fase 2, sem aprendizado. Mede quanto do ganho da RDL-N2 vem da informação e quanto do modelo ([pré-registro 15](preregistros/15_s8_tres_bracos.md)). Exige um pacote da Fase 2 com a regra; sem ela, a execução não começa.
 
 **Regra com medidas (`N12RM`).** A mesma regra, mais as vazões já medidas com outros tetos ([pré-registro 16](preregistros/16_s8_regra_com_medidas.md)). É também o que o `N12` usa desde 2026-12-17, porque é o valor padrão de `rdl.familiaA` no Helm. Os braços `N12R`, `N12RM` e `N12M` fixam a escolha e não mudam com a implantação.
+
+**Comparação da RDL-N1 com `B0` a `B2`.** Definida no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md). A análise é `python scripts/closed_loop/comparar_n1_bracos.py --json saida.json <execuções>`.
 
 **Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. Se um lado já está em vigor, como a margem A3 aplicada antes, o sorteio é só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2, ramo `feat/n12x-sorteio-em-vigor`). A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
 

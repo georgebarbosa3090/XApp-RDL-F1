@@ -80,8 +80,10 @@ def _target(e: Dict[str, Any]) -> Tuple[int, str, int]:
     return (e["gnb"], e["parameter"], e["ue"])
 
 
-def _arrival(e: Dict[str, Any]) -> Tuple[float, str]:
-    return (e["t"], e["id"])
+def _arrival(e: Dict[str, Any]) -> Tuple[float, int, str]:
+    """Ordem de chegada. No RIC, todas as propostas da janela têm o mesmo ``t`` e ``arrival`` traz a ordem de recepção
+    no RMR; sem ele (catálogo e malha nativa, em que não há recepção), o empate é pelo id."""
+    return (e["t"], int(e.get("arrival", 0)), e["id"])
 
 
 def ablate_knowledge(app, parts) -> None:

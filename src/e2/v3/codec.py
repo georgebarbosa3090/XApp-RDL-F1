@@ -99,6 +99,10 @@ class CodecError(ValueError):
     pass
 
 
+class ValueNotEncodable(CodecError):
+    """O valor pedido está fora da faixa que o modelo de serviço representa: não há mensagem E2 para ele."""
+
+
 # ---------------------------------------------------------------------------
 # ASN.1 do NORI (download fixado por sha256)
 # ---------------------------------------------------------------------------
@@ -340,7 +344,7 @@ class SlicePrbQuota:
             raise CodecError(f"SST fora de [0, 255]: {self.sst}")
         for name in ("max_prb_ratio", "min_prb_ratio", "dedicated_prb_ratio"):
             if not 0 <= getattr(self, name) <= 100:
-                raise CodecError(f"{name} fora de [0, 100]: {getattr(self, name)}")
+                raise ValueNotEncodable(f"{name} fora de [0, 100]: {getattr(self, name)}")
         if self.min_prb_ratio > self.max_prb_ratio:
             raise CodecError("min_prb_ratio > max_prb_ratio")
 
@@ -610,7 +614,7 @@ def ccc_cell_du_message(cell_local_id: int, administrative_state: Optional[str] 
         new["administrativeState"] = administrative_state
     if tx_power_dbm is not None:
         if not -30.0 <= float(tx_power_dbm) <= 60.0:
-            raise CodecError(f"potência fora de [-30, 60] dBm: {tx_power_dbm}")
+            raise ValueNotEncodable(f"potência fora de [-30, 60] dBm: {tx_power_dbm}")
         new[CCC_TX_POWER_ATTRIBUTE] = float(tx_power_dbm)
     msg = {"controlMessageFormat": {"listOfConfigurationStructures": [{
         "ranConfigurationStructureName": "O-NrCellDu",
@@ -638,13 +642,13 @@ def build_rdl_control(codec: E2smCodec, parameter: str, value: float, plmn: byte
     elif parameter == "A3_OFFSET":
         steps = int(round(float(value) * 2))      # passos de 0,5 dB, como o a3-Offset do 3GPP TS 38.331
         if not 0 <= steps <= 30:
-            raise CodecError(f"A3_OFFSET fora de [0, 15] dB: {value}")
+            raise ValueNotEncodable(f"A3_OFFSET fora de [0, 15] dB: {value}")
         header = codec.rc_control_header(spec["style"], spec["action"], plmn)
         message = codec.rc_int_param_message(1, steps)
     elif parameter == "SCHEDULER_WEIGHT":
         weight = int(round(float(value)))
         if not 1 <= weight <= 100:
-            raise CodecError(f"SCHEDULER_WEIGHT fora de [1, 100]: {value}")
+            raise ValueNotEncodable(f"SCHEDULER_WEIGHT fora de [1, 100]: {value}")
         header = codec.rc_control_header(spec["style"], spec["action"], plmn)
         message = codec.rc_int_param_message(1, weight)
     elif parameter == "TX_POWER":

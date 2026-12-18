@@ -31,7 +31,7 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_actions, gnb_index_of_cell, nodes_by_gnb
 from src.closed_loop.ric_xapps import samples_from_nori, ue_delay_ms
-from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline,
+from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline, _arrival,
                                              expand_proposals)
 
 ARMS = ("B0", "B1", "B2", *EEVS)
@@ -162,7 +162,8 @@ def gnb_of_node_id(node_id: Any) -> Optional[int]:
 
 def events_from_messages(messages: Sequence[Dict[str, Any]],
                          t_s: float) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
-    """Propostas do RMR 30000 no formato do decisor; as de nó desconhecido voltam à parte, com o motivo."""
+    """Propostas do RMR 30000, na ordem de chegada (``ProposalWindow.drain``), no formato do decisor; ``arrival`` guarda
+    essa ordem dentro da janela. As de nó desconhecido voltam à parte, com o motivo."""
     events, refused = [], []
     for p in messages:
         gnb = gnb_of_node_id(p.get("node_id"))
@@ -173,7 +174,7 @@ def events_from_messages(messages: Sequence[Dict[str, Any]],
         ue = p.get("ue", p.get("ue_id", -1))
         events.append({"t": t_s, "xapp_id": str(p["xapp_id"]), "gnb": gnb, "parameter": str(p["parameter"]),
                        "value": float(p["value"]), "priority": int(p.get("priority", 50)),
-                       "ue": int(ue) if ue is not None else -1,
+                       "ue": int(ue) if ue is not None else -1, "arrival": len(events) + 1,
                        "id": f"{p['xapp_id']}-g{gnb}-{p['parameter']}-{t_s:.3f}-{len(events):03d}",
                        "node_id": str(p.get("node_id")), **{k: p[k] for k in ("ad", "qp") if p.get(k)}})
     return events, refused
@@ -323,7 +324,7 @@ class RicWindows:
             group = self.catalog.take(t_s)
         else:
             group, refused = events_from_messages(messages, t_s)
-        group = sorted(group, key=lambda e: (e["t"], e["id"]))
+        group = sorted(group, key=_arrival)
         effective = None
         if a1_policies and self.app is not None:
             for key, body in a1_policies.items():
