@@ -22,6 +22,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import tempfile
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
@@ -30,8 +31,18 @@ from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_action
 from src.closed_loop.window_decision import EEVS, HIERARCHICAL, WindowBaseline, expand_proposals
 from src.core.network_state import NetworkStateGraph
 
-# N12X (exploração para treino) fica de fora: só a malha nativa coleta
-ARMS = ("B0", "B1", "B2", *(a for a in EEVS if a != "N12X"))
+# N12X: coleta para treino da RDL-N2 (docs/08 §10.23; docs/07 §10 da Fase 2), igual ao N12, mas nas famílias B, C, D,
+# E e M a RDL-N2 sorteia uma ação admissível com probabilidade EXPLORE_EPSILON e registra a probabilidade
+# (``propensity``). Nunca entra em comparação de braços. A semente do sorteio é a da execução.
+ARMS = ("B0", "B1", "B2", *EEVS)
+EXPLORE_EPSILON = 0.5
+
+
+def seed_of_run(run_id: str) -> int:
+    m = re.search(r"_seed(\d+)", str(run_id))
+    if not m:
+        raise ValueError(f"N12X exige a semente no nome da execução (..._seed<N>): {run_id}")
+    return int(m.group(1))
 UES_DECLARED = "RRC.ConnMean"      # UEs conectados à célula (TS 28.552, 5.1.1.4.1)
 
 
@@ -215,7 +226,13 @@ class RicWindows:
         if not topology and proposals == "xapps":
             topology = ((closed_loop or {}).get("scenarios", {}).get(scenario) or {}).get("topology")
         self._topology_file = None
-        self._saved = {k: os.environ.get(k) for k in ("RDL_TOPOLOGY_FILE", "RDL_SDL_NAMESPACE")}
+        self._saved = {k: os.environ.get(k) for k in ("RDL_TOPOLOGY_FILE", "RDL_SDL_NAMESPACE", "CARDL_EXPLORE", "CARDL_EXPLORE_SEED")}
+        if arm == "N12X":                   # lido por cardl.hierarchy.attach_hierarchical ao montar a RDL-N2
+            os.environ["CARDL_EXPLORE"] = str(EXPLORE_EPSILON)
+            os.environ["CARDL_EXPLORE_SEED"] = str(seed_of_run(run_id))
+        else:
+            os.environ.pop("CARDL_EXPLORE", None)
+            os.environ.pop("CARDL_EXPLORE_SEED", None)
         if topology:
             fd, self._topology_file = tempfile.mkstemp(suffix=".json", prefix="rdl_topology_")
             with os.fdopen(fd, "w", encoding="utf-8") as fh:
@@ -232,8 +249,12 @@ class RicWindows:
             sdl.close()
         # grafo de estado da rede, refeito a cada janela com o KPM dela (auditoria e braço N12A)
         self.network_state = NetworkStateGraph(gnb_of_cell=gnb_index_of_cell)
-        self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None,
-                                     network_state=self.network_state, run_id=run_id)
+        try:
+            self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None,
+                                         network_state=self.network_state, run_id=run_id)
+        except Exception:
+            self._restore_env()
+            raise
         self.windows = 0
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
@@ -288,6 +309,9 @@ class RicWindows:
         self.baseline.close()
         if self._topology_file:
             Path(self._topology_file).unlink(missing_ok=True)
+        self._restore_env()
+
+    def _restore_env(self) -> None:
         for k, v in self._saved.items():
             if v is None:
                 os.environ.pop(k, None)

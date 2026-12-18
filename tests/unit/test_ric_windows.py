@@ -125,7 +125,25 @@ def test_catalog_proposals_give_the_native_decisions(scenario, arm):
 
 def test_unknown_arm_and_missing_n2_are_refused():
     with pytest.raises(ValueError, match="braço"):
-        RicWindows("S1", "N12X", CATALOG, "x")
+        RicWindows("S1", "N99", CATALOG, "x")
+    with pytest.raises(ValueError, match="semente"):
+        RicWindows("S1", "N12X", CATALOG, "teste-ric-n12x-sem-semente")
+
+
+def test_n12x_explores_with_the_run_seed_and_cleans_up(monkeypatch):
+    """O N12X liga a exploração da RDL-N2 com ε = 0,5 e a semente da execução, só enquanto ela dura."""
+    monkeypatch.delenv("CARDL_EXPLORE", raising=False)
+    monkeypatch.delenv("CARDL_EXPLORE_SEED", raising=False)
+    seen = {}
+
+    def factory():
+        seen.update(explore=os.environ.get("CARDL_EXPLORE"), seed=os.environ.get("CARDL_EXPLORE_SEED"))
+        raise RuntimeError("N12 sem a Fase 2 neste teste")
+
+    with pytest.raises(RuntimeError):
+        RicWindows("S1", "N12X", CATALOG, "nori3_S1_N12X_seed9921", factory=factory)
+    assert seen == {"explore": "0.5", "seed": "9921"}
+    assert "CARDL_EXPLORE" not in os.environ and "CARDL_EXPLORE_SEED" not in os.environ
     with pytest.raises(RuntimeError, match="N12"):
         RicWindows("S1", "N12", CATALOG, "teste-ric-sem-n2")
 
