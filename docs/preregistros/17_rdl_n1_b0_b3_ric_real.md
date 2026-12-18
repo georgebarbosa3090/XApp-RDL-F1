@@ -179,7 +179,38 @@ Nenhum cenário fica de fora do artigo por ter resultado ruim.
 
 ## Registro antes da comparação
 
-*(a preencher: commits da Fase 1 e da Fase 2, data da validação, tempo por cenário e emendas)*
+Escrito em 2026-12-18, depois da validação e antes da primeira execução das sementes 18301 a 18305.
+
+- **Fase 1:** `b1e99a1b3dd14715dc96df94d822ae33742b7630`, na `main`, fixado pelo roteiro na primeira preparação.
+- **Fase 2:** `b2730d5eed169625894d981434ab383e4e14d419`. Vai no pod, mas nenhum braço a chama.
+- **Validação:** 2026-12-18, das 15:47 às 18:38. As 19 execuções foram válidas na primeira tentativa.
+- **Emendas:** nenhuma.
+
+| Cenário | Braços | Válidas | Tempo por execução (min) | 20 execuções (h) |
+| :-- | :-- | --: | --: | --: |
+| S7 | `B0` a `B3` | 4 de 4 | 2,3 | 0,8 |
+| S8 | `B0` a `B3` | 4 de 4 | 3,8 | 1,3 |
+| S6 | `B0`, `B3` | 2 de 2 | 5,6 | 1,9 |
+| S1 | `B0`, `B3` | 2 de 2 | 11,3 | 3,8 |
+| S3 | `B0`, `B3` | 2 de 2 | 2,2 | 0,7 |
+| S2 | `B0`, `B3` | 2 de 2 | 25,7 | 8,6 |
+| S0 | `B0`, `B3` | 2 de 2 | 2,5 | 0,8 |
+| S5 | `B0` | 1 de 1 | 41,6 | 13,9 |
+
+Descrição: tempo medido em cada cenário e projeção para as 20 execuções. Ao todo, cerca de 32 h, sem contar repetições; o mínimo (S7, S8, S6 e S1) leva cerca de 8 h.
+
+| Condição | Situação |
+| :-- | :-- |
+| S7 sem guarda | atendida: `B0`, `B1` e `B2` chegaram ao fim, com 4 pedidos de 150 % registrados e não enviados em cada um; no `B3`, nenhum |
+| Ordem de chegada | atendida: gravada em todas as janelas, e o `B1` escolheu a primeira. No S8, a primeira a chegar não foi a primeira em ordem alfabética em 3 das 4 execuções |
+| RDL-N2 | atendida: não foi chamada |
+| S5, dois handovers do mesmo UE | **não exercitada**: os handovers foram de UEs diferentes. A execução chegou ao fim, mas o caso continua sem prova |
+
+**O que a validação mostrou sobre os cenários.** São contagens de propostas, e não medidas de comparação. O desenho não muda.
+
+- **S0:** nenhuma proposta, nos dois braços. Se isso se repetir, a verificação do S0 fica satisfeita por falta de propostas e não prova nada. O relato terá de dizer isso.
+- **S1:** uma proposta em cada braço. A previsão de muitas recusas por causa do achado 90 pode não se cumprir.
+- **Disputas pelo mesmo alvo:** só no S8 (1 por execução) e no S6 (4 em `B0`; 11 em `B3`, em 8 janelas). Sem disputa, `B0`, `B1` e `B2` aplicam as mesmas propostas, e as diferenças entre eles devem ser pequenas em S0 a S3, S5 e S7.
 
 ## Resultado
 
