@@ -145,7 +145,10 @@ conferir)
     n="${par%%:*}"; outro="$([ "$n" = ricplt ] && echo "ric(plt|xapp)$F:" || echo "\.ric(plt|xapp):")"
     seu="\.ricxapp${n#ricplt}:[0-9]"
     # grep lê tudo: com "grep -q" e pipefail, achar a rota errada encerrava o kubectl e a falha saía como OK
-    rotas="$(kubectl -n "$n" logs deploy/deployment-ricplt-rtmgr --since=15m)"
+    # a tabela em vigor vem do próprio RtMgr; o registro só mostra as rotas quando alguma xApp as pede,
+    # e numa execução longa a fila 1 passou mais de 15 min sem pedido, o que dava falha sem haver mistura
+    rotas="$(kubectl -n "$n" exec deploy/deployment-ricplt-rtmgr -- curl -s --max-time 20 localhost:3800/ric/v1/getdebuginfo
+             kubectl -n "$n" logs deploy/deployment-ricplt-rtmgr --since=15m)"
     if grep -E "$outro[0-9]" <<<"$rotas" >/dev/null; then
       echo "  FALHA rotas do $n citam a outra fila"; ruim=1
     elif ! grep -E "$seu" <<<"$rotas" >/dev/null; then
