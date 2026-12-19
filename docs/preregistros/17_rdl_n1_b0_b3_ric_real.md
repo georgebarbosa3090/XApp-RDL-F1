@@ -236,6 +236,15 @@ Descrição: as três tentativas sem valor. As pastas ficam guardadas.
 
 **O que não muda.** Commits, cenários, braços, sementes, ordem, medidas, hipóteses, critérios e prazo.
 
+### Nota de execução (2026-12-18)
+
+Escrita durante a campanha, sem olhar nenhuma medida de comparação. Não muda nada do desenho nem das regras.
+
+- **Outra tentativa sem valor.** No recomeço das 20:53, `n1sbrc_S7_B0_seed18301` parou de novo na primeira janela, e a campanha parou sozinha, como a emenda manda. A pasta é `n1sbrc_S7_B0_seed18301_t3_20261218205536`. **Ela conta:** é a primeira das duas tentativas dessa execução. A segunda foi válida.
+- **Conferência mais forte.** A conferência da emenda 1 aprovou a bancada nesse recomeço, e não devia. O RtMgr tinha perdido as confirmações de rota às 20:18: dali em diante, nenhuma voltou com `OK`. O roteiro agora também exige que a sonda, as xApps, o E2Term, o SubMgr, o E2Mgr e o A1 Mediator confirmem a tabela com `OK`, sem falha nos últimos 75 s. Se não, recria todos eles, o RtMgr primeiro, e anota em `recriacoes.txt` ([achado 109](../07_certificacao_e_achados.md)).
+- **Teste.** Com os componentes recriados, duas execuções do S7 fora da comparação foram válidas, e as 385 confirmações contadas vieram com `OK`: `n1diag_S7_B0_seed18298` e `n1diag_S7_B1_seed18297`.
+- **Pausa.** Às 21:20, entre duas execuções, o roteiro foi parado e chamado de novo para corrigir uma espera de cerca de 2 min antes de cada execução. Nenhuma execução foi interrompida.
+
 ## Resultado
 
 *(a preencher depois da última execução)*
