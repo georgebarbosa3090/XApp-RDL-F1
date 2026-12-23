@@ -75,7 +75,7 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as reversões da semente 19100 não foram calculadas.
 
 - **Duração prevista:** cerca de 18 h para as 20 execuções.
-- **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. Nenhuma execução foi perdida, e o código da RDL não mudou.
+- **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. No começo da comparação a parada se repetiu, porque o WSL desligou por ociosidade e a recriação subia todas as xApps ao mesmo tempo. O roteiro passou a subir uma por vez ([achado 109](../07_certificacao_e_achados.md)). Nenhuma execução foi perdida, e o código da RDL não mudou.
 
 **Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
 
