@@ -12,6 +12,7 @@
 | acompanhar uma execução ao vivo | [05](05_observabilidade_e_campanhas.md) |
 | ver os resultados | [06](06_metodologia_e_resultados.md) |
 | entender a malha fechada | [08](08_malha_fechada.md) e [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) |
+| ver a comparação da RDL-N1 com as regras simples no RIC real | [relatório técnico de 2026-12-23](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md) |
 | saber o que está certificado | [07](07_certificacao_e_achados.md) |
 
 ## Documentos
@@ -29,6 +30,7 @@
 | 09 | [Bancada NORI](09_bancada_nori.md) | o que o NORI cobre de S0–S15; compatibilidade com o O-RAN SC | A: patches do NORI |
 | 10 | [Testbed](10_testbed_greenran_energia_fatiamento.md) | xApps do GreenRAN, rApp e perfis srsRAN e OAI | A: modelo de energia; B: fatiamento P1 e P4 |
 | 11 | [Arquitetura em escala](11_arquitetura_em_escala.md) | proposta de longo prazo: partições, grafos em camadas, projeção de crescimento | — |
+| 12 | [Falhas e correção automática](12_falhas_e_correcao_automatica.md) | falhas da campanha do pré-registro 17, causas, sinais confiáveis e especificação da ferramenta de correção | — |
 | — | [Pré-registros](preregistros/README.md) | 01 a 11, fixados antes de cada avaliação |
 | — | [Apresentação v5](apresentacao_v5/NOTAS.md) | notas e fonte LaTeX da apresentação |
 
