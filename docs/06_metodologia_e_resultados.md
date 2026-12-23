@@ -263,6 +263,26 @@ Campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): 8 cen�
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
+### 5.11 Validação do S6E com 6 a 12 xApps no notebook (2026-12-23)
+
+Quatro execuções no RIC real, uma por degrau, no braço N12X (coleta com exploração, ε = 0,5). Verificam se o S6E cabe no WSL de 5 GB. Não são resultado de desempenho nem entram no treino. Código: Fase 1 em `db981595` e Fase 2 em `a9498f5`.
+
+| Medida | `S6Ex06` | `S6Ex08` | `S6Ex10` | `S6Ex12` |
+| :-- | --: | --: | --: | --: |
+| Semente | 9990 | 9991 | 9992 | 9993 |
+| Janelas decididas | 149 | 149 | 149 | 149 |
+| Tempo (min) | 41 | 45 | 55 | 54 |
+| Menor memória livre (MB) | 1744 | 1635 | 1519 | 1403 |
+| Propostas | 67 | 113 | 77 | 257 |
+| Janelas com proposta | 18 | 61 | 29 | 146 |
+| Decisões sorteadas | 54 | 94 | 55 | 55 |
+
+- **Resultado:** as quatro são válidas, sem problema na conferência. Os quatro degraus cabem nesta máquina.
+- **xApps sem proposta:** Load Balancer, Traffic Steering derivada e MRO não propuseram nada em nenhum degrau de que participaram. A causa não foi investigada.
+- **qSlice com 12 xApps:** fez 149 das 257 propostas. A causa também não foi investigada.
+- **Limites:** há uma execução por degrau e a semente muda junto, então a tabela não separa o efeito do número de xApps do efeito da semente. O NORI usado tem os patches do `db981595` e o `0008`; falta comparar com o programa compilado no servidor remoto antes de juntar dados das duas máquinas.
+- **Tentativa anulada:** a primeira execução com 6 xApps parou no início, porque o NORI tinha sido compilado com um `0006` anterior à divisão inicial por fatia do S6E. O NORI foi recompilado. O `--validar` não examina essa divisão e havia aceitado o cenário.
+
 ## 6. Malha fechada
 
 Desde 2026-11-18, os cenários também rodam em malha fechada: as propostas vêm das xApps em execução, que leem o KPM do ns-3 a cada janela, e não do catálogo. O desenho está em [08](08_malha_fechada.md). A campanha confirmatória, com S0–S15, G1 e G2 e os braços B0, B3, N12 e N12G, é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), interrompida em 2026-12-15 por dois defeitos ([achados 87 e 88](07_certificacao_e_achados.md)). Execuções anteriores às correções não entram como resultado; só entram aqui as da campanha corrigida, com pré-registro próprio.

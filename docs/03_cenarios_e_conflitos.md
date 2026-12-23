@@ -89,6 +89,7 @@ São 30 UEs, 10 por fatia, em quatro células a 200 m:
 - **Divisão da célula:** começa com teto de 80 % para eMBB, 20 % para URLLC e 100 % para mMTC. `PRB_QUOTA` é o teto da eMBB; a URLLC fica com o complemento.
 - **Como rodar:** `bash scripts/campanha_nori3.sh N12 <prefixo> "S6Ex02 S6Ex04 S6Ex06 S6Ex08 S6Ex10 S6Ex12" "<sementes>"`.
 - **Limite:** nem toda xApp implantada propõe em toda execução. Conte as que propuseram, não só as implantadas.
+- **Recursos:** com 6 a 12 xApps, cabe em um WSL de 5 GB e leva de 41 a 55 min por execução ([validação de 2026-12-23](06_metodologia_e_resultados.md#511-validação-do-s6e-com-6-a-12-xapps-no-notebook-2026-12-23)).
 
 ### 2.2 Cenário S8 e o porte para a bancada NORI
 
