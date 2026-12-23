@@ -108,7 +108,7 @@ Três termos, usados sempre no mesmo sentido neste repositório:
 | `tshark` | **real** | WSL (local) | decodificador independente do E2AP, gerado do ASN.1 oficial pelo Wireshark | 4.2.2 |
 | InfluxDB e Grafana | **real** | k3s, namespace `monitoring` | séries ao vivo das simulações e vereditos | InfluxDB 2.7.4, Grafana 12.3.1 |
 
-O que o PCAP mostra é tráfego E2 de verdade entre processos de verdade. Só a RAN atrás do nó E2 é modelo. Com o patch 0004, o Control é aplicado no tempo simulado (achado 73), e a janela de medição é ancorada nesse instante ([06 §5.4](06_metodologia_e_resultados.md#54-fase-4-decisão-do-rdl-n1-sobre-o-kpm_t0-e-efeito-na-ran-desenhos-v1v5-2026-11-08)).
+O que o PCAP mostra é tráfego E2 de verdade entre processos de verdade. Só a RAN atrás do nó E2 é modelo. Com o patch 0004, o Control é aplicado no tempo simulado (achado 73), e a janela de medição é ancorada nesse instante (06 §5.4, fora do repositório).
 
 ## 3. Componentes do NORI
 
@@ -134,7 +134,7 @@ Parâmetros que a bancada fixa em toda execução:
 - `--ipE2TermRic=<IP>`: o NORI só aceita IP; `run.sh` resolve o serviço do E2Term.
 - 300 Mb/s oferecidos por UE nos desenhos de efeito (saturação), e 50 MHz na avaliação v7.
 
-O sensor KPM do NORI tem limites conhecidos ([06 §5.4](06_metodologia_e_resultados.md#54-fase-4-decisão-do-rdl-n1-sobre-o-kpm_t0-e-efeito-na-ran-desenhos-v1v5-2026-11-08) e [09 §2](09_bancada_nori.md)): `RRU.PrbUsedDl` passava dos PRBs disponíveis e `DRB.UEThpDl` saía sempre 0 antes dos patches. Por isso o efeito do Control é medido no FlowMonitor (`slice_series.csv`), não no KPM.
+O sensor KPM do NORI tem limites conhecidos (06 §5.4, fora do repositório e [09 §2](09_bancada_nori.md)): `RRU.PrbUsedDl` passava dos PRBs disponíveis e `DRB.UEThpDl` saía sempre 0 antes dos patches. Por isso o efeito do Control é medido no FlowMonitor (`slice_series.csv`), não no KPM.
 
 ## 4. Quem registra em quem
 
@@ -399,7 +399,7 @@ Se o nó responder RIC Control Failure (12042), a xApp registra `control_outcome
    - **v5:** curva absoluta de ~3,8 Mb/s por ponto percentual de PRB.
    - **v6:** razão relativa à vazão sem restrição. É a regra adotada no G4 para execuções a partir de 2026-11-09T02:51:46Z.
 
-A regra v7 mostrou que a cota age sobre PRBs absolutos da portadora ([06 §5.7](06_metodologia_e_resultados.md#57-avaliação-do-desenho-v7-banda-de-50-mhz-sementes-40014005-2026-11-09)).
+A regra v7 mostrou que a cota age sobre PRBs absolutos da portadora (06 §5.7, fora do repositório).
 
 ### 8.6 Coleta da evidência e certificação
 
@@ -473,7 +473,7 @@ sequenceDiagram
     A-->>A: vazão, atraso, ações inseguras, oscilações por cenário × baseline
 ```
 
-O relógio do Refinement é trocado pelo relógio simulado. Em malha aberta, o cronograma é calculado antes e não há KPM nem realimentação; a pilha nativa só pode certificar o G0 ([06 §2](06_metodologia_e_resultados.md#2-desenho)). Em malha fechada, ver [08](08_malha_fechada.md).
+O relógio do Refinement é trocado pelo relógio simulado. Em malha aberta, o cronograma é calculado antes e não há KPM nem realimentação; a pilha nativa só pode certificar o G0 (06 §2, fora do repositório). Em malha fechada, ver [08](08_malha_fechada.md).
 
 ### 8.9 Uma janela da RDL-N1 no RIC real, do KPM ao efeito
 
@@ -688,7 +688,7 @@ Toda simulação e toda demonstração deve conversar com o Near-RT RIC real: n�
 
 Os números das execuções feitas pelo orquestrador (`cl_*`, `aq_ex_*` e os painéis S9–S15) não são evidência da cadeia real.
 
-> **Situação em 2026-12-15.** As etapas 6 e 7 do §B.8 não foram concluídas: o exemplo multicélula do NORI (`nori-rdl-multicell`) foi compilado, mas nunca rodou pelo RIC ([09](09_bancada_nori.md)). Por isso a campanha do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) ainda usa o orquestrador nos 17 cenários nativos, agora com o SDL do RIC real (namespace `cl-<run_id>` no DBaaS). Nesses cenários, o E2 continua fora do laço: as xApps e a RDL rodam no processo do orquestrador. A cadeia E2 real, com PCAP, só existe no S8, na bancada NORI. Os resultados nativos dessa campanha medem a decisão da RDL e o efeito na RAN simulada, não a cadeia E2.
+> **Situação em 2026-12-15.** As etapas 6 e 7 do §B.8 não foram concluídas: o exemplo multicélula do NORI (`nori-rdl-multicell`) foi compilado, mas nunca rodou pelo RIC ([09](09_bancada_nori.md)). Por isso a campanha do pré-registro 11 (fora do repositório) ainda usa o orquestrador nos 17 cenários nativos, agora com o SDL do RIC real (namespace `cl-<run_id>` no DBaaS). Nesses cenários, o E2 continua fora do laço: as xApps e a RDL rodam no processo do orquestrador. A cadeia E2 real, com PCAP, só existe no S8, na bancada NORI. Os resultados nativos dessa campanha medem a decisão da RDL e o efeito na RAN simulada, não a cadeia E2.
 
 ### B.2 Plataforma no Release J
 

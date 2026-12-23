@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from scripts.closed_loop import comparar_pr13b as p
+from tests.dados_locais import raiz
 
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = json.loads((ROOT / "simulations/ns3/conflicts/catalog.json").read_text(encoding="utf-8"))["scenarios"]
@@ -15,7 +16,7 @@ def rows(with_rules="B3", without="B1", same_decisions=False):
     for c in p.CENARIOS:
         for i, seed in enumerate(p.SEMENTES):
             for arm, source in ((p.COM, with_rules), (p.SEM, without)):
-                csv = ROOT / f"experiments/runs/nr_{c}_{source}_seed{11001 + i}/raw/rdl_kpi_timeseries.csv"
+                csv = raiz() / f"experiments/runs/nr_{c}_{source}_seed{11001 + i}/raw/rdl_kpi_timeseries.csv"
                 thp, delay = p.malha_aberta.window_stats(p.malha_aberta.read_csv(csv), *CATALOG[c]["conflict_window_s"])
                 out.append({"cenario": c, "semente": seed, "braco": arm, "valida": True, "thp_conflict": thp,
                             "delay_conflict_ms": delay, "decisoes": {} if same_decisions else {"braco": arm},
@@ -51,7 +52,7 @@ def test_margins_are_five_and_ten_percent():
 
 
 def test_inter_cell_windows_from_a_recorded_run():
-    log = ROOT / "experiments/runs/cl_s9s15_S13_B3_completo_seed16911/raw/closed_loop_log.jsonl"
+    log = raiz() / "experiments/runs/cl_s9s15_S13_B3_completo_seed16911/raw/closed_loop_log.jsonl"
     windows = [json.loads(x) for x in log.read_text(encoding="utf-8").splitlines()]
     ev = [{"event": "window_decision", "decision": w["decision"]} for w in windows if w["type"] == "window"]
     expected = sum(any(r["conflict_type"] == "INTER_CELL" for r in e["decision"].get("resolutions") or []) for e in ev)

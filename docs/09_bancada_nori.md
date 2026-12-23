@@ -2,7 +2,7 @@
 
 Este documento reúne: [Parte A — Relatório técnico dos patches do NORI (ns-3.42 + 5G-LENA + e2sim)](#parte-a--relatório-técnico-dos-patches-do-nori-ns-342--5g-lena--e2sim).
 
-Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a30867` com os patches 0001–0004), o catálogo, o código das xApps, dos rApps e da RDL e a evidência da campanha de 2026-12-02. As 55 execuções dessa campanha estão certificadas em `reports/certification/certificate_20261202T194028Z.md`.
+Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a30867` com os patches 0001–0004), o catálogo, o código das xApps, dos rApps e da RDL e a evidência da campanha de 2026-12-02. Os dados e o certificado dessa campanha saíram do repositório em 2026-12-23 ([06](06_metodologia_e_resultados.md#dados-fora-do-repositório)).
 
 > Texto resumido em 2026-12-15; a versão completa está no histórico do git (commit `9b153425`).
 

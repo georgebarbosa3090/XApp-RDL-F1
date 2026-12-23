@@ -12,7 +12,7 @@ from src.closed_loop.ric_xapps import NativeKpm, RanState, SlaMeter, offered_mbp
 from src.e2.v3 import codec
 
 ROOT = Path(__file__).resolve().parents[2]
-FIXTURE = ROOT / "tests/fixtures/e2/nori_S8_B3_seed9501_indications.jsonl"
+FIXTURE = ROOT / "tests/fixtures/e2/nori_S8_B3_xapps_seed9601_indications.jsonl"
 MEID = "gnb_001_001_00000001"
 
 

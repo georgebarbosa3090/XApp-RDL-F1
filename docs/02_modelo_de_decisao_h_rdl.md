@@ -726,7 +726,7 @@ Os escores supõem que um valor maior é mais recurso para todos. Isso vale na c
 ### C.4 Etapa A: modelo de efeito por fatia
 
 - **Esquema:** campos opcionais `scope` (`cell` ou `slice`), `slice_sst` e `ratio_kind` (`max`, `min` ou `dedicated`), com padrão declarado no perfil de backend.
-- **Efeito previsto:** a vazão de cada fatia sai da curva teto → vazão medida no NORI (`experiments/calibration/slice_cap_curve_v5.json`, sha256 `d7c2f54e…8282d`). No teto de 25 %, fora da amostra, o erro foi de −0,025 % (n = 64). A curva vale só na condição calibrada (100 MHz, 300 Mb/s); a transferência para 50 MHz foi refutada (H6.4).
+- **Efeito previsto:** a vazão de cada fatia sai da curva teto → vazão medida no NORI (`slice_cap_curve_v5.json`, fora do repositório, sha256 `d7c2f54e…8282d`). No teto de 25 %, fora da amostra, o erro foi de −0,025 % (n = 64). A curva vale só na condição calibrada (100 MHz, 300 Mb/s); a transferência para 50 MHz foi refutada (H6.4).
 - **Guarda de SLA:** uma candidata que leva uma fatia com SLA abaixo do requisito é inelegível se outra o mantém. A recusa sai como `SLA_PROTECTION`, e não como `LOST_ARBITRATION`.
 - **Sem curva válida:** valem os escores atuais, com `effect_model: "heuristic"` no log.
 - **Previsão para o S8:** a margem passaria de −0,0125 para **+0,244** a favor do xSlice. São os mesmos dados que motivaram a correção, e por isso não testam a generalização.

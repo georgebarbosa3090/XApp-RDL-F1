@@ -2,7 +2,7 @@
 
 Registrado em 2026-12-18, antes da primeira execução. **É campanha para publicação:** dá os resultados do artigo da RDL-N1 (trilha principal do SBRC 2027). A campanha só começa depois de publicar o commit com os quatro itens de [Preparação](#preparação-antes-da-validação).
 
-**Por que esta campanha.** Na bancada atual, com o RIC real e o NORI v3.00, só rodaram a RDL-N1 (`B3`) e os braços com a RDL-N2. Os braços sem coordenação (`B0`, `B1` e `B2`) nunca rodaram nela. A comparação com E2 real que existe é a do S8 na bancada anterior ([pré-registro 07](07_campanha_g5_s8.md)). Sem ela nos outros cenários, não dá para dizer o que a RDL-N1 muda.
+**Por que esta campanha.** Na bancada atual, com o RIC real e o NORI v3.00, só rodaram a RDL-N1 (`B3`) e os braços com a RDL-N2. Os braços sem coordenação (`B0`, `B1` e `B2`) nunca rodaram nela. A comparação com E2 real que existe é a do S8 na bancada anterior (pré-registro 07 (fora do repositório)). Sem ela nos outros cenários, não dá para dizer o que a RDL-N1 muda.
 
 **Pergunta.** Com as mesmas xApps, a mesma rede e as mesmas sementes, o que a RDL-N1 muda na segurança, na estabilidade dos controles e no serviço, frente a aplicar tudo (`B0`), atender quem chega primeiro (`B1`) ou usar prioridade fixa (`B2`)?
 

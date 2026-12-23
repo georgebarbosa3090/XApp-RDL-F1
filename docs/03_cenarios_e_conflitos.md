@@ -117,41 +117,24 @@ Limites de modelagem, declarados no catálogo:
 - O sensoriamento ISAC e o TSN não são modelados; só a disputa de recursos.
 - A bateria do UAV é representada pela proposta de economia, não por um modelo de energia.
 
-Situação: teste curto de cada cenário em 2026-11-10 (seção 2.4); campanha pareada em malha aberta com o [pré-registro 10](preregistros/10_campanha_s9_s15_g1_g2.md) (160 execuções, sementes 11001–11005); em malha fechada, na campanha do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), em execução.
+Situação no RIC real (2026-12-23):
+
+| Cenário | Arquivo do NORI (`simulations/nori/cenarios`) | O que falta |
+| :-- | :-- | :-- |
+| S11, S13 e G2 | sim | validar e rodar: [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte B |
+| S10, S12, S14 e G1 | não | escrever o arquivo e validar |
+| S9 e S15 | não | satélite: a NLI só lê posições em metros; exige mudar e recompilar o NORI |
+
+Descrição: situação de cada cenário na pilha com o RIC real.
 
 ### 2.4 Teste curto de S9–S15, G1 e G2 (2026-11-10, exploratório)
 
-Uma semente (9101), B0 e B3, 18 execuções em `experiments/runs/nr_{S9..S15,G1,G2}_{B0,B3}_seed9101`, commit `48fab8eb`. Não há pré-registro nem réplicas: os números servem para verificar que os cenários rodam e indicar onde vale uma campanha.
-
-Vazão em Mb/s (maior é melhor) e atraso em ms (menor é melhor), ambos na janela de conflito.
-
-<table>
-<thead>
-<tr><th rowspan="2">Cenário</th><th colspan="2">B0 (sem coordenação)</th><th colspan="2">B3 (RDL-N1)</th><th rowspan="2">Observação</th></tr>
-<tr><th>vazão</th><th>atraso</th><th>vazão</th><th>atraso</th></tr>
-</thead>
-<tbody>
-<tr><td>G2</td><td align="right">0,04</td><td align="right">14</td><td align="right"><b>1,80</b></td><td align="right"><b>5,1</b></td><td>o B0 desliga as duas RUs vizinhas e derruba o serviço; o B3 mantém a RU 1</td></tr>
-<tr><td>G1</td><td align="right">23,3</td><td align="right">22,8</td><td align="right"><b>30,3</b></td><td align="right"><b>5,5</b></td><td>o B3 protege a fatia de câmeras (teto de 80 %)</td></tr>
-<tr><td>S13</td><td align="right">23,7</td><td align="right">7,8</td><td align="right">26,0</td><td align="right"><b>6,3</b></td><td>o B3 não evacua os UEs da célula em falha (achado 55), mas evita desligar a vizinha</td></tr>
-<tr><td>S11</td><td align="right">19,6</td><td align="right">22,4</td><td align="right">20,0</td><td align="right"><b>11,1</b></td><td>ping-pong suprimido; 2 dos 4 handovers do B3 sem efeito (UEs já movidos)</td></tr>
-<tr><td>S9</td><td align="right">0,51</td><td align="right"><b>6,2</b></td><td align="right"><b>0,61</b></td><td align="right">15,5</td><td>no B0, os sensores do feixe desligado entram em RLF e se reconectam ao outro feixe</td></tr>
-<tr><td>S10</td><td align="right">31,0</td><td align="right"><b>7,9</b></td><td align="right">31,5</td><td align="right">36,7</td><td>o B3 mantém o UAV em potência plena com os UEs recebidos e ele congestiona</td></tr>
-<tr><td>S15</td><td align="right">0,64</td><td align="right"><b>6,9</b></td><td align="right">0,61</td><td align="right">15,5</td><td>o B0 aplica 90 dBm no satélite e tenta handover para a célula 7 (rejeitado pela RAN); o B3 barra os dois</td></tr>
-<tr><td>S12</td><td align="right">20,5</td><td align="right">5,4</td><td colspan="2" align="center">iguais ao B0</td><td rowspan="2">a carga oferecida não chega ao teto de PRB: o conflito não restringe (achado 57)</td></tr>
-<tr><td>S14</td><td align="right">49,2</td><td align="right">5,4</td><td colspan="2" align="center">iguais ao B0</td></tr>
-</tbody>
-</table>
-
-Em negrito: o melhor dos dois em cada medida, quando a diferença passa de 10 %.
+Uma execução por cenário e braço, sem o RIC real: serviu só para ver se os cenários rodavam. Os números saíram do repositório em 2026-12-23 ([06](06_metodologia_e_resultados.md#dados-fora-do-repositório)).
 
 **Desde 2026-11-11:**
 
-- **S12 e S14:** portadora reduzida (S12 10 MHz, S14 50 MHz; `load_note` no catálogo), para o teto de PRB restringir. Validação por rodada curta com a semente 9102 antes da campanha pareada ([pré-registro 10](preregistros/10_campanha_s9_s15_g1_g2.md)).
-**Desde 2026-11-11:**
-
-- **S12 e S14:** portadora reduzida (S12 10 MHz, S14 50 MHz), para o teto de PRB restringir ([pré-registro 10](preregistros/10_campanha_s9_s15_g1_g2.md)).
-- **Baselines depois da troca do EEVS (achado 66):** `B3` = RDL-N1 atual (EEVS aditivo); `B3A` = nome das execuções do [pré-registro 09](preregistros/09_eevs_aditivo.md); `B3M` = EEVS por média, para reproduzir as campanhas até a 10. O campo `eevs_aggregation` do `decision_log.json` registra a agregação de cada execução.
+- **S12 e S14:** portadora reduzida (S12 10 MHz, S14 50 MHz), para o teto de PRB restringir (pré-registro 10, fora do repositório).
+- **Baselines depois da troca do EEVS (achado 66):** `B3` = RDL-N1 atual (EEVS aditivo); `B3A` = nome das execuções do pré-registro 09, fora do repositório; `B3M` = EEVS por média, para reproduzir as campanhas até a 10. O campo `eevs_aggregation` do `decision_log.json` registra a agregação de cada execução.
 
 ## 3. xApps que geram as propostas
 

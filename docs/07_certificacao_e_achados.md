@@ -25,7 +25,7 @@ São dois caminhos de codificação. O **codec v3** é compilado do ASN.1 do NOR
 | ACK / Failure / timeout | correlação por (nó, RAN Function, requestor, instância); rollback só em timeout | testes unitários |
 | Descoberta E2 (RAN Function Definition) | não implementada | — |
 | A1 | receptor de políticas ligado à decisão (pesos TVS/EEVS, limites do Refinement, regras entre células); tipos 20000, 20001, 20002, 21000, 21001 e 20008 | verificado na bancada em 2026-11-27: rApp → A1-PMS do Non-RT RIC → A1 Mediator (`ENFORCED`) → RMR 20010 → kpm-probe ([01 §B.3](01_componentes_e_fluxos.md)); na malha fechada nativa, a A1 é simulada no orquestrador |
-| SDL | `SdlRepository` sobre o SDL do O-RAN SC (`ricsdl`); obrigatório, sem armazenamento em memória | testes contra o DBaaS real do RIC (CI e bancada); na bancada, a RDL grava no DBaaS da plataforma ([06, Parte A](06_metodologia_e_resultados.md#parte-a--demonstração-s8-com-a-rdl-no-sdl-real)) |
+| SDL | `SdlRepository` sobre o SDL do O-RAN SC (`ricsdl`); obrigatório, sem armazenamento em memória | testes contra o DBaaS real do RIC (CI e bancada); na bancada, a RDL grava no DBaaS da plataforma (06, Parte A, fora do repositório) |
 
 O modo `O_RAN_INTEROP` bloqueia despacho e readiness enquanto o backend não declarar `protocol_interoperability_verified`.
 
@@ -35,13 +35,19 @@ Definidos em [`reproducibility/provenance_policy.yaml`](../reproducibility/prove
 
 | Gate | Exigência para `CERTIFIED` | Veredito atual |
 | :-: | :-- | :-: |
-| G0 | Manifestos completos e versões/commits iguais ao `versions.lock` | CERTIFIED (pilhas nativa e NORI) |
-| G1 | Execução NORI elegível com E2 Setup, Subscription e Indication KPM externos, confirmados por dissecação independente do PCAP (R14) | CERTIFIED |
+| G0 | Manifestos completos e versões/commits iguais ao `versions.lock` | **PENDENTE**: agendado |
+| G1 | Execução NORI elegível com E2 Setup, Subscription e Indication KPM externos, confirmados por dissecação independente do PCAP (R14) | **PENDENTE**: agendado |
 | G2 | Decisão RDL-N1 funcional (testes) | LOCAL_ONLY |
-| G3 | RIC Control e ACK/Failure externos correlacionados | CERTIFIED (NORI com o patch `0001-rc-control-ack` do lock) |
-| G4 | Cadeia KPM_t0 → decisão → RC → ACK → KPM_t1 com ordem temporal, Control decidido pelo RDL-N1 a partir do KPM_t0 (registro da xApp casado com o PCAP) e efeito na RAN coerente com as cotas por regra calibrada (`slice_effect.py`, veredito `CONSISTENT`) | CERTIFIED (certificado inicial com 3 execuções v5, ressalvas em [`preregistros/04_fase4_v5.md`](preregistros/04_fase4_v5.md); o certificado de 2026-11-13, `reports/certification/certificate_20261113T051926Z.md`, conta 85 cadeias) |
-| G5 | ≥ 30 sementes pareadas elegíveis por baseline B0–B3 com E2 | CERTIFIED (S8, 30 pares; [pré-registro do G5](preregistros/07_campanha_g5_s8.md)) |
+| G3 | RIC Control e ACK/Failure externos correlacionados | **PENDENTE**: agendado |
+| G4 | Cadeia KPM_t0 → decisão → RC → ACK → KPM_t1 com ordem temporal, Control decidido pelo RDL-N1 a partir do KPM_t0 (registro da xApp casado com o PCAP) e efeito na RAN coerente com as cotas por regra calibrada (`slice_effect.py`, veredito `CONSISTENT`) | **PENDENTE**: agendado; falta portar a regra de efeito para o NORI v3.00 |
+| G5 | ≥ 30 sementes pareadas elegíveis por baseline B0–B3 com E2 | **PENDENTE**: agendado, depois do G4 |
 | G6 | G4 e G5 certificados + reprodução independente | NOT_CERTIFIED (falta a reprodução independente) |
+
+Descrição: exigência de cada gate e situação em 2026-12-23.
+
+**Por que cinco gates voltaram a pendentes.** Eles tinham sido certificados em novembro e dezembro de 2026, no NORI anterior, com propostas do catálogo. Essas execuções e os certificados saíram do repositório ([06, Dados fora do repositório](06_metodologia_e_resultados.md#dados-fora-do-repositório)). Sem evidência conferível aqui, o veredito não se sustenta.
+
+**Nova certificação.** São as campanhas 7 (G0, G1, G3 e G4) e 8 (G5) da [ordem do 06 §5.10](06_metodologia_e_resultados.md#510-rdl-n1-contra-b0-b1-e-b2-no-ric-real-2026-12-18-a-2026-12-20), no NORI v3.00 com xApps reais em malha fechada. Cada uma precisa de pré-registro antes de rodar.
 
 **Gate operacional GA1: laço Non-RT fechado.** Não é avaliado pelo certificador: é conferido pela bancada
 (`scripts/bancada_ordem.sh verificar`, passo 6) e pela aba `rapps` (docs/05 §2.11). Exige cinco condições:
@@ -78,7 +84,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 8 | Rollback reaproveitava RICrequestID, ignorava o backend e disparava após `RIC_CONTROL_FAILURE` | corrigido |
 | 9 | Vencedor final escolhido por prioridade, sobrepondo a utilidade TVS; incumbente reenviada | corrigido: arbitragem em dois estágios |
 | 10 | Uma ação insegura vetava ações legítimas no mesmo conflito (S7) | corrigido: Safety Guard por proposta antes da arbitragem |
-| 11 | Conflitos entre células não detectados (S4, S5) | corrigido na decisão em 2026-11-10 (achado 52); medido depois na campanha do [pré-registro 08](preregistros/08_conflitos_entre_celulas_s4_s5.md) |
+| 11 | Conflitos entre células não detectados (S4, S5) | corrigido na decisão em 2026-11-10 (achado 52); medido depois na campanha do pré-registro 08 (fora do repositório) |
 | 12 | Commit NORI `9b64c12` do lock não existe; NORI exige ns-3.42 e E2 v3.01 | corrigido no `versions.lock` (perfis `nori` e `native`) |
 | 13 | 210 execuções `S1_B0..B6` geradas com `numpy.random` e rotuladas como ns-3 | identificado; classificado pelo certificador como sintético; removidas do repositório (achado 45) |
 | 14 | Cenários S0–S8 não alteravam a RAN; S0 e S4–S7 sequer anexavam UEs | corrigido para S0–S7 (`rdl-nr-common.h`); S8 removido e redefinido como o closed loop da bancada NORI (achado 39) |
@@ -100,7 +106,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 30 | KPM do NORI: `DRB.UEThpDl` sempre 0 (estatística PDCP no LCID 4 sem dados) e `RRU.PrbUsedDl` por UE calculado por símbolos OFDM | documentado: efeito medido na série do FlowMonitor por fatia (`slice_series.csv`) |
 | 31 | KPM do NORI: `RRU.PrbUsedDl` do nó acima dos PRBs disponíveis; sinal de congestionamento sempre verdadeiro | documentado |
 | 32 | KPM do NORI: nomes de métrica com `_`, fora do alfabeto de `PrintableString` | contornado na leitura (tipo equivalente em APER); codificação estrita |
-| 33 | A expectativa da fase 4 tomou a parte da vazão como parte dos PRBs; o teto escolhido não restringiu | resultado negativo registrado; desenho [v2](preregistros/01_fase4_v2.md) |
+| 33 | A expectativa da fase 4 tomou a parte da vazão como parte dos PRBs; o teto escolhido não restringiu | resultado negativo registrado; desenho v2 (fora do repositório) |
 | 34 | Calibração da v2 (tetos 30/30) não restringiu nenhuma fatia | calibração inválida; avaliações não executadas, conforme o pré-registro |
 | 35 | Calibração da v3 (30/70 e 70/30) também não; hipótese da soma 100 % refutada | idem; a leitura "não linear" foi superada pelo achado 36 |
 | 36 | O Control do NORI só tem efeito quando o tempo simulado alcança o relógio de parede da chegada (~12 s depois). Com isso, a cota é linear (~3,8 Mb/s por ponto percentual) | exploratório; levou à janela ancorada na aplicação (v5) |
@@ -108,7 +114,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 38 | O KPM sai em par (nó e UEs), e o E2Term pode trocar a ordem: "disparado pelo KPM_t0" saía falso | corrigido: o KPM_t0 precisa ser uma das entradas da decisão; a xApp aquece o RDL-N1 antes do primeiro KPM |
 | 39 | S0–S7 só rodavam na pilha nativa, sem E2 | corrigido: porte para a bancada NORI (`src/closed_loop/catalog_loop.py`); só a cota de PRB no gNB 0 é atuável |
 | 40 | Evidências e relatórios guardavam caminhos locais do computador | corrigido: `redact_local_paths.py` em 357 arquivos, hashes recalculados, nenhum dado medido alterado; um teste impede a volta |
-| 41 | A regra v5 erra no teto de 30 %: prevê 91,45 Mb/s contra 113,98 medidos, porque interpola até um nível que já não restringe | regra não ajustada depois dos dados; resolvido no desenho [v6](preregistros/05_fase4_v6.md), confirmado em sementes novas |
+| 41 | A regra v5 erra no teto de 30 %: prevê 91,45 Mb/s contra 113,98 medidos, porque interpola até um nível que já não restringe | regra não ajustada depois dos dados; resolvido no desenho v6 (fora do repositório), confirmado em sementes novas |
 | 42 | Com a semente 1005, a vazão por UE é 75,74 Mb/s, metade das outras, e a curva em Mb/s absolutos não vale. A razão depois/antes por teto é a mesma nas duas bases | exploratório; regra relativa na v6 (30/30 `CONSISTENT`); a invariância (H6.4) não foi testada ali |
 | 43 | Em 6 de 45 execuções NORI, a xApp perde o primeiro par de Indications, enviado antes de a rota RMR chegar | documentado; a decisão (12.ª Indication) não é afetada |
 | 44 | O certificador rodava num venv sem PyYAML, e a política de proveniência não era carregada | corrigido; a campanha de 2026-11-09 foi certificada de novo |
@@ -154,7 +160,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 84 | E2 Setup perdido logo depois de reiniciar o E2Term, que ainda não tem rota para o E2Mgr | corrigido: passo 3b do `bancada_ordem.sh` ([09 §A.5.6](09_bancada_nori.md)) |
 | 85 | O chart `dbaas` do ric-dep não tem persistência: um reinício apaga tipos e políticas A1, RNIB, subscrições e estado da RDL | corrigido sem alterar o chart: pós-renderizador com PVC e AOF, padrão no `deploy_ric.sh` ([09 §A.6.6](09_bancada_nori.md)) |
 | 86 | Pod `nori-ns3` em reinício contínuo: o teste de "patch já aplicado" era feito patch a patch e falhava com os quatro aplicados | corrigido (2026-12-02): detecção cumulativa; conferência em `scripts/conferir_patches_nori.sh` |
-| 87 | Duas execuções simultâneas com o Traffic Steering misturavam mensagens: o `ts_xapp` usa a porta RMR 4560 fixa, e as duas filas da `cl_pr11` rodavam na mesma rede. Atingiu as 22 execuções com o TS (S2, S4 e S5). Nenhuma campanha anterior teve execuções simultâneas com o TS | corrigido (2026-12-15): porta própria por execução, trocada no `bind()` por `xapps-originais/ts/porta_rmr.c`, sem alterar o original; o driver recusa porta com mais de um processo em escuta. As 22 execuções não servem para comparar braços ([pré-registro 11 §7](preregistros/11_campanha_malha_fechada_s0_s15.md)) |
+| 87 | Duas execuções simultâneas com o Traffic Steering misturavam mensagens: o `ts_xapp` usa a porta RMR 4560 fixa, e as duas filas da `cl_pr11` rodavam na mesma rede. Atingiu as 22 execuções com o TS (S2, S4 e S5). Nenhuma campanha anterior teve execuções simultâneas com o TS | corrigido (2026-12-15): porta própria por execução, trocada no `bind()` por `xapps-originais/ts/porta_rmr.c`, sem alterar o original; o driver recusa porta com mais de um processo em escuta. As 22 execuções não servem para comparar braços (pré-registro 11 §7, fora do repositório) |
 | 88 | Na malha fechada, a regra de SLA do rApp RO nunca atuava: o orquestrador passava `thp_mbps`/`delay_ms`, e o rApp lia `embb_thp_mbps`/`embb_delay_ms`. O relatório da RDL não era entregue, o que também desligava as regras de arbitragem perdida e de conflito implícito. O alvo fixo de 30 Mb/s não valia nos cenários sem câmeras | corrigido (2026-12-15): nomes, relatório, alvo de 90 % da oferta e KPI médio do período ([10 §4](10_testbed_greenran_energia_fatiamento.md)). Execuções anteriores têm o rApp no perfil fixo da noite e não são comparáveis às novas sem declarar a mudança |
 | 89 | No RIC, a RDL esvaziava a fila de pedidos das xApps a cada segundo quando o E2Mgr ainda listava como desconectada uma célula de outro cenário; o pedido que chegasse nesse instante se perdia, sem recusa registrada. Ocorre em cenário com menos células que o anterior. Na campanha `nori3`, perdeu 1 pedido da qSlice no S1, semente 9901 (2 recebidos, 1 decidido); nas outras 16 execuções conferidas, recebidos = decididos | **corrigido, implantado nas duas filas e refeito (2026-12-16, commit `c3bbebb7`):** a fila só é esvaziada quando a célula em uso desconecta (`kpm_probe.py`), e `conferir_nori3.py` invalida a execução em que recebidos ≠ decididos. Repetido o S1 9901: 1 recebido, 1 decidido, 1 ACK |
 | 90 | EnergySaver: quando a RDL recusa o pedido de **restaurar** a potência (histerese de 1 s), `on_result` apaga a potência anterior (`tx_before`), e a xApp não tenta restaurar de novo. Cada ciclo de carga baixa desce mais 3 dB. Na campanha `nori3`, no S1, a potência foi de 4 para −2 dBm (semente 9902) e para −8 dBm (9904 e 9905) | **corrigido, implantado nas duas filas e refeito (2026-12-16, commit `c3bbebb7`):** recusada a restauração, a EnergySaver guarda a potência anterior e repete o pedido na próxima janela com carga (`energysaver_greenran.py`, teste `test_energysaver_asks_again_after_refused_restore`). Repetidos S1 9902, 9904 e 9905 e S3 9904: a potência termina em 4 dBm e recebidos = decididos. Efeito novo: como a xApp insiste, os pedidos, conflitos e recusas aumentam (S1 9902: 38, 49 e 24), e a potência oscila entre 4 e 1 dBm, puxada pela queda de uso do achado 93 |
