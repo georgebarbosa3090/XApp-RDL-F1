@@ -337,10 +337,10 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; a validação roda depois da 1, e a comparação, depois da 3 |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | antecipada em 2026-12-23, a pedido do autor; pilha fixada na emenda 2; o S15 ficou fora |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
-| 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
+| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | antecipada em 2026-12-23, a pedido do autor: 8 e 10 xApps rodam no notebook; 6 e 12 ficam agendadas para o servidor remoto, depois da 2 |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 
-Descrição: ordem de execução. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
+Descrição: ordem de execução no servidor remoto. O notebook segue a ordem 5, 4 e 6, definida pelo autor em 2026-12-23. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
