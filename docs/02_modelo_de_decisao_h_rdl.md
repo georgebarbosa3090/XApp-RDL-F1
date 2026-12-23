@@ -152,7 +152,7 @@ com desempate de ordem fixa por (utilidade, prioridade, menor |valor|, `action_i
 
 | Componente | Regra no código |
 | :-- | :-- |
-| $s_{vazão}$ | `PRB_QUOTA`: v/100 limitado a [0,05; 1]; `TX_POWER`: 0,4 + 0,6·(v + 10)/(P_max + 10) limitado a [0,1; 1]; demais: 0,70 |
+| $s_{vazão}$ | `PRB_QUOTA`: v/100 limitado a [0,05; 1] (com fatias, em avaliação: vazão total medida, [pré-registro 18](preregistros/18_correcoes_rdl_n1.md)); `TX_POWER`: 0,4 + 0,6·(v + 10)/(P_max + 10) limitado a [0,1; 1]; demais: 0,70 |
 | $s_{SLA}$ | prioridade ≥ 90: 0,98 se PRB ≥ 70, 0,45 se potência < 15 dBm, senão 0,85; ≥ 75: 0,82; ≥ 60: 0,75; senão 0,65. Zera para xApps de energia quando o KPM do nó indica atraso acima de 5 ms. |
 | $s_{energia}$ | `TX_POWER`: modelo linear de potência (4 TRX, P₀ = 130 W, ΔP = 4,7) normalizado entre consumo mínimo e máximo; `PRB_QUOTA`: max(0,2; 1 − v/150); demais: 0,60 |
 | $s_{estab}$ | 0,75 para `HANDOVER`, 0,90 para os demais |
@@ -184,7 +184,7 @@ Confiança registrada: 0,92 (TVS), 0,88 (EEVS exato), 0,70 (EEVS guloso). A reso
 `Refinement.validate` (resoluções) e `validate_single_action` (propostas sem conflito) verificam:
 
 - limites e formato (seção 5);
-- **histerese**: no máximo um controle por alvo a cada 1000 ms (`minimum_control_interval_ms`); para ações da classe `CRITICAL`, 100 ms (`critical_control_interval_ms`);
+- **histerese**: no máximo um controle por alvo a cada 1000 ms (`minimum_control_interval_ms`); para ações da classe `CRITICAL`, 100 ms (`critical_control_interval_ms`). Em avaliação, desligado por padrão (`release_service_return`): a xApp pode desfazer a própria redução de potência ou religar a célula depois de 100 ms ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md));
 - **slew-rate** (desligado por padrão): variação máxima de 3 dB em `TX_POWER` e 30 pontos em `PRB_QUOTA` em relação ao último valor confirmado pela RAN, lido da Perception. Ligado sem fonte de estado confirmado, falha fechado.
 - **destino de HANDOVER**: com topologia configurada, o destino tem de ser uma célula conhecida; um handover para fora da topologia é rejeitado (cenário S15);
 - **restrições de política A1** (seção 7.1): teto de `PRB_QUOTA` (`max_cell_prb_limit`), proibição de desligar células (`energy_saving_allowed = false`) e intervalo mínimo de controle (`cooling_lockout_ms`). Uma política só restringe dentro dos limites físicos, nunca os amplia.
@@ -661,7 +661,7 @@ Na política A1 20000, os campos `xapp_modes` (lista `xapp:MODO`) e `xapp_priori
 
 ## Parte C — Calibração dos pesos da arbitragem (TVS/EEVS) com dados
 
-> **Situação (2026-12-15): desenho, não executado.** A etapa A (campos `scope`, `slice_sst` e `ratio_kind`, guarda de SLA e motivo `SLA_PROTECTION`) foi implementada no ramo `campos-escopo-sla-protection` (`723b2120`, 2026-11-13), fora do `main`. A etapa B não foi executada: a RDL usa os pesos padrão de `src/core/reasoning.py`. O EEVS aditivo é o padrão desde a campanha 10 (achado 66).
+> **Situação (2026-12-15): desenho, não executado.** A etapa A (campos `scope`, `slice_sst` e `ratio_kind`, guarda de SLA e motivo `SLA_PROTECTION`) foi implementada no ramo `campos-escopo-sla-protection` (`723b2120`, 2026-11-13), fora do `main`. Em 2026-12-23, o termo de vazão medido no KPM, sem a curva, entrou como opção desligada ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md)). A etapa B não foi executada: a RDL usa os pesos padrão de `src/core/reasoning.py`. O EEVS aditivo é o padrão desde a campanha 10 (achado 66).
 >
 > O desenho detalhado, de 2026-11-12, está no histórico do git (commit `9b153425`). Por decisão do autor, o pré-registro 13 roda em malha fechada, e a enumeração da etapa B tem de ser revista antes do registro.
 

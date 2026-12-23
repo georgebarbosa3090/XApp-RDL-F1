@@ -1,6 +1,7 @@
 from typing import Tuple, Dict, Any, List, Optional, Callable
 import time
 import math
+import os
 from src.conflict_types import ConflictEvent, ResolutionAction, XAppAction, target_parameter
 from src.observability.logging import setup_logger
 
@@ -35,10 +36,18 @@ class Refinement:
             "enforce_slew_rate": False,
             "max_tx_power_slew_db": 3.0,
             "max_prb_slew_pct": 30.0,
+            # Retorno antes de 1 s (pré-registro 18), desligado por padrão: ver is_service_return
+            "release_service_return": os.getenv("RDL_RELEASE_SERVICE_RETURN", "false").lower() in ("1", "true"),
+            "service_return_interval_ms": 100,
         }
         if config:
             self.config.update(config)
         self.last_control_time: Dict[str, float] = {}
+        # Valor em vigor antes do último controle de cada alvo: alvo -> (action_id do controle, valor anterior)
+        self.value_before: Dict[str, Tuple[str, Optional[float]]] = {}
+        # Valor em vigor num alvo nunca controlado (ex.: potência inicial da célula); None = desconhecido
+        self.initial_value_lookup: Optional[Callable[[XAppAction], Optional[float]]] = None
+        self.released: List[Dict[str, Any]] = []        # retornos aceitos dentro da trava, para o registro
         self.node_capabilities: Dict[str, Dict[str, Any]] = {}
         # Restrições de política A1 (ver apply_policy); None = sem restrição adicional
         self.policy_max_prb_quota: Optional[float] = None
@@ -67,9 +76,25 @@ class Refinement:
     def min_interval_ms(self, action: XAppAction) -> float:
         """Intervalo mínimo entre controles no alvo da ação; menor para a classe CRITICAL."""
         normal = float(self.config.get("minimum_control_interval_ms", 1000))
+        if self.is_service_return(action):
+            return min(normal, float(self.config.get("service_return_interval_ms", normal)))
         if getattr(action, "urgency", "NORMAL") == "CRITICAL":
             return min(normal, float(self.config.get("critical_control_interval_ms", normal)))
         return normal
+
+    def is_service_return(self, action: XAppAction) -> bool:
+        """A xApp desfaz a própria redução: devolve potência ou religa a célula, até o valor que vigorava antes dela.
+
+        A trava existe para conter oscilação, e continua contendo: uma nova redução não é retorno e espera 1 s, contado do
+        retorno. Não vale para outra xApp, para valor acima do anterior, para cota de PRB (com fatias, o que uma ganha a
+        outra perde) nem quando o valor anterior é desconhecido ou o último controle não foi confirmado."""
+        if not self.config.get("release_service_return") or action.parameter not in ("TX_POWER", "CELL_STATE") \
+                or self.committed_action_lookup is None:
+            return False
+        action_id, before = self.value_before.get(f"{action.node_id}_{target_parameter(action)}", ("", None))
+        current = self.committed_action_lookup(action.node_id, target_parameter(action))
+        return (before is not None and current is not None and current.action_id == action_id
+                and current.xapp_id == action.xapp_id and float(current.value) < float(action.value) <= before)
 
     def remaining_lockout_ms(self, action: XAppAction, now_ms: Optional[float] = None) -> float:
         """Quanto falta para o alvo aceitar novo controle desta ação (0 = já aceita)."""
@@ -189,12 +214,27 @@ class Refinement:
             return False, "Unknown target node or empty action"
         return self._validate_parameter_bounds(action)
 
+    def _value_in_force(self, action: XAppAction) -> Optional[float]:
+        """Valor do alvo antes desta ação: o último confirmado ou, sem controle anterior, o inicial."""
+        current = self.committed_action_lookup(action.node_id, target_parameter(action)) \
+            if self.committed_action_lookup is not None else None
+        if current is not None:
+            return float(current.value)
+        return self.initial_value_lookup(action) if self.initial_value_lookup is not None else None
+
     def commit_control_timestamps(self, actions: List[XAppAction], timestamp_ms: Optional[float] = None) -> None:
         """Registra os timestamps de histerese ao final do lote de decisão."""
         now = timestamp_ms if timestamp_ms is not None else (self.clock() * 1000)
         for action in actions:
             if action and action.node_id and action.parameter:
-                self.last_control_time[f"{action.node_id}_{target_parameter(action)}"] = now
+                key = f"{action.node_id}_{target_parameter(action)}"
+                if self.config.get("release_service_return"):
+                    last = self.last_control_time.get(key)
+                    if last is not None and now - last < float(self.config["minimum_control_interval_ms"]) \
+                            and self.is_service_return(action):
+                        self.released.append({"action_id": action.action_id, "after_ms": round(now - last, 3)})
+                    self.value_before[key] = (action.action_id, self._value_in_force(action))
+                self.last_control_time[key] = now
 
     def validate_single_action(self, action: XAppAction, record_timestamp: bool = True) -> Tuple[bool, int, str]:
         """

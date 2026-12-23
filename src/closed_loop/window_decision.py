@@ -21,12 +21,18 @@ import time as _time
 from typing import Any, Dict, List, Tuple, cast
 
 from src.core import baselines as bl
+from src.core.slice_throughput import SliceThroughput
 
 # O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
 KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
         "N12G": "additive", "N12R": "additive", "N12M": "additive", "N12RM": "additive",
+        "B3T": "additive", "B3R": "additive", "B3TR": "additive",
         **{b: "additive" for b in KNOWLEDGE_ABLATION}}
+# Correções da RDL-N1 em avaliação (pré-registro 18). B3T: termo de vazão medido por fatia; B3R: a xApp pode desfazer a
+# própria redução de potência ou religar a célula antes de 1 s; B3TR: as duas. O B3 continua sem nenhuma.
+MEASURED_THROUGHPUT = {"B3T", "B3TR"}
+SERVICE_RETURN = {"B3R", "B3TR"}
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
@@ -199,6 +205,7 @@ class HrdlStream:
         before, res_before, rej_before = len(self._dispatched), len(self._resolutions), len(self._rejections)
         guard = getattr(self.app, "guard_events", [])
         guard_before = len(guard)
+        released_before = len(self.app.refinement.released)
         kg = getattr(self.app, "knowledge_graph", None)
         kg_before = kg.op_totals() if kg is not None and hasattr(kg, "op_totals") else None
         started = _time.perf_counter()
@@ -209,6 +216,9 @@ class HrdlStream:
                  "selected": selected, "resolutions": self._resolutions[res_before:] + guard[guard_before:],
                  "rejections": self._rejections[rej_before:],
                  "decision_wall_ms": round(latency_ms, 3), "rule": "hrdl-pipeline"}
+        released = self.app.refinement.released[released_before:]
+        if released:                              # retornos aceitos dentro da trava (B3R e B3TR)
+            entry["service_returns"] = released
         if kg_before is not None:                 # consultas e escritas no grafo nesta decisão (docs/08 §10.4)
             after = kg.op_totals()
             entry["kg_queries"] = after["queries"] - kg_before["queries"]
@@ -254,6 +264,10 @@ class WindowBaseline:
                     self.close()
                     raise RuntimeError(f"{baseline}: família A pedida com {family_a!r}, mas o pacote da Fase 2 usa "
                                        f"{self.n2_info['family_a']!r}")
+            # o braço fixa as duas correções, qualquer que seja o ambiente
+            app = self.stream.app
+            app.refinement.config["release_service_return"] = baseline in SERVICE_RETURN
+            app.reasoning.slice_throughput = SliceThroughput() if baseline in MEASURED_THROUGHPUT else None
             if baseline in SLEW_RATE:
                 self.stream.app.refinement.config["enforce_slew_rate"] = True
 
@@ -263,7 +277,7 @@ class WindowBaseline:
 
     def observe_kpm(self, kpm: Dict[str, Any], offered: Dict[str, float] | None) -> None:
         """KPM da janela ao raciocínio que o aceita (RDL-N2: observação das políticas das famílias; docs/08 §10.23).
-        O B3 (RDL-N1) não tem ``observe_kpm`` e não muda."""
+        Na RDL-N1, só o termo de vazão medido (B3T e B3TR) o usa; o B3 o ignora."""
         reasoning = getattr(getattr(self.stream, "app", None), "reasoning", None) if self.stream is not None else None
         fn = getattr(reasoning, "observe_kpm", None)
         if callable(fn):
