@@ -1,0 +1,38 @@
+[RDL-ACT] 8 ações agendadas a partir de <repo>/experiments/runs/nr_S5_B3C_seed18003/raw/action_schedule.csv
+[RDL-KPI] t=1.0s vazao=0.00 Mbps atraso=0.00 ms
+[RDL-KPI] t=2.0s vazao=9.22 Mbps atraso=79.97 ms
+[RDL-KPI] t=3.0s vazao=7.74 Mbps atraso=76.02 ms
+[RDL-KPI] t=4.0s vazao=8.23 Mbps atraso=99.73 ms
+[RDL-KPI] t=5.0s vazao=7.54 Mbps atraso=94.00 ms
+[RDL-KPI] t=6.0s vazao=8.23 Mbps atraso=98.39 ms
+[RDL-KPI] t=7.0s vazao=7.09 Mbps atraso=102.91 ms
+[RDL-KPI] t=8.0s vazao=7.09 Mbps atraso=111.62 ms
+[RDL-KPI] t=9.0s vazao=8.52 Mbps atraso=116.12 ms
+[RDL-KPI] t=10.0s vazao=7.74 Mbps atraso=110.96 ms
+[RDL-KPI] t=11.0s vazao=7.45 Mbps atraso=121.82 ms
+[RDL-KPI] t=12.0s vazao=7.78 Mbps atraso=100.63 ms
+[RDL-KPI] t=13.0s vazao=7.78 Mbps atraso=108.41 ms
+[RDL-KPI] t=14.0s vazao=7.82 Mbps atraso=116.35 ms
+[RDL-KPI] t=15.0s vazao=7.50 Mbps atraso=113.89 ms
+[RDL-KPI] t=16.0s vazao=7.37 Mbps atraso=99.51 ms
+[RDL-KPI] t=17.0s vazao=7.50 Mbps atraso=114.03 ms
+[RDL-KPI] t=18.0s vazao=6.84 Mbps atraso=103.82 ms
+[RDL-ACT] t=18.200s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-18.000 -> APPLIED (10 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=19.0s vazao=9.83 Mbps atraso=5.14 ms
+[RDL-ACT] t=19.200s gnb=1 cell=2 HANDOVER=0.000 xapp=load_balancer id=load_balancer-g1-HANDOVER-19.000 -> APPLIED (24 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=20.0s vazao=9.01 Mbps atraso=20.72 ms
+[RDL-ACT] t=20.200s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-20.000 -> APPLIED (12 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=21.0s vazao=9.83 Mbps atraso=5.14 ms
+[RDL-ACT] t=21.200s gnb=1 cell=2 HANDOVER=0.000 xapp=load_balancer id=load_balancer-g1-HANDOVER-21.000 -> APPLIED (12 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 12 UE(s) recusado(s): UE em handover)
+[RDL-KPI] t=22.0s vazao=8.85 Mbps atraso=66.27 ms
+[RDL-ACT] t=22.200s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-22.000 -> APPLIED (12 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=23.0s vazao=9.83 Mbps atraso=5.14 ms
+[RDL-ACT] t=23.200s gnb=1 cell=2 HANDOVER=0.000 xapp=load_balancer id=load_balancer-g1-HANDOVER-23.000 -> APPLIED (24 UE(s) cell 2 -> 1 (escalonados a cada 10 ms))
+[RDL-KPI] t=24.0s vazao=9.01 Mbps atraso=21.90 ms
+[RDL-ACT] t=24.200s gnb=0 cell=1 HANDOVER=1.000 xapp=traffic_steering id=traffic_steering-g0-HANDOVER-24.000 -> APPLIED (12 UE(s) cell 1 -> 2 (escalonados a cada 10 ms))
+[RDL-KPI] t=25.0s vazao=9.83 Mbps atraso=5.14 ms
+[RDL-ACT] t=25.200s gnb=1 cell=2 HANDOVER=0.000 xapp=load_balancer id=load_balancer-g1-HANDOVER-25.000 -> APPLIED (12 UE(s) cell 2 -> 1 (escalonados a cada 10 ms); 12 UE(s) recusado(s): UE em handover)
+[RDL-KPI] t=26.0s vazao=9.01 Mbps atraso=20.94 ms
+[RDL-KPI] t=27.0s vazao=9.01 Mbps atraso=20.94 ms
+[RDL-KPI] t=28.0s vazao=9.01 Mbps atraso=20.94 ms
+[RDL-KPI] t=29.0s vazao=9.01 Mbps atraso=20.94 ms

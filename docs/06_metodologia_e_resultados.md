@@ -162,6 +162,20 @@ Os resultados completos, com as tabelas geradas pelos scripts, ficam nos pré-re
 | [08](preregistros/09_eevs_aditivo.md) | EEVS aditivo (B3A) contra a média (B3) em S2, S13 e S15; sementes 12001–12005 | H10.1–H10.3 confirmadas; o B3A evacua a célula em falha no S13; o aditivo virou o padrão (achado 66) |
 | [09](preregistros/10_campanha_s9_s15_g1_g2.md) | S9–S13, S15, G1, G2 × B0–B3 × sementes 11001–11005 (S14 excluído antes da campanha) | H11.1–H11.5 confirmadas (5/5); penalidade de atraso no S9 e no S10 (o S15 reproduz o S9 semente a semente); ressalvas de replicação e de natureza das hipóteses no §6 do pré-registro |
 
+**Ablação das regras entre células (pré-registro 13, parte A, 2026-12-23).** B3 contra B3C (o B3 sem as regras entre células), sementes 18001 a 18005, 70 de 70 execuções válidas. Médias na janela de conflito:
+
+| Cenário | Vazão B3 / B3C (Mb/s) | Sementes com B3 maior | Atraso B3 / B3C (ms) | Sementes com B3 maior | Hipótese |
+| :-- | --: | :-: | --: | :-: | :-- |
+| G2 | 1,8 / 0,2 | 5 de 5 | 4,8 / 16,3 | 0 de 5 | H14.2: atende |
+| S13 | 28,0 / 23,2 | 5 de 5 | 5,9 / 10,4 | 0 de 5 | H14.2: atende |
+| S5 | 9,8 / 9,1 | 5 de 5 | 8,7 / 31,8 | 0 de 5 | H14.2: atende |
+| S11 | 19,8 / 19,7 | 3 de 5 | 15,6 / 21,4 | 0 de 5 | H14.2: não atende (exige 4) |
+| S9 | 0,6 / 0,5 | 5 de 5 | 19,8 / 6,6 | 5 de 5 | H14.3: atende |
+| S10 | 32,1 / 31,2 | 5 de 5 | 27,3 / 9,5 | 5 de 5 | H14.3: atende |
+| S4 | 21,9 / 23,8 | 0 de 5 | 150,4 / 150,8 | 2 de 5 | sem hipótese |
+
+Descrição: para vazão, maior é melhor; para atraso, menor é melhor. As regras ajudam quando impedem desligar uma célula necessária ou desfazer um handover. Elas custam atraso em S9 e S10 e vazão no S4. Não consideram a capacidade da célula que protegem, mas a causa do custo não foi isolada. É malha aberta, sem E2: não se soma à §5.10. Detalhes: [pré-registro 13, §9](preregistros/13_ablacao_conhecimento_rdl_n1.md).
+
 ## 5. Resultados com E2 real (bancada NORI)
 
 Em ordem cronológica. Comandos em [04](04_instalacao_e_operacao.md) e [05](05_observabilidade_e_campanhas.md); pré-registros em [preregistros/](preregistros/README.md).
@@ -286,7 +300,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 
 | Ordem | Campanha | Pergunta | Situação |
 | --: | :-- | :-- | :-- |
-| 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | em execução desde 2026-12-23 |
+| 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | concluída em 2026-12-23: ganho de vazão em 3 dos 4 cenários previstos e custo em atraso nos outros 2 (§4.4) |
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; a validação roda depois da 1, e a comparação, depois da 3 |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | antecipada em 2026-12-23, a pedido do autor; pilha fixada na emenda 2; o S15 ficou fora |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
