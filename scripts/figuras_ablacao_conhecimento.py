@@ -15,9 +15,10 @@ import sys
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import networkx as nx  # noqa: E402
+import matplotlib.pyplot as plt
+import networkx as nx
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts" / "certification")]
@@ -79,7 +80,9 @@ def detected_rules():
     """Conflitos por regra e por execução, na percepção real, com e sem a lista de vizinhas do cenário."""
     logging.disable(logging.CRITICAL)
     import copy
+
     import run_conflict_experiment as rce
+
     from src.core.perception import Perception
     original, count = Perception._detect_inter_cell, collections.Counter()
 
@@ -124,14 +127,14 @@ def result_text(name, res):
 
 def box(ax, xy, text, kind, strong=False, size=9.5):
     ax.text(*xy, text, ha="center", va="center", fontsize=size, fontweight="bold" if strong else "normal", zorder=3,
-            linespacing=1.25, bbox=dict(boxstyle="round,pad=0.45", fc=FILL[kind], ec="#8a6d00" if kind in ("conflict", "rule") else "#777777", lw=1))
+            linespacing=1.25, bbox={"boxstyle": "round,pad=0.45", "fc": FILL[kind], "ec": "#8a6d00" if kind in ("conflict", "rule") else "#777777", "lw": 1})
 
 
 def arrow(ax, a, b, color="#8a8a8a", lw=1.1, text="", style="-|>", dy=0.0, ls="-"):
-    ax.annotate("", xy=b, xytext=a, zorder=1, arrowprops=dict(arrowstyle=style, color=color, lw=lw, ls=ls, shrinkA=0, shrinkB=0))
+    ax.annotate("", xy=b, xytext=a, zorder=1, arrowprops={"arrowstyle": style, "color": color, "lw": lw, "ls": ls, "shrinkA": 0, "shrinkB": 0})
     if text:
         ax.text((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + dy, text, ha="center", va="center", fontsize=8.5, color=MUTED, zorder=2,
-                bbox=dict(fc="white", ec="none", pad=1))
+                bbox={"fc": "white", "ec": "none", "pad": 1})
 
 
 def save(fig, name):
@@ -146,12 +149,12 @@ def draw_conflicts(graphs, results):
     x = {"kept": 0.0, "refused": 2.0}
     for ax, s in zip(axes.flat, SCENARIOS):
         g = graphs[s]
-        for side in x:
-            box(ax, (x[side], 3.0), "xApp " + g.nodes[f"{side}:xapp"]["label"], "xapp")
-            box(ax, (x[side], 2.0), g.nodes[f"{side}:action"]["label"], g.nodes[f"{side}:action"]["kind"], True)
-            box(ax, (x[side], 0.85), g.nodes[f"{side}:cell"]["label"], "cell")
-            arrow(ax, (x[side], 2.8), (x[side], 2.32), text="pede")
-            arrow(ax, (x[side], 1.68), (x[side], 1.04), text="age sobre")
+        for side, col in x.items():
+            box(ax, (col, 3.0), "xApp " + g.nodes[f"{side}:xapp"]["label"], "xapp")
+            box(ax, (col, 2.0), g.nodes[f"{side}:action"]["label"], g.nodes[f"{side}:action"]["kind"], True)
+            box(ax, (col, 0.85), g.nodes[f"{side}:cell"]["label"], "cell")
+            arrow(ax, (col, 2.8), (col, 2.32), text="pede")
+            arrow(ax, (col, 1.68), (col, 1.04), text="age sobre")
         box(ax, (1, 2.0), f"{g.nodes['conflict']['label']}\n{g.graph['conflicts']} por execução", "conflict", True, 9)
         arrow(ax, (0.66, 2.0), (0.47, 2.0), "#8a6d00", 1.6)
         arrow(ax, (1.34, 2.0), (1.52, 2.0), "#8a6d00", 1.6)
@@ -204,7 +207,7 @@ def draw_knowledge(detected, results):
                 ls="--" if extra else "-", zorder=1)
         if "n" in d:
             ax.text(end[0] - 0.13, end[1] + (start[1] - end[1]) * 0.13 / (end[0] - start[0]), str(d["n"]), ha="center", va="center", fontsize=9, color=INK,
-                    bbox=dict(fc="white", ec="none", pad=1.2), zorder=2)
+                    bbox={"fc": "white", "ec": "none", "pad": 1.2}, zorder=2)
     for f in facts:
         box(ax, pos[f], f, "action", size=10.5)
     for r, label in RULE.items():
@@ -237,7 +240,7 @@ def draw_results(results):
             for xx, m, seeds in ((0, b, v["B3C"]), (1, a, v["B3"])):
                 ax.plot([xx - 0.16, xx + 0.16], [m, m], color=INK, lw=2, zorder=3)
                 ax.text(xx, max(seeds) + top * 0.05, br(m), ha="center", va="bottom", fontsize=10, fontweight="bold", zorder=4,
-                        bbox=dict(fc="white", ec="none", pad=0.6, alpha=0.85))
+                        bbox={"fc": "white", "ec": "none", "pad": 0.6, "alpha": 0.85})
             mark, word, _ = WORD[sign]
             ax.set_title(f"{s}\n{mark} {word}\n{'+' if pct > 0 else '−'}{br(abs(pct))} %", fontsize=11, fontweight="bold")
             ax.set(xlim=(-0.45, 1.45), ylim=(0, top * 1.2), xticks=[0, 1])
