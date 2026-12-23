@@ -19,6 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import networkx as nx
+from matplotlib.patches import Circle, FancyBboxPatch, Patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts" / "certification")]
@@ -27,11 +28,11 @@ ANALYSIS = ROOT / "reports/avaliacao/ablacao_conhecimento_ns3_20261223.json"
 SCENARIOS = ["G2", "S13", "S5", "S11", "S9", "S10", "S4"]
 SEEDS = range(18001, 18006)
 INK, MUTED, BLUE, ORANGE = "#222222", "#6b6b6b", "#2a78d6", "#eb6834"
-FILL = {"xapp": "#f1f1f1", "action": "#dbe9f6", "refused": "#fbe0d6", "conflict": "#fff3cd", "cell": "#ffffff", "rule": "#fff3cd"}
-RULE = {"HANDOVER_INTO_REDUCED_CELL": "handover para célula\nque será reduzida",
-        "HANDOVER_PING_PONG": "handover de volta\n(ping-pong)",
-        "NEIGHBOR_SLEEP": "duas vizinhas\ndesligadas"}
-plt.rcParams.update({"svg.hashsalt": "rdl", "font.size": 10, "text.color": INK, "axes.edgecolor": "#bbbbbb",
+GRAY, PALE_BLUE, PALE_ORANGE, PALE_GRAY, YELLOW = "#b9b9b9", "#dbe9f6", "#fbe0d6", "#f1f1f1", "#fff3cd"
+# Situações: cenários com o mesmo par de pedidos e o mesmo estado da célula de origem (conferido em ``situation``)
+SITUATIONS = [("As duas células sairiam do ar", ["G2", "S13"]), ("Usuários vão e voltam (ping-pong)", ["S5", "S11"]),
+              ("Só a célula de destino desligaria", ["S9"]), ("A célula de destino perderia potência", ["S10", "S4"])]
+plt.rcParams.update({"svg.hashsalt": "rdl", "font.size": 12, "text.color": INK, "axes.edgecolor": "#bbbbbb",
                      "xtick.color": MUTED, "ytick.color": MUTED})
 
 
@@ -62,6 +63,7 @@ def conflict_graph(runs, scenario):
                             passed=sum(kinds(i) == refused for w in without["windows"] for i in w["selected"]),
                             actions=(sum(len(w["selected"]) for w in with_rules["windows"]),
                                      sum(len(w["selected"]) for w in without["windows"])))
+    graph.graph["origin_off"] = any(p[1:] == (kept[1], "CELL_STATE", 0.0) for w in with_rules["windows"] for p in map(kinds, w["selected"]))
     for side, (xapp, gnb, parameter, value) in (("kept", kept), ("refused", refused)):
         graph.add_node(f"{side}:xapp", label=xapp, kind="xapp")
         graph.add_node(f"{side}:action", kind="refused" if side == "refused" else "action", parameter=parameter,
@@ -117,165 +119,172 @@ def outcome(rows, scenario, key, higher_is_better):
     return v, a, b, 100 * (a - b) / b, sign
 
 
-WORD = {"+": ("▲", "melhor", BLUE), "-": ("▼", "pior", ORANGE), "=": ("–", "varia", MUTED)}
+WORD = {"+": ("▲", "melhorou", BLUE), "-": ("▼", "piorou", ORANGE), "=": ("–", "varia", MUTED)}
 
 
-def result_text(name, res):
-    mark, word, _ = WORD[res[4]]
-    return f"{mark} {name}: {word} ({'+' if res[3] > 0 else '−'}{br(abs(res[3]))} %)"
+def situation(graphs, scenarios):
+    """(tipo do pedido recusado, origem fora do ar): igual em todos os cenários da situação, ou o roteiro para."""
+    found = {(graphs[s].nodes["refused:action"]["parameter"], graphs[s].graph["origin_off"]) for s in scenarios}
+    if len(found) != 1:
+        raise SystemExit(f"{scenarios}: situações diferentes: {found}")
+    return next(iter(found))
 
 
-def box(ax, xy, text, kind, strong=False, size=9.5):
-    ax.text(*xy, text, ha="center", va="center", fontsize=size, fontweight="bold" if strong else "normal", zorder=3,
-            linespacing=1.25, bbox={"boxstyle": "round,pad=0.45", "fc": FILL[kind], "ec": "#8a6d00" if kind in ("conflict", "rule") else "#777777", "lw": 1})
+def percent(value):
+    return f"{'+' if value > 0 else '−'}{br(abs(value))} %"
 
 
-def arrow(ax, a, b, color="#8a8a8a", lw=1.1, text="", style="-|>", dy=0.0, ls="-"):
-    ax.annotate("", xy=b, xytext=a, zorder=1, arrowprops={"arrowstyle": style, "color": color, "lw": lw, "ls": ls, "shrinkA": 0, "shrinkB": 0})
-    if text:
-        ax.text((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + dy, text, ha="center", va="center", fontsize=8.5, color=MUTED, zorder=2,
-                bbox={"fc": "white", "ec": "none", "pad": 1})
+def box(ax, xy, text, fill, edge="#777777", size=12.5, bold=False, color=INK, width=None, height=0.9):
+    """Caixa de tamanho fixo quando ``width`` é dado; senão, do tamanho do texto."""
+    if width is None:
+        ax.text(*xy, text, ha="center", va="center", fontsize=size, color=color, fontweight="bold" if bold else "normal", zorder=4,
+                linespacing=1.25, bbox={"boxstyle": "round,pad=0.45", "fc": fill, "ec": edge, "lw": 1.2})
+        return
+    ax.add_patch(FancyBboxPatch((xy[0] - width / 2, xy[1] - height / 2), width, height, boxstyle="round,pad=0,rounding_size=0.1",
+                                fc=fill, ec=edge, lw=1.3, zorder=3))
+    ax.text(*xy, text, ha="center", va="center", fontsize=size, color=color, fontweight="bold" if bold else "normal", zorder=4, linespacing=1.3)
+
+
+def arrow(ax, a, b, color=MUTED, lw=2.2, curve=0.0):
+    ax.annotate("", xy=b, xytext=a, zorder=2, arrowprops={"arrowstyle": "-|>,head_length=0.55,head_width=0.3", "color": color, "lw": lw,
+                                                          "shrinkA": 0, "shrinkB": 0, "connectionstyle": f"arc3,rad={curve}"})
 
 
 def save(fig, name):
     OUT.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT / f"{name}.svg", metadata={"Date": None}, facecolor="white")
-    fig.savefig(OUT / f"{name}.png", dpi=120, facecolor="white")
+    fig.savefig(OUT / f"{name}.png", dpi=110, facecolor="white")
     plt.close(fig)
 
 
-def draw_conflicts(graphs, results):
-    fig, axes = plt.subplots(4, 2, figsize=(13, 17.5))
-    x = {"kept": 0.0, "refused": 2.0}
-    for ax, s in zip(axes.flat, SCENARIOS):
-        g = graphs[s]
-        for side, col in x.items():
-            box(ax, (col, 3.0), "xApp " + g.nodes[f"{side}:xapp"]["label"], "xapp")
-            box(ax, (col, 2.0), g.nodes[f"{side}:action"]["label"], g.nodes[f"{side}:action"]["kind"], True)
-            box(ax, (col, 0.85), g.nodes[f"{side}:cell"]["label"], "cell")
-            arrow(ax, (col, 2.8), (col, 2.32), text="pede")
-            arrow(ax, (col, 1.68), (col, 1.04), text="age sobre")
-        box(ax, (1, 2.0), f"{g.nodes['conflict']['label']}\n{g.graph['conflicts']} por execução", "conflict", True, 9)
-        arrow(ax, (0.66, 2.0), (0.47, 2.0), "#8a6d00", 1.6)
-        arrow(ax, (1.34, 2.0), (1.52, 2.0), "#8a6d00", 1.6)
-        both = g.nodes["refused:action"]["parameter"] == "HANDOVER"
-        arrow(ax, (0.24, 0.85), (1.76, 0.85), BLUE, 1.6, "usuários vão e voltam" if both else "usuários mudam de célula",
-              "<|-|>" if both else "-|>", 0.17)
-        ax.text(0, 1.36 - 1.0, "pedido mantido", ha="center", color=BLUE, fontweight="bold", fontsize=9.5)
-        ax.text(2, 1.36 - 1.0, f"com a regra: recusado {g.graph['lost']} de {g.graph['asked']}\nsem a regra: passa {g.graph['passed']} de {g.graph['asked']}",
-                ha="center", va="center", color=ORANGE, fontweight="bold", fontsize=9.5)
-        thp, delay = results[s]
-        for dx, name, res in ((0.28, "vazão", thp), (1.75, "atraso", delay)):
-            ax.text(dx, -0.2, result_text(name, res), ha="center", va="center", fontsize=10.5, fontweight="bold", color=WORD[res[4]][2])
-        ax.plot([-0.55, 2.55], [0.06, 0.06], color="#dddddd", lw=1)
-        ax.set_title(s, fontsize=14, fontweight="bold", loc="left", pad=2)
-        ax.set(xlim=(-0.62, 2.62), ylim=(-0.4, 3.25))
-        ax.axis("off")
-    ax = axes.flat[-1]
+def cell(ax, x, name, state="on", users=0):
+    """Nó do grafo: célula ligada, fraca (círculo pequeno e tracejado) ou desligada (cinza, com um X)."""
+    radius = 0.3 if state == "weak" else 0.5
+    ax.add_patch(Circle((x, 0), radius, fc=PALE_GRAY if state == "off" else PALE_BLUE, ec="#999999" if state == "off" else BLUE,
+                        lw=2, ls="--" if state == "weak" else "-", zorder=3))
+    if state == "off":
+        for d in (1, -1):
+            ax.plot([x - 0.22, x + 0.22], [-0.22 * d, 0.22 * d], color="#999999", lw=3, zorder=4)
+    for i in range(users):
+        ax.scatter(x + (i - 1) * 0.19 * (0.8 if state == "weak" else 1), 0, s=85, color=INK, zorder=5, edgecolor="white", lw=1)
+    ax.text(x, -0.72, name, ha="center", va="center", fontsize=12, fontweight="bold")
+    ax.text(x, -0.98, {"on": "ligada", "off": "desligada", "weak": "potência baixa"}[state], ha="center", va="center", fontsize=11, color=MUTED)
+
+
+def scene(ax, moves, states, users, note, color):
+    for x, name, state, n in ((0, "célula 0", states[0], users[0]), (2.4, "célula 1", states[1], users[1])):
+        cell(ax, x, name, state, n)
+    if "go" in moves:
+        arrow(ax, (0.58, 0.14), (1.82, 0.14), BLUE, 2.6, -0.25)
+    if "back" in moves:
+        arrow(ax, (1.82, -0.14), (0.58, -0.14), ORANGE, 2.6, -0.25)
+    ax.text(1.2, -1.45, note, ha="center", va="center", fontsize=12.5, color=color, fontweight="bold", linespacing=1.3)
+    ax.set(xlim=(-0.95, 3.35), ylim=(-1.75, 1.75), aspect="equal")
     ax.axis("off")
-    ax.set(xlim=(0, 1), ylim=(0, 1))
-    ax.set_title("Como ler", fontsize=14, fontweight="bold", loc="left", pad=2)
-    ax.text(0, 0.93, "1. Duas xApps pedem ações em células diferentes.\n\n"
-            "2. A regra liga os dois pedidos: um leva usuários\n    para a célula que o outro quer reduzir, ou os devolve.\n\n"
-            "3. A RDL mantém o primeiro e recusa o segundo.\n\n"
-            "4. Embaixo, o efeito na rede com a regra (B3)\n    em relação a sem a regra (B3C), na média.\n\n"
-            "▲ melhor nas cinco sementes\n▼ pior nas cinco sementes\n– as sementes não concordam", va="top", fontsize=11, linespacing=1.35)
-    fig.tight_layout(h_pad=2.2, w_pad=2)
-    save(fig, "ablacao_conflitos_por_cenario")
 
 
-def draw_knowledge(detected, results):
+def draw_conflicts(graphs, results):
+    fig, axes = plt.subplots(len(SITUATIONS), 4, figsize=(17, 17.5), gridspec_kw={"width_ratios": [1.15, 1, 1, 0.95]})
+    for row, (title, scenarios) in zip(axes, SITUATIONS):
+        kind, origin_off = situation(graphs, scenarios)
+        g = graphs[scenarios[0]].graph
+        back = kind == "HANDOVER"
+        target = {"CELL_STATE": "off", "TX_POWER": "weak", "HANDOVER": "on"}[kind]
+        origin = "off" if origin_off else "on"
+        asks = {"CELL_STATE": "outra xApp pede:\ndesligar a célula 1", "TX_POWER": "outra xApp pede:\nbaixar a potência",
+                "HANDOVER": "outra xApp pede:\nlevar de volta"}[kind]
+        scene(row[0], ["go"], (origin, "on"), (3, 0), "", INK)
+        box(row[0], (0.02, 1.12), "uma xApp pede:\nlevar os usuários", PALE_BLUE, BLUE, 11.5)
+        box(row[0], (2.38, 1.12), asks, PALE_ORANGE, ORANGE, 11.5)
+        scene(row[1], ["go", "back"] if back else ["go"], (origin, target), (0, 3) if not back else (2, 1),
+              f"o 2º pedido passa\n{g['passed']} de {g['asked']} vezes", ORANGE)
+        scene(row[2], ["go"], (origin, "on"), (0, 3), f"o 2º pedido é recusado\n{g['lost']} de {g['asked']} vezes", BLUE)
+        row[0].text(-0.95, 1.78, title, fontsize=16, fontweight="bold")
+        ax = row[3]
+        ax.axis("off")
+        ax.set(xlim=(0, 1), ylim=(-1.75, 1.75))
+        step = 1.45
+        for i, s in enumerate(scenarios):
+            y = (0.72 if len(scenarios) == 2 else 0.0) - i * step
+            ax.text(0.0, y + 0.42, s, fontsize=15, fontweight="bold", va="center")
+            for dy, name, res in ((0.05, "vazão", results[s][0]), (-0.27, "atraso", results[s][1])):
+                mark, word, color = WORD[res[4]]
+                ax.text(0.0, y + dy, f"{mark} {name} {word}", fontsize=13, color=color, fontweight="bold", va="center")
+                ax.text(1.0, y + dy, percent(res[3]), fontsize=13, color=color, va="center", ha="right")
+    fig.subplots_adjust(left=0.02, right=0.985, top=0.925, bottom=0.035, hspace=0.2, wspace=0.08)
+    for ax, text in zip(axes[0], ("1. Os dois pedidos", "2. Sem a regra", "3. Com a regra", "Efeito da regra na rede")):
+        p = ax.get_position()
+        fig.text((p.x0 + p.x1) / 2, 0.972, text, ha="center", fontsize=17, fontweight="bold", color="white",
+                 bbox={"boxstyle": "round,pad=0.4", "fc": "#3d3d3d", "ec": "none"})
+    for ax in axes[:-1, 0]:
+        y = ax.get_position().y0 - 0.004
+        fig.add_artist(plt.Line2D([0.02, 0.985], [y, y], color="#d5d5d5", lw=1.2))
+    fig.text(0.02, 0.012, "●  usuários.  A cena mostra as decisões da RDL; a posição dos usuários é ilustrativa.", fontsize=13, color=MUTED)
+    save(fig, "ablacao_conflitos_por_situacao")
+
+
+def draw_knowledge(detected):
+    """Uma linha por regra, sem cruzamento: o que a RDL sabe, a regra, a decisão e onde agiu."""
     graph = nx.DiGraph()
-    facts = {"destino do handover": ["HANDOVER_INTO_REDUCED_CELL", "HANDOVER_PING_PONG"],
-             "desligamento ou\nqueda de potência": ["HANDOVER_INTO_REDUCED_CELL", "NEIGHBOR_SLEEP"],
-             "lista de vizinhas": ["NEIGHBOR_SLEEP"]}
-    for fact, rules in facts.items():
-        for r in rules:
-            graph.add_edge(fact, r)
-    order = ["G2", "S13", "S9", "S10", "S4", "S5", "S11"]
-    for s in order:
-        for r, n in detected[s]["rules"].items():
-            graph.add_edge(r, s, n=n)
-    fig, ax = plt.subplots(figsize=(13, 7.2))
-    pos = {"destino do handover": (0, 2.2), "desligamento ou\nqueda de potência": (0, 4.2), "lista de vizinhas": (0, 6.0),
-           "NEIGHBOR_SLEEP": (1.35, 6.0), "HANDOVER_INTO_REDUCED_CELL": (1.35, 3.8), "HANDOVER_PING_PONG": (1.35, 0.9),
-           **{s: (2.7, 6.2 - i) for i, s in enumerate(order)}}
-    for a, b, d in graph.edges(data=True):
-        extra = "NEIGHBOR_SLEEP" in (a, b)
-        start, end = (pos[a][0] + (0.3 if a in facts else 0.33), pos[a][1]), (pos[b][0] - (0.33 if b in RULE else 0.13), pos[b][1])
-        ax.plot([start[0], end[0]], [start[1], end[1]], color="#a0a0a0" if extra else "#8a6d00", lw=1.2 if extra else 1.8,
-                ls="--" if extra else "-", zorder=1)
-        if "n" in d:
-            ax.text(end[0] - 0.13, end[1] + (start[1] - end[1]) * 0.13 / (end[0] - start[0]), str(d["n"]), ha="center", va="center", fontsize=9, color=INK,
-                    bbox={"fc": "white", "ec": "none", "pad": 1.2}, zorder=2)
-    for f in facts:
-        box(ax, pos[f], f, "action", size=10.5)
-    for r, label in RULE.items():
-        if r in graph:
-            box(ax, pos[r], label, "rule", True, 10.5)
-    for s in order:
-        box(ax, pos[s], s, "cell", True, 10.5)
-        for dx, name, res in ((0.17, "vazão", results[s][0]), (0.72, "atraso", results[s][1])):
-            mark, word, color = WORD[res[4]]
-            ax.text(pos[s][0] + dx, pos[s][1], f"{mark} {name} {word}", va="center", fontsize=10, color=color, fontweight="bold")
-    for xx, title in ((0, "O que a RDL sabe"), (1.35, "Regra que usa isso"), (2.95, "Cenário (conflitos por execução) e efeito")):
-        ax.text(xx, 6.95, title, ha="center", fontsize=11.5, fontweight="bold")
-    ax.text(-0.33, -0.35, "Linha tracejada: a regra detectou, mas a decisão é a mesma sem a lista de vizinhas.", fontsize=10, color=MUTED)
-    ax.set(xlim=(-0.4, 3.95), ylim=(-0.5, 7.2))
+    for s in SCENARIOS:
+        for rule, n in detected[s]["rules"].items():
+            graph.add_edge(rule, s, n=n)
+    if not all(detected[s]["same_without_list"] for s in SCENARIOS):
+        raise SystemExit("a lista de vizinhas muda alguma decisão: a figura diria o contrário")
+    lanes = [("HANDOVER_INTO_REDUCED_CELL", "para onde vão os usuários\n+\nqual célula vai ser reduzida", "Não reduzir a célula\nque recebeu os usuários",
+              "mantém a mudança\nrecusa a redução"),
+             ("HANDOVER_PING_PONG", "para onde foram os usuários\n+\nquem quer levá-los de volta", "Não desfazer a mudança\nde outra xApp", "mantém a ida\nrecusa a volta"),
+             ("NEIGHBOR_SLEEP", "quais células são vizinhas\n+\nquais vão ser desligadas", "Não desligar duas\nvizinhas", "nada muda: a 1ª regra\njá recusava")]
+    fig, ax = plt.subplots(figsize=(17, 7.6))
+    xs, widths = (1.75, 5.75, 9.6, 13.55), (3.1, 3.1, 2.8, 3.3)
+    for x, text in zip(xs, ("A RDL sabe", "Regra", "Decisão", "Onde agiu")):
+        box(ax, (x, 6.75), text, "#3d3d3d", "#3d3d3d", 16, True, "white")
+    for y, (rule, knows, says, decides) in zip((5.2, 3.1, 1.0), lanes):
+        used = rule != "NEIGHBOR_SLEEP"
+        scenarios = [s for s in SCENARIOS if graph.has_edge(rule, s)]
+        times = {graph.edges[rule, s]["n"] for s in scenarios}
+        if len(times) != 1:
+            raise SystemExit(f"{rule}: número de conflitos diferente entre cenários")
+        where = f"{', '.join(scenarios[:-1])} e {scenarios[-1]}\n{times.pop()} conflitos por execução"
+        for i, (x, w, text) in enumerate(zip(xs, widths, (knows, says, decides, where))):
+            fill, edge = ((PALE_BLUE, BLUE), (YELLOW, "#8a6d00"), (PALE_BLUE, BLUE), ("white", "#777777"))[i] if used else (PALE_GRAY, GRAY)
+            box(ax, (x, y), text, fill, edge, 13.5, i == 1, INK if used else MUTED, w, 1.45)
+            if i:
+                arrow(ax, (xs[i - 1] + widths[i - 1] / 2 + 0.06, y), (x - w / 2 - 0.06, y), MUTED if used else GRAY, 2.4)
+    ax.set(xlim=(0, 15.4), ylim=(0.1, 7.2))
     ax.axis("off")
     fig.tight_layout()
     save(fig, "ablacao_conhecimento_usado")
 
 
 def draw_results(results):
-    fig, axes = plt.subplots(2, 7, figsize=(15, 7.6))
-    for row, name in enumerate(("Vazão (Mb/s): maior é melhor", "Atraso (ms): menor é melhor")):
-        for ax, s in zip(axes[row], SCENARIOS):
-            v, a, b, pct, sign = results[s][row]
-            for off, on in zip(v["B3C"], v["B3"]):
-                ax.plot([0, 1], [off, on], color="#c9c9c9", lw=1.2, zorder=1)
-            ax.scatter([0] * 5, v["B3C"], s=46, marker="s", color=ORANGE, edgecolor="white", lw=1, zorder=2)
-            ax.scatter([1] * 5, v["B3"], s=52, color=BLUE, edgecolor="white", lw=1, zorder=2)
-            top = max(v["B3"] + v["B3C"])
-            for xx, m, seeds in ((0, b, v["B3C"]), (1, a, v["B3"])):
-                ax.plot([xx - 0.16, xx + 0.16], [m, m], color=INK, lw=2, zorder=3)
-                ax.text(xx, max(seeds) + top * 0.05, br(m), ha="center", va="bottom", fontsize=10, fontweight="bold", zorder=4,
-                        bbox={"fc": "white", "ec": "none", "pad": 0.6, "alpha": 0.85})
-            mark, word, _ = WORD[sign]
-            ax.set_title(f"{s}\n{mark} {word}\n{'+' if pct > 0 else '−'}{br(abs(pct))} %", fontsize=11, fontweight="bold")
-            ax.set(xlim=(-0.45, 1.45), ylim=(0, top * 1.2), xticks=[0, 1])
-            ax.set_xticklabels(["sem\nregra", "com\nregra"], color=INK)
-            ax.tick_params(length=0, labelsize=9)
-            ax.locator_params(axis="y", nbins=4)
-            ax.yaxis.set_major_formatter(lambda y, _: f"{y:g}".replace(".", ","))
-            ax.grid(axis="y", color="#eeeeee", lw=0.8)
-            ax.set_axisbelow(True)
-            for side in ("top", "right", "left"):
-                ax.spines[side].set_visible(False)
-        axes[row][0].text(-0.45, 1.36, name, transform=axes[row][0].transAxes, fontsize=12.5, fontweight="bold")
-    fig.tight_layout(rect=(0, 0, 1, 0.98), h_pad=3.2)
-    save(fig, "ablacao_resultados_por_semente")
-
-
-def draw_actions(graphs):
-    fig, ax = plt.subplots(figsize=(11, 4.6))
-    for y, s in enumerate(reversed(SCENARIOS)):
-        on, off = graphs[s].graph["actions"]
-        ax.plot([on, off], [y, y], color="#c9c9c9", lw=2.5, zorder=1)
-        ax.scatter(off, y, s=95, marker="s", color=ORANGE, zorder=2, label="sem as regras (B3C)" if y == 0 else None)
-        ax.scatter(on, y, s=100, color=BLUE, zorder=2, label="com as regras (B3)" if y == 0 else None)
-        ax.text(on - 0.45, y, str(on), ha="right", va="center", fontweight="bold")
-        ax.text(off + 0.45, y, str(off), ha="left", va="center", fontweight="bold")
-    ax.set(yticks=range(len(SCENARIOS)), xticks=range(0, 21, 5), xlim=(0, 21), ylim=(-0.6, len(SCENARIOS) - 0.4), xlabel="ações decididas por execução")
-    ax.set_yticklabels(reversed(SCENARIOS), color=INK, fontweight="bold")
-    ax.grid(axis="x", color="#eeeeee")
-    ax.set_axisbelow(True)
-    ax.tick_params(length=0)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, frameon=False)
-    fig.tight_layout()
-    save(fig, "ablacao_acoes_decididas")
+    """Barras de cada cenário na sua própria escala: a maior das duas ocupa a largura toda."""
+    fig, axes = plt.subplots(1, 2, figsize=(17, 11.5))
+    order = ["G2", "S13", "S5", "S11", "S9", "S10", "S4"]
+    for k, (ax, name, unit) in enumerate(zip(axes, ("Vazão: maior é melhor", "Atraso: menor é melhor"), ("Mb/s", "ms"))):
+        for i, s in enumerate(order):
+            y = (len(order) - 1 - i) * 1.5
+            seeds, on, off, pct, sign = results[s][k]
+            top = max(seeds["B3"] + seeds["B3C"])
+            mark, word, color = WORD[sign]
+            for dy, value, values, fill in ((0.27, off, seeds["B3C"], GRAY), (-0.27, on, seeds["B3"], color if sign != "=" else "#7d7d7d")):
+                ax.barh(y + dy, value / top, height=0.48, color=fill, zorder=2)
+                ax.plot([min(values) / top, max(values) / top], [y + dy] * 2, color=INK, lw=1.6, zorder=3)
+                ax.text(1.04, y + dy, f"{br(value)} {unit}", va="center", fontsize=13, color=INK if dy < 0 else MUTED, fontweight="bold" if dy < 0 else "normal")
+            ax.text(1.36, y + 0.2, f"{mark} {word}", va="center", fontsize=14, fontweight="bold", color=color)
+            ax.text(1.36, y - 0.24, percent(pct), va="center", fontsize=13, color=color)
+            if k == 0:
+                ax.text(-0.04, y, s, ha="right", va="center", fontsize=17, fontweight="bold")
+            if i:
+                ax.plot([0, 1.68], [y + 0.75] * 2, color="#e6e6e6", lw=1)
+        ax.set(xlim=(-0.02, 1.7), ylim=(-0.75, (len(order) - 1) * 1.5 + 0.75))
+        ax.set_title(name, fontsize=17, fontweight="bold", loc="left", pad=12)
+        ax.axis("off")
+    handles = [Patch(fc=GRAY, label="sem a regra"), Patch(fc=BLUE, label="com a regra: melhorou"), Patch(fc=ORANGE, label="com a regra: piorou"),
+               Patch(fc="#7d7d7d", label="com a regra: varia"), plt.Line2D([], [], color=INK, lw=1.6, label="menor e maior das 5 sementes")]
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False, fontsize=13)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.94, bottom=0.06, wspace=0.05)
+    save(fig, "ablacao_resultados")
 
 
 if __name__ == "__main__":
@@ -284,9 +293,8 @@ if __name__ == "__main__":
     res = {s: (outcome(rows, s, "thp_conflict", True), outcome(rows, s, "delay_conflict_ms", False)) for s in SCENARIOS}
     conflicts, rules = {s: conflict_graph(folder, s) for s in SCENARIOS}, detected_rules()
     draw_conflicts(conflicts, res)
-    draw_knowledge(rules, res)
+    draw_knowledge(rules)
     draw_results(res)
-    draw_actions(conflicts)
     for s in SCENARIOS:
         g = conflicts[s].graph
         print(s, g, rules[s], [f"{br(r[1])}/{br(r[2])} {br(r[3])}% {r[4]}" for r in res[s]])

@@ -178,49 +178,36 @@ Descrição: para vazão, maior é melhor; para atraso, menor é melhor. As regr
 
 ### 4.5 Conhecer a célula vizinha melhora ou piora a rede?
 
-**Ajuda em alguns cenários e custa em outros.** É a leitura em grafos da ablação do [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: a RDL-N1 com as regras entre células (B3) e sem elas (B3C), 70 execuções no ns-3 em malha aberta.
+**Ajuda em alguns cenários e custa em outros.** Foram comparadas a RDL-N1 com as regras entre células (B3) e sem elas (B3C), em 70 execuções no ns-3, em malha aberta ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A).
 
-| Efeito das regras | Cenários |
-| :-- | :-- |
-| melhora vazão e atraso | G2, S13 e S5 |
-| melhora o atraso; a vazão varia entre as sementes | S11 |
-| melhora a vazão e piora o atraso (cerca de 3 vezes) | S9 e S10 |
-| piora a vazão (8,2 %); o atraso varia | S4 |
+**Resultado.** Cada cenário tem a sua própria escala: a barra serve para comparar com e sem a regra dentro dele.
 
-Descrição: "melhora" e "piora" exigem o mesmo sentido nas cinco sementes.
+![Vazão e atraso com e sem a regra](figures/04_grafo_conhecimento/ablacao_resultados.png)
 
-**Conhecimento usado.** O que a RDL sabia, a regra que usou isso e quantos conflitos ela achou em cada execução.
+"Melhorou" e "piorou" exigem o mesmo sentido nas cinco sementes; "varia" é quando elas não concordam.
 
-![Conhecimento usado, regra e cenário](figures/04_grafo_conhecimento/ablacao_conhecimento_usado.png)
+**Conflitos.** Os sete cenários são quatro situações. Em todas, uma xApp leva usuários da célula 0 para a célula 1, e o pedido de outra xApp atrapalha.
 
-**O que decidiu foi saber o destino do handover, não a lista de vizinhas.** As decisões do B3 foram refeitas sem a lista:
+![Os dois pedidos, a decisão sem a regra e com a regra](figures/04_grafo_conhecimento/ablacao_conflitos_por_situacao.png)
 
-- nos sete cenários acima, ficaram iguais; S4 e S5 nem têm lista declarada;
-- no G2 e no S13, a regra "duas vizinhas desligadas" também achou o conflito, mas a do handover já bastava;
-- no catálogo inteiro, só o S15 mudou, por segurança: a lista faz a RDL recusar um handover para uma célula que não existe.
+- **Onde só houve ganho (G2, S13 e S5):** a regra evitou que as duas células saíssem do ar ou que os usuários ficassem indo e voltando.
+- **Onde houve custo (S9, S10 e S4):** a célula 0 continuava ligada. A regra protegeu a célula 1 sem olhar a capacidade dela.
+- **Por que 9 de 10:** sem a regra, a trava de 1 s ainda recusa um dos pedidos.
 
-**Conflitos.** Em cada cenário há um par de pedidos em conflito, que se repete.
+**Conhecimento usado.** Cada linha é uma regra. Em cinza, a que achou o conflito mas não mudou a decisão.
 
-![Grafo do conflito em cada cenário](figures/04_grafo_conhecimento/ablacao_conflitos_por_cenario.png)
+![O que a RDL sabe, a regra, a decisão e onde agiu](figures/04_grafo_conhecimento/ablacao_conhecimento_usado.png)
 
-Sem a regra passam 9 de 10 pedidos, e não 10, porque a trava de 1 s recusa um deles.
-
-**Ações decididas.** As regras só retiram ações.
-
-![Ações decididas por execução](figures/04_grafo_conhecimento/ablacao_acoes_decididas.png)
-
-**Resultado por semente.** Cada linha cinza liga as duas execuções da mesma semente; o traço preto é a média.
-
-![Vazão e atraso por semente](figures/04_grafo_conhecimento/ablacao_resultados_por_semente.png)
+**O que decidiu foi saber o destino dos usuários, não a lista de células vizinhas.** As decisões do B3 foram refeitas sem a lista. Nos sete cenários, ficaram iguais. No catálogo inteiro, só o S15 mudou, por segurança: a lista faz a RDL recusar um handover para uma célula que não existe.
 
 Limites:
 
 - É malha aberta, com propostas fixas e sem E2. A pergunta com o RIC real é a parte B, em andamento.
 - No S4, as cinco execuções do B3 são iguais e valem por uma; no S5, só três são distintas.
 - O atraso conta só pacotes entregues.
-- A causa do custo em S9, S10 e S4 não foi isolada. As regras não olham a capacidade da célula que protegem.
+- A causa do custo não foi isolada. A divisão em situações descreve o que se viu nestes sete cenários.
 
-Os grafos foram montados com o NetworkX a partir do registro de decisões de cada execução; a malha aberta não grava o `kg.json`. Para refazer: [`figuras_ablacao_conhecimento.py`](../scripts/figuras_ablacao_conhecimento.py).
+Os grafos vêm do registro de decisões de cada execução; a malha aberta não grava o `kg.json`. Para refazer: [`figuras_ablacao_conhecimento.py`](../scripts/figuras_ablacao_conhecimento.py).
 
 ## 5. Resultados com E2 real (bancada NORI)
 
