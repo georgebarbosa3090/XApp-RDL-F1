@@ -170,11 +170,57 @@ Os resultados completos, com as tabelas geradas pelos scripts, ficam nos pré-re
 | S13 | 28,0 / 23,2 | 5 de 5 | 5,9 / 10,4 | 0 de 5 | H14.2: atende |
 | S5 | 9,8 / 9,1 | 5 de 5 | 8,7 / 31,8 | 0 de 5 | H14.2: atende |
 | S11 | 19,8 / 19,7 | 3 de 5 | 15,6 / 21,4 | 0 de 5 | H14.2: não atende (exige 4) |
-| S9 | 0,6 / 0,5 | 5 de 5 | 19,8 / 6,6 | 5 de 5 | H14.3: atende |
+| S9 | 0,6 / 0,5 | 5 de 5 | 19,7 / 6,6 | 5 de 5 | H14.3: atende |
 | S10 | 32,1 / 31,2 | 5 de 5 | 27,3 / 9,5 | 5 de 5 | H14.3: atende |
 | S4 | 21,9 / 23,8 | 0 de 5 | 150,4 / 150,8 | 2 de 5 | sem hipótese |
 
 Descrição: para vazão, maior é melhor; para atraso, menor é melhor. As regras ajudam quando impedem desligar uma célula necessária ou desfazer um handover. Elas custam atraso em S9 e S10 e vazão no S4. Não consideram a capacidade da célula que protegem, mas a causa do custo não foi isolada. É malha aberta, sem E2: não se soma à §5.10. Detalhes: [pré-registro 13, §9](preregistros/13_ablacao_conhecimento_rdl_n1.md).
+
+### 4.5 Conhecer a célula vizinha melhora ou piora a rede?
+
+**Ajuda em alguns cenários e custa em outros.** É a leitura em grafos da ablação do [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: a RDL-N1 com as regras entre células (B3) e sem elas (B3C), 70 execuções no ns-3 em malha aberta.
+
+| Efeito das regras | Cenários |
+| :-- | :-- |
+| melhora vazão e atraso | G2, S13 e S5 |
+| melhora o atraso; a vazão varia entre as sementes | S11 |
+| melhora a vazão e piora o atraso (cerca de 3 vezes) | S9 e S10 |
+| piora a vazão (8,2 %); o atraso varia | S4 |
+
+Descrição: "melhora" e "piora" exigem o mesmo sentido nas cinco sementes.
+
+**Conhecimento usado.** O que a RDL sabia, a regra que usou isso e quantos conflitos ela achou em cada execução.
+
+![Conhecimento usado, regra e cenário](figures/04_grafo_conhecimento/ablacao_conhecimento_usado.png)
+
+**O que decidiu foi saber o destino do handover, não a lista de vizinhas.** As decisões do B3 foram refeitas sem a lista:
+
+- nos sete cenários acima, ficaram iguais; S4 e S5 nem têm lista declarada;
+- no G2 e no S13, a regra "duas vizinhas desligadas" também achou o conflito, mas a do handover já bastava;
+- no catálogo inteiro, só o S15 mudou, por segurança: a lista faz a RDL recusar um handover para uma célula que não existe.
+
+**Conflitos.** Em cada cenário há um par de pedidos em conflito, que se repete.
+
+![Grafo do conflito em cada cenário](figures/04_grafo_conhecimento/ablacao_conflitos_por_cenario.png)
+
+Sem a regra passam 9 de 10 pedidos, e não 10, porque a trava de 1 s recusa um deles.
+
+**Ações decididas.** As regras só retiram ações.
+
+![Ações decididas por execução](figures/04_grafo_conhecimento/ablacao_acoes_decididas.png)
+
+**Resultado por semente.** Cada linha cinza liga as duas execuções da mesma semente; o traço preto é a média.
+
+![Vazão e atraso por semente](figures/04_grafo_conhecimento/ablacao_resultados_por_semente.png)
+
+Limites:
+
+- É malha aberta, com propostas fixas e sem E2. A pergunta com o RIC real é a parte B, em andamento.
+- No S4, as cinco execuções do B3 são iguais e valem por uma; no S5, só três são distintas.
+- O atraso conta só pacotes entregues.
+- A causa do custo em S9, S10 e S4 não foi isolada. As regras não olham a capacidade da célula que protegem.
+
+Os grafos foram montados com o NetworkX a partir do registro de decisões de cada execução; a malha aberta não grava o `kg.json`. Para refazer: [`figuras_ablacao_conhecimento.py`](../scripts/figuras_ablacao_conhecimento.py).
 
 ## 5. Resultados com E2 real (bancada NORI)
 

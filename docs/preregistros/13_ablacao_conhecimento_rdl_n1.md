@@ -168,7 +168,7 @@ python scripts/closed_loop/comparar_pr13b.py --json resultado.json experiments/r
 | S13 | 28,0 / 23,2 | 5 de 5 | 5,9 / 10,4 | 0 de 5 | H14.2: atende |
 | S5 | 9,8 / 9,1 | 5 de 5 | 8,7 / 31,8 | 0 de 5 | H14.2: atende |
 | S11 | 19,8 / 19,7 | 3 de 5 | 15,6 / 21,4 | 0 de 5 | H14.2: não atende (exige 4) |
-| S9 | 0,6 / 0,5 | 5 de 5 | 19,8 / 6,6 | 5 de 5 | H14.3: atende |
+| S9 | 0,6 / 0,5 | 5 de 5 | 19,7 / 6,6 | 5 de 5 | H14.3: atende |
 | S10 | 32,1 / 31,2 | 5 de 5 | 27,3 / 9,5 | 5 de 5 | H14.3: atende |
 | S4 | 21,9 / 23,8 | 0 de 5 | 150,4 / 150,8 | 2 de 5 | sem hipótese |
 
@@ -189,6 +189,7 @@ Descrição: B3 tem as regras entre células; B3C não tem. Para vazão, maior �
 - Em S9 e S10 a vazão na janela também foi maior no B3 (5 de 5).
 - No S4 a vazão caiu 8,2 % com as regras (5 de 5).
 - O atraso só conta pacotes entregues.
+- Refeitas sem a lista de vizinhas, as decisões do B3 não mudam em nenhum dos sete cenários: bastou o destino do handover. Os grafos e gráficos estão em [06 §4.5](../06_metodologia_e_resultados.md#45-conhecer-a-célula-vizinha-melhora-ou-piora-a-rede).
 
 **Sementes repetidas.** No S4, as cinco execuções do B3 são idênticas e contam como uma observação. No S5, o B3 tem três resultados distintos (18002 = 18003 e 18004 = 18005).
 

@@ -1,4 +1,5 @@
 """Ablações do conhecimento da RDL-N1 (B3I, B3C e B3K; pré-registro 13), com as propostas do catálogo de cenários."""
+import copy
 import sys
 from pathlib import Path
 
@@ -48,3 +49,10 @@ def test_ablation_does_not_leak_to_the_next_b3():
 def test_unknown_ablation_is_rejected():
     with pytest.raises(ValueError):
         rce.ablate_knowledge(None, ("tudo",))
+
+@pytest.mark.parametrize("scenario", ["S4", "S5", "S9", "S10", "S11", "S13", "G2"])
+def test_neighbor_list_is_not_what_changes_these_decisions(scenario):
+    """Nesses cenários basta o destino do handover: sem a lista de vizinhas, o B3 decide igual (docs/06 §4.5)."""
+    bare = copy.deepcopy(CATALOG)
+    bare["scenarios"][scenario].pop("topology", None)
+    assert rce.decide(scenario, "B3", bare)[2] == rce.decide(scenario, "B3", CATALOG)[2]

@@ -123,7 +123,22 @@ A troca do padrão depende do autor. A conta está em `scripts/closed_loop/compa
 
 ## Registro antes da comparação
 
-A preencher depois da validação e antes da semente 18401: commit, cluster, tempos e emendas.
+Preenchido em 2026-12-23, depois da validação e antes da semente 18401.
+
+| Item | Valor |
+| :-- | :-- |
+| Commit | `d0997552`, fixo do começo ao fim |
+| Cluster | o local: Kubernetes v1.36.7 no WSL2, 4 núcleos, 9 GB |
+| Simulador | ns-3.48, 5G-LENA v5.1, NORI v3.00 |
+| Emendas | nenhuma |
+
+| Validação (`B3TR`, semente 18400) | Situação | Tempo | Correção que agiu |
+| :-- | :-- | --: | :-- |
+| S8 | válida | 3 min 31 s | termo de vazão, em 5 de 8 disputas |
+| S1 | válida | 8 min 12 s | retorno dentro da trava, 5 vezes |
+| S6 | válida | 4 min 20 s | retorno dentro da trava, 11 vezes |
+
+Descrição: as três execuções passaram na conferência, sem problemas, e todos os controles tiveram ACK. Vazão, atraso e satisfação não foram abertos. O tempo inclui preparar e conferir cada execução. A comparação começa depois da parte B do pré-registro 13, que usa a mesma fila.
 
 ## Execução
 
