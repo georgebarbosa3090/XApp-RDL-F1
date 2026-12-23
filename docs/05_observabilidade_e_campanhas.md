@@ -217,7 +217,7 @@ Cada execução fica em três lugares:
 - `experiments/xapp_logs/<run>/`: eventos da xApp recortados;
 - `experiments/e2_dissection/<run>/`: dissecação E2 e `slice_effect.json`.
 
-O baseline padrão é o B3. B0, B1 e B2 têm a mesma semântica da pilha nativa e são escolhidos com `--baselines` ou `BASELINE=B0..B3`; a fonte da decisão registrada é `BASELINE_B0`, `BASELINE_B1`, `BASELINE_B2` ou `H_RDL` ([pré-registro do G5](preregistros/07_campanha_g5_s8.md)).
+O baseline padrão é o B3. B0, B1 e B2 têm a mesma semântica da pilha nativa e são escolhidos com `--baselines` ou `BASELINE=B0..B3`; a fonte da decisão registrada é `BASELINE_B0`, `BASELINE_B1`, `BASELINE_B2` ou `H_RDL` (pré-registro do G5, fora do repositório).
 
 ## 4. Campanha nativa: S0–S7 × B0–B3 × 5 sementes, seguida de análise, certificação e relatório
 
@@ -246,4 +246,4 @@ python3 scripts/certification/certify_chain.py          # certificado em reports
 
 - O NORI tem um único gNB e só atua cota de PRB por fatia. Nos cenários que dependem de potência, handover ou de vários gNBs (S3, S4, S5), ou nas propostas desse tipo dos demais cenários, a decisão do RDL-N1 é registrada, mas não há efeito na RAN para medir.
 - A decisão é única por execução: não há rearbitragem periódica, como no cronograma da pilha nativa.
-- A previsão de efeito usa a curva v5 (teto → vazão, `experiments/calibration/slice_cap_curve_v5.json`), calibrada com 2 UEs e tráfego de 300 Mb/s. Fora dessa configuração, o veredito de efeito não vale.
+- A previsão de efeito usa a curva v5 (teto → vazão, `slice_cap_curve_v5.json`, fora do repositório desde 2026-12-23: informe o caminho em `CURVE`; sem ela, o coletor não faz a previsão), calibrada com 2 UEs e tráfego de 300 Mb/s. Fora dessa configuração, o veredito de efeito não vale.

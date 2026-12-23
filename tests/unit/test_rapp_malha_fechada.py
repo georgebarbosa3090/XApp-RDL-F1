@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from scripts.closed_loop import orchestrator as orc
+from tests.dados_locais import raiz
 
 ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "experiments" / "runs"
@@ -17,7 +18,7 @@ CONGESTIONADO = "aq_adqp_S2_N12_completo_seed16801"
 
 
 def _saudavel():
-    return sorted(p.name for p in RUNS.glob("cl_s9s15_S10_B3_completo_seed*"))[0]
+    return sorted((raiz() / "experiments/runs").glob("cl_s9s15_S10_B3_completo_seed*"))[0]
 
 
 def _passos(run, **kw):

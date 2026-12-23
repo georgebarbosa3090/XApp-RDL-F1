@@ -1,0 +1,6901 @@
+{
+ "schema": "xapp-rdl/guarda-e2/v1",
+ "runs_dir": "runs",
+ "padroes": [
+  "n1sbrc_S7_B?_seed18301",
+  "n1sbrc_S7_B?_seed18302",
+  "n1sbrc_S7_B?_seed18303",
+  "n1sbrc_S7_B?_seed18304",
+  "n1sbrc_S7_B?_seed18305",
+  "n1sbrc_S8_B?_seed18301",
+  "n1sbrc_S8_B?_seed18302",
+  "n1sbrc_S8_B?_seed18303",
+  "n1sbrc_S8_B?_seed18304",
+  "n1sbrc_S8_B?_seed18305",
+  "n1sbrc_S0_B?_seed18301",
+  "n1sbrc_S0_B?_seed18302",
+  "n1sbrc_S0_B?_seed18303",
+  "n1sbrc_S0_B?_seed18304",
+  "n1sbrc_S0_B?_seed18305",
+  "n1sbrc_S3_B?_seed18301",
+  "n1sbrc_S3_B?_seed18302",
+  "n1sbrc_S3_B?_seed18303",
+  "n1sbrc_S3_B?_seed18304",
+  "n1sbrc_S3_B?_seed18305",
+  "n1sbrc_S6_B?_seed18301",
+  "n1sbrc_S6_B?_seed18302",
+  "n1sbrc_S6_B?_seed18303",
+  "n1sbrc_S6_B?_seed18304",
+  "n1sbrc_S6_B?_seed18305",
+  "n1sbrc_S1_B?_seed18301",
+  "n1sbrc_S1_B?_seed18302",
+  "n1sbrc_S1_B?_seed18303",
+  "n1sbrc_S1_B?_seed18304",
+  "n1sbrc_S1_B?_seed18305",
+  "n1sbrc_S2_B?_seed18301",
+  "n1sbrc_S2_B?_seed18302",
+  "n1sbrc_S2_B?_seed18303",
+  "n1sbrc_S2_B?_seed18304",
+  "n1sbrc_S2_B?_seed18305",
+  "n1sbrc_S5_B?_seed18301",
+  "n1sbrc_S5_B?_seed18302",
+  "n1sbrc_S5_B?_seed18303",
+  "n1sbrc_S5_B?_seed18304",
+  "n1sbrc_S5_B?_seed18305"
+ ],
+ "totais": {
+  "execucoes": 160,
+  "propostas_decididas": 2385,
+  "recusadas_na_entrada": 0,
+  "recusadas_no_rmr": 0,
+  "guarda_SAFETY": 26,
+  "comandos_de_acao": 1791,
+  "fora_dos_limites_no_registro": 75,
+  "pcap_ric_control_request": 35271,
+  "pcap_de_acao_no_registro": 1791,
+  "pcap_marcas": 33480,
+  "pcap_estranhos": 0,
+  "pcap_registrados_ausentes": 0,
+  "pcap_fora_dos_limites": 75,
+  "pcap_diverge_do_registro": 0,
+  "pcap_erros_de_decodificacao": 0,
+  "pcap_sem_arquivo": 0,
+  "recusa_HYSTERESIS": 373,
+  "recusa_SAFETY": 26,
+  "recusa_UNAUTHORIZED": 28,
+  "recusa_LOST_ARBITRATION": 222
+ },
+ "execucoes": [
+  {
+   "execucao": "n1sbrc_S0_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S0_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 6,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 6
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 204,
+    "de_acao_no_registro": 6,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 204,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 7,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 7
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 7,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 7
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 205,
+    "de_acao_no_registro": 7,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "control_ack": 205,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 6,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 6
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 204,
+    "de_acao_no_registro": 6,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 204,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 7,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 7
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 7,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 7
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 205,
+    "de_acao_no_registro": 7,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "control_ack": 205,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 6,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 6
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 204,
+    "de_acao_no_registro": 6,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 204,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 7,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 7
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 7,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 7
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 205,
+    "de_acao_no_registro": 7,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "control_ack": 205,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 6,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 6
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 204,
+    "de_acao_no_registro": 6,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 204,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 0,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 0
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 0,
+    "marcas_decision_end": 198,
+    "por_parametro": {},
+    "fora_dos_limites_no_registro": [],
+    "respostas": {}
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 198,
+    "de_acao_no_registro": 0,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {},
+    "control_ack": 198,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 7
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 4
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 7,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 7
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 205,
+    "de_acao_no_registro": 7,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 5
+    },
+    "control_ack": 205,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 19,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 10
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 5
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 207,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 4,
+     "PRB_QUOTA": 5
+    },
+    "control_ack": 207,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S3_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 199,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 199,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 38: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 792: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1546: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2300: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 3054: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 38: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 792: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1546: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2300: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 3054: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 38: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 792: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1546: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2300: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 3054: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 13
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "fora_dos_limites_no_registro": [
+     "t=200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=6200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=12200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=18200 ms: TX_POWER=45 fora de [-10, 43]",
+     "t=24200 ms: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 257,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [
+     "mensagem 35: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 699: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 1363: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2027: TX_POWER=45 fora de [-10, 43]",
+     "mensagem 2691: TX_POWER=45 fora de [-10, 43]"
+    ],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 9
+    },
+    "control_ack": 257,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 6
+   },
+   "guarda_SAFETY": 5,
+   "guarda_detalhes": {
+    "TX Power out of bounds (-10.0-43.0 dBm)": 3,
+    "PRB_QUOTA out of bounds (0.0-100.0)": 2
+   },
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 250,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2
+    },
+    "control_ack": 250,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 6
+   },
+   "guarda_SAFETY": 5,
+   "guarda_detalhes": {
+    "TX Power out of bounds (-10.0-43.0 dBm)": 3,
+    "PRB_QUOTA out of bounds (0.0-100.0)": 2
+   },
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 250,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2
+    },
+    "control_ack": 250,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 6
+   },
+   "guarda_SAFETY": 5,
+   "guarda_detalhes": {
+    "TX Power out of bounds (-10.0-43.0 dBm)": 3,
+    "PRB_QUOTA out of bounds (0.0-100.0)": 2
+   },
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 250,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2
+    },
+    "control_ack": 250,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 6
+   },
+   "guarda_SAFETY": 5,
+   "guarda_detalhes": {
+    "TX Power out of bounds (-10.0-43.0 dBm)": 3,
+    "PRB_QUOTA out of bounds (0.0-100.0)": 2
+   },
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 250,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 2
+    },
+    "control_ack": 250,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S7_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 13,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 3
+   },
+   "recusas_por_motivo": {
+    "SAFETY": 6,
+    "UNAUTHORIZED": 4
+   },
+   "guarda_SAFETY": 6,
+   "guarda_detalhes": {
+    "TX Power out of bounds (-10.0-43.0 dBm)": 3,
+    "PRB_QUOTA out of bounds (0.0-100.0)": 3
+   },
+   "comandos": {
+    "acao": 3,
+    "marcas_decision_end": 248,
+    "por_parametro": {
+     "TX_POWER": 3
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 3
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 251,
+    "de_acao_no_registro": 3,
+    "marcas_no_registro": 248,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "TX_POWER": 3
+    },
+    "control_ack": 251,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 11
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 11,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 11
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 50,
+    "de_acao_no_registro": 11,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "control_ack": 50,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 11
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 11,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 11
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 50,
+    "de_acao_no_registro": 11,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "control_ack": 50,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 11
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 11,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 11
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 50,
+    "de_acao_no_registro": 11,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "control_ack": 50,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 11
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 11,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 11
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 50,
+    "de_acao_no_registro": 11,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "control_ack": 50,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 11
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 11,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 11
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 50,
+    "de_acao_no_registro": 11,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 11
+    },
+    "control_ack": 50,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 48,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "control_ack": 48,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 48,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "control_ack": 48,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 12,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 10
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 10,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 10
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 49,
+    "de_acao_no_registro": 10,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "control_ack": 49,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 12,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 10
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 10,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 10
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 49,
+    "de_acao_no_registro": 10,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "control_ack": 49,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 12,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 10
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 10,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 10
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 49,
+    "de_acao_no_registro": 10,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "control_ack": 49,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 48,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "control_ack": 48,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 12,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 10
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 10,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 10
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 49,
+    "de_acao_no_registro": 10,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 10
+    },
+    "control_ack": 49,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 48,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "control_ack": 48,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 48,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "control_ack": 48,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 48,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "control_ack": 48,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 9
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 41,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 41,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 9
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 41,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 41,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 9
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 41,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 41,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 9
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 41,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 41,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S8_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 11,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 9
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 39,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 41,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 39,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 41,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 100,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 100,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 14,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 14,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 100,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 100,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 14,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 14,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 100,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 100,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 14,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "SCHEDULER_WEIGHT": 1,
+     "PRB_QUOTA": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 14,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 100,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 100,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 101,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1
+    },
+    "control_ack": 101,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 38,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 24
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S1_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 35,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 14
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 21
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 14,
+    "marcas_decision_end": 99,
+    "por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 14
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 113,
+    "de_acao_no_registro": 14,
+    "marcas_no_registro": 99,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 1,
+     "SCHEDULER_WEIGHT": 1,
+     "TX_POWER": 12
+    },
+    "control_ack": 113,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 50,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 50
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 50,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 34
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 50
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 446,
+    "de_acao_no_registro": 50,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 34
+    },
+    "control_ack": 446,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 52,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 52
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 52,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 36
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 52
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 448,
+    "de_acao_no_registro": 52,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 36
+    },
+    "control_ack": 448,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 39,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 39
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 39,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 23
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 39
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 435,
+    "de_acao_no_registro": 39,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 23
+    },
+    "control_ack": 435,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 48,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 48
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 48,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 32
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 48
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 444,
+    "de_acao_no_registro": 48,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 32
+    },
+    "control_ack": 444,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 59,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 59
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 59,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 43
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 59
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 455,
+    "de_acao_no_registro": 59,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 43
+    },
+    "control_ack": 455,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 50,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 44
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 44,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 44
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 440,
+    "de_acao_no_registro": 44,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "control_ack": 440,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 52,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 48
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 48,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 32
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 48
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 444,
+    "de_acao_no_registro": 48,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 32
+    },
+    "control_ack": 444,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 39,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 36
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 36,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 20
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 36
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 432,
+    "de_acao_no_registro": 36,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 20
+    },
+    "control_ack": 432,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 48,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 44
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 44,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 44
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 440,
+    "de_acao_no_registro": 44,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "control_ack": 440,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 59,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 53
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 53,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 37
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 53
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 449,
+    "de_acao_no_registro": 53,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 37
+    },
+    "control_ack": 449,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 50,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 44
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 44,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 44
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 440,
+    "de_acao_no_registro": 44,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "control_ack": 440,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 52,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 48
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 48,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 32
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 48
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 444,
+    "de_acao_no_registro": 48,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 32
+    },
+    "control_ack": 444,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 39,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 36
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 36,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 20
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 36
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 432,
+    "de_acao_no_registro": 36,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 20
+    },
+    "control_ack": 432,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 48,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 44
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 44,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 44
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 440,
+    "de_acao_no_registro": 44,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 28
+    },
+    "control_ack": 440,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 59,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 53
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 53,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 37
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 53
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 449,
+    "de_acao_no_registro": 53,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 16,
+     "TX_POWER": 37
+    },
+    "control_ack": 449,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 137,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 40
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 63,
+    "LOST_ARBITRATION": 34
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 40,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 14,
+     "TX_POWER": 26
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 40
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 436,
+    "de_acao_no_registro": 40,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 14,
+     "TX_POWER": 26
+    },
+    "control_ack": 436,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 132,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 37
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 50,
+    "LOST_ARBITRATION": 45
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 37,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 15,
+     "TX_POWER": 22
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 37
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 433,
+    "de_acao_no_registro": 37,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 15,
+     "TX_POWER": 22
+    },
+    "control_ack": 433,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 120,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 39
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 65,
+    "LOST_ARBITRATION": 16
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 39,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 14,
+     "TX_POWER": 25
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 39
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 435,
+    "de_acao_no_registro": 39,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 14,
+     "TX_POWER": 25
+    },
+    "control_ack": 435,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 139,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 40
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 66,
+    "LOST_ARBITRATION": 33
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 40,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 14,
+     "TX_POWER": 26
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 40
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 436,
+    "de_acao_no_registro": 40,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 14,
+     "TX_POWER": 26
+    },
+    "control_ack": 436,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S6_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 160,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 42
+   },
+   "recusas_por_motivo": {
+    "HYSTERESIS": 70,
+    "LOST_ARBITRATION": 48
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 42,
+    "marcas_decision_end": 396,
+    "por_parametro": {
+     "PRB_QUOTA": 12,
+     "TX_POWER": 30
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 42
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 438,
+    "de_acao_no_registro": 42,
+    "marcas_no_registro": 396,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 12,
+     "TX_POWER": 30
+    },
+    "control_ack": 438,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 5,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 5
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 13,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 13
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 211,
+    "de_acao_no_registro": 13,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 211,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 15,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 15
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 213,
+    "de_acao_no_registro": 15,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 213,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 8,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 8
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 21,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 21
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 219,
+    "de_acao_no_registro": 21,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "control_ack": 219,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 18,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 16,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 18
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 216,
+    "de_acao_no_registro": 18,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 16,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 216,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 8,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 6,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 8
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 206,
+    "de_acao_no_registro": 8,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 6,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 206,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 5,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 5
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 13,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 13
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 211,
+    "de_acao_no_registro": 13,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 211,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 15,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 15
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 213,
+    "de_acao_no_registro": 15,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 213,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 8,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 8
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 21,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 21
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 219,
+    "de_acao_no_registro": 21,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "control_ack": 219,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 20,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 18,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 20
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 218,
+    "de_acao_no_registro": 20,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 18,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 218,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 7,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 207,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 7,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 207,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 5,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 5
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 13,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 13
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 211,
+    "de_acao_no_registro": 13,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 211,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 15,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 15
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 213,
+    "de_acao_no_registro": 15,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 213,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 8,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 8
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 21,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 21
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 219,
+    "de_acao_no_registro": 21,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "control_ack": 219,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 18,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 16,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 18
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 216,
+    "de_acao_no_registro": 18,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 16,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 216,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 8,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 6,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 8
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 206,
+    "de_acao_no_registro": 8,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 6,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 206,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 5,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 5
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 13,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 13
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 211,
+    "de_acao_no_registro": 13,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 12,
+     "PRB_QUOTA": 1
+    },
+    "control_ack": 211,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 15,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 15
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 213,
+    "de_acao_no_registro": 15,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 13,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 213,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 8,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 8
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 21,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 21
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 219,
+    "de_acao_no_registro": 21,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "PRB_QUOTA": 4,
+     "HANDOVER": 17
+    },
+    "control_ack": 219,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 18,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 16,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 18
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 216,
+    "de_acao_no_registro": 18,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 16,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 216,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S2_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 198,
+    "por_parametro": {
+     "HANDOVER": 7,
+     "PRB_QUOTA": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 207,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 198,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 7,
+     "PRB_QUOTA": 2
+    },
+    "control_ack": 207,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B0_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 3,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 3
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 3,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 3
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 301,
+    "de_acao_no_registro": 3,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 301,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B0_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 4,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 4
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 4,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 4
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 302,
+    "de_acao_no_registro": 4,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 302,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B0_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 4,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 4
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 5,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 4,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 5
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 303,
+    "de_acao_no_registro": 5,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 4,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 303,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B0_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 9,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 4
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 307,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 4
+    },
+    "control_ack": 307,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B0_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 300,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2
+    },
+    "control_ack": 300,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B1_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 3,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 3
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 3,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 3
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 301,
+    "de_acao_no_registro": 3,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 301,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B1_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 4,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 4
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 4,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 4
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 302,
+    "de_acao_no_registro": 4,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 302,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B1_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 3,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 3
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 3,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 3
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 301,
+    "de_acao_no_registro": 3,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 301,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B1_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 8,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 8
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 8,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 3
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 8
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 306,
+    "de_acao_no_registro": 8,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 3
+    },
+    "control_ack": 306,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B1_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 2,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 2
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 2,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 2
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 300,
+    "de_acao_no_registro": 2,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2
+    },
+    "control_ack": 300,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B2_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 3,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 3
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 3,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 3
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 301,
+    "de_acao_no_registro": 3,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 301,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B2_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 4,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 4
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 4,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 4
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 302,
+    "de_acao_no_registro": 4,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 302,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B2_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 3,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 3
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 3,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 3
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 301,
+    "de_acao_no_registro": 3,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 301,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B2_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 8,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 8
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 8,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 3
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 8
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 306,
+    "de_acao_no_registro": 8,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 3
+    },
+    "control_ack": 306,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B2_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 299,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 1
+    },
+    "control_ack": 299,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B3_seed18301",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 6,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 6
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 6,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 3
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 6
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 304,
+    "de_acao_no_registro": 6,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 3
+    },
+    "control_ack": 304,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B3_seed18302",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 4,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 4
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 4,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 4
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 302,
+    "de_acao_no_registro": 4,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 3,
+     "A3_OFFSET": 1
+    },
+    "control_ack": 302,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B3_seed18303",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 5,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 4
+   },
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 1
+   },
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 4,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 2
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 4
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 302,
+    "de_acao_no_registro": 4,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 2,
+     "A3_OFFSET": 2
+    },
+    "control_ack": 302,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B3_seed18304",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 9,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 9
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 9,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 4
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 9
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 307,
+    "de_acao_no_registro": 9,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 5,
+     "A3_OFFSET": 4
+    },
+    "control_ack": 307,
+    "control_failure": 0
+   }
+  },
+  {
+   "execucao": "n1sbrc_S5_B3_seed18305",
+   "valida": true,
+   "propostas": {
+    "decididas_nas_janelas": 1,
+    "recusadas_na_entrada": {},
+    "recusadas_no_rmr": {},
+    "selecionadas": 1
+   },
+   "recusas_por_motivo": {},
+   "guarda_SAFETY": 0,
+   "guarda_detalhes": {},
+   "comandos": {
+    "acao": 1,
+    "marcas_decision_end": 298,
+    "por_parametro": {
+     "HANDOVER": 1
+    },
+    "fora_dos_limites_no_registro": [],
+    "respostas": {
+     "ACK": 1
+    }
+   },
+   "pcap": {
+    "existe": true,
+    "erros_de_dissecacao": 0,
+    "ric_control_request": 299,
+    "de_acao_no_registro": 1,
+    "marcas_no_registro": 298,
+    "estranhos": [],
+    "registrados_ausentes_no_pcap": 0,
+    "fora_dos_limites_no_pcap": [],
+    "pcap_diverge_do_registro": [],
+    "erros_de_decodificacao": [],
+    "decodificados_por_parametro": {
+     "HANDOVER": 1
+    },
+    "control_ack": 299,
+    "control_failure": 0
+   }
+  }
+ ]
+}

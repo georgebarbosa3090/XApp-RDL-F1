@@ -149,6 +149,7 @@ class NativeKpm:
     def __init__(self, scenario: Dict[str, Any]) -> None:
         self.profiles = ue_profiles(scenario)
         self.imsis: Set[int] = set()
+        self.prb_by_slice = bool(scenario.get("fatiamento"))    # PRB_QUOTA é o teto da eMBB, e não o da célula
 
     def by_imsi(self) -> Dict[int, Dict[str, Any]]:
         """IMSI -> perfil; vazio enquanto faltar algum UE do cenário."""
@@ -191,7 +192,7 @@ class NativeKpm:
         for imsi in self.imsis - set(ues):
             ues[imsi] = {"ue": imsi, "gnb": -1, "cell_id": None, "connected": False, "thp_mbps": 0.0,
                          "delay_ms": None, "sinr_db": None, "rsrp_dbm": {}}
-        return {"t": t_s, "cells": cells, "ues": [ues[i] for i in sorted(ues)]}
+        return {"t": t_s, "prb_by_slice": self.prb_by_slice, "cells": cells, "ues": [ues[i] for i in sorted(ues)]}
 
 
 class SlaMeter:

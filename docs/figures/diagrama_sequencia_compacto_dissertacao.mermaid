@@ -1,63 +1,37 @@
-%% ==============================================================================
-%% Diagrama de Sequência Compacto para Dissertação de Mestrado (PPGCOMP/UFPA)
-%% Obra: H-RDL: Governança Determinística e Mitigação de Conflitos no Near-RT RIC
-%% Autor: George Alexandro Ferreira Barbosa | Orientador: Prof. Dr. André Riker
-%% Fluxo implementado em src/ (revisado em 2026-11-08). Sem valores medidos:
-%% os tempos são parâmetros de configuração; a troca E2 real ainda não foi exercitada.
-%% ==============================================================================
+%% Diagrama de sequência da RDL-N1 em malha fechada, no Near-RT RIC real com o NORI v3.00.
+%% Autor: George Alexandro Ferreira Barbosa | PPGCOMP / UFPA | Orientador: Prof. Dr. André Riker
+%% Revisto em 2026-12-23 contra a kpm-probe (window_tick) e o pré-registro 17. Tempos: medianas do B3.
 
 sequenceDiagram
     autonumber
 
-    participant XAPPS as xApps concorrentes<br/>(xSlice / ES / TS)
-    participant RDL as xApp RDL<br/>(Near-RT RIC)
-    participant RIC as Plataforma RIC<br/>(SubMgr / E2Term)
-    participant RAN as E2 Node<br/>(gNB / ns-3 + NORI)
+    participant A as rApps<br/>(Non-RT RIC)
+    participant X as xApps
+    participant R as xApp RDL
+    participant P as E2Term, SubMgr,<br/>A1 Mediator, SDL
+    participant G as gNB<br/>(NORI/ns-3)
 
-    rect rgb(245, 247, 250)
-        Note over XAPPS,RAN: <b>Fase I: Inicialização e subscrição E2SM-KPM</b>
-        RAN->>RIC: E2 Setup (RAN Functions KPM e RC)
-        RDL->>RIC: POST /ric/v1/subscriptions (KPM a cada 200 ms)
-        RIC->>RAN: RIC Subscription Request
-        RAN-->>RIC: RIC Subscription Response
-        RIC->>RDL: Notificação HTTP (E2EventInstanceId) → READY
-    end
+    Note over A,G: I. Preparação
+    G->>P: E2 Setup (SCTP 36422; KPM v3, função 200; RC v3, função 300)
+    R->>G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
+    A->>R: políticas A1 (tipos 20000 e 20001), pelo A1 Mediator
 
-    rect rgb(240, 248, 255)
-        Note over XAPPS,RAN: <b>Fase II: Telemetria e propostas concorrentes</b>
-        RAN->>RDL: RIC Indication [t0] via E2Term (E2SM-KPM, RMR 12050)
-        par propostas (RMR 30000)
-            XAPPS->>RDL: xSlice: PRB_QUOTA = 75 %, prioridade 90
-        and
-            XAPPS->>RDL: Energy Saving: PRB_QUOTA = 30 %, prioridade 65
-        end
-        Note over RDL: Janela de decisão de 200 ms
-    end
+    Note over A,G: II. Percepção
+    G->>X: RIC Indication: KPM em t0, para as xApps e a RDL (RMR 12050)
+    X->>R: propostas e aviso de fim da janela (RMR 30000)
 
-    rect rgb(240, 253, 244)
-        Note over RDL: <b>Fase III: Decisão determinística</b>
-        activate RDL
-        RDL->>RDL: Safety Guard por proposta (limites físicos)
-        RDL->>RDL: Conflitos por alvo (direto / indireto + incumbente)
-        RDL->>RDL: TVS (1 vencedor por alvo) → EEVS (conflitos indiretos)
-        RDL->>RDL: Refinement: limites + histerese de 1 s
-        deactivate RDL
-    end
+    Note over R: III. Decisão (2,3 ms)
+    R->>R: Safety Guard e quarentena, proposta a proposta
+    R->>R: conflitos diretos, indiretos e entre células
+    R->>R: TVS: um vencedor por alvo; EEVS: subconjunto compatível
+    R->>R: refinamento: trava de 1 s por alvo
 
-    rect rgb(254, 252, 232)
-        Note over RDL,RAN: <b>Fase IV: Controle E2SM-RC</b>
-        RDL->>RAN: RIC Control Request via E2Term (RMR 12040, MEID, RICrequestID)
-        alt aceito
-            RAN-->>RDL: RIC Control Acknowledge (RMR 12041)
-        else recusado
-            RAN-->>RDL: RIC Control Failure (RMR 12042), sem rollback
-        else sem resposta em 5 s
-            RDL->>RAN: Rollback ao último valor confirmado
-        end
-    end
+    Note over A,G: IV. Controle
+    R-->>X: recusas (RMR 30001)
+    R->>G: RIC Control, E2SM-RC (RMR 12040)
+    G-->>R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
+    R->>G: fim de decisão: libera a simulação
+    R->>P: grafo de conhecimento e registro no SDL
 
-    rect rgb(255, 241, 242)
-        Note over XAPPS,RAN: <b>Fase V: Realimentação [t1]</b>
-        RAN->>RDL: RIC Indication [t1] (E2SM-KPM)
-        Note over RDL: Efeito da decisão a ser medido no KPM (gate G4, não verificado)
-    end
+    Note over A,G: V. Efeito
+    G->>X: RIC Indication: KPM em t1, que abre a janela seguinte

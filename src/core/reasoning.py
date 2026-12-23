@@ -2,6 +2,7 @@ from typing import List, Tuple, Dict, Any, Optional
 from src.conflict_types import ConflictEvent, ResolutionAction, ResolutionStrategy, XAppAction, KPMReport, target_parameter
 from src.infrastructure.sdl_repository import SdlRepository
 from src.core.inter_cell import InterCellRules
+from src.core.slice_throughput import SliceThroughput
 import math
 import itertools
 import os
@@ -60,10 +61,25 @@ class Reasoning:
         self.sla_latency_limit_ms = float(self.config.get("sla_latency_limit_ms", 5.0))
         self.latest_kpm: Optional[KPMReport] = None
         self.kpm_by_node: Dict[str, KPMReport] = {}
+        # Termo de vazão medido por fatia (pré-registro 18). Desligado por padrão: vale o termo original
+        self.slice_throughput: Optional[SliceThroughput] = None
+        self._throughput_trace: Dict[str, Any] = {}
+        if str(self.config.get("slice_throughput") or os.getenv("RDL_SLICE_THROUGHPUT", "false")).lower() in ("1", "true"):
+            self.slice_throughput = SliceThroughput()
 
     def update_kpm_report(self, report: KPMReport) -> None:
         self.latest_kpm = report
         self.kpm_by_node[report.node_id] = report
+
+    def observe_kpm(self, kpm: Dict[str, Any], offered: Optional[Dict[Any, float]] = None) -> None:
+        """KPM da janela, antes da decisão. Só o termo de vazão medido o usa; ``offered`` (oferta do cenário) é ignorada:
+        um RIC real não a conhece."""
+        if self.slice_throughput is not None:
+            self.slice_throughput.observe(kpm)
+
+    def trace_last(self) -> Dict[str, Any]:
+        """O que o termo de vazão medido fez na última resolução, para o registro da janela; vazio quando desligado."""
+        return dict(self._throughput_trace)
 
     def compute_complexity(self, conflict: ConflictEvent) -> float:
         """
@@ -76,6 +92,7 @@ class Reasoning:
         return round(c_score, 2)
 
     def resolve(self, conflict: ConflictEvent) -> ResolutionAction:
+        self._throughput_trace = {}
         # 1. Consultar histórico na Shared Data Layer
         similar_resolutions = self.memory.get_similar_resolutions(conflict)
         if similar_resolutions:
@@ -94,9 +111,16 @@ class Reasoning:
         actions = conflict.involved_xapps
         best_key = (-float("inf"), -float("inf"), -float("inf"), "")
         best_action = None
+        measured = self.slice_throughput.scores(actions) if self.slice_throughput is not None else None
+        if self.slice_throughput is not None:
+            self._throughput_trace = {"throughput_term": "measured" if measured else "original"}
+            if measured:
+                self._throughput_trace["throughput_scores"] = {k: round(v, 4) for k, v in measured.items()}
 
         for act in actions:
             scores = self._calculate_action_scores(act)
+            if measured:
+                scores["throughput"] = measured[act.action_id]
 
             # Função de Utilidade Global TVS
             u_a = (self.w_sla * scores["sla"] +

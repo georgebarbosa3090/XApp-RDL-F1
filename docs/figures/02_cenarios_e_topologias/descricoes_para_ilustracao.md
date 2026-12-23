@@ -6,7 +6,7 @@ As fontes são:
 
 - **S0–S8:** os arquivos `.cc` citados em `scripts/figuras_topologia_cenarios.py` (`TOPOLOGIA_NATIVA`);
 - **S9–S15, G1 e G2:** `simulations/ns3/conflicts/catalog.json`, cujos argumentos vão para `scenario_rdl_multicell.cc`;
-- **decisões:** o motor da RDL-N1 (`src/closed_loop/catalog_loop.decide_catalog`, EEVS aditivo), rodado em 2026-12-04 sobre o catálogo, e o [pré-registro 09](../../preregistros/09_eevs_aditivo.md) para S2, S13 e S15.
+- **decisões:** o motor da RDL-N1 (`src/closed_loop/catalog_loop.decide_catalog`, EEVS aditivo), rodado em 2026-12-04 sobre o catálogo, e o pré-registro 09 (fora do repositório) para S2, S13 e S15.
 
 Revisão de 2026-12-04.
 

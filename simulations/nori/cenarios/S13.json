@@ -1,0 +1,13 @@
+{
+  "nome": "S13", "descricao": "Desastre rural: a primeira célula falha aos 15 s e uma vizinha pode ser desligada.",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S13 no catalog.json; a falha vem do fault_injector do catálogo",
+  "simTime": 30, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "RMa", "srs": false, "potenciaDbm": 43, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 30]}, {"posicao": [800, 0, 30]}, {"posicao": [400, 700, 30]}],
+  "ues": [{"quantidade": 25, "posicao": {"tipo": "disco", "centro": [0, 0], "raio": [10, 300], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 10000}]}]},
+          {"quantidade": 15, "posicao": {"tipo": "disco", "centro": [800, 0], "raio": [10, 300], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 20000}]}]},
+          {"quantidade": 10, "posicao": {"tipo": "disco", "centro": [400, 700], "raio": [10, 300], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 20000}]}]}]
+}

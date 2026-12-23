@@ -1,14 +1,18 @@
 # Figuras
 
-## Diagramas de sequência da dissertação (revisados em 2026-11-08)
+## Diagrama de sequência do artigo e da dissertação (revisado em 2026-12-23)
 
-O mesmo fluxo em três formatos, alinhado ao código e sem valores medidos (a troca E2 real ainda não foi exercitada). Descrição completa em [`../01_componentes_e_fluxos.md`](../01_componentes_e_fluxos.md).
+O mesmo fluxo em três formatos, conferido com o código da `kpm-probe` e com os tempos do pré-registro 17. Descrição em [01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito).
 
 | Arquivo | Formato | Uso |
 | :-- | :-- | :-- |
 | [`diagrama_sequencia_compacto_dissertacao.mermaid`](diagrama_sequencia_compacto_dissertacao.mermaid) | Mermaid | Markdown/GitHub |
 | [`diagrama_sequencia_compacto_dissertacao.puml`](diagrama_sequencia_compacto_dissertacao.puml) | PlantUML | `plantuml -tpdf` |
 | [`diagrama_sequencia_compacto_dissertacao.tex`](diagrama_sequencia_compacto_dissertacao.tex) | TikZ (standalone) | LaTeX/Overleaf |
+
+## Grafo de conhecimento
+
+[`04_grafo_conhecimento/declarado_e_historico`](04_grafo_conhecimento/declarado_e_historico.png) (`.png` e `.svg`; o roteiro também gera o `.pdf`, que fica só local): as duas partes do grafo numa execução real do S2, geradas por [`scripts/figuras_grafo_conhecimento.py`](../../scripts/figuras_grafo_conhecimento.py) ([02 §4.5.2](../02_modelo_de_decisao_h_rdl.md#452-conhecimento-declarado-e-histórico)).
 
 ## Diagramas de arquitetura e conceituais
 

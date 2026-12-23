@@ -82,6 +82,8 @@ RC_PAIR_WINDOW_S = float(ENV.get("RC_PAIR_WINDOW_S", "0.5"))
 # RC_FIXED_ACTIONS (JSON), as ações são fixas (validação da cadeia, FIXED_PROBE); sem ele, o RDL-N1 arbitra as
 # propostas do cenário do catálogo.
 RC_EXPECTED_NODES = int(ENV.get("RC_EXPECTED_NODES", "1"))
+# janelas seguidas sem o aviso de alguma xApp até parar a execução, que já não seria válida (docs/07, achado 112); 0 desliga
+RC_MAX_MISSING_WINDOWS = int(ENV.get("RC_MAX_MISSING_WINDOWS", "10"))
 RC_FIXED_ACTIONS = ENV.get("RC_FIXED_ACTIONS", "")
 # Modo window (NORI v3.00, um nó E2 por gNB): uma decisão a cada janela, com a simulação parada até o "fim de decisão"
 # de cada nó (src/closed_loop/ric_windows.py). O período do KPM tem de ser igual à janela. Cenário, braço e execução
@@ -821,6 +823,10 @@ def window_tick(rmr, ctx) -> None:
             return
         started = time.monotonic()
         closed = ASSEMBLER.close(t_ms)
+        if 0 < RC_MAX_MISSING_WINDOWS <= ASSEMBLER.missing_streak:
+            silent = ", ".join(f"{x} em {m}" for x, m in closed["missing_marks"])
+            raise RuntimeError(f"{ASSEMBLER.missing_streak} janelas seguidas sem o aviso de {silent}: "
+                               "a xApp pode estar sem a rota do KPM dessa célula")
         kpm = closed["kpm"]
         if RUN["windows"] is None:
             RUN["windows"] = start_window_run(scenario)
@@ -858,15 +864,18 @@ def window_tick(rmr, ctx) -> None:
 
 
 def notify_window_refusals(rmr, ctx, decision) -> None:
-    """RDL_ACTION_RESULT (30001) às xApps cujas propostas não foram selecionadas nesta janela."""
+    """RDL_ACTION_RESULT (30001) às xApps cujas propostas não foram selecionadas nesta janela, com o motivo que a RDL
+    registrou (docs/07, achado 111). ``B1`` e ``B2`` não registram motivo: vai ``NOT_SELECTED``."""
     chosen = set(decision["decision"].get("selected") or [])
+    reasons = {r["action_id"]: r["reason"] for r in decision["decision"].get("rejections") or []}
     for p in decision["proposals"]:
-        if p["id"] in chosen:
+        if p["id"] in chosen or p.get("scenario_event"):      # evento do cenário: não há xApp a avisar
             continue
+        reason = reasons.get(p["id"], "NOT_SELECTED")
         body = json.dumps({"xapp_id": p["xapp_id"], "action_id": p["id"], "parameter": p["parameter"],
-                           "node_id": p["node_id"], "reason": "NOT_SELECTED"}).encode("utf-8")
+                           "node_id": p["node_id"], "reason": reason}).encode("utf-8")
         delivery, target, state = _send_result(rmr, ctx, body, p["xapp_id"])
-        event("action_result", action_id=p["id"], xapp_id=p["xapp_id"], reason="NOT_SELECTED", rmr_state=state,
+        event("action_result", action_id=p["id"], xapp_id=p["xapp_id"], reason=reason, rmr_state=state,
               delivery=delivery, target=target)
 
 

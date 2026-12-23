@@ -2,7 +2,7 @@
 
 Este documento reúne: [Parte A — Relatório técnico dos patches do NORI (ns-3.42 + 5G-LENA + e2sim)](#parte-a--relatório-técnico-dos-patches-do-nori-ns-342--5g-lena--e2sim).
 
-Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a30867` com os patches 0001–0004), o catálogo, o código das xApps, dos rApps e da RDL e a evidência da campanha de 2026-12-02. As 55 execuções dessa campanha estão certificadas em `reports/certification/certificate_20261202T194028Z.md`.
+Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a30867` com os patches 0001–0004), o catálogo, o código das xApps, dos rApps e da RDL e a evidência da campanha de 2026-12-02. Os dados e o certificado dessa campanha saíram do repositório em 2026-12-23 ([06](06_metodologia_e_resultados.md#dados-fora-do-repositório)).
 
 > Texto resumido em 2026-12-15; a versão completa está no histórico do git (commit `9b153425`).
 
@@ -263,7 +263,7 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 | Escolha | Como |
 | :-- | :-- |
-| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `N12`, `N12G`, `N12R`, `N12RM`, `N12M` ou `N12X` em `/data/rdl_baseline`. Os seis últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `B3T`, `B3R`, `B3TR`, `N12`, `N12G`, `N12R`, `N12RM`, `N12M` ou `N12X` em `/data/rdl_baseline`. Os seis últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
 | Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
 | Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
 | Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |

@@ -54,6 +54,7 @@ class WindowAssembler:
         self.pending: Dict[int, Dict[str, Dict[str, Any]]] = {}
         self.marks: Dict[int, Set[Tuple[str, str]]] = {}
         self.last_closed = -1
+        self.missing_streak = 0                     # janelas seguidas, até a última, fechadas sem algum aviso
 
     def add_kpm(self, meid: str, t_ms: int, kind: str, data: Any, sha: str, now: float) -> bool:
         """``kind``: "node" ou "ues". Devolve False se a janela já fechou."""
@@ -126,6 +127,7 @@ class WindowAssembler:
             self.pending.pop(t)
         self.marks = {t: m for t, m in self.marks.items() if t > t_ms}
         self.last_closed = t_ms
+        self.missing_streak = self.missing_streak + 1 if missing else 0
         for e in kpm.values():
             e.setdefault("ues", [])
         return {"kpm": kpm, "missing_marks": missing, "skipped": skipped}
@@ -210,10 +212,15 @@ class RicWindows:
         seed = re.search(r"_seed(\d+)", run_id)
         if arm == "N12X" and seed is None:
             raise ValueError(f"N12X exige a semente no nome da execução (..._seed<n>): {run_id}")
-        spec = catalog["scenarios"].get(scenario) or {"topology": topology}
+        spec: Dict[str, Any] = catalog["scenarios"].get(scenario) or {"topology": topology}
         self.scenario, self.arm, self.run_id, self.proposals = scenario, arm, run_id, proposals
         self.window_s = float(window_s or catalog.get("decision_window_s", 0.2))
         self.catalog = CatalogProposals(spec, self.window_s) if proposals == "catalog" else None
+        # evento do cenário que não vem de xApp (a falha de célula do S13): com xApps reais, também entra pelo catálogo
+        roles = (closed_loop or {}).get("roles", {})
+        self.scenario_events = CatalogProposals(
+            {"proposals": [p for p in spec.get("proposals", []) if roles.get(p["xapp_id"], {}).get("replay_catalog")]},
+            self.window_s) if proposals == "xapps" else None
         topology = spec.get("topology")
         if not topology and proposals == "xapps":
             topology = ((closed_loop or {}).get("scenarios", {}).get(scenario) or {}).get("topology")
@@ -324,6 +331,8 @@ class RicWindows:
             group = self.catalog.take(t_s)
         else:
             group, refused = events_from_messages(messages, t_s)
+            events = self.scenario_events.take(t_s) if self.scenario_events is not None else []
+            group += [dict(e, node_id=f"gnb_{e['gnb']}", scenario_event=True) for e in events]
         group = sorted(group, key=_arrival)
         effective = None
         if a1_policies and self.app is not None:

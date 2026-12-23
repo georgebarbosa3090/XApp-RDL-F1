@@ -2,7 +2,7 @@
 
 Registrado em 2026-12-18, antes da primeira execução. **É campanha para publicação:** dá os resultados do artigo da RDL-N1 (trilha principal do SBRC 2027). A campanha só começa depois de publicar o commit com os quatro itens de [Preparação](#preparação-antes-da-validação).
 
-**Por que esta campanha.** Na bancada atual, com o RIC real e o NORI v3.00, só rodaram a RDL-N1 (`B3`) e os braços com a RDL-N2. Os braços sem coordenação (`B0`, `B1` e `B2`) nunca rodaram nela. A comparação com E2 real que existe é a do S8 na bancada anterior ([pré-registro 07](07_campanha_g5_s8.md)). Sem ela nos outros cenários, não dá para dizer o que a RDL-N1 muda.
+**Por que esta campanha.** Na bancada atual, com o RIC real e o NORI v3.00, só rodaram a RDL-N1 (`B3`) e os braços com a RDL-N2. Os braços sem coordenação (`B0`, `B1` e `B2`) nunca rodaram nela. A comparação com E2 real que existe é a do S8 na bancada anterior (pré-registro 07 (fora do repositório)). Sem ela nos outros cenários, não dá para dizer o que a RDL-N1 muda.
 
 **Pergunta.** Com as mesmas xApps, a mesma rede e as mesmas sementes, o que a RDL-N1 muda na segurança, na estabilidade dos controles e no serviço, frente a aplicar tudo (`B0`), atender quem chega primeiro (`B1`) ou usar prioridade fixa (`B2`)?
 
@@ -179,11 +179,94 @@ Nenhum cenário fica de fora do artigo por ter resultado ruim.
 
 ## Registro antes da comparação
 
-*(a preencher: commits da Fase 1 e da Fase 2, data da validação, tempo por cenário e emendas)*
+Escrito em 2026-12-18, depois da validação e antes da primeira execução das sementes 18301 a 18305.
+
+- **Fase 1:** `b1e99a1b3dd14715dc96df94d822ae33742b7630`, na `main`, fixado pelo roteiro na primeira preparação.
+- **Fase 2:** `b2730d5eed169625894d981434ab383e4e14d419`. Vai no pod, mas nenhum braço a chama.
+- **Validação:** 2026-12-18, das 15:47 às 18:38. As 19 execuções foram válidas na primeira tentativa.
+- **Emendas:** nenhuma até o começo da campanha; depois, a [emenda 1](#emenda-1-2026-12-18).
+
+| Cenário | Braços | Válidas | Tempo por execução (min) | 20 execuções (h) |
+| :-- | :-- | --: | --: | --: |
+| S7 | `B0` a `B3` | 4 de 4 | 2,3 | 0,8 |
+| S8 | `B0` a `B3` | 4 de 4 | 3,8 | 1,3 |
+| S6 | `B0`, `B3` | 2 de 2 | 5,6 | 1,9 |
+| S1 | `B0`, `B3` | 2 de 2 | 11,3 | 3,8 |
+| S3 | `B0`, `B3` | 2 de 2 | 2,2 | 0,7 |
+| S2 | `B0`, `B3` | 2 de 2 | 25,7 | 8,6 |
+| S0 | `B0`, `B3` | 2 de 2 | 2,5 | 0,8 |
+| S5 | `B0` | 1 de 1 | 41,6 | 13,9 |
+
+Descrição: tempo medido em cada cenário e projeção para as 20 execuções. Ao todo, cerca de 32 h, sem contar repetições; o mínimo (S7, S8, S6 e S1) leva cerca de 8 h.
+
+| Condição | Situação |
+| :-- | :-- |
+| S7 sem guarda | atendida: `B0`, `B1` e `B2` chegaram ao fim, com 4 pedidos de 150 % registrados e não enviados em cada um; no `B3`, nenhum |
+| Ordem de chegada | atendida: gravada em todas as janelas, e o `B1` escolheu a primeira. No S8, a primeira a chegar não foi a primeira em ordem alfabética em 3 das 4 execuções |
+| RDL-N2 | atendida: não foi chamada |
+| S5, dois handovers do mesmo UE | **não exercitada**: os handovers foram de UEs diferentes. A execução chegou ao fim, mas o caso continua sem prova |
+
+**O que a validação mostrou sobre os cenários.** São contagens de propostas, e não medidas de comparação. O desenho não muda.
+
+- **S0:** nenhuma proposta, nos dois braços. Se isso se repetir, a verificação do S0 fica satisfeita por falta de propostas e não prova nada. O relato terá de dizer isso.
+- **S1:** uma proposta em cada braço. A previsão de muitas recusas por causa do achado 90 pode não se cumprir.
+- **Disputas pelo mesmo alvo:** só no S8 (1 por execução) e no S6 (4 em `B0`; 11 em `B3`, em 8 janelas). Sem disputa, `B0`, `B1` e `B2` aplicam as mesmas propostas, e as diferenças entre eles devem ser pequenas em S0 a S3, S5 e S7.
+
+## Emenda 1 (2026-12-18)
+
+Escrita antes de qualquer execução válida da comparação. Nenhuma medida foi calculada.
+
+**O que houve.** As três primeiras tentativas pararam na primeira janela simulada (0,2 s no S7), entre 19:49 e 19:56:
+
+| Execução | Tentativa | Pasta em `runs_failed` |
+| :-- | --: | :-- |
+| `n1sbrc_S7_B0_seed18301` | 1 | `n1sbrc_S7_B0_seed18301_t1_20261218195200` |
+| `n1sbrc_S7_B0_seed18301` | 2 | `n1sbrc_S7_B0_seed18301_t2_20261218195408` |
+| `n1sbrc_S7_B1_seed18301` | 1 | `n1sbrc_S7_B1_seed18301_t1_20261218195549` |
+
+Descrição: as três tentativas sem valor. As pastas ficam guardadas.
+
+**Causa.** Defeito da bancada, e não do braço. O WSL desligou por ociosidade depois da validação e religou às 19:43. A `kpm-probe` ficou sem a tabela de rotas do RtMgr e não conseguiu responder ao E2Term (RMR 2, sem destino). Nas 19 execuções da validação, todas as respostas da sonda saíram; nessas três, nenhuma. O sintoma é o do achado 105 noutro destino, e a conferência da bancada só examinava o E2Term ([achado 109](../07_certificacao_e_achados.md)). Refeitas as rotas, um teste do S7 em `B0` com a semente 18299, fora da comparação, foi válido (`n1diag_S7_B0_seed18299`).
+
+**O que muda.**
+
+1. As três tentativas não contam para o limite de duas. Cada uma dessas execuções volta a ter duas, com a mesma semente. As três serão informadas no resultado.
+2. Antes de cada execução, o roteiro exige que a sonda e as xApps do cenário tenham recebido a tabela de rotas, pelo que o RMR de cada uma lista no próprio log.
+3. Se uma simulação cair na primeira janela, a campanha para, em vez de gastar a segunda tentativa.
+
+**O que não muda.** Commits, cenários, braços, sementes, ordem, medidas, hipóteses, critérios e prazo.
+
+### Nota de execução (2026-12-18)
+
+Escrita durante a campanha, sem olhar nenhuma medida de comparação. Não muda nada do desenho nem das regras.
+
+- **Outra tentativa sem valor.** No recomeço das 20:53, `n1sbrc_S7_B0_seed18301` parou de novo na primeira janela, e a campanha parou sozinha, como a emenda manda. A pasta é `n1sbrc_S7_B0_seed18301_t3_20261218205536`. **Ela conta:** é a primeira das duas tentativas dessa execução. A segunda foi válida.
+- **Conferência mais forte.** A conferência da emenda 1 aprovou a bancada nesse recomeço, e não devia. O RtMgr tinha perdido as confirmações de rota às 20:18: dali em diante, nenhuma voltou com `OK`. O roteiro agora também exige que a sonda, as xApps, o E2Term, o SubMgr, o E2Mgr e o A1 Mediator confirmem a tabela com `OK`, sem falha nos últimos 75 s. Se não, recria todos eles, o RtMgr primeiro, e anota em `recriacoes.txt` ([achado 109](../07_certificacao_e_achados.md)).
+- **Teste.** Com os componentes recriados, duas execuções do S7 fora da comparação foram válidas, e as 385 confirmações contadas vieram com `OK`: `n1diag_S7_B0_seed18298` e `n1diag_S7_B1_seed18297`.
+- **Pausa.** Às 21:20, entre duas execuções, o roteiro foi parado e chamado de novo para corrigir uma espera de cerca de 2 min antes de cada execução. Nenhuma execução foi interrompida.
+- **Segunda pausa.** Às 22:20, com o S7 completo e antes da primeira execução do S8, o roteiro foi parado e chamado de novo. O log da sonda gira a cada 10 min, mais ou menos, e levava junto a lista de destinos, o que fazia o roteiro esperar à toa. Agora basta que cada pod tenha mostrado a lista uma vez; as confirmações com `OK` continuam exigidas antes de cada execução. Nenhuma execução foi interrompida.
+- **Falhas do simulador no S6 e no S1 (19/12).** Seis execuções simularam até o fim, com 99 janelas e nenhuma sem decisão, e o programa quebrou ao encerrar (`corrupted double-linked list`, SIGABRT). Pela regra, não valem: ficaram guardadas em `runs_failed` e foram repetidas com a mesma semente. As seis repetições foram válidas. A causa da corrupção de memória não foi encontrada; a análise está em [docs/12](../12_falhas_e_correcao_automatica.md). Pastas: `n1sbrc_S6_B0_seed18303_t1_20261219004632`, `n1sbrc_S6_B2_seed18304_t1_20261219012332`, `n1sbrc_S1_B3_seed18301_t1_20261219030128`, `n1sbrc_S1_B1_seed18302_t1_20261219032818`, `n1sbrc_S1_B2_seed18304_t1_20261219054028` e `n1sbrc_S1_B1_seed18305_t1_20261219061729`.
 
 ## Resultado
 
-*(a preencher depois da última execução)*
+Escrito em 2026-12-23. A campanha terminou em 2026-12-20, às 11:10, com **160 de 160 execuções válidas**, e a análise rodou uma única vez. O detalhe, com causas e limites, está no [relatório técnico](../../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
+
+| | Resultado | Em números |
+| :-: | :-- | :-- |
+| H17.1 | **confirmada** | comandos inseguros na captura: `B3`, zero nas cinco sementes; `B0`, `B1` e `B2`, 5 em cada semente |
+| H17.2 | **confirmada** | S8, `B3` contra `B2`: "pior", −0,126 (IC de 95 %: −0,130 a −0,123) |
+| H17.3 | **refutada** | S6, reversões: "misto" contra os três; média de +2,0 por execução |
+
+Descrição: hipóteses confirmatórias.
+
+- **Verificação do S0:** nenhuma recusa por arbitragem, mas também **nenhuma proposta** nos quatro braços. Não prova nada.
+- **Satisfação nos outros cenários (exploratório):** "pior" no S6 (−0,051) e no S1 (−0,022); "melhor" no S3 (+0,033 a +0,044); "igual" em S7, S2, S0 e S5.
+- **S1 e S3 são frágeis:** o intervalo de confiança inclui o zero. No S1, só duas sementes diferem; no S3, quase todo o ganho vem de uma.
+- **S7, recusas em separado:** 26 pela guarda de segurança e 28 pela quarentena.
+- **Tentativas sem valor: 12.** São as três anuladas pela emenda 1, a t3 do S7 `B0` 18301 e oito quebras do simulador ao encerrar: as seis já descritas e mais duas, `n1sbrc_S0_B1_seed18303_t1_20261219184253` e `n1sbrc_S5_B1_seed18304_t1_20261220065018`. Todas as repetições foram válidas. Uma partida do S2 `B1` 18303 foi recusada antes de simular e não conta.
+- **Recriação automática:** acionada uma vez, em 19/12, às 19:16, entre o S0 e o S5.
+- **Afirmações:** valem as das linhas H17.1 confirmada, satisfação "pior" em outros cenários, H17.3 refutada e H17.2 confirmada. A de "sem perda de serviço" **não vale**.
+- **Ressalva sobre o custo:** a tabela do desenho fala em custo da segurança. No S6 e no S1 não houve recusa por segurança; as recusas foram pela trava de tempo e, no S6, também por arbitragem. O texto deve falar em custo da coordenação.
 
 ## Execução
 

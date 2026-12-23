@@ -50,7 +50,7 @@ O resto do pipeline é igual: conflito direto (TVS), Safety Guard, Refinement e 
 | B3C | 10 | S15 (5 de 5), S11 (2 de 5), S13 (1 de 5), S4 (1 de 2), G2 (1 de 2) |
 | B3K | 11 | as do B3C e mais uma do S13 |
 
-Resultado completo: [`ablacao_conhecimento_replay_20261215.json`](../../reports/avaliacao/ablacao_conhecimento_replay_20261215.json). Só a primeira divergência de cada execução é exata, porque depois dela a rede reagiria de outro modo. Da `cl_pr11` foram lidas só as decisões do B3; nenhuma hipótese do pré-registro 11 foi avaliada.
+Resultado completo: `ablacao_conhecimento_replay_20261215.json` (fora do repositório). Só a primeira divergência de cada execução é exata, porque depois dela a rede reagiria de outro modo. Da `cl_pr11` foram lidas só as decisões do B3; nenhuma hipótese do pré-registro 11 foi avaliada.
 
 **Efeito na RAN já conhecido.** Campanhas anteriores mediram o B3 contra B0 a B2 nesses cenários, e em S5 e S11 o cronograma do B3C é igual ao do B1. Por isso a direção esperada abaixo não é uma previsão às cegas: em G2, S13, S11 e S5 o B3 foi melhor; em S9 e S10 teve atraso cerca de 3 vezes maior; no S4, vazão menor. A campanha mede esse efeito com a única diferença sendo o conhecimento, em sementes novas.
 
@@ -106,7 +106,7 @@ Comparação pareada por semente, na janela de conflito do catálogo, com as mé
 
 Registrada antes de qualquer execução deste pré-registro: em 2026-12-18 não há no repositório nenhuma execução com as sementes 18001 a 18005.
 
-**Motivo.** A §4 diz que a ablação roda "depois do fim da `cl_pr11`". Essa campanha foi interrompida em 2026-12-15, sem chegar ao fim ([pré-registro 11, §7](11_campanha_malha_fechada_s0_s15.md#7-resultados)), e a campanha corrigida terá pré-registro próprio. A condição da §4 não vai acontecer.
+**Motivo.** A §4 diz que a ablação roda "depois do fim da `cl_pr11`". Essa campanha foi interrompida em 2026-12-15, sem chegar ao fim (pré-registro 11, §7 (fora do repositório)), e a campanha corrigida terá pré-registro próprio. A condição da §4 não vai acontecer.
 
 **Mudanças.**
 
@@ -116,3 +116,48 @@ Registrada antes de qualquer execução deste pré-registro: em 2026-12-18 não 
 4. **Decisões da `cl_pr11` na §3.** As decisões refeitas de S0 a S5 (sementes 17001 e 17002) vêm de execuções anteriores às correções. Ficam como auditoria do que a ablação mudaria e não entram como resultado em relatório, artigo ou documento.
 
 **O que não muda.** Braços (B3 e B3C), sementes 18001 a 18005, cenários de cada parte, hipóteses H14.1 a H14.4, critérios (§5) e regras de relato (§6). A ablação continua antes da coleta N12X da RDL-N2.
+
+## 8. Emenda 2 (2026-12-23), antes de qualquer execução da parte B
+
+Registrada antes de qualquer execução da parte B e sem analisar a parte A, que estava no fim. Cumpre o item 2 da emenda 1, que pedia fixar a pilha antes da primeira execução.
+
+**Pilha.** NORI v3.00 com o Near-RT RIC e o Non-RT RIC reais, a mesma do [pré-registro 17](17_rdl_n1_b0_b3_ric_real.md), no nível N1 (`RDL_LEVEL=N1`). As propostas vêm das xApps em execução, pela interface E2.
+
+**Cenários.** S11, S13 e G2 foram portados com os parâmetros do catálogo, sem mudar o NORI: `simulations/nori/cenarios/`. **O S15 sai.** Ele usa satélite, com posições geográficas, e o montador de cenários do NORI só aceita posições em metros. Incluí-lo exigiria alterar e recompilar o simulador. A H14.4 fica **sem avaliação no S15**, o cenário em que as decisões refeitas mais mudaram (5 de 5, §3).
+
+| Cenário | xApps em execução | Execuções |
+| :-- | :-- | --: |
+| G2 | EnergySaver e Traffic Steering | 10 |
+| S13 | EnergySaver e Traffic Steering; a falha da primeira célula, aos 15 s, é um evento do catálogo | 10 |
+| S11 | Load Balancer e Traffic Steering | 10 |
+
+Descrição: 30 execuções, no lugar das 40 da §4. Braços B3 e B3C e sementes 18001 a 18005, sem mudança.
+
+**Diferenças para a malha nativa da §4.**
+
+- O Traffic Steering é a versão derivada (`ts-gr`), a mesma do pré-registro 17, porque a original não avisa o fim da janela. As decisões refeitas da §3 são da malha nativa e valem só como indício.
+- A EnergySaver roda num pod só e cuida de todas as células. A regra "vizinhas dormindo" só vale entre xApps diferentes; no G2, portanto, ela não age, e resta a do handover para célula reduzida.
+
+**Validação.** Semente 18000, fora da comparação: B3 nos três cenários e B3C no G2. Serve para conferir validade e tempo. Depois dela, só muda o que impedir a execução, com outra emenda. Rede, tráfego e limiares das xApps não são ajustados para produzir conflito.
+
+**Critério.** O da H14.4, com a conta explícita:
+
+- vazão: média das diferenças pareadas (B3 menos B3C) dividida pela média do B3C, de −5 % para cima;
+- atraso: a mesma conta, até +10 %;
+- **refutada** se um cenário não atender; **sem resposta** se faltar execução válida.
+
+**Regra de relato acrescentada.** Se as decisões forem iguais nos dois braços em todas as sementes de um cenário, ele é relatado como "atende, sem efeito a medir", e não como evidência a favor das regras. Se for assim nos três, a H14.4 é relatada como "sem efeito a medir". Pela §3, isso é provável em parte das sementes.
+
+**Alcance.** A H14.4 pergunta se as regras não pioram a rede. Confirmá-la não mostra ganho. Os números não se somam aos da parte A nem aos do pré-registro 17: a rede e os cenários são outros.
+
+**Execução.** Depois da validação do pré-registro 18 e antes da comparação dele, na mesma fila. Execução inválida é repetida uma vez, com a mesma semente. Durante a campanha só se veem validade, tempo e disco; a análise roda uma vez, no fim.
+
+```bash
+bash scripts/campanha_pr13b.sh validar       # semente 18000
+bash scripts/campanha_pr13b.sh comparar      # as 30; rodar de novo retoma de onde parou
+python scripts/closed_loop/comparar_pr13b.py --json resultado.json experiments/runs/pr13b_*_seed1800[1-5]
+```
+
+## 9. Parte A (2026-12-23)
+
+Concluída: 70 de 70 execuções válidas, no commit `10fd783d`, em malha aberta no ns-3. Como não usou o RIC real, os dados e o resultado saíram do repositório em 2026-12-23, por decisão do autor ([06, Dados fora do repositório](../06_metodologia_e_resultados.md#dados-fora-do-repositório)). Ela não sustenta afirmação neste repositório. A pergunta com o RIC real é a parte B (§8).

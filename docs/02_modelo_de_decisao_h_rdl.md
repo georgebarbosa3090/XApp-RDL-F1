@@ -152,7 +152,7 @@ com desempate de ordem fixa por (utilidade, prioridade, menor |valor|, `action_i
 
 | Componente | Regra no código |
 | :-- | :-- |
-| $s_{vazão}$ | `PRB_QUOTA`: v/100 limitado a [0,05; 1]; `TX_POWER`: 0,4 + 0,6·(v + 10)/(P_max + 10) limitado a [0,1; 1]; demais: 0,70 |
+| $s_{vazão}$ | `PRB_QUOTA`: v/100 limitado a [0,05; 1] (com fatias, em avaliação: vazão total medida, [pré-registro 18](preregistros/18_correcoes_rdl_n1.md)); `TX_POWER`: 0,4 + 0,6·(v + 10)/(P_max + 10) limitado a [0,1; 1]; demais: 0,70 |
 | $s_{SLA}$ | prioridade ≥ 90: 0,98 se PRB ≥ 70, 0,45 se potência < 15 dBm, senão 0,85; ≥ 75: 0,82; ≥ 60: 0,75; senão 0,65. Zera para xApps de energia quando o KPM do nó indica atraso acima de 5 ms. |
 | $s_{energia}$ | `TX_POWER`: modelo linear de potência (4 TRX, P₀ = 130 W, ΔP = 4,7) normalizado entre consumo mínimo e máximo; `PRB_QUOTA`: max(0,2; 1 − v/150); demais: 0,60 |
 | $s_{estab}$ | 0,75 para `HANDOVER`, 0,90 para os demais |
@@ -184,7 +184,7 @@ Confiança registrada: 0,92 (TVS), 0,88 (EEVS exato), 0,70 (EEVS guloso). A reso
 `Refinement.validate` (resoluções) e `validate_single_action` (propostas sem conflito) verificam:
 
 - limites e formato (seção 5);
-- **histerese**: no máximo um controle por alvo a cada 1000 ms (`minimum_control_interval_ms`); para ações da classe `CRITICAL`, 100 ms (`critical_control_interval_ms`);
+- **histerese**: no máximo um controle por alvo a cada 1000 ms (`minimum_control_interval_ms`); para ações da classe `CRITICAL`, 100 ms (`critical_control_interval_ms`). Em avaliação, desligado por padrão (`release_service_return`): a xApp pode desfazer a própria redução de potência ou religar a célula depois de 100 ms ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md));
 - **slew-rate** (desligado por padrão): variação máxima de 3 dB em `TX_POWER` e 30 pontos em `PRB_QUOTA` em relação ao último valor confirmado pela RAN, lido da Perception. Ligado sem fonte de estado confirmado, falha fechado.
 - **destino de HANDOVER**: com topologia configurada, o destino tem de ser uma célula conhecida; um handover para fora da topologia é rejeitado (cenário S15);
 - **restrições de política A1** (seção 7.1): teto de `PRB_QUOTA` (`max_cell_prb_limit`), proibição de desligar células (`energy_saving_allowed = false`) e intervalo mínimo de controle (`cooling_lockout_ms`). Uma política só restringe dentro dos limites físicos, nunca os amplia.
@@ -244,6 +244,56 @@ As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que
 **Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito).
 
 **Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
+
+#### 4.5.2 Conhecimento declarado e histórico
+
+O grafo reúne duas coisas de natureza diferente. A primeira é o que se informou à RDL sobre a rede; a segunda, o que ela fez.
+
+| | Declarado | Histórico |
+| :-- | :-- | :-- |
+| O que é | o que afeta o quê, e quem é vizinho de quem | o que foi pedido, o que conflitou e o que se decidiu |
+| De onde vem | configuração: a tabela em `perception.py` e a topologia | da própria execução, janela a janela |
+| Quando existe | antes da primeira proposta | só depois de haver propostas |
+| Muda durante a execução | não | cresce a cada janela, até `RDL_KG_MAX_EVENTS` |
+| Nós | `parameter`, `kpi`, `cell` | `action`, `conflict`, `decision`, `xapp`, `policy` |
+| Relações | `AFFECTS`, `NEIGHBOR_OF` | `PROPOSED`, `TARGETS`, `INVOLVES`, `RESOLVED_BY`, `SELECTED`, `GOVERNS` |
+| Cópia no SDL | não: volta da configuração | sim |
+| A RDL-N1 consulta para decidir | sim | não |
+| Pergunta que responde | estas duas ações podem conflitar? | por que esta ação foi enviada, e sob qual política? |
+
+Descrição: as duas partes do grafo. As três regras entre células (`HANDOVER_INTO_REDUCED_CELL`, `HANDOVER_PING_PONG`, `NEIGHBOR_SLEEP`) também são conhecimento declarado, mas ficam no código (`inter_cell.py`); do grafo, elas usam a vizinhança.
+
+**Exemplo real.** Grafo da execução `nori3_S2_B3_seed9903` (S2 no NORI v3.00, 2026-12-19), guardado em [`grafo_exemplo_nori3_S2_B3_seed9903.json`](../reports/avaliacao/grafo_exemplo_nori3_S2_B3_seed9903.json). O [`figuras_grafo_conhecimento.py`](../scripts/figuras_grafo_conhecimento.py) o lê com o NetworkX, separa as partes e gera a tabela e a figura.
+
+| Parte | Nós | Arestas | Exemplo, tirado do arquivo |
+| :-- | --: | --: | :-- |
+| declarado | 17 | 24 | `PRB_QUOTA` afeta `DRB.UEThpDl` e `RRU.PrbUsedDl`; `HANDOVER` afeta os mesmos dois; `gnb_0` é vizinha de `gnb_1` |
+| histórico | 27 | 43 | aos 6 s, a `traffic_steering` pede handover na `gnb_0`, onde já vale a cota de 25 % pedida pela `qslice` aos 5,6 s |
+
+Descrição: tamanho de cada parte. As células e as políticas aparecem ligadas às ações, por isso a soma dos nós passa dos 42 do grafo.
+
+![Conhecimento declarado e histórico numa execução real do S2](figures/04_grafo_conhecimento/declarado_e_historico.png)
+
+Como as partes se juntam nesse conflito:
+
+1. **O declarado detecta.** A cota e o handover têm dois KPIs em comum, então o par vira um conflito `INDIRECT`.
+2. **O EEVS decide.** As duas ações são compatíveis: o handover é enviado, e a cota continua valendo.
+3. **O histórico guarda a cadeia:** quem pediu, sobre qual célula, qual conflito, qual decisão e a política A1 em vigor (peso de SLA 0,75 e de energia 0,1).
+
+A cota de 5,6 s entra no conflito dos 6 s porque é o último valor confirmado da célula. Esse valor vem do registro de ações da Percepção, e não de uma consulta ao histórico.
+
+**O que cada parte já mostrou.**
+
+| Uso | Evidência | Relevância |
+| :-- | :-- | :-- |
+| Auditoria | nas execuções B3, 246 de 246 conflitos têm a cadeia completa e 298 de 298 decisões têm a política A1 | alta: é a contribuição mais segura |
+| Tabela parâmetro → KPI | no S1, detectou 203 conflitos indiretos, mas os comandos foram iguais aos do B3K, sem esse conhecimento, nas 5 sementes | explica o conflito, não muda a decisão |
+| Regras entre células | mudam a decisão em 7 dos 18 cenários do catálogo; efeito na RAN ainda não medido com a única diferença sendo o conhecimento | alta: é a que pode provar o valor |
+| Histórico | a RDL-N1 não o consulta; só encaminha conflitos à RDL-N2 | não serve para validar a Fase 1 |
+
+Descrição: evidência de cada uso. As duas primeiras linhas vêm das execuções válidas da campanha do pré-registro 14 da bancada local (sementes 9901 a 9905), interrompida em 2026-12-21; servem para auditoria, não para comparar braços. A terceira vem do [pré-registro 13, §3](preregistros/13_ablacao_conhecimento_rdl_n1.md#3-o-que-já-se-sabe-decisões-sem-ns-3).
+
+**Hipótese que o grafo pode responder.** Conhecer a vizinhança evita ações incompatíveis entre células, como mandar usuários para uma célula que outra xApp está desligando. É a **H14.2** do [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md); a **H14.3** mede o custo em atraso. As duas são relatadas juntas.
 
 ### 4.6 Seleção e despacho
 
@@ -611,7 +661,7 @@ Na política A1 20000, os campos `xapp_modes` (lista `xapp:MODO`) e `xapp_priori
 
 ## Parte C — Calibração dos pesos da arbitragem (TVS/EEVS) com dados
 
-> **Situação (2026-12-15): desenho, não executado.** A etapa A (campos `scope`, `slice_sst` e `ratio_kind`, guarda de SLA e motivo `SLA_PROTECTION`) foi implementada no ramo `campos-escopo-sla-protection` (`723b2120`, 2026-11-13), fora do `main`. A etapa B não foi executada: a RDL usa os pesos padrão de `src/core/reasoning.py`. O EEVS aditivo é o padrão desde a campanha 10 (achado 66).
+> **Situação (2026-12-15): desenho, não executado.** A etapa A (campos `scope`, `slice_sst` e `ratio_kind`, guarda de SLA e motivo `SLA_PROTECTION`) foi implementada no ramo `campos-escopo-sla-protection` (`723b2120`, 2026-11-13), fora do `main`. Em 2026-12-23, o termo de vazão medido no KPM, sem a curva, entrou como opção desligada ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md)). A etapa B não foi executada: a RDL usa os pesos padrão de `src/core/reasoning.py`. O EEVS aditivo é o padrão desde a campanha 10 (achado 66).
 >
 > O desenho detalhado, de 2026-11-12, está no histórico do git (commit `9b153425`). Por decisão do autor, o pré-registro 13 roda em malha fechada, e a enumeração da etapa B tem de ser revista antes do registro.
 
@@ -676,7 +726,7 @@ Os escores supõem que um valor maior é mais recurso para todos. Isso vale na c
 ### C.4 Etapa A: modelo de efeito por fatia
 
 - **Esquema:** campos opcionais `scope` (`cell` ou `slice`), `slice_sst` e `ratio_kind` (`max`, `min` ou `dedicated`), com padrão declarado no perfil de backend.
-- **Efeito previsto:** a vazão de cada fatia sai da curva teto → vazão medida no NORI (`experiments/calibration/slice_cap_curve_v5.json`, sha256 `d7c2f54e…8282d`). No teto de 25 %, fora da amostra, o erro foi de −0,025 % (n = 64). A curva vale só na condição calibrada (100 MHz, 300 Mb/s); a transferência para 50 MHz foi refutada (H6.4).
+- **Efeito previsto:** a vazão de cada fatia sai da curva teto → vazão medida no NORI (`slice_cap_curve_v5.json`, fora do repositório, sha256 `d7c2f54e…8282d`). No teto de 25 %, fora da amostra, o erro foi de −0,025 % (n = 64). A curva vale só na condição calibrada (100 MHz, 300 Mb/s); a transferência para 50 MHz foi refutada (H6.4).
 - **Guarda de SLA:** uma candidata que leva uma fatia com SLA abaixo do requisito é inelegível se outra o mantém. A recusa sai como `SLA_PROTECTION`, e não como `LOST_ARBITRATION`.
 - **Sem curva válida:** valem os escores atuais, com `effect_model: "heuristic"` no log.
 - **Previsão para o S8:** a margem passaria de −0,0125 para **+0,244** a favor do xSlice. São os mesmos dados que motivaram a correção, e por isso não testam a generalização.

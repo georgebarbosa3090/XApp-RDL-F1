@@ -27,12 +27,13 @@ import run_conflict_experiment as rce  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver  # noqa: E402
 from scripts.closed_loop.orchestrator import F2_ROOT, WindowBaseline  # noqa: E402
 from scripts.closed_loop import registro_nori3  # noqa: E402
+from tests.dados_locais import raiz  # noqa: E402
 
 CATALOG = rce.load_catalog()
 CLOSED_LOOP = json.loads((ROOT / "simulations/ns3/conflicts/closed_loop.json").read_text(encoding="utf-8"))
-NATIVE = ROOT / "experiments/runs/cl_p3v5_S5_B3_completo_seed16907/raw/closed_loop_log.jsonl"
-E2_RUN = ROOT / "experiments/e2_dissection/nori_S8_B3_seed9501"
-E2_PDUS = ROOT / "tests/fixtures/e2/nori_S8_B3_seed9501_indications.jsonl"
+NATIVE = ROOT / "experiments/runs/aq_adqp_S5_N12_completo_seed16801/raw/closed_loop_log.jsonl"
+E2_RUN = ROOT / "experiments/e2_dissection/nori_S8_B3_xapps_seed9601"
+E2_PDUS = ROOT / "tests/fixtures/e2/nori_S8_B3_xapps_seed9601_indications.jsonl"
 
 
 @pytest.fixture(autouse=True)
@@ -60,8 +61,8 @@ def kpm_of(window) -> dict:
                                                   if u["gnb"] == c["gnb"]]} for c in window["kpm"]["cells"]}
 
 
-def native_windows():
-    with open(NATIVE, encoding="utf-8") as fh:
+def native_windows(path=NATIVE):
+    with open(path, encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh]
     return [r for r in rows if r["type"] == "window"]
 
@@ -77,10 +78,11 @@ def test_node_names():
 
 def test_recorded_native_run_gives_the_same_decisions():
     """As propostas gravadas, entregues como mensagens 30000, têm a mesma decisão da execução nativa."""
+    recorded = native_windows(raiz() / "experiments/runs/cl_p3v5_S5_B3_completo_seed16907/raw/closed_loop_log.jsonl")
     run = RicWindows("S5", "B3", CATALOG, "teste-ric-windows", closed_loop=CLOSED_LOOP, proposals="xapps")
     handovers = 0
     try:
-        for w in native_windows():
+        for w in recorded:
             a1 = w.get("a1") or {}
             policies = {"20001:greenran-rdl": p for p in [(a1.get("policies") or {}).get("20001")] if p}
             gov = (a1.get("governanca") or {}).get("20000")
@@ -126,6 +128,24 @@ def test_catalog_proposals_give_the_native_decisions(scenario, arm):
     finally:
         native.close()
         run.close()
+
+
+def test_cell_failure_of_s13_enters_with_real_xapps_once():
+    """A falha de célula do catálogo é decidida na janela dela, marcada como evento do cenário, e só no S13."""
+    nodes = {meid_of(g): {} for g in range(3)}
+    for scenario, expected in (("S13", [(15200, "fault_injector", "CELL_STATE", 0.0, "gnb_0")]), ("G2", [])):
+        run = RicWindows(scenario, "B3C", CATALOG, f"teste-evento-{scenario}".lower(), closed_loop=CLOSED_LOOP,
+                         proposals="xapps")
+        try:
+            seen = []
+            for t_ms in range(14800, 15800, 200):
+                out = run.decide(t_ms, nodes)
+                seen += [(t_ms, p["xapp_id"], p["parameter"], p["value"], p["node_id"]) for p in out["proposals"]]
+                assert all(p["scenario_event"] for p in out["proposals"])
+                assert len(out["controls"]) == len(out["proposals"])
+            assert seen == expected
+        finally:
+            run.close()
 
 
 def test_unknown_arm_and_missing_n2_are_refused():
@@ -307,6 +327,22 @@ def test_assembler_waits_for_the_xapps():
     assert asm.close(t)["missing_marks"] == [(x, m) for x in xapps for m in sorted(kpm)]
 
 
+def test_assembler_counts_consecutive_windows_without_a_mark():
+    """Achado 112: uma xApp sem a rota do KPM de uma célula nunca avisa; a contagem zera quando todas avisam."""
+    windows = [x for x in native_windows() if x["proposals"]][:3]
+    xapp = windows[0]["proposals"][0]["xapp_id"]
+    asm, streaks = WindowAssembler(0.3, proposal_wait_s=2.0, proposers=[xapp], wait_proposals=True), []
+    for i, w in enumerate(windows):
+        t, kpm = round(w["t"] * 1000), kpm_of(w)
+        for m, e in kpm.items():
+            asm.add_kpm(m, t, "node", e["node"], "", 1.0)
+            if i == 2:
+                asm.add_mark(xapp, m, t)
+        asm.close(t)
+        streaks.append(asm.missing_streak)
+    assert streaks == [1, 2, 0]
+
+
 def test_assembler_requires_every_declared_ue():
     """O relatório por UE chega em partes; a janela só fecha com os UEs que a célula declara (RRC.ConnMean)."""
     w = next(x for x in native_windows() if any(len(e["ues"]) > 1 for e in kpm_of(x).values()))
@@ -445,6 +481,32 @@ def test_probe_decides_every_window_and_releases_the_simulation(probe):
     probe.RUN["reset"] = True                          # os nós saíram: a execução seguinte começa do zero
     probe.window_tick(rmr, None)
     assert probe.RUN["windows"] is None and probe.ASSEMBLER.last_closed == -1
+
+
+def test_probe_stops_when_a_xapp_never_reports(probe):
+    """Achado 112: a execução já não valeria; parar cedo poupa a simulação até o fim."""
+    meid = meid_of(0)
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    probe.RC_MAX_MISSING_WINDOWS = 2
+    probe.ASSEMBLER.proposers, probe.ASSEMBLER.wait_proposals, probe.ASSEMBLER.proposal_wait_s = ("qslice",), True, 0.0
+    feed(probe, meid, captured())
+    ev = probe.test_events()
+    errors = [e for e in ev if e["event"] == "window_error"]
+    assert len(errors) == 1 and f"qslice em {meid}" in errors[0]["detail"]
+    assert len([e for e in ev if e["event"] == "decision_end"]) == 1        # só a primeira janela foi liberada
+
+
+def test_probe_tells_the_xapp_why_it_was_refused(probe, monkeypatch):
+    """Achado 111: a recusa chegava sempre como NOT_SELECTED, embora a RDL registrasse o motivo."""
+    sent = []
+    monkeypatch.setattr(probe, "_send_result", lambda rmr, ctx, body, xapp: sent.append(json.loads(body)) or ("t", "x", 0))
+    w = next(x for x in native_windows() if len(x["proposals"]) >= 2)
+    first, second = w["proposals"][:2]
+    decision = {"proposals": [dict(p, node_id=f"gnb_{p['gnb']}") for p in (first, second)],
+                "decision": {"selected": [], "rejections": [{"action_id": first["id"], "reason": "HYSTERESIS"}]}}
+    probe.notify_window_refusals(None, None, decision)
+    assert [(b["action_id"], b["reason"]) for b in sent] == [(first["id"], "HYSTERESIS"), (second["id"], "NOT_SELECTED")]
 
 
 def test_late_kpm_of_a_dead_run_does_not_enter_the_next_one(probe):

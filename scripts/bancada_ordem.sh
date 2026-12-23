@@ -6,6 +6,7 @@
 #   bash scripts/bancada_ordem.sh verificar   # só lê; código 0 = pronta, 1 = algo fora de ordem
 #   bash scripts/bancada_ordem.sh reparar     # reinicia, na ordem, só o que estiver fora de ordem
 #   bash scripts/bancada_ordem.sh recriar     # recria RtMgr, E2Term e xApps, nessa ordem, e confere o resto
+#   bash scripts/bancada_ordem.sh recriar-rmr # recria todos os que falam RMR, na ordem (docs/12 §3.2)
 #
 # RAN=externa: rádio real ou simulador fora do cluster. No lugar do pod do NORI (passo 5), confere se há nó E2 conectado.
 #
@@ -22,6 +23,8 @@
 #   3c. Enviar não é aceitar: o E2Term grava em router.txt.stash a tabela que aceitou. Sem ela, usa a tabela inicial
 #      da imagem, que não tem a 12001 nem a 1102 (resposta ao keep-alive do E2Mgr); seis minutos depois, o E2Mgr o
 #      apaga da lista (achado 105, 17/12). Se recriar o E2Term não resolver, o defeito está no RtMgr.
+#   3d. O RtMgr precisa receber a confirmação de cada destino ("Route Update Status: OK"). Sem ela, uma xApp pode ficar
+#      sem a rota do KPM de uma célula, e a falha só aparece no meio da execução (achados 109 e 112, docs/12 §3.2).
 #   4. No AppMgr, só xApps com pod: xApp registrada sem pod faz o RtMgr esperar ~12 s por xApp a cada
 #      distribuição de rotas, o que atrasa as rotas das subscrições além do prazo do SubMgr.
 #   5. NORI por último, pronto (/workspace/READY) e sem simulação em andamento.
@@ -146,6 +149,20 @@ e2term_tabela_aceita() {  # o E2Term aceitou uma tabela do RtMgr com as rotas pa
       [ $(($(date +%s) - $(stat -c %Y "$f"))) -lt 300 ]' 2>/dev/null
 }
 
+rotas_sem_confirmacao() {  # destinos RMR sem "Route Update Status: OK" na última distribuição (o RtMgr reenvia a cada 60 s).
+  # Espera também um destino por xApp com pod. Log vazio é reprovação, não aprovação.
+  kubectl -n $RIC logs deploy/deployment-ricplt-rtmgr --since=150s 2>/dev/null | python3 -c '
+import re, sys
+ultimo = {}
+for linha in sys.stdin:
+    m = re.search(r"Update Routes to Endpoint: (\S+) (\w+)", linha)
+    if m:
+        ultimo[m.group(1)] = m.group(2) == "successful" and "Route Update Status: OK" in linha
+faltam = [d for d, ok in ultimo.items() if not ok]
+faltam += [x for x in sys.argv[1:] if not any("-" + x + "-rmr." in d for d in ultimo)]
+print(" ".join(faltam) if ultimo else "nenhuma confirmação em 150 s")' "$@"
+}
+
 nos_e2_conectados() {  # quantos nós E2 (gNB) o E2Mgr dá como conectados
   e2mgr_get http://localhost:3800/v1/nodeb/states | python3 -c '
 import json, sys
@@ -218,6 +235,10 @@ except Exception:
     local t_x; t_x=$(started $XNS "$d-")
     if [ -n "$t_x" ] && [ -n "$t_rt" ] && [ "$t_x" -lt "$t_rt" ]; then erro "$d subiu antes do RtMgr: reinicie a xApp"; fi
   done
+  say "4b. Rotas confirmadas por todos os destinos RMR (achados 109 e 112)"
+  local sem_ok; sem_ok=$(rotas_sem_confirmacao $com_pod)
+  if [ -z "$sem_ok" ]; then ok "RtMgr com a confirmação de todos os destinos"
+  else erro "RtMgr sem confirmação de: $sem_ok (espere 2 min; se continuar, use recriar-rmr)"; fi
   if [ "${RAN:-nori}" = externa ]; then verifica_ran_externa; else verifica_nori; fi
   verifica_nonrt
   if [ "$FALHAS" -eq 0 ]; then say "bancada em ordem"; return 0; fi
@@ -381,5 +402,6 @@ case "${1:-}" in
   verificar) verificar ;;
   reparar) reparar ;;
   recriar) say "recriando o RtMgr"; recria rtmgr; reparar ;;   # o E2Term e as xApps ficam anteriores a ele e são refeitos
-  *) sed -n 2,27p "$0"; exit 64 ;;
+  recriar-rmr) for c in rtmgr submgr a1mediator e2mgr; do say "recriando $c"; recria "$c"; done; reparar ;;
+  *) sed -n 2,30p "$0"; exit 64 ;;
 esac
