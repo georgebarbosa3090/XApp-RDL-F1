@@ -307,6 +307,22 @@ def test_assembler_waits_for_the_xapps():
     assert asm.close(t)["missing_marks"] == [(x, m) for x in xapps for m in sorted(kpm)]
 
 
+def test_assembler_counts_consecutive_windows_without_a_mark():
+    """Achado 112: uma xApp sem a rota do KPM de uma célula nunca avisa; a contagem zera quando todas avisam."""
+    windows = [x for x in native_windows() if x["proposals"]][:3]
+    xapp = windows[0]["proposals"][0]["xapp_id"]
+    asm, streaks = WindowAssembler(0.3, proposal_wait_s=2.0, proposers=[xapp], wait_proposals=True), []
+    for i, w in enumerate(windows):
+        t, kpm = round(w["t"] * 1000), kpm_of(w)
+        for m, e in kpm.items():
+            asm.add_kpm(m, t, "node", e["node"], "", 1.0)
+            if i == 2:
+                asm.add_mark(xapp, m, t)
+        asm.close(t)
+        streaks.append(asm.missing_streak)
+    assert streaks == [1, 2, 0]
+
+
 def test_assembler_requires_every_declared_ue():
     """O relatório por UE chega em partes; a janela só fecha com os UEs que a célula declara (RRC.ConnMean)."""
     w = next(x for x in native_windows() if any(len(e["ues"]) > 1 for e in kpm_of(x).values()))
@@ -445,6 +461,32 @@ def test_probe_decides_every_window_and_releases_the_simulation(probe):
     probe.RUN["reset"] = True                          # os nós saíram: a execução seguinte começa do zero
     probe.window_tick(rmr, None)
     assert probe.RUN["windows"] is None and probe.ASSEMBLER.last_closed == -1
+
+
+def test_probe_stops_when_a_xapp_never_reports(probe):
+    """Achado 112: a execução já não valeria; parar cedo poupa a simulação até o fim."""
+    meid = meid_of(0)
+    probe.ACTIVE_NODES.add(meid)
+    probe.OWN_SUBID[meid], probe.PLMN[meid] = 241, bytes.fromhex("00f110")
+    probe.RC_MAX_MISSING_WINDOWS = 2
+    probe.ASSEMBLER.proposers, probe.ASSEMBLER.wait_proposals, probe.ASSEMBLER.proposal_wait_s = ("qslice",), True, 0.0
+    feed(probe, meid, captured())
+    ev = probe.test_events()
+    errors = [e for e in ev if e["event"] == "window_error"]
+    assert len(errors) == 1 and f"qslice em {meid}" in errors[0]["detail"]
+    assert len([e for e in ev if e["event"] == "decision_end"]) == 1        # só a primeira janela foi liberada
+
+
+def test_probe_tells_the_xapp_why_it_was_refused(probe, monkeypatch):
+    """Achado 111: a recusa chegava sempre como NOT_SELECTED, embora a RDL registrasse o motivo."""
+    sent = []
+    monkeypatch.setattr(probe, "_send_result", lambda rmr, ctx, body, xapp: sent.append(json.loads(body)) or ("t", "x", 0))
+    w = next(x for x in native_windows() if len(x["proposals"]) >= 2)
+    first, second = w["proposals"][:2]
+    decision = {"proposals": [dict(p, node_id=f"gnb_{p['gnb']}") for p in (first, second)],
+                "decision": {"selected": [], "rejections": [{"action_id": first["id"], "reason": "HYSTERESIS"}]}}
+    probe.notify_window_refusals(None, None, decision)
+    assert [(b["action_id"], b["reason"]) for b in sent] == [(first["id"], "HYSTERESIS"), (second["id"], "NOT_SELECTED")]
 
 
 def test_late_kpm_of_a_dead_run_does_not_enter_the_next_one(probe):

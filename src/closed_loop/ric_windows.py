@@ -54,6 +54,7 @@ class WindowAssembler:
         self.pending: Dict[int, Dict[str, Dict[str, Any]]] = {}
         self.marks: Dict[int, Set[Tuple[str, str]]] = {}
         self.last_closed = -1
+        self.missing_streak = 0                     # janelas seguidas, até a última, fechadas sem algum aviso
 
     def add_kpm(self, meid: str, t_ms: int, kind: str, data: Any, sha: str, now: float) -> bool:
         """``kind``: "node" ou "ues". Devolve False se a janela já fechou."""
@@ -126,6 +127,7 @@ class WindowAssembler:
             self.pending.pop(t)
         self.marks = {t: m for t, m in self.marks.items() if t > t_ms}
         self.last_closed = t_ms
+        self.missing_streak = self.missing_streak + 1 if missing else 0
         for e in kpm.values():
             e.setdefault("ues", [])
         return {"kpm": kpm, "missing_marks": missing, "skipped": skipped}
