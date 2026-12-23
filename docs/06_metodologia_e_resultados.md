@@ -288,9 +288,10 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | --: | :-- | :-- | :-- |
 | 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | em execução desde 2026-12-23 |
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; roda depois da 1 |
-| 3 | Pré-registro 13, parte B: malha fechada, 40 execuções | o efeito das regras entre células se repete com xApps em execução? (H14.4) | falta a emenda que fixa a pilha |
-| 4 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
-| 5 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
+| 3 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
+| 4 | Pré-registro 13, parte B: malha fechada, 40 execuções | o efeito das regras entre células se repete com xApps em execução? (H14.4) | falta a emenda que fixa a pilha |
+| 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
+| 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 
 Descrição: ordem de execução. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
