@@ -1,0 +1,114 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0009, local).
+
+A NLI só lia posições em metros, e os canais de satélite (NTN) do ns-3 exigem posição geocêntrica: S9 e S15 não rodavam.
+Com radio.coordenadas = "geograficas", as posições passam a ser [latitude, longitude, altitude em m]; o raio do disco de
+UEs segue em metros. Sem o campo, nada muda. A conversão é a do cenário nativo (scenario_rdl_multicell.cc).
+
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -100,7 +100,7 @@
+ 
+ /** Grupos de UEs do arquivo -> lista de UEs, na ordem. Os sorteios usam o gerador do ns-3 (semente e execução). */
+ std::vector<Ue>
+-ExpandirUes(const json& grupos, const std::vector<Vector>& gnbs)
++ExpandirUes(const json& grupos, const std::vector<Vector>& gnbs, bool geo)
+ {
+     std::vector<Ue> ues;
+     auto u01 = CreateObject<UniformRandomVariable>();
+@@ -114,6 +114,8 @@
+         Conferir(pos, onde + ".posicao", {"tipo", "x", "y", "z", "centro", "raio", "pontos", "relativaAoGnb"});
+         const std::string tipo = pos.at("tipo").get<std::string>();
+         const bool relativa = pos.value("relativaAoGnb", false);
++        NS_ABORT_MSG_IF(geo && (tipo == "caixa" || relativa || grupo.contains("mobilidade")),
++                        onde << ": com coordenadas geográficas, só posição em lista ou disco e UE parado");
+ 
+         // Perfis (fatia e tráfego): com "quantidade", em blocos na ordem; sem ela, em ciclo (0, 1, 2, 0, 1, ...)
+         const json& perfis = grupo.at("perfis");
+@@ -148,7 +150,12 @@
+                 const auto c = pos.value("centro", std::vector<double>{0.0, 0.0});
+                 const double ang = u01->GetValue(0.0, 2 * M_PI);
+                 const double rho = u01->GetValue(r.at(0), r.at(1));
+-                ue.posicao = Vector(c.at(0) + rho * std::cos(ang), c.at(1) + rho * std::sin(ang), pos.value("z", 1.5));
++                // Geográficas: centro em [latitude, longitude], em graus, e raio em metros
++                const double mPorGrauLat = geo ? 111320.0 : 1.0;
++                const double mPorGrauLon = geo ? mPorGrauLat * std::cos(c.at(0) * M_PI / 180.0) : 1.0;
++                ue.posicao = Vector(c.at(0) + rho * std::cos(ang) / mPorGrauLat,
++                                    c.at(1) + rho * std::sin(ang) / mPorGrauLon,
++                                    pos.value("z", 1.5));
+             }
+             else
+             {
+@@ -179,6 +186,15 @@
+     return ues;
+ }
+ 
++/** Nó parado em [latitude, longitude, altitude (m)]: os canais de satélite (NTN) do ns-3 exigem posição geocêntrica. */
++void
++InstalarGeografica(Ptr<Node> no, const Vector& posicao)
++{
++    auto m = CreateObject<GeocentricConstantPositionMobilityModel>();
++    m->SetGeographicPosition(posicao);
++    no->AggregateObject(m);
++}
++
+ /** Vai e vem em x entre os dois limites, a velocidade constante. */
+ void
+ InstalarVaivem(Ptr<Node> no, const Ue& ue, double simTime)
+@@ -351,7 +367,7 @@
+     Conferir(radio,
+              "radio",
+              {"frequenciaHz", "larguraHz", "numerologia", "canal", "condicao", "modeloCanal", "srs", "antenaGnb",
+-              "antenaUe", "elementoIsotropico", "potenciaDbm"});
++              "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas"});
+     const json escalonador = c.value("escalonador", json::object());
+     Conferir(escalonador, "escalonador", {"tipo", "atributos"});
+     const json handover = c.value("handover", json::object());
+@@ -372,6 +388,12 @@
+     }
+ 
+     // 2. Nós e posições
++    const std::string coordenadas = radio.value("coordenadas", "metros");
++    NS_ABORT_MSG_UNLESS(coordenadas == "metros" || coordenadas == "geograficas",
++                        "radio.coordenadas deve ser metros ou geograficas");
++    const bool geo = coordenadas == "geograficas";
++    NS_ABORT_MSG_UNLESS(geo == (radio.value("canal", "").rfind("NTN", 0) == 0),
++                        "os canais NTN-* exigem coordenadas geograficas, e os demais, metros");
+     std::vector<Vector> posGnb;
+     const json& jGnbs = c.at("gnbs");
+     for (const auto& g : jGnbs)
+@@ -380,7 +402,7 @@
+         posGnb.push_back(Ponto(g.at("posicao")));
+     }
+     NS_ABORT_MSG_IF(posGnb.empty(), "o cenário precisa de ao menos um gNB");
+-    const std::vector<Ue> ues = ExpandirUes(c.at("ues"), posGnb);
++    const std::vector<Ue> ues = ExpandirUes(c.at("ues"), posGnb, geo);
+     NS_ABORT_MSG_IF(ues.empty(), "o cenário precisa de ao menos um UE");
+ 
+     std::cout << "[NLI] " << c.value("nome", arquivo) << ": " << posGnb.size() << " gNB(s), " << ues.size()
+@@ -395,14 +417,23 @@
+     NodeContainer ueNodes(ues.size());
+     MobilityHelper mob;
+     mob.SetMobilityModel("ns3::ConstantPositionMobilityModel");
+-    mob.Install(gnbNodes);
+     for (uint32_t g = 0; g < gnbNodes.GetN(); ++g)
+     {
++        if (geo)
++        {
++            InstalarGeografica(gnbNodes.Get(g), posGnb[g]);
++            continue;
++        }
++        mob.Install(gnbNodes.Get(g));
+         gnbNodes.Get(g)->GetObject<MobilityModel>()->SetPosition(posGnb[g]);
+     }
+     for (uint32_t u = 0; u < ueNodes.GetN(); ++u)
+     {
+-        if (ues[u].mobilidade.is_null())
++        if (geo)
++        {
++            InstalarGeografica(ueNodes.Get(u), ues[u].posicao);
++        }
++        else if (ues[u].mobilidade.is_null())
+         {
+             mob.Install(ueNodes.Get(u));
+             ueNodes.Get(u)->GetObject<MobilityModel>()->SetPosition(ues[u].posicao);

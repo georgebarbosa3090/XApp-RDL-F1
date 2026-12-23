@@ -20,6 +20,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0006 — Cota com peso e medições | 2026-12-15 | Escrito; em validação | Cota de PRB e peso do escalonador ativos ao mesmo tempo; contadores de handover; estado real da célula no CCC; relatórios KPM alinhados ao período. |
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
+| 0009 — Posições geográficas na NLI | 2026-12-23 | Escrito; **não compilado nem validado** | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
@@ -33,6 +34,61 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 4. **Inicia a simulação:** o KPM e o RIC Control passam pelo E2, entre a gNB e o E2Term do RIC. A NLI não participa das decisões.
 
 O desenho mostra uma gNB e simplifica o RIC. Os campos do arquivo estão em [`simulations/nori/cenarios/LEIAME.md`](../simulations/nori/cenarios/LEIAME.md).
+
+### Como o NORI enxerga as células vizinhas
+
+O patch 0005 faz a medida, mas não guarda uma lista de vizinhas. Para cada UE, a cada relatório KPM (`E2Interface::XappRdlUeRadio`), ele:
+
+1. Percorre **todas** as gNBs da simulação, não só a que atende o UE.
+2. Divide a potência atual da gNB pelos elementos de recurso da banda.
+3. Desconta a perda de percurso do modelo de canal. O resultado é o **RSRP** (potência recebida).
+4. Soma a potência das células do mesmo canal mais o ruído e calcula o **RSRQ** da célula que atende: N × RSRP / RSSI, com N igual ao número de RBs dela.
+5. Envia ao RIC `RF.serving.RSRP`, `RF.serving.RSRQ`, `RF.serving.RSSINR` e um `RF.RSRP.cell.<id>` por célula.
+
+- **Por que foi preciso:** o RSRP interno do 5G-LENA dava cerca de −250 dBm, e o RSRQ era sempre 0.
+- **Efeito prático:** se uma xApp baixa a potência de uma célula, o RSRP dela cai no relatório seguinte. O Load Balancer usa essa medida para escolher o destino.
+- **Limites:** não inclui ganho de feixe nem desvanecimento rápido. O RSRQ supõe todas as células com carga plena.
+- **Handover automático (A3):** não usa essas medidas. O UE relata as dele pelo RRC, e a gNB decide com a margem ajustável do patch 0006.
+
+**Quem é vizinha de quem** vem do cenário (`topology` no `catalog.json` ou no `closed_loop.json`), não do patch. A RDL usa isso em três regras ([`inter_cell.py`](../src/core/inter_cell.py)):
+
+| Regra | O que impede | Precisa da lista de vizinhas? |
+| :-- | :-- | :-: |
+| Handover para célula reduzida | mandar UEs para uma célula que outra xApp desliga ou enfraquece | não, basta o destino |
+| Ping-pong | xApps diferentes levando e trazendo o mesmo UE em até 5 s | não |
+| Vizinhas dormindo | desligar duas células vizinhas ao mesmo tempo | sim |
+
+Descrição: as regras entre células da RDL-N1 e o conhecimento que cada uma usa.
+
+### O que sustenta S9 a S15 no RIC real
+
+| Atualização | O que acrescenta |
+| :-- | :-- |
+| 0002 | recebe handover, margem do A3, potência e liga/desliga da célula, com ACK ou falha |
+| 0003 | monta a rede com várias gNBs a partir de um arquivo JSON |
+| 0005 | mede as células vizinhas (seção anterior) |
+| 0006 | contadores de handover, estado real da célula e margem do A3 ajustável durante a simulação |
+| 0007 | para a simulação até a RDL decidir |
+| 0008 | espera as rotas do RIC antes de começar |
+| 0009 | aceita posições em latitude, longitude e altitude, exigidas pelo canal de satélite |
+| Código da RDL ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), emenda 2) | leva a vizinhança às xApps e injeta a falha de célula do S13 |
+
+Descrição: o que cada atualização acrescenta.
+
+**Situação em 2026-12-23.** Nenhum destes cenários tem resultado no RIC real.
+
+| Cenário | Situação | O que falta |
+| :-- | :-- | :-- |
+| S11 (rodovia), S13 (desastre) | arquivo pronto | validar e rodar no servidor remoto (pré-registro 13, parte B) |
+| S10 (UAV), S12 (fábrica), S14 (radar) | arquivo escrito em 2026-12-23 | validar no RIC real |
+| S9, S15 (satélite) | arquivo e patch 0009 escritos em 2026-12-23 | compilar o NORI com o 0009 e validar |
+
+Descrição: situação de cada cenário na pilha com o RIC real.
+
+- **S12 e S14:** têm uma célula só. A cota de PRB vale para a célula inteira, como no cenário nativo.
+- **S15:** a xApp `rogue` em execução pede potência de 45 e 5 dBm e cota de 150 %. Os pedidos do catálogo (célula inexistente e 90 dBm) não se repetem em malha fechada.
+- **S9 e S15:** o satélite fica parado, como um instantâneo do feixe. Não há movimento orbital nem Doppler, como no cenário nativo.
+- **O 0009 muda o programa compilado.** As campanhas já registradas (pré-registros 13, 18 e 19) terminam no NORI sem ele; a troca vem depois delas.
 
 ## Como instalar a bancada
 
@@ -350,6 +406,8 @@ Além disso, a cota de PRB (`--scheduler=rl`) e o peso do escalonador (`--schedu
 - **`nori-rdl-multicell` (patch 0003):** porte do `scenario_rdl_multicell` do ns-3.48 para o ns-3.42 com os mesmos argumentos do catálogo (`--gnbs`, `--ueGroups` com mobilidade, `--channel`, `--bandwidth`, `--txPowerDbm`, `--scheduler`, `--handoverAlgo`). Cada gNB vira um nó E2. **Compilado, nunca executado pelo RIC.**
 
 ## 3. Cenários S0–S15 × NORI
+
+> Tabela de 2026-12-03, do NORI anterior. Para S9 a S15, vale a [situação atual](#o-que-sustenta-s9-a-s15-no-ric-real).
 
 Legenda: **pronto** = roda hoje pelo RIC com a cadeia validada; **multicélula** = os controles existem no `nori-rdl-multicell`, falta portar e validar; **bloqueado** = falta medida no KPM ou recurso no NORI para o cenário ter sentido em malha fechada.
 
