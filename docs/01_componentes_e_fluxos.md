@@ -475,6 +475,66 @@ sequenceDiagram
 
 O relógio do Refinement é trocado pelo relógio simulado. Em malha aberta, o cronograma é calculado antes e não há KPM nem realimentação; a pilha nativa só pode certificar o G0 ([06 §2](06_metodologia_e_resultados.md#2-desenho)). Em malha fechada, ver [08](08_malha_fechada.md).
 
+### 8.9 Uma janela da RDL-N1 no RIC real, do KPM ao efeito
+
+É o fluxo da campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): xApps em pods, NORI v3.00 e Near-RT RIC Release J. Conferido com o código da `kpm-probe` (`window_tick`).
+
+```mermaid
+sequenceDiagram
+    autonumber
+
+    participant A as rApps<br/>(Non-RT RIC)
+    participant X as xApps
+    participant R as xApp RDL
+    participant P as E2Term, SubMgr,<br/>A1 Mediator, SDL
+    participant G as gNB<br/>(NORI/ns-3)
+
+    Note over A,G: I. Preparação
+    G->>P: E2 Setup (SCTP 36422; KPM v3, função 200; RC v3, função 300)
+    R->>G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
+    A->>R: políticas A1 (tipos 20000 e 20001), pelo A1 Mediator
+
+    Note over A,G: II. Percepção
+    G->>X: RIC Indication: KPM em t0, para as xApps e a RDL (RMR 12050)
+    X->>R: propostas e aviso de fim da janela (RMR 30000)
+
+    Note over R: III. Decisão (2,3 ms)
+    R->>R: Safety Guard e quarentena, proposta a proposta
+    R->>R: conflitos diretos, indiretos e entre células
+    R->>R: TVS: um vencedor por alvo; EEVS: subconjunto compatível
+    R->>R: refinamento: trava de 1 s por alvo
+
+    Note over A,G: IV. Controle
+    R-->>X: recusas (RMR 30001)
+    R->>G: RIC Control, E2SM-RC (RMR 12040)
+    G-->>R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
+    R->>G: fim de decisão: libera a simulação
+    R->>P: grafo de conhecimento e registro no SDL
+
+    Note over A,G: V. Efeito
+    G->>X: RIC Indication: KPM em t1, que abre a janela seguinte
+```
+
+**Descrição, para o artigo.**
+
+- **I. Preparação (1 a 3).** O gNB se registra no RIC com as funções E2SM-KPM e E2SM-RC. A RDL e cada xApp assinam o KPM. As rApps publicam políticas A1, que ajustam os pesos da arbitragem e podem pôr uma xApp em quarentena.
+- **II. Percepção (4 e 5).** Ao fim de cada janela, o KPM de t0 chega à RDL e às xApps. Cada xApp envia suas propostas à RDL, e não à RAN, e avisa que terminou a janela. A RDL só decide quando tem o KPM de todas as células e todos os avisos.
+- **III. Decisão (6 a 9).** A RDL valida cada proposta sozinha, antes de qualquer disputa. Depois, classifica os conflitos com o conhecimento declarado, escolhe um vencedor por alvo (TVS) e o subconjunto compatível entre os vencedores (EEVS). Por fim, a trava recusa novo controle no mesmo alvo antes de 1 s. A mediana foi de 2,3 ms.
+- **IV. Controle (10 a 14).** As propostas não escolhidas voltam às xApps como recusa. As escolhidas viram RIC Control, e o gNB responde com ACK ou Failure; a mediana do ACK foi de 5,3 ms. O fim de decisão libera a simulação, e só depois o grafo de conhecimento vai para o SDL, para não atrasar o controle.
+- **V. Efeito (15).** O KPM de t1 mostra o resultado e abre a janela seguinte. O ACK confirma o recebimento, e não o efeito: o efeito é medido no KPM.
+
+| Ponto | Valor | Observação |
+| :-- | :-- | :-- |
+| E2 | SCTP 36422, E2AP v3.01 | KPM v3.00 na função 200; RC v3.01 na 300 |
+| Janela | 0,2 s; 1 s no S8 | tempo simulado: a simulação espera a decisão |
+| Tempo de decisão | 2,3 ms | B3, mediana das medianas de 34 execuções, só com janelas que têm proposta, sem a primeira |
+| Control até o ACK | 5,3 ms | B3, mesmas execuções; nos outros braços, 3,1 a 3,2 ms |
+| Sem fim de decisão | a simulação para em 30 s | a execução é inválida |
+
+Descrição: valores do diagrama. O fim de decisão (13) existe só na bancada, para sincronizar a simulação; numa RAN real, esse passo não existe.
+
+Fontes da figura: [`.tex`](figures/diagrama_sequencia_compacto_dissertacao.tex) (a do artigo), [`.mermaid`](figures/diagrama_sequencia_compacto_dissertacao.mermaid) e [`.puml`](figures/diagrama_sequencia_compacto_dissertacao.puml).
+
 ## 9. Onde está cada coisa
 
 | Área | Caminho |
@@ -547,7 +607,7 @@ sequenceDiagram
 | Período KPM pedido | 200 ms | backend (`default_kpm_period_ms`) |
 | Retenção de transações finalizadas | 5 min | `ControlDispatcher.prune_finalized` |
 
-Versões das figuras para a dissertação: [`figures/diagrama_sequencia_compacto_dissertacao.mermaid`](figures/diagrama_sequencia_compacto_dissertacao.mermaid), [`.puml`](figures/diagrama_sequencia_compacto_dissertacao.puml) e [`.tex`](figures/diagrama_sequencia_compacto_dissertacao.tex).
+O diagrama do artigo e da dissertação é o da [§8.9](#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito), medido no RIC real.
 
 ---
 

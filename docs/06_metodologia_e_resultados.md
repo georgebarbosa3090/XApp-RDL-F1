@@ -261,6 +261,39 @@ Campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): 8 cen�
 - **Outros:** pior no S1, por pouco; melhor no S3, por causa de uma semente; igual em S0, S2 e S5.
 - **Registro:** as 979 propostas à RDL-N1 têm destino e motivo.
 
+**O que foi confirmado e o que foi refutado.** A campanha rodou no cluster "casa", no commit `b1e99a1b`, sementes 18301 a 18305.
+
+| Hipótese ou medida | Resultado | Números | Causa registrada |
+| :-- | :-- | :-- | :-- |
+| H17.1: a RDL-N1 impede comandos inseguros (S7) | **confirmada** | 0 comandos inseguros, contra 25 em cada braço simples | Safety Guard (26 recusas) e quarentena por A1 (19) |
+| H17.2: a RDL-N1 atende pior com a célula saturada (S8) | **confirmada, contra a RDL-N1** | −0,126 de satisfação; URLLC com 79,8 Mb/s, contra 143,0 | o termo de vazão do TVS favorece o teto alto |
+| H17.3: a RDL-N1 causa menos reversões (S6) | **refutada** | 42 reversões, contra 32; o sentido muda com a semente | a xApp recusada pede de novo: 688 propostas, contra 248 |
+| Satisfação no S6 (exploratória) | pior | −0,051, com perda nas cinco sementes | a mesma; a causa não foi isolada |
+| Satisfação no S1 (exploratória) | pior, frágil | −0,022; o IC de 95 % inclui zero | a trava de 1 s segura a volta da potência, em duas sementes |
+| Satisfação no S3 (exploratória) | melhor, frágil | +0,033 contra B0; o IC de 95 % inclui zero | uma semente; não é vantagem demonstrada |
+| S0, S2 e S5 | iguais | dentro da margem de 0,02 | quase sem disputa |
+| Registro | completo | 979 de 979 propostas com destino e motivo | — |
+
+Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferenças são do B3 contra o B2, salvo indicação.
+
+**Como ler junto com as outras campanhas:**
+
+- **Tempo de decisão: 2,3 ms** (mediana do B3, só com as janelas que têm proposta). Um valor de 0,5 ms citado antes incluía janelas sem proposta e não deve ser usado.
+- **S1 a S3 da bancada local não se somam a estes.** Rodaram em outro commit (`b33c1922`), sem as correções dos achados 107 e 108.
+- **O S6E, com 6 a 12 xApps, perde urgência.** O S6 já mostra muitos conflitos, e repetir a mesma regra em escala maior tende a repetir a perda.
+
+**Ordem das próximas campanhas, por importância** (definida em 2026-12-23):
+
+| Ordem | Campanha | Pergunta | Situação |
+| --: | :-- | :-- | :-- |
+| 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | em execução desde 2026-12-23 |
+| 2 | Correção do termo de vazão e da trava de 1 s | as causas das perdas no S8 e no S1 são essas? | falta o pré-registro, com sementes novas e braço próprio |
+| 3 | Pré-registro 13, parte B: malha fechada, 40 execuções | o efeito das regras entre células se repete com xApps em execução? (H14.4) | falta a emenda que fixa a pilha |
+| 4 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
+| 5 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
+
+Descrição: ordem de execução. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
+
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
 ## 6. Malha fechada

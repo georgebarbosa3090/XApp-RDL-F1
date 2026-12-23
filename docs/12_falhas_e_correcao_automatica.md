@@ -146,6 +146,22 @@ A diferença entre S1 e S6 (6 em 50) e os demais (2 em 137) é grande (teste exa
 
 Descrição: defeitos do `campanha_n1.sh` encontrados durante a campanha.
 
+### 3.7 Falhas da campanha local (19 a 21/12)
+
+Outra campanha, na bancada local, parou no limite de cinco tentativas com falha, com 113 execuções válidas de 240. Nenhuma falha veio da decisão da RDL.
+
+| Execução | O que houve | Causa | Situação |
+| :-- | :-- | :-- | :-- |
+| S7, `B0` a `B2` | erro ao codificar a cota de 150 % | o commit não tinha a correção do achado 108 | resolvida na `main` |
+| S5 `B0` 9901, tentativa 1 | 36 janelas sem o aviso da `load_balancer` | a xApp recebeu 760 de 1003 KPMs | achado 112 |
+| S5 `B0` 9901, tentativa 2 | queda antes da primeira janela | assinaturas incompletas: só uma das duas notificações chegou às xApps | sinal de F2 |
+| S6Ex02 `B0` 9904 | 149 janelas sem o aviso da `qslice` | nenhum KPM da célula 1 chegou à xApp | achado 112 |
+| S4 `B3` 9905, duas vezes | fila SCTP do E2Term quase cheia | sem perda de KPM nos registros | achado 113, aberto |
+
+Descrição: falhas lidas dos registros guardados em `falhas_camp19`, na máquina local.
+
+**O que já foi construído (2026-12-23).** Do passo 3 da seção 5.6, a conferência das confirmações do RtMgr (passo 4b do `bancada_ordem.sh`) e a recriação completa (`recriar-rmr`). O classificador, o registro das ocorrências e a origem da F3 continuam por fazer.
+
 ## 4. Sinais: quais servem e quais enganam
 
 | Sinal | Onde | Serve para | Cuidado |
@@ -233,7 +249,7 @@ Descrição: conjunto mínimo de teste. Uma execução válida classificada como
 4. **Prevenção:** manter o WSL ligado, conferir o disco e repetir a conferência depois de cada partida do WSL.
 5. **Origem da F3**, pelos passos de 3.3.
 
-A campanha terminou, e nada disso foi construído ainda.
+Construído até 2026-12-23: só a conferência de confirmações e a recriação completa do passo 3 ([§3.7](#37-falhas-da-campanha-local-19-a-2112)).
 
 ## 6. Limites desta análise
 

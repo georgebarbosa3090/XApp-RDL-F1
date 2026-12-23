@@ -1,84 +1,45 @@
-% ==============================================================================
-% Diagrama de Sequência Compacto para Dissertação de Mestrado (LaTeX / TikZ)
-% Obra: RDL-N1: Governança por Regras e Políticas e Mitigação de Conflitos no Near-RT RIC
+% Diagrama de sequência da RDL-N1 em malha fechada, no Near-RT RIC real (O-RAN SC Release J) com o NORI v3.00.
+% Revisto em 2026-12-23 contra deploy/helm/xapp-kpm-probe/files/kpm_probe.py (window_tick) e o pré-registro 17.
+% Tempos: medianas do braço B3 nas 34 execuções do pré-registro 17 com proposta fora da primeira janela.
 % Autor: George Alexandro Ferreira Barbosa | PPGCOMP / UFPA
-% Fluxo implementado em src/ (revisado em 2026-11-08). Sem valores medidos:
-% os tempos são parâmetros de configuração; a troca E2 real ainda não foi exercitada.
-% ==============================================================================
-
-\documentclass[tikz,border=5mm]{standalone}
+\documentclass[tikz,border=2mm]{standalone}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage{amsmath,amssymb}
-\usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning,calc}
-
+\usetikzlibrary{arrows.meta,positioning,fit}
 \begin{document}
-\begin{tikzpicture}[
-    font=\sffamily\small,
-    entity/.style={draw=black!70, fill=white, rounded corners=3pt, thick, minimum width=3.0cm, minimum height=0.9cm, align=center},
-    lifeline/.style={draw=black!30, dashed, thick},
-    msg/.style={-{Latex}, thick},
-    note/.style={draw=orange!80!black, fill=yellow!10, rounded corners=2pt, font=\sffamily\footnotesize, align=left},
-    phase/.style={anchor=west, font=\sffamily\bfseries\footnotesize, inner sep=2pt, rounded corners=2pt}
-]
-
-    % Participantes
-    \def\xXAPP{0}
-    \def\xRDL{4.6}
-    \def\xRIC{9.2}
-    \def\xRAN{13.8}
-    \def\yTop{0}
-    \def\yBottom{-15.4}
-
-    \node[entity, fill=teal!8] (xappTop) at (\xXAPP, \yTop) {\textbf{xApps concorrentes}\\\scriptsize xSlice / ES / TS};
-    \node[entity, fill=green!8] (rdlTop) at (\xRDL, \yTop) {\textbf{xApp RDL}\\\scriptsize Near-RT RIC};
-    \node[entity, fill=blue!8] (ricTop) at (\xRIC, \yTop) {\textbf{Plataforma RIC}\\\scriptsize SubMgr / E2Term};
-    \node[entity, fill=orange!10] (ranTop) at (\xRAN, \yTop) {\textbf{E2 Node}\\\scriptsize gNB / ns-3 + NORI};
-
-    \node[entity, fill=teal!8] (xappBot) at (\xXAPP, \yBottom) {\textbf{xApps}};
-    \node[entity, fill=green!8] (rdlBot) at (\xRDL, \yBottom) {\textbf{xApp RDL}};
-    \node[entity, fill=blue!8] (ricBot) at (\xRIC, \yBottom) {\textbf{Plataforma RIC}};
-    \node[entity, fill=orange!10] (ranBot) at (\xRAN, \yBottom) {\textbf{E2 Node}};
-
-    \draw[lifeline] (xappTop.south) -- (xappBot.north);
-    \draw[lifeline] (rdlTop.south) -- (rdlBot.north);
-    \draw[lifeline] (ricTop.south) -- (ricBot.north);
-    \draw[lifeline] (ranTop.south) -- (ranBot.north);
-
-    % Fase I
-    \node[phase, fill=gray!15] at (-1.5, -1.2) {Fase I: Inicialização e subscrição E2SM-KPM};
-    \draw[msg] (\xRAN, -1.6) -- node[above, font=\scriptsize] {1. E2 Setup (RAN Functions KPM e RC)} (\xRIC, -1.6);
-    \draw[msg] (\xRDL, -2.1) -- node[above, font=\scriptsize] {2. POST /ric/v1/subscriptions (KPM, 200 ms)} (\xRIC, -2.1);
-    \draw[msg] (\xRIC, -2.6) -- node[above, font=\scriptsize] {3. RIC Subscription Request} (\xRAN, -2.6);
-    \draw[msg, dashed] (\xRAN, -3.0) -- node[above, font=\scriptsize] {4. RIC Subscription Response} (\xRIC, -3.0);
-    \draw[msg] (\xRIC, -3.5) -- node[above, font=\scriptsize] {5. Notificação HTTP (E2EventInstanceId) $\rightarrow$ READY} (\xRDL, -3.5);
-
-    % Fase II
-    \node[phase, fill=blue!10] at (-1.5, -4.2) {Fase II: Telemetria e propostas concorrentes};
-    \draw[msg] (\xRAN, -4.7) -- node[above, font=\scriptsize] {6. RIC Indication $[t_0]$ via E2Term (E2SM-KPM, RMR 12050)} (\xRDL, -4.7);
-    \draw[msg, color=red!70!black] (\xXAPP, -5.3) -- node[above, font=\scriptsize] {7a. xSlice: PRB\_QUOTA = 75\,\%, prio.\ 90} (\xRDL, -5.3);
-    \draw[msg, color=red!70!black] (\xXAPP, -5.8) -- node[above, font=\scriptsize] {7b. Energy Saving: PRB\_QUOTA = 30\,\%, prio.\ 65} (\xRDL, -5.8);
-    \node[note, anchor=west] at (\xRDL + 0.3, -6.3) {Propostas por RMR 30000; janela de decisão de 200 ms};
-
-    % Fase III
-    \node[phase, fill=green!15] at (-1.5, -7.0) {Fase III: Decisão por regras};
-    \draw[fill=green!25, draw=green!60!black] (\xRDL - 0.15, -7.4) rectangle (\xRDL + 0.15, -10.2);
-    \draw[msg] (\xRDL + 0.15, -7.7) -- ++(1.2,0) -- ++(0,-0.4) -- node[right, font=\scriptsize] {8. Safety Guard por proposta (limites físicos)} (\xRDL + 0.15, -8.1);
-    \draw[msg] (\xRDL + 0.15, -8.4) -- ++(1.2,0) -- ++(0,-0.4) -- node[right, font=\scriptsize] {9. Conflitos por alvo (direto / indireto + incumbente)} (\xRDL + 0.15, -8.8);
-    \draw[msg] (\xRDL + 0.15, -9.1) -- ++(1.2,0) -- ++(0,-0.4) -- node[right, font=\scriptsize] {10. TVS (1 vencedor por alvo) $\rightarrow$ EEVS (indiretos)} (\xRDL + 0.15, -9.5);
-    \draw[msg] (\xRDL + 0.15, -9.8) -- ++(1.2,0) -- ++(0,-0.4) -- node[right, font=\scriptsize] {11. Refinement: limites + histerese de 1 s} (\xRDL + 0.15, -10.2);
-
-    % Fase IV
-    \node[phase, fill=orange!15] at (-1.5, -10.9) {Fase IV: Controle E2SM-RC};
-    \draw[msg, color=blue!80!black] (\xRDL, -11.4) -- node[above, font=\scriptsize] {12. RIC Control Request via E2Term (RMR 12040, MEID, RICrequestID)} (\xRAN, -11.4);
-    \draw[msg, dashed, color=blue!80!black] (\xRAN, -12.0) -- node[above, font=\scriptsize] {13. ACK (RMR 12041) ou Failure (RMR 12042, sem rollback)} (\xRDL, -12.0);
-    \node[note, anchor=west] at (\xRDL + 0.3, -12.6) {Sem resposta em 5 s: rollback ao último valor confirmado};
-
-    % Fase V
-    \node[phase, fill=red!10] at (-1.5, -13.3) {Fase V: Realimentação $[t_1]$};
-    \draw[msg, color=green!50!black] (\xRAN, -13.8) -- node[above, font=\scriptsize] {14. RIC Indication $[t_1]$ (E2SM-KPM)} (\xRDL, -13.8);
-    \node[note, anchor=center] at (6.9, -14.6) {Efeito da decisão a ser medido no KPM (gate G4, não verificado)};
-
+% --- início do trecho usado no artigo ---
+\begin{tikzpicture}[font=\scriptsize,
+  ent/.style={draw, rounded corners=2pt, align=center, minimum height=7mm, inner sep=2pt, fill=white},
+  life/.style={draw=black!45, densely dashed},
+  m/.style={-{Latex[length=1.8mm]}}, r/.style={m, densely dashed},
+  t/.style={font=\tiny, fill=white, inner sep=1pt},
+  fase/.style={font=\tiny\bfseries, anchor=west, inner sep=1.5pt}]
+  \def\A{0} \def\X{2.9} \def\R{6.5} \def\P{10.7} \def\G{14.1}
+  \foreach \y/\h/\c in {-0.55/1.40/black!4, -2.03/0.98/black!9, -3.09/1.62/black!4, -4.79/2.18/black!9, -7.05/0.62/black!4}
+    \fill[\c] (-0.9,\y) rectangle (15.1,\y-\h);
+  \foreach \x/\n in {\A/{rApps\\(Non-RT RIC)}, \X/{xApps}, \R/{xApp RDL}, \P/{E2Term, SubMgr,\\A1 Mediator, SDL}, \G/{gNB\\(NORI/ns-3)}}
+    { \draw[life] (\x,-0.35) -- (\x,-7.75); \node[ent] at (\x,0) {\n}; }
+  \node[fase] at (-0.9,-0.68) {I. Preparação};
+  \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}] (\G,-0.95) -- node[t]{1. E2 Setup} (\P,-0.95);
+  \draw[m] (\R,-1.30) -- node[t, pos=0.32]{2. assinatura KPM (RDL e xApps)} (\G,-1.30);
+  \draw[m] (\A,-1.68) -- node[t, pos=0.25]{3. políticas A1} (\R,-1.68);
+  \node[fase] at (-0.9,-2.16) {II. Percepção};
+  \draw[m] (\G,-2.40) -- node[t, pos=0.35]{4. RIC Indication: KPM em $t_0$} (\X,-2.40);
+  \fill (\R,-2.40) circle (1.3pt);
+  \draw[m] (\X,-2.80) -- node[t]{5. propostas e fim da janela} (\R,-2.80);
+  \node[fase] at (-0.9,-3.22) {III. Decisão (2,3 ms)};
+  \draw[fill=black!20] (\R-0.09,-3.22) rectangle (\R+0.09,-4.60);
+  \node[draw, fill=white, rounded corners=2pt, font=\tiny, align=left, anchor=west, inner sep=3pt] at (\R+0.25,-3.91)
+    {6. Safety Guard e quarentena, proposta a proposta\\7. conflitos diretos, indiretos e entre células\\8. TVS: um vencedor por alvo; EEVS: subconjunto compatível\\9. refinamento: trava de 1 s por alvo};
+  \node[fase] at (-0.9,-4.92) {IV. Controle};
+  \draw[r] (\R,-5.12) -- node[t]{10. recusas} (\X,-5.12);
+  \draw[m] (\R,-5.45) -- node[t, pos=0.4]{11. RIC Control (E2SM-RC)} (\G,-5.45);
+  \draw[r] (\G,-5.85) -- node[t, pos=0.6]{12. ACK (5,3 ms) ou Failure} (\R,-5.85);
+  \draw[m] (\R,-6.25) -- node[t, pos=0.4]{13. fim de decisão: libera a simulação} (\G,-6.25);
+  \draw[m] (\R,-6.65) -- node[t]{14. grafo e registro no SDL} (\P,-6.65);
+  \node[fase] at (-0.9,-7.18) {V. Efeito};
+  \draw[m] (\G,-7.40) -- node[t, pos=0.35]{15. RIC Indication: KPM em $t_1$, que abre a janela seguinte} (\X,-7.40);
+  \fill (\R,-7.40) circle (1.3pt);
 \end{tikzpicture}
+% --- fim do trecho usado no artigo ---
 \end{document}

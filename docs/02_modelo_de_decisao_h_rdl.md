@@ -245,6 +245,56 @@ As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que
 
 **Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
 
+#### 4.5.2 Conhecimento declarado e histórico
+
+O grafo reúne duas coisas de natureza diferente. A primeira é o que se informou à RDL sobre a rede; a segunda, o que ela fez.
+
+| | Declarado | Histórico |
+| :-- | :-- | :-- |
+| O que é | o que afeta o quê, e quem é vizinho de quem | o que foi pedido, o que conflitou e o que se decidiu |
+| De onde vem | configuração: a tabela em `perception.py` e a topologia | da própria execução, janela a janela |
+| Quando existe | antes da primeira proposta | só depois de haver propostas |
+| Muda durante a execução | não | cresce a cada janela, até `RDL_KG_MAX_EVENTS` |
+| Nós | `parameter`, `kpi`, `cell` | `action`, `conflict`, `decision`, `xapp`, `policy` |
+| Relações | `AFFECTS`, `NEIGHBOR_OF` | `PROPOSED`, `TARGETS`, `INVOLVES`, `RESOLVED_BY`, `SELECTED`, `GOVERNS` |
+| Cópia no SDL | não: volta da configuração | sim |
+| A RDL-N1 consulta para decidir | sim | não |
+| Pergunta que responde | estas duas ações podem conflitar? | por que esta ação foi enviada, e sob qual política? |
+
+Descrição: as duas partes do grafo. As três regras entre células (`HANDOVER_INTO_REDUCED_CELL`, `HANDOVER_PING_PONG`, `NEIGHBOR_SLEEP`) também são conhecimento declarado, mas ficam no código (`inter_cell.py`); do grafo, elas usam a vizinhança.
+
+**Exemplo real.** Grafo da execução `nori3_S2_B3_seed9903` (S2 no NORI v3.00, 2026-12-19), guardado em [`grafo_exemplo_nori3_S2_B3_seed9903.json`](../reports/avaliacao/grafo_exemplo_nori3_S2_B3_seed9903.json). O [`figuras_grafo_conhecimento.py`](../scripts/figuras_grafo_conhecimento.py) o lê com o NetworkX, separa as partes e gera a tabela e a figura.
+
+| Parte | Nós | Arestas | Exemplo, tirado do arquivo |
+| :-- | --: | --: | :-- |
+| declarado | 17 | 24 | `PRB_QUOTA` afeta `DRB.UEThpDl` e `RRU.PrbUsedDl`; `HANDOVER` afeta os mesmos dois; `gnb_0` é vizinha de `gnb_1` |
+| histórico | 27 | 43 | aos 6 s, a `traffic_steering` pede handover na `gnb_0`, onde já vale a cota de 25 % pedida pela `qslice` aos 5,6 s |
+
+Descrição: tamanho de cada parte. As células e as políticas aparecem ligadas às ações, por isso a soma dos nós passa dos 42 do grafo.
+
+![Conhecimento declarado e histórico numa execução real do S2](figures/04_grafo_conhecimento/declarado_e_historico.png)
+
+Como as partes se juntam nesse conflito:
+
+1. **O declarado detecta.** A cota e o handover têm dois KPIs em comum, então o par vira um conflito `INDIRECT`.
+2. **O EEVS decide.** As duas ações são compatíveis: o handover é enviado, e a cota continua valendo.
+3. **O histórico guarda a cadeia:** quem pediu, sobre qual célula, qual conflito, qual decisão e a política A1 em vigor (peso de SLA 0,75 e de energia 0,1).
+
+A cota de 5,6 s entra no conflito dos 6 s porque é o último valor confirmado da célula. Esse valor vem do registro de ações da Percepção, e não de uma consulta ao histórico.
+
+**O que cada parte já mostrou.**
+
+| Uso | Evidência | Relevância |
+| :-- | :-- | :-- |
+| Auditoria | nas execuções B3, 246 de 246 conflitos têm a cadeia completa e 298 de 298 decisões têm a política A1 | alta: é a contribuição mais segura |
+| Tabela parâmetro → KPI | no S1, detectou 203 conflitos indiretos, mas os comandos foram iguais aos do B3K, sem esse conhecimento, nas 5 sementes | explica o conflito, não muda a decisão |
+| Regras entre células | mudam a decisão em 7 dos 18 cenários do catálogo; efeito na RAN ainda não medido com a única diferença sendo o conhecimento | alta: é a que pode provar o valor |
+| Histórico | a RDL-N1 não o consulta; só encaminha conflitos à RDL-N2 | não serve para validar a Fase 1 |
+
+Descrição: evidência de cada uso. As duas primeiras linhas vêm das execuções válidas da campanha do pré-registro 14 da bancada local (sementes 9901 a 9905), interrompida em 2026-12-21; servem para auditoria, não para comparar braços. A terceira vem do [pré-registro 13, §3](preregistros/13_ablacao_conhecimento_rdl_n1.md#3-o-que-já-se-sabe-decisões-sem-ns-3).
+
+**Hipótese que o grafo pode responder.** Conhecer a vizinhança evita ações incompatíveis entre células, como mandar usuários para uma célula que outra xApp está desligando. É a **H14.2** do [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md); a **H14.3** mede o custo em atraso. As duas são relatadas juntas.
+
 ### 4.6 Seleção e despacho
 
 Uma ação por alvo é selecionada: o vencedor arbitrado ou, sem conflito, a proposta de maior prioridade (convergentes têm o mesmo valor). A `RDLDecision` é formalizada antes do despacho e cada ação gera um `RIC_CONTROL_REQUEST`.
