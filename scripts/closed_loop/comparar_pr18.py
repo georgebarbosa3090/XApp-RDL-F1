@@ -42,6 +42,12 @@ def correcoes(ev):
             "retornos_na_trava": sum(len(w.get("service_returns") or []) for w in d)}
 
 
+def na_comparacao(nome: str) -> bool:
+    """Deixa de fora a semente de validação (18400) e qualquer outra que não seja do desenho."""
+    m = NOME.search(nome)
+    return bool(m) and int(m[3]) in SEMENTES.get(m[1], ())
+
+
 def analisa(run: Path):
     n1.NOME = NOME
     r = n1.analisa(run)
@@ -122,7 +128,8 @@ def main() -> None:
     ap.add_argument("execucoes", nargs="+")
     ap.add_argument("--json")
     a = ap.parse_args()
-    linhas = sorted((analisa(Path(x)) for x in a.execucoes), key=lambda r: (r["cenario"], r["semente"], r["braco"]))
+    execucoes = [Path(x) for x in a.execucoes if na_comparacao(Path(x).name)]
+    linhas = sorted((analisa(x) for x in execucoes), key=lambda r: (r["cenario"], r["semente"], r["braco"]))
     commits = sorted({r["commit"] for r in linhas if r.get("commit")})
     out = {"commits": commits, "criterio": decide(linhas), "execucoes": linhas}
     if a.json:

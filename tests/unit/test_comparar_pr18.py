@@ -30,6 +30,11 @@ def test_names():
     assert p.NOME.search("pr18_S1_B3_seed18410").groups() == ("S1", "B3", "18410")
 
 
+def test_validation_seed_stays_out():
+    assert not p.na_comparacao("pr18_S8_B3TR_seed18400") and not p.na_comparacao("pr18_S8_B3_seed18406")
+    assert p.na_comparacao("pr18_S1_B3_seed18410") and p.na_comparacao("pr18_S8Dx04_B2_seed18405")
+
+
 def test_acting_like_static_priority_wins_s8_and_s1_but_fails_safety():
     c = p.decide(rows("B2"))
     assert c["H18.1 (S8, termo de vazão)"] == "confirmada"

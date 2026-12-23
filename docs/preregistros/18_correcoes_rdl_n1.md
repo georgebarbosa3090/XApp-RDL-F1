@@ -41,7 +41,7 @@ Uma nova redução espera 1 s, contado do retorno. Assim, a trava continua conte
 | Item | Valor |
 | :-- | :-- |
 | Caminho | o do pré-registro 17: NORI v3.00, E2Term, RMR, xApps em pods, rApps pelo A1; executor `scripts/run_nori3.sh` |
-| Cluster | um só, uma fila, do começo ao fim; qual, vai em [Registro antes da comparação](#registro-antes-da-comparação) |
+| Cluster | o local, só a fila 1, do começo ao fim; os dados dele vão em [Registro antes da comparação](#registro-antes-da-comparação) |
 | Braços | `B2` (prioridade fixa), `B3` (RDL-N1 em uso) e `B3TR` (as duas correções) |
 | Sementes | 18401 a 18405; no S1, 18401 a 18410 |
 | Execuções | 135: 30 no S1 e 15 em cada um dos outros sete cenários |
@@ -116,7 +116,7 @@ A troca do padrão depende do autor. A conta está em `scripts/closed_loop/compa
 ## Regras de execução
 
 - **Antes:** a bancada em ordem (`scripts/bancada_ordem.sh reparar` e `verificar`), as rotas confirmadas e a correção do e2sim (limites de 8192 e 10000 bytes) presente. Nenhuma outra campanha na mesma fila.
-- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada.
+- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa.
 - **Comparação:** só com todas as sementes válidas nos três braços.
 - **Sem olhar no meio:** durante a campanha só se veem validade, tempo e disco. A análise roda uma vez, no fim.
 - **Se faltar tempo:** saem cenários inteiros, do último para o primeiro. O mínimo é S8, S1 e S7, com 60 execuções. Um cenário cortado conta como falta de execução na decisão da correção a que pertence.
@@ -128,6 +128,7 @@ A preencher depois da validação e antes da semente 18401: commit, cluster, tem
 ## Execução
 
 ```bash
-bash scripts/run_nori3.sh S8 B3TR 18400 pr18         # validação; idem para S1 e S6. As cargas novas têm degrau: S8Cx04
+bash scripts/campanha_pr18.sh validar       # semente 18400
+bash scripts/campanha_pr18.sh comparar      # as 135, na ordem acima; rodar de novo retoma de onde parou
 python scripts/closed_loop/comparar_pr18.py --json resultado.json experiments/runs/pr18_*_seed184[01][0-9]
 ```
