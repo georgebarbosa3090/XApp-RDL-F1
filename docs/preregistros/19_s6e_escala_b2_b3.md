@@ -60,7 +60,25 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 
 ## Registro antes da comparação
 
-A preencher depois da validação e antes da semente 19101.
+**Parte do notebook.** Escrito em 2026-12-23, depois da validação e antes da semente 19101.
+
+- **Commit:** `3cb827fecfb8de149c643e54fd6f31c00a82377d`, fixado pelo roteiro na primeira preparação. Vale até o fim, embora a `main` já tenha avançado.
+- **Cluster:** k3s no WSL2, o mesmo da validação do S6E.
+- **Simulador:** NORI v3.00 com os patches até o 0008. O 0009 (posições geográficas) não entra.
+- **Emendas:** nenhuma.
+
+| Validação (`B3`, semente 19100) | Situação | Tempo | Janelas | xApps que propuseram |
+| :-- | :-- | --: | --: | :-- |
+| `S6Ex08` | válida | 57 min 28 s | 149 | 6 de 8: IsacRadar, Traffic Steering, eMBB Throughput, CCO, Beamformer, EnergySaver |
+| `S6Ex10` | válida | 49 min 20 s | 149 | 9 de 10: as seis acima, QSlice, MRO e UE Scheduler |
+
+Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as reversões da semente 19100 não foram calculadas.
+
+- **Duração prevista:** cerca de 18 h para as 20 execuções.
+- **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. Nenhuma execução foi perdida, e o código da RDL não mudou.
+
+**Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
+
 
 ## Execução
 
