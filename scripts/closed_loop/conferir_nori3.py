@@ -85,7 +85,9 @@ def check(run: Path) -> Dict[str, Any]:
     if free is None or free < MAX_E2_MESSAGE:
         problems.append(f"a fila SCTP do E2Term encheu (menor espaço livre: {free} bytes)")
     received = sum(1 for e in by("proposal") if e.get("accepted"))
-    decided = sum(len(d["proposals"]) + len(d.get("refused_at_entry") or []) for d in by("window_decision"))
+    # o evento do cenário (falha de célula do S13) não chega pelo RMR
+    decided = sum(sum(not p.get("scenario_event") for p in d["proposals"]) + len(d.get("refused_at_entry") or [])
+                  for d in by("window_decision"))
     if received != decided:
         problems.append(f"a RDL recebeu {received} propostas e decidiu {decided}")
     starts = by("window_run_start")

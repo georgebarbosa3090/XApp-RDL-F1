@@ -10,11 +10,12 @@ set -uo pipefail
 MODO="${1:-}"; [[ "$MODO" =~ ^(validar|comparar|listar)$ ]] || { grep -m1 '^# Uso' "$0" >&2; exit 64; }
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; cd "$REPO"
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}" NORI=nori3 RDL_LEVEL=N1 PYTHON="${PYTHON:-python3}"
-PRE=pr18; D="experiments/campanhas_nori3/$PRE"; BRACOS=(B2 B3 B3TR)
-read -ra CENARIOS <<<"${2:-S8 S1 S7 S6 S3 S8Cx04 S8Dx04 S8Bx04}"
-[ "$MODO" = validar ] && read -ra CENARIOS <<<"${2:-S8 S1 S6}"
+PRE="${PRE:-pr18}"; D="experiments/campanhas_nori3/$PRE"; BRACOS=(B2 B3 B3TR)
+read -ra CENARIOS <<<"${2:-${CENARIOS_COMPARAR:-S8 S1 S7 S6 S3 S8Cx04 S8Dx04 S8Bx04}}"
+[ "$MODO" = validar ] && read -ra CENARIOS <<<"${2:-${CENARIOS_VALIDAR:-S8 S1 S6}}"
 
-plano() {  # plano <cenário>: "<braço> <semente>" por linha, na ordem de execução
+# plano <cenário>: "<braço> <semente>" por linha, na ordem de execução. Outra campanha define a sua (campanha_pr13b.sh)
+declare -F plano > /dev/null || plano() {
   [ "$MODO" = validar ] && { echo "B3TR 18400"; return; }
   local ultima=18405 s i; [ "$1" = S1 ] && ultima=18410
   for s in $(seq 18401 $ultima); do

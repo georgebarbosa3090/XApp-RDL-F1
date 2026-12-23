@@ -869,7 +869,7 @@ def notify_window_refusals(rmr, ctx, decision) -> None:
     chosen = set(decision["decision"].get("selected") or [])
     reasons = {r["action_id"]: r["reason"] for r in decision["decision"].get("rejections") or []}
     for p in decision["proposals"]:
-        if p["id"] in chosen:
+        if p["id"] in chosen or p.get("scenario_event"):      # evento do cenário: não há xApp a avisar
             continue
         reason = reasons.get(p["id"], "NOT_SELECTED")
         body = json.dumps({"xapp_id": p["xapp_id"], "action_id": p["id"], "parameter": p["parameter"],

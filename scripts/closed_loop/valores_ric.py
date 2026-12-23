@@ -75,6 +75,8 @@ def scenario_xapps(scenario: str) -> List[Tuple[str, str, str]]:
     out, seen = [], set()
     for role in roles:
         rc = cfg["roles"][role]
+        if rc.get("replay_catalog"):               # evento do cenário, não é xApp: a RDL o injeta (ric_windows.py)
+            continue
         if rc.get("same_as"):
             role, rc = rc["same_as"], cfg["roles"][rc["same_as"]]
         if role in seen:
@@ -85,6 +87,17 @@ def scenario_xapps(scenario: str) -> List[Tuple[str, str, str]]:
             raise SystemExit(f"{scenario}: o papel {role} não tem pod no RIC")
         out.append((role, rc["module"], rc["class"]))
     return out
+
+
+def catalog_neighbors(scenario: str) -> Dict[str, List[str]]:
+    """Vizinhança do catálogo nos dois sentidos, como ``load_neighbors`` a entrega às xApps na malha nativa."""
+    topology = (_load("ns3", "conflicts", "catalog.json")["scenarios"].get(scenario) or {}).get("topology") or {}
+    out: Dict[str, set] = {}
+    for a, bs in (topology.get("neighbors") or {}).items():
+        for b in bs:
+            out.setdefault(a, set()).add(b)
+            out.setdefault(b, set()).add(a)
+    return {k: sorted(v) for k, v in sorted(out.items())}
 
 
 def values(scenario: str, chart: str) -> Any:
@@ -100,7 +113,8 @@ def values(scenario: str, chart: str) -> Any:
         return {"kpm": kpm, "rc": {"enabled": True, "decision": "window", "scenario": base,
                                    "window": {"proposals": "xapps", "xapps": ids}}}
     if chart == "xapps":
-        sc = {**cfg.get("defaults", {}), **(cfg["scenarios"].get(scenario) or {}), **spec}
+        sc = {**cfg.get("defaults", {}), "topology": {"neighbors": catalog_neighbors(scenario)},
+              **(cfg["scenarios"].get(scenario) or {}), **spec}
         pods = [PODS[c] for _, _, c in xapps]
         return {"kpm": kpm, "windowMarks": True,
                 "window": {"hour": str(sc.get("hour", 2)), "neighbors": (sc.get("topology") or {}).get("neighbors", {})},

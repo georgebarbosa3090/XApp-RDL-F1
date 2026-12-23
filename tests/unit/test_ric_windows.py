@@ -128,6 +128,24 @@ def test_catalog_proposals_give_the_native_decisions(scenario, arm):
         run.close()
 
 
+def test_cell_failure_of_s13_enters_with_real_xapps_once():
+    """A falha de célula do catálogo é decidida na janela dela, marcada como evento do cenário, e só no S13."""
+    nodes = {meid_of(g): {} for g in range(3)}
+    for scenario, expected in (("S13", [(15200, "fault_injector", "CELL_STATE", 0.0, "gnb_0")]), ("G2", [])):
+        run = RicWindows(scenario, "B3C", CATALOG, f"teste-evento-{scenario}".lower(), closed_loop=CLOSED_LOOP,
+                         proposals="xapps")
+        try:
+            seen = []
+            for t_ms in range(14800, 15800, 200):
+                out = run.decide(t_ms, nodes)
+                seen += [(t_ms, p["xapp_id"], p["parameter"], p["value"], p["node_id"]) for p in out["proposals"]]
+                assert all(p["scenario_event"] for p in out["proposals"])
+                assert len(out["controls"]) == len(out["proposals"])
+            assert seen == expected
+        finally:
+            run.close()
+
+
 def test_unknown_arm_and_missing_n2_are_refused():
     with pytest.raises(ValueError, match="braço"):
         RicWindows("S1", "N99", CATALOG, "x")

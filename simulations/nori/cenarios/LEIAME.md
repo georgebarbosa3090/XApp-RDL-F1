@@ -5,6 +5,7 @@ Cada arquivo JSON descreve uma rede e o tráfego dela. O componente `nori-nli` (
 ## De onde vêm os valores
 
 - **S0 a S7:** são os parâmetros dos programas nativos do projeto (`simulations/ns3/scenario_rdl_*.cc`) com os ajustes usados quando a RDL decide a cada janela (`simulations/ns3/conflicts/catalog.json` e `closed_loop.json`). O campo `_origem` de cada arquivo diz o programa e os ajustes.
+- **S11, S13 e G2:** são os argumentos do catálogo para o programa `scenario_rdl_multicell.cc` ([pré-registro 13, emenda 2](../../../docs/preregistros/13_ablacao_conhecimento_rdl_n1.md)). S9 e S15 não têm arquivo: usam satélite, com posições geográficas, que a NLI não lê.
 - **S6E:** escala do S6, só para o RIC. Usa a grade de gNBs do S6, as fatias e o tráfego do S2 e o canal, a mobilidade e o handover ajustável do S5. O campo `_xapps` traz a ordem de entrada das xApps e os degraus (2 a 12).
 - **S8:** vem do exemplo `nori-rc-slicing-demo` do próprio NORI, com 300 Mb/s por UE.
 - **S8B, S8C e S8D:** o S8 com outras cargas, só para o RIC ([pré-registro 15](../../../docs/preregistros/15_s8_tres_bracos.md)). Usam as quatro xApps do S8, num degrau só (`S8Bx04`, `S8Cx04` e `S8Dx04`).

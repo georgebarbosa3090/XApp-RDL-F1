@@ -137,6 +137,10 @@ def test_helm_values_list_the_xapps_of_the_native_loop():
     assert mod.values("S5", "sonda")["rc"]["window"]["xapps"] == ["load_balancer", "mro", "traffic_steering"]
     assert mod.values("S5", "assinaturas") == 4
     _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod)
+    s13 = mod.values("S13", "xapps")                 # o injetor de falhas não é xApp; vizinhança nos dois sentidos
+    assert [x["name"] for x in s13["xapps"]] == ["energysaver", "ts-gr"] and mod.values("S13", "assinaturas") == 3
+    assert s13["window"]["neighbors"] == {"gnb_0": ["gnb_1", "gnb_2"], "gnb_1": ["gnb_0", "gnb_2"],
+                                          "gnb_2": ["gnb_0", "gnb_1"]}
     for sc in ("S1", "S2", "S3", "S4", "S7"):
         perms = [x["measPerm"] for x in mod.values(sc, "xapps")["xapps"]]
         assert perms and len(perms) == len(set(perms))

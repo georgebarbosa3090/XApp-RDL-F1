@@ -1,0 +1,11 @@
+{
+  "nome": "G2", "descricao": "Noite de baixa demanda: UEs na borda de duas células que podem ser desligadas.",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do G2 no catalog.json",
+  "simTime": 30, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMi", "srs": false, "potenciaDbm": 43, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 10]}, {"posicao": [150, 0, 10]}],
+  "ues": [{"quantidade": 10, "posicao": {"tipo": "disco", "centro": [75, 0], "raio": [0, 30], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 50000}]}]},
+          {"quantidade": 4, "posicao": {"tipo": "disco", "centro": [0, 0], "raio": [10, 40], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 200000}]}]}]
+}
