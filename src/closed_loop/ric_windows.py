@@ -212,7 +212,7 @@ class RicWindows:
         seed = re.search(r"_seed(\d+)", run_id)
         if arm == "N12X" and seed is None:
             raise ValueError(f"N12X exige a semente no nome da execução (..._seed<n>): {run_id}")
-        spec = catalog["scenarios"].get(scenario) or {"topology": topology}
+        spec: Dict[str, Any] = catalog["scenarios"].get(scenario) or {"topology": topology}
         self.scenario, self.arm, self.run_id, self.proposals = scenario, arm, run_id, proposals
         self.window_s = float(window_s or catalog.get("decision_window_s", 0.2))
         self.catalog = CatalogProposals(spec, self.window_s) if proposals == "catalog" else None
