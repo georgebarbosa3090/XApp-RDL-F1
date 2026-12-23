@@ -12,6 +12,7 @@
 | acompanhar uma execução ao vivo | [05](05_observabilidade_e_campanhas.md) |
 | ver os resultados | [06](06_metodologia_e_resultados.md) |
 | entender a malha fechada | [08](08_malha_fechada.md) e [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) |
+| ver a comparação da RDL-N1 com as regras simples no RIC real | [relatório técnico de 2026-12-23](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md) |
 | saber o que está certificado | [07](07_certificacao_e_achados.md) |
 
 ## Documentos

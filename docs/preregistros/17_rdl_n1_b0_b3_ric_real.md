@@ -249,7 +249,24 @@ Escrita durante a campanha, sem olhar nenhuma medida de comparação. Não muda 
 
 ## Resultado
 
-*(a preencher depois da última execução)*
+Escrito em 2026-12-23. A campanha terminou em 2026-12-20, às 11:10, com **160 de 160 execuções válidas**, e a análise rodou uma única vez. O detalhe, com causas e limites, está no [relatório técnico](../../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
+
+| | Resultado | Em números |
+| :-: | :-- | :-- |
+| H17.1 | **confirmada** | comandos inseguros na captura: `B3`, zero nas cinco sementes; `B0`, `B1` e `B2`, 5 em cada semente |
+| H17.2 | **confirmada** | S8, `B3` contra `B2`: "pior", −0,126 (IC de 95 %: −0,130 a −0,123) |
+| H17.3 | **refutada** | S6, reversões: "misto" contra os três; média de +2,0 por execução |
+
+Descrição: hipóteses confirmatórias.
+
+- **Verificação do S0:** nenhuma recusa por arbitragem, mas também **nenhuma proposta** nos quatro braços. Não prova nada.
+- **Satisfação nos outros cenários (exploratório):** "pior" no S6 (−0,051) e no S1 (−0,022); "melhor" no S3 (+0,033 a +0,044); "igual" em S7, S2, S0 e S5.
+- **S1 e S3 são frágeis:** o intervalo de confiança inclui o zero. No S1, só duas sementes diferem; no S3, quase todo o ganho vem de uma.
+- **S7, recusas em separado:** 26 pela guarda de segurança e 28 pela quarentena.
+- **Tentativas sem valor: 12.** São as três anuladas pela emenda 1, a t3 do S7 `B0` 18301 e oito quebras do simulador ao encerrar: as seis já descritas e mais duas, `n1sbrc_S0_B1_seed18303_t1_20261219184253` e `n1sbrc_S5_B1_seed18304_t1_20261220065018`. Todas as repetições foram válidas. Uma partida do S2 `B1` 18303 foi recusada antes de simular e não conta.
+- **Recriação automática:** acionada uma vez, em 19/12, às 19:16, entre o S0 e o S5.
+- **Afirmações:** valem as das linhas H17.1 confirmada, satisfação "pior" em outros cenários, H17.3 refutada e H17.2 confirmada. A de "sem perda de serviço" **não vale**.
+- **Ressalva sobre o custo:** a tabela do desenho fala em custo da segurança. No S6 e no S1 não houve recusa por segurança; as recusas foram pela trava de tempo e, no S6, também por arbitragem. O texto deve falar em custo da coordenação.
 
 ## Execução
 

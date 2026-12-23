@@ -2,25 +2,25 @@
 
 **Objetivo.** Analisar as falhas da campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md) e especificar uma ferramenta que as reconheça e corrija sozinha.
 
-**Situação.** Dados até 2026-12-19, às 13:55, com a campanha em andamento (S0 e S5 ainda não rodaram). A ferramenta não existe: a seção 5 é a especificação. Nenhuma medida de comparação entre braços foi vista para este relatório.
+**Situação.** Contagens finais, atualizadas em 2026-12-23. A campanha terminou em 2026-12-20, com 160 execuções válidas. A ferramenta não existe: a seção 5 é a especificação. A análise das falhas foi escrita em 19/12, antes de qualquer medida de comparação entre braços; o resultado está no [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
 ## 1. Resumo
 
 | Classe | O que falha | Execuções sem valor | Causa | Correção hoje |
 | :-- | :-- | --: | :-- | :-- |
 | F1 | A sonda fica sem rotas RMR | 3 | WSL desligou e religou; o defeito no RtMgr não foi isolado | automática no roteiro |
-| F2 | O RtMgr perde as confirmações de rota | 1 | observada; a origem no código é hipótese | automática no roteiro, ainda não exercitada por ele |
-| F3 | O ns-3 quebra ao encerrar | 6 | memória corrompida antes do fim; a origem não foi encontrada | repetição da execução |
+| F2 | O RtMgr perde as confirmações de rota | 1 | observada; a origem no código é hipótese | automática no roteiro, acionada uma vez com sucesso |
+| F3 | O ns-3 quebra ao encerrar | 8 | memória corrompida antes do fim; a origem não foi encontrada | repetição da execução |
 | F4 | A bancada é recusada ao começar | 0 (não simulou) | desconhecida: a prova foi sobrescrita | nova partida automática |
 | F5 | O registro copiado do pod vem cortado | 0 | `kubectl exec` corta o fim da saída sem avisar | automática no `run_nori3.sh` |
 | F6 | O próprio roteiro espera à toa | 0 | conferência nova, que dependia de um log que gira | corrigida |
 
-Descrição: classes de falha encontradas, com o número de execuções perdidas. F1 a F3 somam as dez tentativas sem valor.
+Descrição: classes de falha encontradas, com o número de execuções perdidas. F1 a F3 somam as 12 tentativas sem valor.
 
 Três conclusões valem para a ferramenta:
 
 1. **As falhas são da bancada e do simulador.** Nenhuma teve origem na decisão da RDL.
-2. **A F3 não estragou os dados.** Nas seis quebras, os resultados da simulação são iguais aos da repetição (seção 3.3).
+2. **A F3 não estragou os dados.** Nas oito quebras, os resultados da simulação são iguais aos da repetição (seção 3.3).
 3. **Um sinal de saúde errado custa tanto quanto a falha.** Três conferências deram resposta errada: "bancada em ordem" sem rotas, rotas presentes com confirmações perdidas, e rotas dadas como ausentes porque o log girou.
 
 ## 2. Linha do tempo
@@ -39,13 +39,17 @@ Três conclusões valem para a ferramenta:
 | 19/12, 00:46 e 01:23 | F3 | S6: `B0` 18303 e `B2` 18304 quebram ao encerrar |
 | 03:01, 03:28, 05:40 e 06:17 | F3 | S1: `B3` 18301, `B1` 18302, `B2` 18304 e `B1` 18305 quebram ao encerrar |
 | 12:57 | F4 | S2 `B1` 18303 é recusada em 6 s (código 4); a partida seguinte é válida |
+| 18:42 | F3 | S0: `B1` 18303 quebra ao encerrar |
+| 19:16 | F2 | O roteiro vê 15 confirmações ruins antes do S5, recria os componentes RMR sozinho e segue |
+| 20/12, 06:50 | F3 | S5: `B1` 18304 quebra ao encerrar |
+| 11:10 | | Termina a última execução |
 
 Descrição: sequência das falhas, no horário de Brasília.
 
 **Custo.**
 
 - Bancada parada, da primeira partida à primeira execução válida: cerca de 1 h 20 min (F1 e F2).
-- Execuções que quebraram ao encerrar: 63 min (F3), sendo 51 min no S1.
+- Execuções que quebraram ao encerrar: 109 min (F3), sendo 51 min no S1 e 43 min na do S5.
 - Esperas sem motivo: cerca de 16 min (F6).
 
 ## 3. Análise por classe
@@ -64,7 +68,7 @@ Descrição: sequência das falhas, no horário de Brasília.
 - **Não é certeza de falha:** a 18299 foi válida nesse estado. Trata-se de risco, e a conferência precisa agir antes da execução.
 - **Causa provável, não provada:** o RtMgr 0.9.6 envia com limite de 200 ms. Se uma resposta passa do limite, ele pode casar a resposta atrasada com o envio seguinte e nunca mais se acertar. O código da versão `master` mostra o limite e o número de chamada reutilizado; a 0.9.6 não foi conferida.
 - **Correção que funcionou:** parar todos os que falam RMR e subir nesta ordem: RtMgr, SubMgr, A1 Mediator, E2Mgr, E2Term, sonda e xApps. O `bancada_ordem.sh recriar` não basta, porque mantém SubMgr, E2Mgr e A1 Mediator.
-- **Desde então:** nenhuma recriação foi necessária. No log que o RtMgr ainda guarda, as 315 confirmações têm `OK`.
+- **Desde então:** a falha voltou uma vez, em 19/12, às 19:16, entre o S0 e o S5, com 15 confirmações ruins. O roteiro recriou os componentes sozinho, e as 20 execuções do S5 saíram válidas.
 
 ### 3.3 F3: o ns-3 quebra ao encerrar
 
@@ -78,35 +82,40 @@ Descrição: sequência das falhas, no horário de Brasília.
 | S6 `B2` 18304 | `exit()`, ao destruir o mapa de filas RLC do módulo NORI |
 | S1 `B3` 18301, `B1` 18302 e `B2` 18304 | `exit()`, numa rotina que a leitura não identificou |
 | S1 `B1` 18305 | `exit()`, ao destruir a lista de buffers do ns-3 |
+| S0 `B1` 18303 | fim do `main`, ao destruir uma lista de nós |
+| S5 `B1` 18304 | `exit()`, ao destruir o mapa de preparação de handover do módulo NR |
 
-Descrição: ponto da quebra em cada despejo. Nos seis casos, é dentro de `free()`.
+Descrição: ponto da quebra em cada despejo. Nos oito casos, é dentro de `free()`.
 
 Como o ponto muda, ele é a vítima, e não a origem. A memória foi corrompida antes, e o `free()` só percebe no fim.
 
-**O que foi descartado.** A primeira suspeita era a thread do E2, criada com `detach()` em `oran-interface.cc`: ela poderia acordar depois de o seu objeto ter sido destruído. Os despejos não mostram isso: nos seis casos, todas as threads do E2 estavam paradas no `recv()`. Continua possível que elas corrompam a memória durante a simulação.
+**O que foi descartado.** A primeira suspeita era a thread do E2, criada com `detach()` em `oran-interface.cc`: ela poderia acordar depois de o seu objeto ter sido destruído. Os despejos não mostram isso: nos oito casos, todas as threads do E2 estavam paradas no `recv()`. Continua possível que elas corrompam a memória durante a simulação.
 
-**Os dados da simulação não mudaram.** Comparação de cada execução que quebrou com a sua repetição, mesma semente e mesmo braço, por hash:
+**Os dados da simulação não mudaram.** Comparação de cada execução do S6 e do S1 que quebrou com a sua repetição, mesma semente e mesmo braço, por hash:
 
-| Arquivo | Resultado nas 6 comparações |
+| Arquivo | Resultado nas 6 comparações do S1 e do S6 |
 | :-- | :-- |
 | `flowmonitor.xml`, `rdl_kpi_por_ue.csv`, `rdl_kpi_timeseries.csv` | idênticos |
 | `ml_slice_interface.csv` | idêntico no S1; no S6, as mesmas linhas em outra ordem |
 | `rdl_sync.csv` | difere, porque guarda a espera em tempo real |
 
-Descrição: saída da execução que quebrou contra a da repetição válida.
+Descrição: saída da execução que quebrou contra a da repetição válida. No S0 e no S5, os quatro primeiros arquivos também são idênticos.
 
-**Frequência.** Das 138 simulações que chegaram ao fim, contando a validação:
+**Frequência.** Das 187 simulações que chegaram ao fim, contando a validação:
 
 | Cenários | Quebras | Simulações | Taxa (IC de 95 %) |
 | :-- | --: | --: | :-- |
 | S1 | 4 | 26 | 15 % |
 | S6 | 2 | 24 | 8 % |
 | S1 e S6 juntos | 6 | 50 | 12 % (4,5 a 24,3) |
-| S7, S8, S3, S2, S0 e S5 | 0 | 88 | 0 % (0 a 4,1) |
+| S0 | 1 | 23 | 4 % |
+| S5 | 1 | 22 | 5 % |
+| S7, S8, S3 e S2 | 0 | 92 | 0 % (0 a 3,9) |
+| Todos | 8 | 187 | 4 % (1,9 a 8,3) |
 
-Descrição: quebras por cenário. S0 e S5 só têm as execuções da validação (2 e 1).
+Descrição: quebras por cenário, no fim da campanha.
 
-A diferença entre os dois grupos é grande (teste exato de Fisher, p = 0,002), mas os grupos foram formados depois de ver onde quebrou; serve de pista, não de prova. Não achei o que S1 e S6 têm em comum: eles diferem em células (1 e 4), UEs (20 e 30), escalonador, canal e assinaturas (4 e 7). As quebras ocorreram nos quatro braços.
+A diferença entre S1 e S6 (6 em 50) e os demais (2 em 137) é grande (teste exato de Fisher, p = 0,005), mas os grupos foram formados depois de ver onde quebrou; serve de pista, não de prova. As quebras no S0 e no S5 mostram que o defeito não é só desses dois. Não achei o que S1 e S6 têm em comum: eles diferem em células (1 e 4), UEs (20 e 30), escalonador, canal e assinaturas (4 e 7). As quebras ocorreram nos quatro braços.
 
 **Como achar a origem, depois da campanha:**
 
@@ -188,7 +197,7 @@ Descrição: sinais avaliados nesta campanha, com o que cada um de fato mostra.
 
 Descrição: regras na ordem em que se aplicam. As de número 4 e 5 pedem aval porque gastam uma das duas tentativas.
 
-**F3 em campanhas futuras.** Como os dados não mudaram, um novo pré-registro poderia aceitar a execução que quebrou depois do fim, se os arquivos estiverem completos e a conferência não acusar mais nada. A regra teria de ser escrita antes da campanha. **Ela não vale para a atual.** Encerrar o programa com `_exit()` depois de gravar tudo também evitaria a quebra, mas esconderia o defeito; só depois de achar a origem.
+**F3 em campanhas futuras.** Como os dados não mudaram, um novo pré-registro poderia aceitar a execução que quebrou depois do fim, se os arquivos estiverem completos e a conferência não acusar mais nada. A regra teria de ser escrita antes da campanha. **Ela não valeu para esta campanha.** Encerrar o programa com `_exit()` depois de gravar tudo também evitaria a quebra, mas esconderia o defeito; só depois de achar a origem.
 
 ### 5.4 Registro de cada ocorrência
 
@@ -209,7 +218,7 @@ As execuções guardadas servem de casos de teste:
 | :-- | :-- |
 | 3 tentativas do S7 18301 das 19:52 às 19:55 | F1 |
 | tentativa do S7 `B0` 18301 das 20:55 | F2 |
-| 6 tentativas do S6 e do S1 | F3 |
+| 8 tentativas do S6, do S1, do S0 e do S5 | F3 |
 | log do RtMgr depois das 20:18 | reprovado |
 | log vazio do RtMgr | reprovado |
 | execuções válidas, incluindo a `n1diag_S7_B0_seed18299` | nenhuma falha |
@@ -224,15 +233,14 @@ Descrição: conjunto mínimo de teste. Uma execução válida classificada como
 4. **Prevenção:** manter o WSL ligado, conferir o disco e repetir a conferência depois de cada partida do WSL.
 5. **Origem da F3**, pelos passos de 3.3.
 
-Nada disso entra em uso antes do fim da campanha atual.
+A campanha terminou, e nada disso foi construído ainda.
 
 ## 6. Limites desta análise
 
-- Um computador, um cluster k3s de 5 GB e cerca de 18 h de campanha. As taxas não valem para outra bancada.
+- Um computador, um cluster k3s de 5 GB e cerca de 38 h de campanha. As taxas não valem para outra bancada.
 - A origem da F3, a causa da F2 no RtMgr e a causa da F4 não foram encontradas.
-- A recriação automática do roteiro ainda não foi acionada numa falha real; só a feita à mão foi testada.
+- A recriação automática do roteiro foi acionada uma única vez numa falha real.
 - As pilhas foram lidas sem `gdb`, procurando endereços de retorno. Os nomes de funções internas da `libc` não são confiáveis; os do ns-3 e do NORI vêm das tabelas de símbolos dos binários.
-- O S0 e o S5 ainda vão rodar. As contagens serão atualizadas no fim da campanha.
 
 ## 7. Onde estão as provas
 

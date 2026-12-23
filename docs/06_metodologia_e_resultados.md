@@ -251,6 +251,18 @@ O [pré-registro da campanha do G5](preregistros/07_campanha_g5_s8.md) rodou o S
 
 Primeira campanha com a RDL guardando o estado no DBaaS do RIC, na Release J: 45 execuções `nori_S{0..8}_B3_seed950{1..5}` e 10 `nori_S8_B3_xapps_seed96{01..10}` (xApps em pods). O certificador aprovou G0, G1, G3 e G4 (30 cadeias) nas 55 ([certificado](../reports/certification/certificate_20261202T194028Z.md)). A demonstração passo a passo está em [06, Parte A](06_metodologia_e_resultados.md#parte-a--demonstração-s8-com-a-rdl-no-sdl-real), e o que ela mostrou sobre o alcance do NORI em S0–S15, em [09](09_bancada_nori.md).
 
+### 5.10 RDL-N1 contra B0, B1 e B2 no RIC real (2026-12-18 a 2026-12-20)
+
+Campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): 8 cenários × 4 braços × 5 sementes, 160 execuções válidas no NORI v3.00, em malha fechada.
+
+- **Segurança (S7):** nenhum comando inseguro chegou à RAN com a RDL-N1; com cada uma das outras regras, 25.
+- **Célula saturada (S8):** a RDL-N1 atende pior que a prioridade fixa: 0,355 contra 0,482.
+- **Estabilidade (S6):** a RDL-N1 não reduziu as reversões, e a satisfação foi pior (0,667 contra 0,718).
+- **Outros:** pior no S1, por pouco; melhor no S3, por causa de uma semente; igual em S0, S2 e S5.
+- **Registro:** as 979 propostas à RDL-N1 têm destino e motivo.
+
+O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
+
 ## 6. Malha fechada
 
 Desde 2026-11-18, os cenários também rodam em malha fechada: as propostas vêm das xApps em execução, que leem o KPM do ns-3 a cada janela, e não do catálogo. O desenho está em [08](08_malha_fechada.md). A campanha confirmatória, com S0–S15, G1 e G2 e os braços B0, B3, N12 e N12G, é a do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md), interrompida em 2026-12-15 por dois defeitos ([achados 87 e 88](07_certificacao_e_achados.md)). Execuções anteriores às correções não entram como resultado; só entram aqui as da campanha corrigida, com pré-registro próprio.
