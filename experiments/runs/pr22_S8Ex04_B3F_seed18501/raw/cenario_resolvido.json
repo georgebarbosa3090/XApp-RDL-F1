@@ -1,0 +1,98 @@
+{
+  "_origem": "S8.json; dois UEs eMBB de 150 Mb/s a 21 m, a 45 graus para cada lado (1024 B a cada 54,613 us), e URLLC de 90 Mb/s a 35 m, de frente (a cada 91,022 us). Pré-registro 16.",
+  "_xapps": {
+    "degraus": [
+      4
+    ],
+    "ordem": [
+      "xslice",
+      "embb_throughput",
+      "isac_radar",
+      "ranslicer"
+    ],
+    "topology": {
+      "neighbors": {
+        "gnb_0": []
+      }
+    }
+  },
+  "descricao": "S8 com dois UEs eMBB e a URLLC em três direções, com outras ofertas: carga que a regra com medidas não viu no desenvolvimento.",
+  "escalonador": {
+    "tipo": "ns3::NoriRdlSchedulerOfdma"
+  },
+  "fatiamento": true,
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        10
+      ]
+    }
+  ],
+  "janelaDecisao": 1.0,
+  "nome": "S8E",
+  "radio": {
+    "antenaGnb": [
+      4,
+      8
+    ],
+    "antenaUe": [
+      2,
+      4
+    ],
+    "canal": "UMi",
+    "condicao": "LOS",
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0,
+    "numerologia": 1
+  },
+  "simTime": 40,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "quantidade": 2,
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 54.613
+            }
+          ]
+        },
+        {
+          "quantidade": 1,
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 91.022
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "pontos": [
+          [
+            15,
+            15,
+            1.5
+          ],
+          [
+            15,
+            -15,
+            1.5
+          ],
+          [
+            35,
+            0,
+            1.5
+          ]
+        ],
+        "tipo": "lista"
+      },
+      "quantidade": 3
+    }
+  ]
+}

@@ -152,3 +152,71 @@ bash scripts/campanha_pr22.sh validar       # semente 18500
 bash scripts/campanha_pr22.sh comparar      # as 75, na ordem acima; rodar de novo retoma de onde parou
 python scripts/closed_loop/comparar_pr22.py --json resultado.json experiments/runs/pr22_*_seed1850[1-5]
 ```
+
+## Resultados (2026-12-24)
+
+75 de 75 execuções válidas, no commit `1be5c54f`, sem nenhuma repetida. A análise rodou uma vez, no fim, com `comparar_pr22.py`.
+
+**Pelo critério, o termo medido deve ser proposto como padrão.** Ele continua desligado: a troca depende do autor.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H22.1 | melhora o S8 | **confirmada**: satisfação de 0,36 para 0,47, nas cinco sementes |
+| H22.2 | melhora a S8E, carga nova para a RDL-N1 | **confirmada** pela regra registrada: de 0,41 para 0,47. O ganho vem de duas sementes (+0,12 e +0,17); nas outras três, nada mudou |
+| H22.3 | nada piora | **confirmada**: nenhuma carga pior ou mista, no máximo 0,6 reversão a mais por execução, nenhum comando inseguro |
+| H22.4 | não perde do `B2` no S8 e na S8B | **confirmada**: igual nas duas |
+
+Médias por carga. O veredito compara o `B3F` com cada um dos outros:
+
+| Carga | Satisfação B2 / B3 / B3F | contra B3 | contra B2 | Reversões B2 / B3 / B3F | contra B3 | contra B2 |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| S8 | 0,47 / 0,36 / 0,47 | melhor | igual | 0,0 / 0,0 / 0,6 | igual | igual |
+| S8E | 0,50 / 0,41 / 0,47 | melhor | **pior** | 1,2 / 0,0 / 0,4 | igual | igual |
+| S8C | 0,86 / 0,94 / 0,96 | melhor | melhor | 1,0 / 0,2 / 0,0 | igual | melhor |
+| S8D | 0,59 / 0,51 / 0,60 | melhor | igual | 2,4 / 0,0 / 0,6 | igual | melhor |
+| S8B | 0,78 / 0,68 / 0,78 | melhor | igual | 2,6 / 0,0 / 0,0 | igual | melhor |
+
+Descrição: na S8E e na S8D, o intervalo de 95 % da diferença contra o `B3` inclui o zero, porque o ganho não aparece em todas as sementes. Valores por semente e intervalos: [JSON da análise](../../reports/avaliacao/rdl_n1_pr22_resultado_20261224.json).
+
+### O que o ganho custa (descritivo, visto depois dos dados)
+
+O ganho é da URLLC. Em duas cargas, a eMBB paga por ele:
+
+| Carga | eMBB atendida B3 → B3F | URLLC atendida B3 → B3F | Vazão total B3 → B3F (Mb/s) |
+| :-- | :-: | :-: | :-: |
+| S8 | 49 → 49 % | 27 → 45 % | 228,9 → 282,7 |
+| S8E | 57 → 47 % | 31 → 47 % | 199,2 → 183,3 |
+| S8C | 84 → 91 % | 100 → 100 % | 261,5 → 277,7 |
+| S8D | 63 → 52 % | 44 → 66 % | 177,2 → 163,7 |
+| S8B | 49 → 49 % | 80 → 98 % | 227,3 → 244,8 |
+
+Descrição: a satisfação dá 0,6 à URLLC e 0,4 à eMBB. Com pesos iguais, o `B3F` também ficaria acima do `B3` na S8E (0,47 contra 0,44) e na S8D (0,59 contra 0,53).
+
+### Por que funcionou, e onde não (descritivo)
+
+O termo medido agiu em 78 disputas, e a escolha seguiu a medida em 67. A nota refeita dá o vencedor registrado nas 78.
+
+- **S8 e S8B:** a medida mostra que o teto de 79 % tira da URLLC e não dá nada à eMBB. A RDL-N1 baixa para 40 % aos 11 s e fica ali até o fim.
+- **S8C:** a medida segura o teto alto por mais tempo. É o caso em que baixar é errado, e a RDL-N1 acertou.
+- **S8E, sementes 18501 e 18502:** a medida apontou 40 % em 11 disputas e perdeu em todas. A diferença entre os tetos era pequena (0,42 contra 0,47), e o termo de vazão, que ainda supõe que teto maior é mais vazão, pesou mais. É daí que vem a perda para o `B2`. Na 18503, só houve um pedido de teto baixo, antes de existir medida.
+- **Medida vencida ou ausente:** em 15 disputas depois da primeira valeu o termo original, e o teto alto venceu em 12. No S8 18503, isso subiu o teto de volta por 4 s e causou as três reversões da carga.
+
+### Desvio na execução
+
+A campanha parou às 19:13 (hora local), com 64 das 75 execuções prontas, e foi retomada um minuto depois, no mesmo commit. O log do RtMgr girou, e a conferência da bancada, que procura nele as confirmações de rota dos últimos 150 s, encontrou o arquivo novo vazio. As rotas estavam em ordem, e nada foi reparado. A execução barrada (`S8B B3F 18502`) não tinha começado e rodou na retomada.
+
+### Previsões
+
+- **Certas:** S8, S8B, S8C e o ganho menor na S8E.
+- **Incertas que se resolveram:** a S8D melhorou, e o empate com o `B2` veio em três das cinco cargas.
+- **Erradas:** nenhuma.
+
+### O que se pode afirmar
+
+- Medir o atendimento de cada fatia corrige a perda da RDL-N1 no S8 e na S8B.
+- Nessas duas, a RDL-N1 passa a **empatar** com a regra simples, e não a superá-la. Ela a supera só na S8C, e ainda perde na S8E.
+- O ganho em carga nova existe, mas se apoia em duas sementes.
+- Nada foi medido fora do fatiamento: ali, as decisões refeitas foram iguais às do `B3`.
+- O termo de vazão continua errado para a cota e agora é o que limita o resultado. Mudá-lo junto com este exige outro pré-registro, com sementes novas.
+
+Grafos e gráficos: [06 §4.9](../06_metodologia_e_resultados.md#49-medir-o-atendimento-de-cada-fatia-corrige-o-s8).
