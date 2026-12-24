@@ -1,0 +1,28 @@
+{
+  "run_id": "pr18_S7_B2_seed18402",
+  "valida": true,
+  "problemas": [],
+  "janelas": 124,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "rogue_xapp": 13
+  },
+  "janelas_com_acao": 13,
+  "controles": {
+    "TX_POWER": 9
+  },
+  "respostas": {
+    "TX_POWER:ACK": 9
+  },
+  "nao_codificaveis": {
+    "PRB_QUOTA:150": 4
+  },
+  "fila_e2term_livre_min": 72986,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 3,
+  "decisao_ms": {
+    "mediana": 0.235,
+    "maximo": 2.253
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "pr18_S3_B3TR_seed18405",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {},
+  "janelas_com_acao": 0,
+  "controles": {},
+  "respostas": {},
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 58465,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.728,
+    "maximo": 14.289
+  }
+}

@@ -1,0 +1,1 @@
+{"level": "N1", "scenario": "S8D", "arm": "B2", "run_id": "pr18_S8Dx04_B2_seed18402-20261224T113334810231Z", "window_s": 1.0, "proposals": "xapps", "sdl_namespace": null, "rdl_n2": null, "engine": "src/closed_loop/window_decision.py WindowBaseline", "finished": true}

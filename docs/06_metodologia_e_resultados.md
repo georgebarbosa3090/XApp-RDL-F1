@@ -241,6 +241,30 @@ Com a mesma semente, este cenário não se repete de forma idêntica no RIC real
 
 Os números não se somam aos da §4.5: a rede e as xApps são outras. Para refazer: [`figuras_ablacao_ric_real.py`](../scripts/figuras_ablacao_ric_real.py).
 
+### 4.7 As duas correções da RDL-N1 funcionam?
+
+**Não o bastante para virar padrão.** São 135 execuções no RIC real, com a prioridade fixa (B2), a RDL-N1 em uso (B3) e a RDL-N1 com as duas correções (B3TR) ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md#resultados-2026-12-24)).
+
+**Resultado.** "Pior" e "melhor" seguem as margens fixadas antes da campanha:
+
+![Satisfação e reversões dos três braços nos oito cenários](figures/04_grafo_conhecimento/pr18_resultados.png)
+
+- **Trava de 1 s:** soltar o retorno recupera o serviço no S1, nas três sementes em que a trava agia. No S6, as reversões dobraram.
+- **Termo de vazão:** o S8 não mudou, e o S8B ganhou duas reversões por execução.
+- **Segurança:** nenhum comando inseguro com as correções.
+
+**Conflito do S8: a medida apontava o teto certo, e outro peso decidiu.** O teto baixo dava mais vazão total em todas as disputas. O termo de SLA favorece o teto alto, e a política A1 da rApp de energia aumenta o peso dele:
+
+![O conflito do S8, o que entra na nota e quanto cada termo pesa](figures/04_grafo_conhecimento/pr18_conflito_s8.png)
+
+A conta com os pesos de fábrica foi feita depois, disputa por disputa. Ela indica uma causa, mas não mostra o que aconteceria numa execução.
+
+**Conhecimento usado.** O que cada correção acrescenta à decisão, e quantas vezes agiu:
+
+![O que a RDL sabe, a regra, a decisão e onde agiu, no pré-registro 18](figures/04_grafo_conhecimento/pr18_conhecimento_usado.png)
+
+Para refazer: [`figuras_pr18.py`](../scripts/figuras_pr18.py).
+
 ## 5. Resultados com E2 real (bancada NORI)
 
 Em ordem cronológica. Comandos em [04](04_instalacao_e_operacao.md) e [05](05_observabilidade_e_campanhas.md); pré-registros em [preregistros/](preregistros/README.md).
@@ -366,7 +390,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | Ordem | Campanha | Pergunta | Situação |
 | --: | :-- | :-- | :-- |
 | 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | concluída em 2026-12-23: ganho de vazão em 3 dos 4 cenários previstos e custo em atraso nos outros 2 (§4.4) |
-| 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | validação concluída; comparação em andamento desde 2026-12-23 |
+| 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | concluída em 2026-12-24: o S1 melhora sem a trava, o S8 não muda, e as reversões sobem no S6 e no S8B; o B3 continua em uso (§4.7) |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | concluída em 2026-12-23: H14.4 refutada pelo atraso no S11, onde nenhuma regra agiu; no G2, a regra evitou uma queda curta (§4.6) |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
 | 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
