@@ -372,7 +372,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 
-Descrição: ordem de execução. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
+Descrição: ordem de execução. Logo depois do pré-registro 18, antes da ordem 4, entra o [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md): 10 execuções que medem quanto o S11 varia com a mesma semente. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
