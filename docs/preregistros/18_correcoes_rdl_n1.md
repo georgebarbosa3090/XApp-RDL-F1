@@ -192,6 +192,8 @@ Descrição: no S1, a linha mostra as dez sementes; a H18.2 usa só as três em 
 
 **S1: a correção iguala a prioridade fixa, e não a supera.** Nas dez sementes, a satisfação do `B3TR` é a mesma do `B2`. A perda vinha só da trava.
 
+**S6, `B3` contra `B2`:** aqui o `B3` teve menos reversões que o `B2` (9,2 contra 14,2). No pré-registro 17 foi o contrário (8,4 contra 6,4). As sementes, o commit e as xApps são outros, e o número de reversões varia muito entre sementes (no `B2`, de 4 a 20). Nenhuma das duas campanhas basta para dizer qual oscila mais.
+
 **Previsões que falharam:** a melhora no S8 e, com ganho menor, no S8B. O S8C, o S8D, o S7 e o S3 saíram como previsto.
 
 ### O que se pode afirmar
