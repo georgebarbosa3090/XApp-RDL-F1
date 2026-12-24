@@ -64,8 +64,10 @@ class Reasoning:
         # Termo de vazão medido por fatia (pré-registro 18). Desligado por padrão: vale o termo original
         self.slice_throughput: Optional[SliceThroughput] = None
         self._throughput_trace: Dict[str, Any] = {}
-        # Termo de SLA medido por fatia (pré-registro 22). Desligado por padrão: vale o termo original
-        self.slice_service: Optional[SliceThroughput] = None
+        # Termo de SLA medido por fatia (pré-registro 22). Ligado por padrão desde 2026-12-24; RDL_SLICE_SERVICE=false
+        # volta ao original, que também vale enquanto não há KPM por fatia (só o modo por janela o entrega)
+        service = str(self.config.get("slice_service", os.getenv("RDL_SLICE_SERVICE", "true"))).lower()
+        self.slice_service: Optional[SliceThroughput] = SliceThroughput() if service in ("1", "true") else None
         if str(self.config.get("slice_throughput") or os.getenv("RDL_SLICE_THROUGHPUT", "false")).lower() in ("1", "true"):
             self.slice_throughput = SliceThroughput()
 

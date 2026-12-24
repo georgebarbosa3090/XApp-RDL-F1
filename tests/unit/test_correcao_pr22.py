@@ -11,6 +11,8 @@ import pytest
 
 from scripts.closed_loop import comparar_pr22 as p
 from scripts.closed_loop import refazer_b3f as rf
+from src.closed_loop.window_decision import DEFAULT_ARM, WindowBaseline
+from src.core.reasoning import Reasoning
 from src.core.slice_throughput import SliceThroughput
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -103,3 +105,20 @@ def test_so_as_sementes_do_desenho_e_o_plano_da_campanha():
     assert len(plano) == len(set(plano)) == 75
     assert plano[:4] == ["S8 B2 18501", "S8 B3 18501", "S8 B3F 18501", "S8 B3 18502"]
     assert all(p.na_comparacao("pr22_{}_{}_seed{}".format(*x.split())) for x in plano)
+
+
+def test_termo_medido_e_o_padrao_e_o_b3_continua_original(monkeypatch):
+    """Decisão do autor de 2026-12-24: o padrão mudou; o que cada braço publicado faz, não."""
+    monkeypatch.delenv("RDL_SLICE_SERVICE", raising=False)
+    assert DEFAULT_ARM == "B3F"
+    assert Reasoning(None).slice_service is not None and Reasoning(None).slice_throughput is None
+    assert Reasoning(None, {"slice_service": False}).slice_service is None
+    monkeypatch.setenv("RDL_SLICE_SERVICE", "false")
+    assert Reasoning(None).slice_service is None
+    monkeypatch.delenv("RDL_SLICE_SERVICE")
+    for braco, ligado in (("B3", False), ("B3TR", False), ("B3F", True)):
+        w = WindowBaseline(braco)
+        try:
+            assert (w.stream.app.reasoning.slice_service is not None) is ligado
+        finally:
+            w.close()

@@ -35,6 +35,9 @@ MEASURED_THROUGHPUT = {"B3T", "B3TR"}
 SERVICE_RETURN = {"B3R", "B3TR"}
 # B3F: termo de SLA da cota de PRB medido por fatia, o atendimento da pior atendida (pré-registro 22). Só isso muda do B3
 MEASURED_SERVICE = {"B3F"}
+# Braço usado quando nenhum é pedido: a RDL-N1 em uso. É o B3F desde 2026-12-24 (decisão do autor, pré-registro 22). Os
+# nomes não mudam de sentido: o B3 segue com o termo de SLA original, para repetir as campanhas publicadas.
+DEFAULT_ARM = "B3F"
 # N12: RDL hierárquica, RDL-N1 e RDL-N2 juntas (decisão do autor de 2026-11-20): o pipeline do B3 com o raciocínio
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
@@ -142,6 +145,8 @@ class HrdlStream:
         # Sem servidores HTTP (8080/8081): o executor só chama o pipeline de decisão
         self.app = RDLxApp(serve_http=False)
         ablate_knowledge(self.app, knowledge_ablation)
+        # Nos experimentos, quem liga o termo de SLA medido é o braço (``WindowBaseline``), e não o padrão da xApp
+        self.app.reasoning.slice_service = None
         # Histerese (Refinement) e janela de ping-pong entre células (Perception) no relógio simulado:
         # as janelas são decididas em sequência, em milissegundos de tempo real. O relógio é
         # injetado nos dois componentes; o módulo time não é mais trocado.

@@ -153,7 +153,7 @@ com desempate de ordem fixa por (utilidade, prioridade, menor |valor|, `action_i
 | Componente | Regra no código |
 | :-- | :-- |
 | $s_{vazão}$ | `PRB_QUOTA`: v/100 limitado a [0,05; 1] (com fatias, em avaliação: vazão total medida, [pré-registro 18](preregistros/18_correcoes_rdl_n1.md)); `TX_POWER`: 0,4 + 0,6·(v + 10)/(P_max + 10) limitado a [0,1; 1]; demais: 0,70 |
-| $s_{SLA}$ | prioridade ≥ 90: 0,98 se PRB ≥ 70, 0,45 se potência < 15 dBm, senão 0,85; ≥ 75: 0,82; ≥ 60: 0,75; senão 0,65. Zera para xApps de energia quando o KPM do nó indica atraso acima de 5 ms. |
+| $s_{SLA}$ | prioridade ≥ 90: 0,98 se PRB ≥ 70, 0,45 se potência < 15 dBm, senão 0,85; ≥ 75: 0,82; ≥ 60: 0,75; senão 0,65. Zera para xApps de energia quando o KPM do nó indica atraso acima de 5 ms. **Disputa de cota de PRB com fatiamento (padrão desde 2026-12-24):** vale o atendimento medido da fatia pior atendida com cada teto; sem medida, vale a regra por prioridade ([pré-registro 22](preregistros/22_termo_sla_medido.md)). `RDL_SLICE_SERVICE=false` volta à regra por prioridade. |
 | $s_{energia}$ | `TX_POWER`: modelo linear de potência (4 TRX, P₀ = 130 W, ΔP = 4,7) normalizado entre consumo mínimo e máximo; `PRB_QUOTA`: max(0,2; 1 − v/150); demais: 0,60 |
 | $s_{estab}$ | 0,75 para `HANDOVER`, 0,90 para os demais |
 | $s_{prio}$ | (prioridade + reforço A1)/100 limitada a [0,1; 1]; o reforço (`urllc_priority_boost`) só vale para prioridade ≥ 90 |

@@ -220,3 +220,13 @@ A campanha parou às 19:13 (hora local), com 64 das 75 execuções prontas, e fo
 - O termo de vazão continua errado para a cota e agora é o que limita o resultado. Mudá-lo junto com este exige outro pré-registro, com sementes novas.
 
 Grafos e gráficos: [06 §4.9](../06_metodologia_e_resultados.md#49-medir-o-atendimento-de-cada-fatia-corrige-o-s8).
+
+## Decisão do autor (2026-12-24)
+
+O termo de SLA medido passa a ser o padrão da RDL-N1. Nada acima muda.
+
+- **No RIC, com decisão por janela:** sem braço pedido, a RDL roda como `B3F` (antes, `B3`).
+- **Os nomes ficam:** `B3` continua com o termo original, e as campanhas publicadas podem ser repetidas. Os pré-registros que já nomeiam o `B3`, como o 19, rodam com ele.
+- **Para voltar ao termo original:** braço `B3`, ou `RDL_SLICE_SERVICE=false` na xApp.
+- **Limite:** só a decisão por janela recebe a vazão de cada fatia. Nos outros caminhos, o KPM chega sem a fatia, e vale o termo original.
+- **RDL-N2:** não muda.
