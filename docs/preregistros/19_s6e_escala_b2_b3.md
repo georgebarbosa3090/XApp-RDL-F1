@@ -52,7 +52,7 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 ## Regras de execução
 
 - **Antes de cada execução:** bancada em ordem e rotas confirmadas.
-- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa.
+- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa. A [emenda 1](#emenda-1-2026-12-23) abre uma exceção.
 - **Comparação:** um degrau só entra com as dez execuções válidas.
 - **Análise em duas partes, por causa das duas máquinas:** a do notebook roda uma vez, quando 8 e 10 terminarem, e responde à H19.1 nesses degraus. A final roda uma vez, com as 40. A primeira não altera nada na parte que faltar.
 - **Sem olhar no meio:** durante cada parte só se veem validade, tempo e disco.
@@ -60,7 +60,46 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 
 ## Registro antes da comparação
 
-A preencher depois da validação e antes da semente 19101.
+**Parte do notebook.** Escrito em 2026-12-23, depois da validação e antes da semente 19101.
+
+- **Commit:** `3cb827fecfb8de149c643e54fd6f31c00a82377d`, fixado pelo roteiro na primeira preparação. Vale até o fim, embora a `main` já tenha avançado.
+- **Cluster:** k3s no WSL2, o mesmo da validação do S6E.
+- **Simulador:** NORI v3.00 com os patches até o 0008. O 0009 (posições geográficas) não entra.
+- **Emendas:** nenhuma até o começo da comparação; depois, a [emenda 1](#emenda-1-2026-12-23).
+
+| Validação (`B3`, semente 19100) | Situação | Tempo | Janelas | xApps que propuseram |
+| :-- | :-- | --: | --: | :-- |
+| `S6Ex08` | válida | 57 min 28 s | 149 | 6 de 8: IsacRadar, Traffic Steering, eMBB Throughput, CCO, Beamformer, EnergySaver |
+| `S6Ex10` | válida | 49 min 20 s | 149 | 9 de 10: as seis acima, QSlice, MRO e UE Scheduler |
+
+Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as reversões da semente 19100 não foram calculadas.
+
+- **Duração prevista:** cerca de 18 h para as 20 execuções.
+- **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. No começo da comparação a parada se repetiu, porque o WSL desligou por ociosidade e a recriação subia todas as xApps ao mesmo tempo. O roteiro passou a subir uma por vez ([achado 109](../07_certificacao_e_achados.md)). Nenhuma execução foi perdida, e o código da RDL não mudou.
+
+**Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
+
+
+### Emenda 1 (2026-12-23)
+
+Aprovada pelo autor e escrita às 23:00, com a campanha do notebook em andamento e nenhuma execução válida da comparação.
+
+**O que aconteceu.** A `S6Ex08` `B2` 19101 falhou nas duas tentativas permitidas. Nas duas, a simulação foi até o fim (30 s, 149 janelas, nenhuma sem decisão), e o programa do ns-3 quebrou ao encerrar (`corrupted double-linked list`, SIGABRT). É o [achado 110](../07_certificacao_e_achados.md), sem causa conhecida. Pela regra original, a `S6Ex08` inteira sairia da comparação.
+
+**O que muda.** Uma execução ganha uma **terceira e última tentativa**, com a mesma semente, se as duas primeiras:
+
+- simularam até o fim, com todas as janelas decididas;
+- só foram reprovadas pela quebra ao encerrar.
+
+- **Quando:** depois de todas as outras execuções daquela máquina, e antes da análise.
+- **Se a terceira falhar:** o degrau sai da comparação, como na regra original.
+- **Onde vale:** nas duas máquinas e nos dois braços. O roteiro do servidor remoto ainda não faz a terceira tentativa sozinho.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses e commit. As duas tentativas quebradas continuam sem valor, ficam guardadas em `runs_failed` e serão informadas no resultado.
+
+**O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados das duas tentativas. Nem a satisfação nem as reversões foram calculadas.
+
+**Limite.** A quebra apareceu nas duas tentativas do `B2` e em nenhuma das duas execuções `B3` da validação. Se ela depender do braço, repetir só quem quebra pode favorecer um deles. O resultado informará as quebras por braço.
 
 ## Execução
 
