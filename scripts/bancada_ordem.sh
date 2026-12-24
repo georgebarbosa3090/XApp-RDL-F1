@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Ordem de subida da bancada (RIC + xApps + NORI) e verificação antes de cada execução (docs/04 §7.0).
+# Ordem de subida da bancada (RIC + xApps + NORI) e verificação antes de cada execução (docs/04 §7.0; à mão: docs/13).
 # Roda no terminal do WSL/Ubuntu, sem sudo.
 #
 #   bash scripts/bancada_ordem.sh verificar   # só lê; código 0 = pronta, 1 = algo fora de ordem

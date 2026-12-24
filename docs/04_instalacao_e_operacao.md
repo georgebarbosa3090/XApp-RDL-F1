@@ -192,6 +192,7 @@ bash scripts/bancada_ordem.sh verificar            # confere os passos 1 a 9 ant
 - **Projeto completo no laço de governança, com RAN simulada ou real:** [§7.7](#77-projeto-completo-no-laço-de-governança-rdl-n1--rdl-n2-rapps-ro-e-go).
 - **Laço completo com o NORI v3.00, no k3s ou no Kubernetes:** [§C.9.4](#c94-laço-completo-com-o-nori-v300-ordem-de-subida-no-k3s-e-no-kubernetes).
 - **Comando, espera e erros de cada item:** [§C.9](#c9-ordem-de-subida-comando-espera-e-erros-por-item).
+- **Subir e conferir cada componente à mão:** [13](13_ordem_manual_da_bancada.md).
 
 ### 7.1 Cluster: k3s nativo ou Kubernetes (kubeadm)
 
