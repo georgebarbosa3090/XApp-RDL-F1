@@ -179,7 +179,7 @@ Descrição: B3 tem as regras entre células; B3C não tem. Para vazão, maior �
 | **H14.1** Decisão | **confirmada**: o número de ações decididas é o da §3 nas 70 execuções |
 | **H14.2** Benefício | **não confirmada por inteiro**: vale em G2, S13 e S5, não no S11 |
 | **H14.3** Custo | **confirmada**: atraso maior no B3 em S9 (3,0 vezes) e S10 (2,9 vezes), nas cinco sementes |
-| **H14.4** Malha fechada | não avaliada; é a parte B (§8) |
+| **H14.4** Malha fechada | não avaliada nesta parte; resultado na §10 |
 
 **O que se pode afirmar.** Com 3 dos 4 cenários, a condição da §6 está cumprida: "decisão orientada por conhecimento" vale para as regras entre células, sempre junto com o custo em S9 e S10. A tabela de dependências continua descrita como detecção e explicação.
 
@@ -194,3 +194,37 @@ Descrição: B3 tem as regras entre células; B3C não tem. Para vazão, maior �
 **Sementes repetidas.** No S4, as cinco execuções do B3 são idênticas e contam como uma observação. No S5, o B3 tem três resultados distintos (18002 = 18003 e 18004 = 18005).
 
 **Ações decididas e aplicadas.** Em S5 e S11, parte dos handovers decididos pelo B3 não teve efeito ou foi recusada pela RAN simulada. A H14.1 trata da decisão, como fixado.
+
+## 10. Resultados da parte B (2026-12-24)
+
+30 de 30 execuções válidas, sem repetição, no commit `8feac535`, no RIC real (NORI v3.00, xApps em execução, E2). A análise rodou uma vez, no fim, com o roteiro da §8. Médias na janela de conflito do catálogo (15 a 25 s):
+
+| Cenário | Vazão B3 / B3C (Mb/s) | Diferença | Atraso B3 / B3C (ms) | Diferença | Sementes com decisão diferente | Resultado |
+| :-- | --: | --: | --: | --: | :-: | :-- |
+| G2 | 1,8 / 1,8 | −0,2 % | 4,9 / 4,6 | +5,1 % | 3 de 5 | atende |
+| S13 | 27,5 / 27,5 | 0,0 % | 12,0 / 12,0 | 0,0 % | 0 de 5 | atende, sem efeito a medir |
+| S11 | 20,1 / 20,2 | −0,7 % | 12,3 / 11,1 | **+10,7 %** | 5 de 5 | **não atende** (limite: +10 %) |
+
+Descrição: diferença é B3 menos B3C, dividida pela média do B3C. IC 95 % do atraso no S11: −2,1 a 4,5 ms; no G2: −0,1 a 0,6 ms. Valores por semente: [JSON da análise](../../reports/avaliacao/ablacao_conhecimento_ric_real_20261223.json).
+
+**H14.4: refutada**, pelo atraso no S11.
+
+**O S11 não mede as regras.** Isto não muda o veredito, mas limita o que ele diz:
+
+- Nenhuma regra entre células agiu no S11. Nas dez execuções, a RDL não recusou nenhum pedido, nos dois braços.
+- A rede já era diferente entre os braços antes da primeira decisão diferente, nas cinco sementes. Em 18003 e 18005, já diferia no primeiro e no segundo segundo, e a primeira ação só veio aos 12 e aos 13 s.
+- Logo, com a mesma semente, o S11 no RIC real não se repete de forma idêntica. A diferença de 1,2 ms vem daí, e não das regras. Quase toda ela vem da semente 18003 (+5,8 ms).
+- A causa da falta de repetição não foi identificada (achado 114 de [07](../07_certificacao_e_achados.md)). No S13, as dez execuções formam cinco pares idênticos.
+
+**Descritivo, fora do critério: no G2, a regra evitou uma queda.** Visto depois dos dados, e por isso não conta como hipótese confirmada.
+
+- Nas três sementes com conflito (18003 a 18005), aos 5,4 s, a EnergySaver pediu para desligar uma célula e o Traffic Steering pediu para levar os usuários para ela.
+- Sem a regra, os dois pedidos passaram. De 5,4 a 10 s, a vazão média foi de 1,0 Mb/s, contra 1,8 com a regra. A queda durou cerca de 2,5 s, e depois a rede se recuperou.
+- A janela do catálogo começa aos 15 s, e por isso o critério não vê essa queda.
+- O custo: com a regra, a célula não foi desligada nessas três execuções, e não houve economia de energia.
+
+Conflitos entre células no B3: 7, todos no G2 (3 de "handover para célula reduzida" e 4 de "ping-pong"). No S13 e no S11, nenhum.
+
+**O que se pode afirmar.** No RIC real, as regras agiram em 3 de 15 execuções. Onde agiram, atenderam ao critério e evitaram uma queda curta. Não há evidência de que piorem a rede no S11, nem de que melhorem os indicadores na janela registrada. O S15 continua sem avaliação.
+
+**Arquivos.** As 30 execuções estão em `experiments/runs/pr13b_*`. Os arquivos gravados depois do fim da simulação (`ric/` e `raw/closed_loop_log.jsonl`) tiveram o hash acrescentado ao `hashes.sha256` na cópia, sem mudar as linhas originais. Gráficos e grafos: [06 §4.6](../06_metodologia_e_resultados.md#46-e-com-o-ric-real).

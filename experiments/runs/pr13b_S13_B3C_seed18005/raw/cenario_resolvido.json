@@ -1,0 +1,125 @@
+{
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S13 no catalog.json; a falha vem do fault_injector do catálogo",
+  "descricao": "Desastre rural: a primeira célula falha aos 15 s e uma vizinha pode ser desligada.",
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        30
+      ]
+    },
+    {
+      "posicao": [
+        800,
+        0,
+        30
+      ]
+    },
+    {
+      "posicao": [
+        400,
+        700,
+        30
+      ]
+    }
+  ],
+  "janelaDecisao": 0.2,
+  "nome": "S13",
+  "radio": {
+    "antenaGnb": [
+      1,
+      1
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "canal": "RMa",
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0,
+    "potenciaDbm": 43,
+    "srs": false
+  },
+  "simTime": 30,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          10,
+          300
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 25
+    },
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 20000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          800,
+          0
+        ],
+        "raio": [
+          10,
+          300
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 15
+    },
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 20000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          400,
+          700
+        ],
+        "raio": [
+          10,
+          300
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 10
+    }
+  ]
+}

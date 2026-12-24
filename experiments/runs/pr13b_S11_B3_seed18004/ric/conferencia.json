@@ -1,0 +1,27 @@
+{
+  "run_id": "pr13b_S11_B3_seed18004",
+  "valida": true,
+  "problemas": [],
+  "janelas": 149,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "traffic_steering": 4,
+    "load_balancer": 1
+  },
+  "janelas_com_acao": 5,
+  "controles": {
+    "HANDOVER": 49
+  },
+  "respostas": {
+    "HANDOVER:ACK": 49
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 53961,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 5,
+  "decisao_ms": {
+    "mediana": 1.232,
+    "maximo": 13.211
+  }
+}

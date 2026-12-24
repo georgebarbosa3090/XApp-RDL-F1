@@ -202,12 +202,44 @@ Descrição: para vazão, maior é melhor; para atraso, menor é melhor. As regr
 
 Limites:
 
-- É malha aberta, com propostas fixas e sem E2. A pergunta com o RIC real é a parte B, em andamento.
+- É malha aberta, com propostas fixas e sem E2. A pergunta com o RIC real está na §4.6.
 - No S4, as cinco execuções do B3 são iguais e valem por uma; no S5, só três são distintas.
 - O atraso conta só pacotes entregues.
 - A causa do custo não foi isolada. A divisão em situações descreve o que se viu nestes sete cenários.
 
 Os grafos vêm do registro de decisões de cada execução; a malha aberta não grava o `kg.json`. Para refazer: [`figuras_ablacao_conhecimento.py`](../scripts/figuras_ablacao_conhecimento.py).
+
+### 4.6 E com o RIC real?
+
+**O critério de não piorar a rede não foi atendido, por causa de um cenário em que as regras não agiram.** São 30 execuções no RIC real, com xApps em execução ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte B).
+
+**Resultado.** Médias de 15 a 25 s, a janela de conflito do catálogo:
+
+![Vazão e atraso com e sem a regra, no RIC real](figures/04_grafo_conhecimento/ablacao_ric_real_resultados.png)
+
+O limite era perder até 5 % de vazão e aumentar até 10 % o atraso. O S11 passou do limite no atraso (+10,7 %), e a H14.4 está **refutada**.
+
+**S11: a diferença não vem das regras.** Nenhuma regra agiu e nenhum pedido foi recusado, nos dois braços. A rede já era diferente antes de a RDL decidir diferente:
+
+![Quando a rede e a decisão passam a diferir, por semente](figures/04_grafo_conhecimento/ablacao_ric_real_divergencia_s11.png)
+
+Com a mesma semente, este cenário não se repete de forma idêntica no RIC real. A causa não foi identificada (achado 114 de [07](07_certificacao_e_achados.md)).
+
+**G2: aqui houve conflito, e a regra evitou uma queda.** Média das três sementes com conflito, de cinco:
+
+![Os dois pedidos, as decisões e a vazão depois do conflito](figures/04_grafo_conhecimento/ablacao_ric_real_conflito_g2.png)
+
+- Sem a regra, a vazão média de 5,4 a 10 s foi de 1,0 Mb/s, contra 1,8. A rede se recuperou sozinha em cerca de 2,5 s.
+- A queda acontece antes da janela medida, e por isso não aparece no gráfico de resultados. É uma observação feita depois, e não uma hipótese confirmada.
+- O custo: a célula A não foi desligada, e não houve economia de energia.
+
+**S13: nada a medir.** As xApps não entraram em conflito entre células, e as execuções com e sem a regra são idênticas.
+
+**Conhecimento usado.** Contado no grafo que cada execução deixou no SDL:
+
+![O que a RDL sabe, a regra, a decisão e onde agiu, no RIC real](figures/04_grafo_conhecimento/ablacao_ric_real_conhecimento_usado.png)
+
+Os números não se somam aos da §4.5: a rede e as xApps são outras. Para refazer: [`figuras_ablacao_ric_real.py`](../scripts/figuras_ablacao_ric_real.py).
 
 ## 5. Resultados com E2 real (bancada NORI)
 
@@ -334,8 +366,8 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | Ordem | Campanha | Pergunta | Situação |
 | --: | :-- | :-- | :-- |
 | 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | concluída em 2026-12-23: ganho de vazão em 3 dos 4 cenários previstos e custo em atraso nos outros 2 (§4.4) |
-| 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; a validação roda depois da 1, e a comparação, depois da 3 |
-| 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | antecipada em 2026-12-23, a pedido do autor; pilha fixada na emenda 2; o S15 ficou fora |
+| 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | validação concluída; comparação em andamento desde 2026-12-23 |
+| 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | concluída em 2026-12-24: H14.4 refutada pelo atraso no S11, onde nenhuma regra agiu; no G2, a regra evitou uma queda curta (§4.6) |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
 | 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
