@@ -212,7 +212,7 @@ A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxAp
 
 Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram na próxima gravação. Os conflitos recarregados levam `restored: true` e mantêm a idade real, para um conflito de antes da queda não contar como recente no roteamento da RDL-N2.
 
-**Custo das consultas (17/12, [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito)):** o grafo mantém um índice dos conflitos por alvo, e outro em ordem do instante do roteamento, que a RDL-N2 lê para saber se a disputa é recorrente. Os registros da decisão vão ao SDL juntos e, no modo window, depois do fim de decisão.
+**Custo das consultas (17/12, [01 §C.8.1](01_componentes_e_fluxos.md#c81-etapa-1-o-que-foi-feito)):** o grafo mantém um índice dos conflitos por alvo, e outro em ordem do instante do roteamento, que a RDL-N2 lê para saber se a disputa é recorrente. Os registros da decisão vão ao SDL juntos e, no modo window, depois do fim de decisão.
 
 #### 4.5.1 Grafo de estado da rede
 
@@ -241,7 +241,7 @@ As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que
 
 **Falha:** um erro ao montar ou gravar o estado não impede a decisão. Ele vai para o evento `state_graph` da kpm-probe, e a gravação é refeita na janela seguinte.
 
-**Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito).
+**Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [01 §C.8.1](01_componentes_e_fluxos.md#c81-etapa-1-o-que-foi-feito).
 
 **Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
 

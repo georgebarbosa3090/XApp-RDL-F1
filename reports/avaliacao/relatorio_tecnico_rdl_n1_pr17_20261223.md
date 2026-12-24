@@ -164,7 +164,7 @@ Descrição: tentativas sem valor. Além delas, uma partida do S2 foi recusada a
 - **As quebras não mudaram os dados.** Nas oito, a vazão e o atraso são iguais aos da repetição, com a mesma semente. A origem do defeito não foi encontrada.
 - **A correção automática funcionou uma vez.** Em 19/12, às 19:16, o roteiro viu 15 confirmações de rota ruins, recriou os componentes e seguiu. As 20 execuções do S5 saíram válidas depois disso.
 
-A análise completa das falhas está em [docs/12](../../docs/12_falhas_e_correcao_automatica.md).
+A análise completa das falhas está em [07, Parte B](../../docs/07_certificacao_e_achados.md).
 
 ## 5. O que o artigo pode dizer
 

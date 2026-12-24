@@ -51,7 +51,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 
 - **Tempo de decisão: 2,3 ms** (mediana do B3, só com as janelas que têm proposta). Um valor de 0,5 ms citado antes incluía janelas sem proposta e não deve ser usado.
 - **S1 a S3 da bancada local não se somam a estes.** Rodaram em outro commit (`b33c1922`), sem as correções dos achados 107 e 108.
-- **O S6E, com 6 a 12 xApps, perde urgência.** O S6 já mostra muitos conflitos, e repetir a mesma regra em escala maior tende a repetir a perda.
+- **O S6E, com 6 a 12 xApps, perde urgência.** O S6 já mostra muitos conflitos, e repetir a mesma regra em escala maior tende a repetir a perda. A campanha rodou mesmo assim, e com 8 e 10 xApps a perda ficou dentro da margem (§5.12).
 
 **Ordem das próximas campanhas, por importância** (definida em 2026-12-23):
 
@@ -61,7 +61,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; a validação roda depois da 1, e a comparação, depois da 3 |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | antecipada em 2026-12-23, a pedido do autor; pilha fixada na emenda 2; o S15 ficou fora |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
-| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | antecipada em 2026-12-23, a pedido do autor: 8 e 10 xApps rodam no notebook; 6 e 12 ficam agendadas para o servidor remoto, depois da 2 |
+| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | parte do notebook (8 e 10 xApps) concluída em 2026-12-24: H19.1 refutada nos dois ([§5.12](#512-s6e-com-8-e-10-xapps-rdl-n1-contra-a-prioridade-fixa-2026-12-24)); 6 e 12 ficam para o servidor remoto, depois da 2 |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 | 7 | Certificação dos gates G0, G1, G3 e G4 no NORI v3.00, com xApps reais | a cadeia KPM, decisão, RIC Control, ACK e efeito na RAN se confirma na pilha em uso? | agendada em 2026-12-23; falta escrever o pré-registro e portar a regra de efeito do G4 |
 | 8 | Certificação do gate G5: B0 a B3 com pelo menos 30 sementes pareadas, no RIC real | há réplicas bastantes para comparar os braços? | agendada em 2026-12-23, depois da 7; falta o pré-registro (cenário e sementes) |
@@ -89,6 +89,22 @@ Quatro execuções no RIC real, uma por degrau, no braço N12X (coleta com explo
 - **qSlice com 12 xApps:** fez 149 das 257 propostas. A causa também não foi investigada.
 - **Limites:** há uma execução por degrau e a semente muda junto, então a tabela não separa o efeito do número de xApps do efeito da semente. O NORI usado tem os patches do `db981595` e o `0008`; falta comparar com o programa compilado no servidor remoto antes de juntar dados das duas máquinas.
 - **Tentativa anulada:** a primeira execução com 6 xApps parou no início, porque o NORI tinha sido compilado com um `0006` anterior à divisão inicial por fatia do S6E. O NORI foi recompilado. O `--validar` não examina essa divisão e havia aceitado o cenário.
+
+### 5.12 S6E com 8 e 10 xApps: RDL-N1 contra a prioridade fixa (2026-12-24)
+
+Parte do notebook do [pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): 20 execuções válidas no RIC real, commit `3cb827fe`, sementes 19101 a 19105.
+
+| xApps | Satisfação `B2` | Satisfação `B3` | Veredito | Reversões `B2` | Reversões `B3` | Veredito |
+| --: | --: | --: | :-- | --: | --: | :-- |
+| 8 | 0,699 | 0,690 | igual (−0,009) | 3,4 | 1,0 | misto (−2,4) |
+| 10 | 0,696 | 0,689 | igual (−0,007) | 6,4 | 0,8 | melhor (−5,6) |
+
+Descrição: médias de cinco sementes. A diferença é `B3` menos `B2`; a margem é de 0,02 na satisfação e de 1 nas reversões.
+
+- **A perda prevista não apareceu (H19.1 refutada nos dois degraus).** A RDL-N1 fica um pouco abaixo, dentro da margem.
+- **Não cresceu de 8 para 10 xApps.** Se cresce de 6 para 12 (H19.2) depende do servidor remoto.
+- **As reversões caíram, mas a medida é instável:** com a mesma semente, o `B2` variou até 15 entre tentativas.
+- **Nenhum comando inseguro** nos dois braços: estes degraus não têm xApp que peça fora dos limites.
 
 ## 6. Malha fechada
 

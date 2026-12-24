@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Projeção do crescimento da RDL a partir de ``medir_decisao.py`` (docs/11).
+Projeção do crescimento da RDL a partir de ``medir_decisao.py`` (docs/01, Parte C).
 
 Ajusta ``tempo = células * (a + b * propostas por célula)`` às medianas medidas e o mesmo para as idas ao SDL. Fora da
 faixa medida, o resultado é **projeção**, não medida. O modelo supõe um núcleo por partição e não inclui a conversa

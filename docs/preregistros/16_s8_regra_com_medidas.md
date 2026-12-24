@@ -127,7 +127,7 @@ A regra com medidas passa a decidir a disputa de teto de PRB na RDL-N2, no lugar
 
 Daqui em diante, o braço `N12` usa a regra com medidas. Para comparar com a anterior, use o braço `N12R`, e confira `family_a` em `rdl_n2` antes de juntar execuções de datas diferentes.
 
-Entram em uso junto o grafo de estado da rede ([02 §4.5.1](../02_modelo_de_decisao_h_rdl.md#451-grafo-de-estado-da-rede)) e a etapa 1 da escala ([11 §8.1](../11_arquitetura_em_escala.md)), que não mudam as decisões.
+Entram em uso junto o grafo de estado da rede ([02 §4.5.1](../02_modelo_de_decisao_h_rdl.md#451-grafo-de-estado-da-rede)) e a etapa 1 da escala ([01 §C.8.1](../01_componentes_e_fluxos.md)), que não mudam as decisões.
 
 **Conferência no cluster local.** Uma execução da S8D no braço `N12` (semente 18200, commits `551acaba` da Fase 1 e `57a6a35` da Fase 2) foi válida. Das 8 disputas, a regra com medidas decidiu 7 e a RDL-N1, 1. As 39 janelas foram decididas e nenhuma voltou à RDL-N1 por falha. É só uma verificação de funcionamento; a nota não entra em comparação.
 

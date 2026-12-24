@@ -19,18 +19,16 @@
 
 | # | Documento | Conteúdo | Partes |
 | :-: | :-- | :-- | :-- |
-| 01 | [Componentes e fluxos](01_componentes_e_fluxos.md) | o que é simulado, emulado ou real; protocolos, portas, mensagens e fluxos | A: SMO, Non-RT RIC e rApp; B: RIC real em todas as simulações (Release J) |
+| 01 | [Componentes e fluxos](01_componentes_e_fluxos.md) | o que é simulado, emulado ou real; protocolos, portas, mensagens e fluxos | A: SMO, Non-RT RIC e rApp; B: RIC real em todas as simulações (Release J); C: arquitetura em escala (proposta de longo prazo) |
 | 02 | [Modelo de decisão da RDL-N1](02_modelo_de_decisao_h_rdl.md) | Safety Guard, percepção, TVS/EEVS, Refinement, despacho | A: frameworks e ações críticas; B: governança hierárquica e grafo de conhecimento; C: calibração de pesos |
 | 03 | [Cenários e conflitos](03_cenarios_e_conflitos.md) | tipos de conflito; S0–S15, G1 e G2 | — |
-| 04 | [Instalação e operação](04_instalacao_e_operacao.md) | pilha nativa, RIC, NORI, xApp, solução de problemas | A: implantação em servidor; B: comandos no servidor; C: clusters k3s e k8s |
+| 04 | [Instalação e operação](04_instalacao_e_operacao.md) | pilha nativa, RIC, NORI, xApp, solução de problemas | A: implantação em servidor; B: comandos no servidor; C: clusters k3s e k8s; D: ordem de subida da bancada, à mão |
 | 05 | [Observabilidade e campanhas](05_observabilidade_e_campanhas.md) | painéis ao vivo, InfluxDB e Grafana, campanhas | — |
 | 06 | [Metodologia e resultados](06_metodologia_e_resultados.md) | desenho, métricas e resultados | A: demonstração do S8 com o SDL real |
-| 07 | [Certificação e achados](07_certificacao_e_achados.md) | gates G0–G6 e registro de achados | A: conferência do mapa de artigos e SBRC 2027 |
+| 07 | [Certificação e achados](07_certificacao_e_achados.md) | gates G0–G6 e registro de achados | A: conferência do mapa de artigos e SBRC 2027; B: falhas e correção automática |
 | 08 | [Malha fechada](08_malha_fechada.md) | orquestrador, xApps originais, braços B0/B3/N12/N12G e diário | A: detecção de anomalias |
 | 09 | [Bancada NORI](09_bancada_nori.md) | o que o NORI cobre de S0–S15; compatibilidade com o O-RAN SC | A: patches do NORI |
 | 10 | [Testbed](10_testbed_greenran_energia_fatiamento.md) | xApps do GreenRAN, rApp e perfis srsRAN e OAI | A: modelo de energia; B: fatiamento P1 e P4 |
-| 11 | [Arquitetura em escala](11_arquitetura_em_escala.md) | proposta de longo prazo: partições, grafos em camadas, projeção de crescimento | — |
-| 12 | [Falhas e correção automática](12_falhas_e_correcao_automatica.md) | falhas da campanha do pré-registro 17, causas, sinais confiáveis e especificação da ferramenta de correção | — |
 | — | [Pré-registros](preregistros/README.md) | 01 a 11, fixados antes de cada avaliação |
 | — | [Apresentação v5](apresentacao_v5/NOTAS.md) | notas e fonte LaTeX da apresentação |
 
@@ -43,6 +41,8 @@ Os 24 documentos viraram 10 em 2026-12-15. Cada documento absorvido virou uma pa
 | Antigo | 01–07 | 08 | 09 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 |
 | :-- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Hoje | iguais | 02 A | 01 A | 02 B | 10 | 08 | 10 A | 02 C | 10 B | 08 A | 01 B | 04 A | 04 B | 04 C | 06 A | 09 | 09 A | 07 A |
+
+Em 2026-12-23, os documentos 11, 12 e 13 viraram, nessa ordem, 01 C, 07 B e 04 D. O limite é de 10 documentos numerados: assunto novo entra como seção ou parte de um deles.
 
 Antes de 2026-11-30 havia outra numeração: nos registros dessa época, 16 é a malha fechada e 21 o RIC real (a tabela de 2026-11-30 está no histórico do git, `docs/README.md` no commit `afc7e525`).
 

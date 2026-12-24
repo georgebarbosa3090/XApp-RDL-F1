@@ -52,7 +52,7 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 ## Regras de execução
 
 - **Antes de cada execução:** bancada em ordem e rotas confirmadas.
-- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa.
+- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa. A [emenda 1](#emenda-1-2026-12-23) e a [emenda 2](#emenda-2-2026-12-24) abrem exceções.
 - **Comparação:** um degrau só entra com as dez execuções válidas.
 - **Análise em duas partes, por causa das duas máquinas:** a do notebook roda uma vez, quando 8 e 10 terminarem, e responde à H19.1 nesses degraus. A final roda uma vez, com as 40. A primeira não altera nada na parte que faltar.
 - **Sem olhar no meio:** durante cada parte só se veem validade, tempo e disco.
@@ -60,7 +60,65 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 
 ## Registro antes da comparação
 
-A preencher depois da validação e antes da semente 19101.
+**Parte do notebook.** Escrito em 2026-12-23, depois da validação e antes da semente 19101.
+
+- **Commit:** `3cb827fecfb8de149c643e54fd6f31c00a82377d`, fixado pelo roteiro na primeira preparação. Vale até o fim, embora a `main` já tenha avançado.
+- **Cluster:** k3s no WSL2, o mesmo da validação do S6E.
+- **Simulador:** NORI v3.00 com os patches até o 0008. O 0009 (posições geográficas) não entra.
+- **Emendas:** nenhuma até o começo da comparação; depois, a [emenda 1](#emenda-1-2026-12-23) e a [emenda 2](#emenda-2-2026-12-24).
+
+| Validação (`B3`, semente 19100) | Situação | Tempo | Janelas | xApps que propuseram |
+| :-- | :-- | --: | --: | :-- |
+| `S6Ex08` | válida | 57 min 28 s | 149 | 6 de 8: IsacRadar, Traffic Steering, eMBB Throughput, CCO, Beamformer, EnergySaver |
+| `S6Ex10` | válida | 49 min 20 s | 149 | 9 de 10: as seis acima, QSlice, MRO e UE Scheduler |
+
+Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as reversões da semente 19100 não foram calculadas.
+
+- **Duração prevista:** cerca de 18 h para as 20 execuções.
+- **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. No começo da comparação a parada se repetiu, porque o WSL desligou por ociosidade e a recriação subia todas as xApps ao mesmo tempo. O roteiro passou a subir uma por vez ([achado 109](../07_certificacao_e_achados.md)). Nenhuma execução foi perdida, e o código da RDL não mudou.
+
+**Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
+
+
+### Emenda 1 (2026-12-23)
+
+Aprovada pelo autor e escrita às 23:00, com a campanha do notebook em andamento e nenhuma execução válida da comparação.
+
+**O que aconteceu.** A `S6Ex08` `B2` 19101 falhou nas duas tentativas permitidas. Nas duas, a simulação foi até o fim (30 s, 149 janelas, nenhuma sem decisão), e o programa do ns-3 quebrou ao encerrar (`corrupted double-linked list`, SIGABRT). É o [achado 110](../07_certificacao_e_achados.md), sem causa conhecida. Pela regra original, a `S6Ex08` inteira sairia da comparação.
+
+**O que muda.** Uma execução ganha uma **terceira e última tentativa**, com a mesma semente, se as duas primeiras:
+
+- simularam até o fim, com todas as janelas decididas;
+- só foram reprovadas pela quebra ao encerrar.
+
+- **Quando:** depois de todas as outras execuções daquela máquina, e antes da análise.
+- **Se a terceira falhar:** o degrau sai da comparação, como na regra original.
+- **Onde vale:** nas duas máquinas e nos dois braços. O roteiro do servidor remoto ainda não faz a terceira tentativa sozinho.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses e commit. As duas tentativas quebradas continuam sem valor, ficam guardadas em `runs_failed` e serão informadas no resultado.
+
+**O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados das duas tentativas. Nem a satisfação nem as reversões foram calculadas.
+
+**Limite.** A quebra apareceu nas duas tentativas do `B2` e em nenhuma das duas execuções `B3` da validação. Se ela depender do braço, repetir só quem quebra pode favorecer um deles. O resultado informará as quebras por braço.
+
+### Emenda 2 (2026-12-24)
+
+Aprovada pelo autor e escrita à tarde, com a campanha do notebook em andamento e 12 das 20 execuções válidas.
+
+**O que aconteceu.** A `S6Ex10` `B2` 19102 usou as duas tentativas sem valer:
+
+- **primeira:** simulou até o fim (30 s, 149 janelas, nenhuma sem decisão) e quebrou ao encerrar, como na emenda 1;
+- **segunda:** o notebook passou para a bateria às 09:13 e ficou suspenso das 09:15 às 13:15. Ao voltar, a simulação parou em 13,8 s, porque a RDL não respondeu à janela em 30 s.
+
+A emenda 1 não cobre esse caso, porque a segunda tentativa não foi até o fim. Pela regra original, a `S6Ex10` inteira sairia da comparação.
+
+**O que muda.** Só a `S6Ex10` `B2` 19102 ganha uma **terceira e última tentativa**, com a mesma semente e o mesmo commit, depois das outras execuções e antes da análise. Se ela falhar, o degrau sai da comparação.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses e commit. As duas tentativas sem valor ficam em `runs_failed` e serão informadas no resultado.
+
+**O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados de algumas execuções. Nem a satisfação nem as reversões foram calculadas ou comparadas.
+
+**Limite.** A suspensão não depende do braço, mas a quebra ao encerrar pode depender: até aqui foram quatro, todas no `B2` e nenhuma no `B3`. O resultado informará as quebras por braço.
 
 ## Execução
 
@@ -79,4 +137,54 @@ python scripts/closed_loop/comparar_pr19.py --json resultado.json --comum <noteb
 
 ## Resultado
 
-A ser anexado depois das execuções.
+### Parte do notebook: 8 e 10 xApps
+
+Escrito em 2026-12-24. A campanha terminou às 20:24, com **20 de 20 execuções válidas**, e a análise desta parte rodou uma única vez, às 20:30. Dados: [resultado por execução](../../reports/avaliacao/rdl_n1_pr19_notebook_20261224.json).
+
+| | Resultado | Em números |
+| :-: | :-- | :-- |
+| H19.1, 8 xApps | **refutada** | satisfação "igual": −0,009 (IC de 95 %: −0,017 a −0,002) |
+| H19.1, 10 xApps | **refutada** | satisfação "igual": −0,007 (IC de 95 %: −0,015 a +0,001) |
+| H19.2 | sem resposta | faltam 6 e 12 xApps, no servidor remoto |
+| H19.3 | sem resposta | zero comando inseguro do `B3` em 8 e 10; faltam 6 e 12. O `B2` também teve zero |
+
+Descrição: hipóteses do pré-registro. As diferenças são `B3` menos `B2`.
+
+| Medida | `B2`, 8 xApps | `B3`, 8 xApps | `B2`, 10 xApps | `B3`, 10 xApps |
+| :-- | --: | --: | --: | --: |
+| Satisfação, média | 0,699 | 0,690 | 0,696 | 0,689 |
+| Reversões, soma das cinco sementes | 17 | 5 | 32 | 4 |
+| Propostas | 245 | 463 | 286 | 462 |
+| Aceitas | 206 | 165 | 243 | 182 |
+| xApps que propuseram | 7 | 7 | 8 | 8 |
+| Decisão, média das medianas (ms) | 0,86 | 3,87 | 0,85 | 3,99 |
+
+Descrição: médias e somas das cinco sementes. No `B2`, as propostas não aceitas ficam sem destino registrado (39 e 43); no `B3`, todas têm destino e motivo.
+
+- **A perda não passou da margem.** A RDL-N1 ficou abaixo da prioridade fixa em nove das dez comparações e empatou em uma, sempre por menos de 0,02. Há uma perda pequena, mas não a perda "pior" que a hipótese previa.
+- **Onde está a diferença:** no eMBB (0,279 contra 0,302 da demanda atendida com 8 xApps; 0,277 contra 0,295 com 10). O URLLC ficou igual, em 0,964.
+- **Reversões:** "misto" com 8 xApps, porque uma semente piorou em 1, e "melhor" com 10 (média de −5,6). Quase todo o ganho com 10 vem da semente 19101 (−21), e o intervalo de confiança inclui o zero.
+- **De 8 para 10 xApps:** a diferença de satisfação mudou +0,002 (IC de 95 %: −0,009 a +0,013). Não há sinal de que a perda cresça nesse trecho.
+- **Recusas do `B3`:** 298 com 8 xApps (274 por arbitragem e 24 pela trava de tempo) e 280 com 10 (258 e 22).
+
+**Tentativas sem valor: 5, todas do `B2`.** Quatro simularam até o fim e quebraram ao encerrar; uma foi interrompida pela suspensão do notebook. No `B3`, nenhuma das 10 execuções quebrou, nem as duas de validação. No [pré-registro 17](17_rdl_n1_b0_b3_ric_real.md), porém, a mesma quebra atingiu os quatro braços, então ela não é exclusiva do `B2`.
+
+**A repetição mudou o resultado? (exploratório, calculado depois da análise)**
+
+| Tentativa do `B2` | Satisfação | Reversões | Na repetição válida |
+| :-- | --: | --: | :-- |
+| 8 xApps, 19101, primeira | 0,673 | 14 | 0,673 e 4 |
+| 8 xApps, 19101, segunda | 0,676 | 19 | 0,673 e 4 |
+| 10 xApps, 19101, primeira | 0,671 | 10 | 0,666 e 24 |
+| 10 xApps, 19102, primeira | 0,689 | 4 | 0,694 e 4 |
+
+Descrição: as quatro tentativas que simularam até o fim, com os dados que deixaram, contra a execução que valeu.
+
+- **Satisfação:** varia no máximo 0,005 entre tentativas. O veredito seria "igual" com qualquer uma delas.
+- **Reversões:** variam até 15 com a mesma semente. Com 8 xApps, o veredito passaria de "misto" para "melhor" com qualquer das tentativas quebradas. Com 10, continuaria "melhor". A causa da variação não foi isolada, e ela impede concluir sobre reversões com cinco sementes.
+
+**Limites.** A Traffic Steering derivada não propôs nada nos dois degraus, nem o Load Balancer com 10: contam as 7 e 8 xApps que propuseram, e não as 8 e 10 implantadas. O S6 do pré-registro 17 deu perda de 0,051; a causa de aqui ela ser menor não foi isolada.
+
+### Parte do servidor remoto: 6 e 12 xApps
+
+A ser anexada depois das execuções.
