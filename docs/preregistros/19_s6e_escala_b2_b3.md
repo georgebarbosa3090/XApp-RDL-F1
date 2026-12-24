@@ -52,7 +52,7 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 ## Regras de execução
 
 - **Antes de cada execução:** bancada em ordem e rotas confirmadas.
-- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa. A [emenda 1](#emenda-1-2026-12-23) abre uma exceção.
+- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa. A [emenda 1](#emenda-1-2026-12-23) e a [emenda 2](#emenda-2-2026-12-24) abrem exceções.
 - **Comparação:** um degrau só entra com as dez execuções válidas.
 - **Análise em duas partes, por causa das duas máquinas:** a do notebook roda uma vez, quando 8 e 10 terminarem, e responde à H19.1 nesses degraus. A final roda uma vez, com as 40. A primeira não altera nada na parte que faltar.
 - **Sem olhar no meio:** durante cada parte só se veem validade, tempo e disco.
@@ -65,7 +65,7 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 - **Commit:** `3cb827fecfb8de149c643e54fd6f31c00a82377d`, fixado pelo roteiro na primeira preparação. Vale até o fim, embora a `main` já tenha avançado.
 - **Cluster:** k3s no WSL2, o mesmo da validação do S6E.
 - **Simulador:** NORI v3.00 com os patches até o 0008. O 0009 (posições geográficas) não entra.
-- **Emendas:** nenhuma até o começo da comparação; depois, a [emenda 1](#emenda-1-2026-12-23).
+- **Emendas:** nenhuma até o começo da comparação; depois, a [emenda 1](#emenda-1-2026-12-23) e a [emenda 2](#emenda-2-2026-12-24).
 
 | Validação (`B3`, semente 19100) | Situação | Tempo | Janelas | xApps que propuseram |
 | :-- | :-- | --: | --: | :-- |
@@ -100,6 +100,25 @@ Aprovada pelo autor e escrita às 23:00, com a campanha do notebook em andamento
 **O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados das duas tentativas. Nem a satisfação nem as reversões foram calculadas.
 
 **Limite.** A quebra apareceu nas duas tentativas do `B2` e em nenhuma das duas execuções `B3` da validação. Se ela depender do braço, repetir só quem quebra pode favorecer um deles. O resultado informará as quebras por braço.
+
+### Emenda 2 (2026-12-24)
+
+Aprovada pelo autor e escrita à tarde, com a campanha do notebook em andamento e 12 das 20 execuções válidas.
+
+**O que aconteceu.** A `S6Ex10` `B2` 19102 usou as duas tentativas sem valer:
+
+- **primeira:** simulou até o fim (30 s, 149 janelas, nenhuma sem decisão) e quebrou ao encerrar, como na emenda 1;
+- **segunda:** o notebook passou para a bateria às 09:13 e ficou suspenso das 09:15 às 13:15. Ao voltar, a simulação parou em 13,8 s, porque a RDL não respondeu à janela em 30 s.
+
+A emenda 1 não cobre esse caso, porque a segunda tentativa não foi até o fim. Pela regra original, a `S6Ex10` inteira sairia da comparação.
+
+**O que muda.** Só a `S6Ex10` `B2` 19102 ganha uma **terceira e última tentativa**, com a mesma semente e o mesmo commit, depois das outras execuções e antes da análise. Se ela falhar, o degrau sai da comparação.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses e commit. As duas tentativas sem valor ficam em `runs_failed` e serão informadas no resultado.
+
+**O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados de algumas execuções. Nem a satisfação nem as reversões foram calculadas ou comparadas.
+
+**Limite.** A suspensão não depende do braço, mas a quebra ao encerrar pode depender: até aqui foram quatro, todas no `B2` e nenhuma no `B3`. O resultado informará as quebras por braço.
 
 ## Execução
 
