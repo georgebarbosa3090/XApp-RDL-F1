@@ -50,7 +50,7 @@ Nas opções 1 e 2, o pod baixa o NORI e os demais fontes, aplica os patches e c
 
 ### Ordem dos componentes
 
-O NORI é o último a subir, porque pede o E2 Setup ao conectar. A ordem completa, os sinais de pronto e as regras de reinício estão no [04 §7.0](04_instalacao_e_operacao.md#70-sequência-de-implantação-manual-e-automatizada). Para subir e conferir cada componente à mão, use o [13](13_ordem_manual_da_bancada.md).
+O NORI é o último a subir, porque pede o E2 Setup ao conectar. A ordem completa, os sinais de pronto e as regras de reinício estão no [04 §7.0](04_instalacao_e_operacao.md#70-sequência-de-implantação-manual-e-automatizada). Para subir e conferir cada componente à mão, use o [04, Parte D](04_instalacao_e_operacao.md#parte-d--ordem-de-subida-da-bancada-componente-por-componente).
 
 | Ordem | Componente | Comando | Namespace |
 | --: | :-- | :-- | :-- |

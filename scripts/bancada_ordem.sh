@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# Ordem de subida da bancada (RIC + xApps + NORI) e verificação antes de cada execução (docs/04 §7.0; à mão: docs/13).
+# Ordem de subida da bancada (RIC + xApps + NORI) e verificação antes de cada execução (docs/04 §7.0; à mão: Parte D).
 # Roda no terminal do WSL/Ubuntu, sem sudo.
 #
 #   bash scripts/bancada_ordem.sh verificar   # só lê; código 0 = pronta, 1 = algo fora de ordem
 #   bash scripts/bancada_ordem.sh reparar     # reinicia, na ordem, só o que estiver fora de ordem
 #   bash scripts/bancada_ordem.sh recriar     # recria RtMgr, E2Term e xApps, nessa ordem, e confere o resto
-#   bash scripts/bancada_ordem.sh recriar-rmr # recria todos os que falam RMR, na ordem (docs/12 §3.2)
+#   bash scripts/bancada_ordem.sh recriar-rmr # recria todos os que falam RMR, na ordem (docs/07 §B.3.2)
 #
 # RAN=externa: rádio real ou simulador fora do cluster. No lugar do pod do NORI (passo 5), confere se há nó E2 conectado.
 #
@@ -24,7 +24,7 @@
 #      da imagem, que não tem a 12001 nem a 1102 (resposta ao keep-alive do E2Mgr); seis minutos depois, o E2Mgr o
 #      apaga da lista (achado 105, 17/12). Se recriar o E2Term não resolver, o defeito está no RtMgr.
 #   3d. O RtMgr precisa receber a confirmação de cada destino ("Route Update Status: OK"). Sem ela, uma xApp pode ficar
-#      sem a rota do KPM de uma célula, e a falha só aparece no meio da execução (achados 109 e 112, docs/12 §3.2).
+#      sem a rota do KPM de uma célula, e a falha só aparece no meio da execução (achados 109 e 112, docs/07 §B.3.2).
 #   4. No AppMgr, só xApps com pod: xApp registrada sem pod faz o RtMgr esperar ~12 s por xApp a cada
 #      distribuição de rotas, o que atrasa as rotas das subscrições além do prazo do SubMgr.
 #   5. NORI por último, pronto (/workspace/READY) e sem simulação em andamento.
