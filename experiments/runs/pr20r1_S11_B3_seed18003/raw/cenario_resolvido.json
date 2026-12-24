@@ -1,0 +1,734 @@
+{
+  "_mobilidade": "um grupo por veículo: dentro de um grupo os UEs alternam o sentido; em 30 s ninguém chega ao limite de 1200 m",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S11 no catalog.json",
+  "descricao": "Rodovia a 120 km/h: 20 veículos vão da primeira para a segunda célula.",
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        35
+      ]
+    },
+    {
+      "posicao": [
+        600,
+        0,
+        35
+      ]
+    },
+    {
+      "posicao": [
+        1200,
+        0,
+        35
+      ]
+    }
+  ],
+  "janelaDecisao": 0.2,
+  "nome": "S11",
+  "radio": {
+    "antenaGnb": [
+      1,
+      1
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "canal": "RMa",
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0,
+    "potenciaDbm": 43,
+    "srs": false
+  },
+  "simTime": 30,
+  "ues": [
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "mobilidade": {
+        "velocidade": 33,
+        "x": [
+          -50,
+          1200
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 10000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          0,
+          0
+        ],
+        "raio": [
+          0,
+          50
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 1
+    },
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 20000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          1200,
+          0
+        ],
+        "raio": [
+          10,
+          100
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 10
+    }
+  ]
+}

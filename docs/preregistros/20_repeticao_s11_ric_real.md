@@ -76,3 +76,45 @@ bash scripts/campanha_pr20.sh comparar      # as 10; rodar de novo retoma de ond
 python scripts/closed_loop/comparar_pr20.py --json resultado.json \
   experiments/runs/pr20r[12]_S11_B3_seed1800[1-5] experiments/runs/pr13b_S11_B3_seed1800[1-5]
 ```
+
+## Resultados (2026-12-24)
+
+As dez execuções são válidas. Uma tentativa sem valor foi repetida com a mesma semente (`r1` da 18002: a simulação parou na espera da decisão, com 9 janelas). A análise rodou uma vez, no fim. Valores completos: [JSON da análise](../../reports/avaliacao/rdl_n1_pr20_resultado_20261224.json).
+
+| | Resultado | Medido |
+| :-: | :-- | :-- |
+| H20.1 | **confirmada** | 3 dos 5 pares não são idênticos (18001, 18002 e 18003) |
+| H20.2 | **refutada** | média dos módulos de 5,7 % do atraso médio, contra os 10 % exigidos |
+| H20.3 | **confirmada**, mas não ajuda a explicar | a ordem das assinaturas já diferia nos 3 pares; diferia também nos 2 pares idênticos |
+
+**Conclusão fixada antes, para a H20.2 refutada:** a variação medida não explica os 10,7 % da parte B, e a causa continua aberta. A H14.4 continua refutada.
+
+| Semente | Atraso `r1` / `r2` (ms) | Diferença | A rede difere em |
+| :-: | :-: | --: | --: |
+| 18001 | 7,6 / 8,5 | +0,9 | 12,5 s |
+| 18002 | 12,0 / 11,1 | −0,9 | 2,6 s |
+| 18003 | 12,4 / 13,8 | +1,4 | 1,2 s |
+| 18004 | 7,9 / 7,9 | 0 | idênticas |
+| 18005 | 14,8 / 14,8 | 0 | idênticas |
+
+O desvio padrão das diferenças é de 0,9 ms, e a meia largura do IC de 95 % é de 9,8 % do atraso médio. Na vazão, a média dos módulos é de 0,2 %, contra o limite de 5 %.
+
+### Descritivo, fora do critério
+
+**Contra a parte B.** O mesmo `B3` teve atraso médio de 12,3 ms em 23/12, e de 10,9 e 11,2 ms agora. Quase toda a distância vem da semente 18003: 19,6 ms antes, 12,4 e 13,8 ms agora. O código da RDL, das xApps e do cenário é o mesmo.
+
+**Com e sem as regras, a mesma rede (visto depois dos dados).** Em quatro das cinco sementes (18001, 18002, 18003 e 18005), a `r2`, com as regras entre células, gerou um `raw/rdl_kpi_por_ue.csv` idêntico, byte a byte, ao do `B3C` da parte B, sem as regras. Isso mostra que as regras não mudam a rede nessas quatro sementes. A diferença de 10,7 % veio de como o `B3` caiu naquele dia. Não estava previsto aqui, e por isso não muda nenhum veredito.
+
+**Pedidos.** As xApps fizeram 61 pedidos de handover nas dez execuções. A RDL aceitou todos, sem conflito nem recusa.
+
+### Correção de um texto deste registro
+
+A tabela de "O que já se sabia" diz que, em 18001, 18002 e 18004, os handovers chegaram em outra ordem. **Não foi assim.** Os handovers chegaram na mesma ordem. O que mudou de lugar entre eles foram os avisos de fim de decisão das outras células. O script da análise também conta esses avisos (`acoes_em_outra_ordem_em_s`), aqui em 18001, 18004 e 18005; nenhum handover trocou de ordem. O veredito da H20.3 não depende disso, porque a ordem das assinaturas diferia em todos os pares.
+
+### O que se pode afirmar
+
+- Com a mesma semente, o S11 no RIC real não se repete sempre igual.
+- Antes de a rede mudar, nenhuma ação chegou em outra ordem. A ordem das assinaturas muda em todos os pares, com ou sem efeito na rede: sozinha, ela não basta para explicar a mudança.
+- Cinco pares, rodados um logo depois do outro, mostraram uma variação menor que a vista entre dois dias. Uma comparação de atraso no S11 precisa de repetições em momentos diferentes.
+
+Grafo e gráfico: [06 §4.6](../06_metodologia_e_resultados.md#46-e-com-o-ric-real).

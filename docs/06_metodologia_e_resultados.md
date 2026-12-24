@@ -223,7 +223,18 @@ O limite era perder até 5 % de vazão e aumentar até 10 % o atraso. O S11 pass
 
 ![Quando a rede e a decisão passam a diferir, por semente](figures/04_grafo_conhecimento/ablacao_ric_real_divergencia_s11.png)
 
-Com a mesma semente, este cenário não se repete de forma idêntica no RIC real. A causa não foi identificada (achado 114 de [07](07_certificacao_e_achados.md)).
+**Repetimos o S11 sem mudar nada** ([pré-registro 20](preregistros/20_repeticao_s11_ric_real.md#resultados-2026-12-24)): só a RDL-N1, duas vezes por semente, 10 execuções.
+
+![Atraso do S11 por semente, com e sem as regras e nas duas repetições](figures/04_grafo_conhecimento/pr20_atraso_repeticao.png)
+
+- A rede mudou entre as duas repetições em 3 das 5 sementes.
+- A variação foi de 5,7 % do atraso, em média. **Ela não chega aos 10 % e não explica os 10,7 %**, pelo critério fixado antes.
+- Visto depois dos dados: em 4 das 5 sementes, a repetição 2, com as regras, gerou uma rede idêntica à da execução sem as regras. Nelas, as regras não mudam a rede.
+- A causa continua aberta (achado 114 de [07](07_certificacao_e_achados.md)). A H14.4 segue refutada.
+
+![Pedidos, conflitos e decisões do S11 nas dez repetições](figures/04_grafo_conhecimento/pr20_conflitos_s11.png)
+
+Para refazer: [`figuras_pr20.py`](../scripts/figuras_pr20.py).
 
 **G2: aqui houve conflito, e a regra evitou uma queda.** Média das três sementes com conflito, de cinco:
 
@@ -396,7 +407,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 
-Descrição: ordem de execução. Logo depois do pré-registro 18, antes da ordem 4, entra o [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md): 10 execuções que medem quanto o S11 varia com a mesma semente. O resultado publicado do pré-registro 17 não muda com nenhuma delas.
+Descrição: ordem de execução. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
