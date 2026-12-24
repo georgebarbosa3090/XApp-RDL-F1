@@ -80,6 +80,27 @@ Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as r
 **Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
 
 
+### Emenda 1 (2026-12-23)
+
+Aprovada pelo autor e escrita às 23:00, com a campanha do notebook em andamento e nenhuma execução válida da comparação.
+
+**O que aconteceu.** A `S6Ex08` `B2` 19101 falhou nas duas tentativas permitidas. Nas duas, a simulação foi até o fim (30 s, 149 janelas, nenhuma sem decisão), e o programa do ns-3 quebrou ao encerrar (`corrupted double-linked list`, SIGABRT). É o [achado 110](../07_certificacao_e_achados.md), sem causa conhecida. Pela regra original, a `S6Ex08` inteira sairia da comparação.
+
+**O que muda.** Uma execução ganha uma **terceira e última tentativa**, com a mesma semente, se as duas primeiras:
+
+- simularam até o fim, com todas as janelas decididas;
+- só foram reprovadas pela quebra ao encerrar.
+
+- **Quando:** depois de todas as outras execuções daquela máquina, e antes da análise.
+- **Se a terceira falhar:** o degrau sai da comparação, como na regra original.
+- **Onde vale:** nas duas máquinas e nos dois braços. O roteiro do servidor remoto ainda não faz a terceira tentativa sozinho.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses e commit. As duas tentativas quebradas continuam sem valor, ficam guardadas em `runs_failed` e serão informadas no resultado.
+
+**O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados das duas tentativas. Nem a satisfação nem as reversões foram calculadas.
+
+**Limite.** A quebra apareceu nas duas tentativas do `B2` e em nenhuma das duas execuções `B3` da validação. Se ela depender do braço, repetir só quem quebra pode favorecer um deles. O resultado informará as quebras por braço.
+
 ## Execução
 
 No servidor remoto, depois da comparação do pré-registro 18, com a fila 1 livre:
