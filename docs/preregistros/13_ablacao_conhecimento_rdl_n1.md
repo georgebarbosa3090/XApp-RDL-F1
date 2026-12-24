@@ -195,7 +195,7 @@ Descrição: B3 tem as regras entre células; B3C não tem. Para vazão, maior �
 
 **Ações decididas e aplicadas.** Em S5 e S11, parte dos handovers decididos pelo B3 não teve efeito ou foi recusada pela RAN simulada. A H14.1 trata da decisão, como fixado.
 
-## 10. Resultados da parte B (2026-12-24)
+## 10. Resultados da parte B (2026-12-23)
 
 30 de 30 execuções válidas, sem repetição, no commit `8feac535`, no RIC real (NORI v3.00, xApps em execução, E2). A análise rodou uma vez, no fim, com o roteiro da §8. Médias na janela de conflito do catálogo (15 a 25 s):
 

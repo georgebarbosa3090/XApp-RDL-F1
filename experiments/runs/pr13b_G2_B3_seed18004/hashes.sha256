@@ -8,7 +8,7 @@ edaa75d94867b4766e0407a61f9c572d4f40ef60e22577399291c1f4b278bd26  execution_mani
 2a2b711a67a5a5497746b2579370ee04d663ed2b87da2949483ec369d4d3b61a  raw/rdl_kpi_por_ue.csv
 ca3581f20aa59ce8aab0261a953f104844f724dc2ac4c14f3705510ae53a91e6  raw/rdl_kpi_timeseries.csv
 60c00111434f1087abed0b21f02237439042e7c5099a266499882f17e583126e  raw/rdl_sync.csv
-# acrescentados em 2026-12-24: gravados depois do fim da simulacao; hash da copia da bancada
+# acrescentados em 2026-12-23: gravados depois do fim da simulacao; hash da copia da bancada
 359ae7aee3b7d5daa6446aa56dd62bfa12c0a732d6d340f1050eb010fc960e64  raw/closed_loop_log.jsonl
 4341c2b3175a3e4e9c3a9542e1e57df422efb6cc6e3a61cd016a07a7174d44a5  ric/a1_politicas.json
 4efb3727b454da2aa7fa76ba15838ef0ee20e365e817cf4a9547e951de8c8d13  ric/conferencia.json
