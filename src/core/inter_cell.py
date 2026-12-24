@@ -37,6 +37,9 @@ from src.conflict_types import XAppAction
 HANDOVER_INTO_REDUCED_CELL = "HANDOVER_INTO_REDUCED_CELL"
 HANDOVER_PING_PONG = "HANDOVER_PING_PONG"
 NEIGHBOR_SLEEP = "NEIGHBOR_SLEEP"
+# Braço B3L (src/core/learned_knowledge.py): o controle de uma célula muda, pela medição registrada, um indicador da
+# vizinha que o parâmetro proposto nela também move. Só existe com efeitos aprendidos carregados.
+LEARNED_NEIGHBOR_EFFECT = "LEARNED_NEIGHBOR_EFFECT"
 
 _TRAILING_INDEX = re.compile(r"^(.*?)(\d+)$")
 
@@ -101,6 +104,9 @@ class InterCellRules:
     # Potência por célula: a inicial (informada por quem conhece a RAN) e a última ação confirmada (Perception)
     initial_power_dbm: Dict[str, float] = field(default_factory=dict)
     committed_power: Dict[str, XAppAction] = field(default_factory=dict)
+    # Efeitos aprendidos dos registros (braço B3L): {"local": {parâmetro: [KPIs]}, "vizinha": {parâmetro: [KPIs]}}.
+    # None (padrão): só as regras fixas acima.
+    learned_effects: Optional[Dict[str, Dict[str, List[str]]]] = None
 
     @classmethod
     def from_config(cls, config: Optional[dict]) -> "InterCellRules":
@@ -168,6 +174,11 @@ class InterCellRules:
             and self.are_neighbors(a.node_id, b.node_id)
         ):
             return NEIGHBOR_SLEEP
+        learned = self.learned_effects
+        if learned and self.are_neighbors(a.node_id, b.node_id):
+            for first, second in ((a, b), (b, a)):
+                if set(learned.get("vizinha", {}).get(first.parameter, ())) & set(learned.get("local", {}).get(second.parameter, ())):
+                    return LEARNED_NEIGHBOR_EFFECT
         return None
 
     def subset_is_compatible(self, subset: Iterable[XAppAction]) -> bool:

@@ -89,3 +89,59 @@ python scripts/closed_loop/medir_dependencias.py --json resultado.json experimen
 ```
 
 A análise roda uma vez, depois deste registro estar no GitHub.
+
+## Resultados (2026-12-24)
+
+A análise rodou uma vez, no commit `d3b34da5`, com as 175 execuções. O controle negativo não aprovou nenhuma dependência em nenhum dos 200 sorteios. Valores completos: [medidas](../../reports/avaliacao/rdl_n1_pr21_dependencias_20261224.json) e [decisões refeitas](../../reports/avaliacao/rdl_n1_pr21_decisoes_20261224.json).
+
+| | Resultado | Medido |
+| :-: | :-- | :-- |
+| H21.1 | **confirmada** | 5 dependências passam por fatia ou por usuário e não passam na célula |
+| H21.2 | **refutada** | a vazão não muda sempre no mesmo sentido: 65 % dos pares na eMBB e 55 % na URLLC, contra os 80 % exigidos |
+| H21.3 | **confirmada** | o handover muda o SINR de quem já estava no destino (mediana de z de 9,6; mesmo sentido em todos os pares) |
+
+**Decisão: não há campanha do B3L.** Passaram dependências que a tabela fixa não tem, então refiz as decisões das 70 execuções do B3. O B3 refeito repetiu o gravado em todas. **Com a tabela medida, nenhuma decisão mudou, em 880 janelas com pedido.** O mínimo para propor uma campanha era 4 de 5 sementes de um mesmo cenário.
+
+### O que cada controle move
+
+| Controle | Tabela fixa | Medido |
+| :-- | :-- | :-- |
+| `PRB_QUOTA` | vazão, uso de PRB | atraso e SINR, em sentidos opostos nas duas fatias |
+| `TX_POWER` | SINR, vazão | SINR |
+| `HANDOVER` | vazão, uso de PRB | vazão, uso de PRB, atraso e SINR; na vizinha, SINR |
+| `CELL_STATE` | vazão, uso de PRB, SINR | sem resposta (2 controles) |
+| `SCHEDULER_WEIGHT`, `A3_OFFSET` | — | sem resposta (nenhum controle isolado) |
+
+Descrição: indicadores da tabela em uso e os que passaram no critério. "Não passou" não prova que o efeito não existe.
+
+### Descritivo, fora do critério
+
+**Por que a H21.2 falhou: o efeito da cota depende da carga.** Mudança na vazão quando o teto da eMBB sobe, em Mb/s (mediana dos controles):
+
+| Cenário | eMBB | URLLC |
+| :-- | --: | --: |
+| S8 (as duas fatias cheias) | 0,1 | −36,6 |
+| S8D (três UEs eMBB separados) | +43,6 | −7,4 |
+| S8C (três UEs eMBB no mesmo ponto) | +59,0 | 0,0 |
+| S8B (URLLC a um terço da carga) | 0,0 | 0,0 |
+
+A tabela guarda só "a cota move a vazão". Ela não diz quem ganha, quem perde nem em que carga.
+
+**Por que nenhuma decisão mudou.** A tabela serve para detectar conflito, e não para dar nota aos pedidos. Com a medida, os conflitos detectados foram de 948 para 924: menos no S1 (155 para 116), mais no G2 (7 para 11) e no S11 (0 para 11). Quem venceu foi sempre o mesmo. Isso combina com a parte A do pré-registro 13, em que desligar a tabela mudou 1 de 52 execuções.
+
+**O efeito na vizinha é uma melhora.** O SINR de quem já estava no destino sobe depois do handover. O B3L atual não olha o sentido e trata isso como conflito; no S11, os 11 conflitos novos vêm daí.
+
+### Desvio e correção de texto
+
+- Dois controles de potência do S6 ficaram fora, por falta de instantes calmos: 61, e não 63.
+- O limite "uma célula, dois usuários" vale para o S8 e o S8B. O S8C e o S8D têm quatro usuários.
+- Na primeira passada, o B3 refeito não repetia o S7: o programa não repassava a quarentena da rApp GO. Corrigi e refiz as 70; nenhuma decisão mudava antes nem depois.
+
+### O que se pode afirmar
+
+- Medir por fatia e por usuário mostra efeitos que a média da célula esconde.
+- Trocar a tabela fixa pela medida não muda as decisões da RDL-N1 nestas execuções. O B3L, como está, equivale ao B3.
+- Para o conhecimento medido mudar uma decisão, ele precisa entrar na nota dos pedidos, com sentido e carga. Isso é outra hipótese e exige outro pré-registro.
+- Nada aqui mede ganho na rede.
+
+Grafos e gráficos: [06 §4.8](../06_metodologia_e_resultados.md#48-medir-o-que-cada-controle-move-muda-a-decisão).

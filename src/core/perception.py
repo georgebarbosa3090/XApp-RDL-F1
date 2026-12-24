@@ -2,7 +2,7 @@ import time
 from typing import Callable, Dict, List, Optional, Tuple
 from src.conflict_types import (XAppAction, ConflictEvent, ConflictType, ConflictSeverity, KPMReport,
                                 base_parameter, target_parameter)
-from src.core.inter_cell import HANDOVER_INTO_REDUCED_CELL, InterCellRules
+from src.core.inter_cell import HANDOVER_INTO_REDUCED_CELL, LEARNED_NEIGHBOR_EFFECT, InterCellRules
 from src.core.knowledge_graph import KnowledgeGraph
 
 
@@ -188,8 +188,23 @@ class Perception:
                         relevant.append(committed)
                 elif rules.reduces_cell(committed):
                     relevant.append(committed)
+        events: Dict[Tuple[str, Tuple[str, str]], List[XAppAction]] = {}
+
+        def add(reason: str, a: XAppAction, b: XAppAction) -> None:
+            key = (reason, tuple(sorted((a.node_id, b.node_id))))
+            members = events.setdefault(key, [])
+            for act in (a, b):
+                if all(m is not act for m in members):
+                    members.append(act)
+
+        if rules.learned_effects:   # braço B3L: pares de propostas da janela em células vizinhas (efeito aprendido)
+            window = [p for by_param in proposals_by_node.values() for ps in by_param.values() for p in ps]
+            for i, a in enumerate(window):
+                for b in window[i + 1:]:
+                    if rules.pair_conflict(a, b) == LEARNED_NEIGHBOR_EFFECT:
+                        add(LEARNED_NEIGHBOR_EFFECT, a, b)
         if len(relevant) < 2:
-            return []
+            return self._inter_cell_events(events)
 
         handovers_by_target: Dict[str, List[XAppAction]] = {}
         reducing_by_node: Dict[str, List[XAppAction]] = {}
@@ -200,15 +215,6 @@ class Perception:
                     handovers_by_target.setdefault(target, []).append(act)
             else:
                 reducing_by_node.setdefault(act.node_id, []).append(act)
-
-        events: Dict[Tuple[str, Tuple[str, str]], List[XAppAction]] = {}
-
-        def add(reason: str, a: XAppAction, b: XAppAction) -> None:
-            key = (reason, tuple(sorted((a.node_id, b.node_id))))
-            members = events.setdefault(key, [])
-            for act in (a, b):
-                if all(m is not act for m in members):
-                    members.append(act)
 
         for target, handovers in handovers_by_target.items():
             for ho in handovers:
@@ -228,9 +234,11 @@ class Perception:
                 for a in reducers:
                     for b in reducing_by_node.get(neighbor, []):
                         reason = rules.pair_conflict(a, b)
-                        if reason is not None:
+                        if reason is not None and reason != LEARNED_NEIGHBOR_EFFECT:
                             add(reason, a, b)
+        return self._inter_cell_events(events)
 
+    def _inter_cell_events(self, events: Dict[Tuple[str, Tuple[str, str]], List[XAppAction]]) -> List[ConflictEvent]:
         conflicts: List[ConflictEvent] = []
         for (reason, nodes), members in sorted(events.items()):
             kpis = sorted({kpi for m in members for kpi in self.kpi_dependency_graph.get(m.parameter, [])})

@@ -276,6 +276,28 @@ A conta com os pesos de fábrica foi feita depois, disputa por disputa. Ela indi
 
 Para refazer: [`figuras_pr18.py`](../scripts/figuras_pr18.py).
 
+### 4.8 Medir o que cada controle move muda a decisão?
+
+**Não.** A medida por fatia e por usuário mostra efeitos que a média da célula esconde, mas a RDL-N1 decide igual ([pré-registro 21](preregistros/21_dependencias_medidas_b3l.md#resultados-2026-12-24)). São 175 execuções que já existiam, sem simulação nova.
+
+**O que cada controle move:**
+
+![Grafo dos controles e dos indicadores que eles movem, comparado com a tabela fixa](figures/04_grafo_conhecimento/pr21_dependencias.png)
+
+**O efeito da cota depende da carga.** Por isso a vazão não passou no critério, que exige o mesmo sentido em 80 % dos casos:
+
+![Mudança na vazão de cada fatia quando o teto da eMBB sobe, em quatro cargas](figures/04_grafo_conhecimento/pr21_cota_por_carga.png)
+
+**Conflitos e decisões.** Refizemos as decisões de 70 execuções com as duas tabelas:
+
+![Conflitos detectados com cada tabela e decisões iguais](figures/04_grafo_conhecimento/pr21_decisoes.png)
+
+- A tabela serve para detectar o conflito, e não para dar nota aos pedidos. Trocá-la muda a contagem, e não o vencedor.
+- **Não há campanha do B3L:** a rede teria os mesmos comandos do B3.
+- Faltam dados do peso do escalonador e da margem A3: nenhum controle deles está isolado.
+
+Para refazer: [`medir_dependencias.py`](../scripts/closed_loop/medir_dependencias.py), [`refazer_b3l.py`](../scripts/closed_loop/refazer_b3l.py) e [`figuras_pr21.py`](../scripts/figuras_pr21.py).
+
 ## 5. Resultados com E2 real (bancada NORI)
 
 Em ordem cronológica. Comandos em [04](04_instalacao_e_operacao.md) e [05](05_observabilidade_e_campanhas.md); pré-registros em [preregistros/](preregistros/README.md).
@@ -403,7 +425,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | concluída em 2026-12-23: ganho de vazão em 3 dos 4 cenários previstos e custo em atraso nos outros 2 (§4.4) |
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | concluída em 2026-12-24: o S1 melhora sem a trava, o S8 não muda, e as reversões sobem no S6 e no S8B; o B3 continua em uso (§4.7) |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | concluída em 2026-12-23: H14.4 refutada pelo atraso no S11, onde nenhuma regra agiu; no G2, a regra evitou uma queda curta (§4.6) |
-| 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
+| 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | concluída em 2026-12-24, sem simulação ([pré-registro 21](preregistros/21_dependencias_medidas_b3l.md)): revela, mas nenhuma decisão muda; sem campanha (§4.8) |
 | 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 
