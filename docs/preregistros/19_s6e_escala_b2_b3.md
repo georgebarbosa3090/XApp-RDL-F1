@@ -52,7 +52,7 @@ A conta está em `scripts/closed_loop/comparar_pr19.py`, com testes, escrita ant
 ## Regras de execução
 
 - **Antes de cada execução:** bancada em ordem e rotas confirmadas.
-- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa. A [emenda 1](#emenda-1-2026-12-23) abre uma exceção.
+- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada. Se a simulação nem começou, não conta como tentativa. A [emenda 1](#emenda-1-2026-12-23) abre uma exceção.
 - **Comparação:** um degrau só entra com as dez execuções válidas.
 - **Análise em duas partes, por causa das duas máquinas:** a do notebook roda uma vez, quando 8 e 10 terminarem, e responde à H19.1 nesses degraus. A final roda uma vez, com as 40. A primeira não altera nada na parte que faltar.
 - **Sem olhar no meio:** durante cada parte só se veem validade, tempo e disco.
