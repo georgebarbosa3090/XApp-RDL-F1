@@ -426,8 +426,9 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | concluída em 2026-12-24: o S1 melhora sem a trava, o S8 não muda, e as reversões sobem no S6 e no S8B; o B3 continua em uso (§4.7) |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | concluída em 2026-12-23: H14.4 refutada pelo atraso no S11, onde nenhuma regra agiu; no G2, a regra evitou uma queda curta (§4.6) |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | concluída em 2026-12-24, sem simulação ([pré-registro 21](preregistros/21_dependencias_medidas_b3l.md)): revela, mas nenhuma decisão muda; sem campanha (§4.8) |
-| 5 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
-| 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
+| 5 | [Pré-registro 22](preregistros/22_termo_sla_medido.md): termo de SLA da cota medido por fatia, 75 execuções no RIC real | medir o atendimento de cada fatia corrige a perda no S8, sem piorar outra carga? (H22.1 a H22.4) | registrado em 2026-12-24; não iniciada |
+| 6 | S6E, com 6 a 12 xApps | a perda sob muitos conflitos cresce com a escala? | sem urgência |
+| 7 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 
 Descrição: ordem de execução. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 

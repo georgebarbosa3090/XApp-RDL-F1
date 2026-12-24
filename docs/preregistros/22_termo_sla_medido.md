@@ -1,0 +1,139 @@
+# 22. O termo de SLA da cota medido por fatia
+
+Registrado em 2026-12-24, antes de qualquer execução. A mudança está no código, desligada por padrão. O `B3` continua como era.
+
+**Por que esta campanha.** Com a célula saturada (S8), a RDL-N1 atende pior que a prioridade fixa. O [pré-registro 18](18_correcoes_rdl_n1.md#resultados-2026-12-24) corrigiu o termo de vazão, e a escolha não mudou: quem decide é o termo de SLA ([achado 115](../07_certificacao_e_achados.md)). Ele dá nota alta a pedido de prioridade alta com teto alto, sem olhar a fatia que fica com o resto. O [pré-registro 21](21_dependencias_medidas_b3l.md#resultados-2026-12-24) mediu esse efeito: no S8, subir o teto dá 0,1 Mb/s à eMBB e tira 36,6 Mb/s da URLLC.
+
+**Perguntas.**
+
+1. **Ganho:** medir o atendimento de cada fatia tira a RDL-N1 do teto ruim no S8?
+2. **Generalização:** o ganho aparece numa carga que a RDL-N1 nunca rodou no NORI?
+3. **Custo:** alguma carga do S8 piora?
+4. **Contra a regra simples:** a RDL-N1 deixa de perder para a prioridade fixa?
+
+**Os resultados dos pré-registros 17 e 18 não mudam**, seja qual for o resultado daqui.
+
+## A mudança
+
+| | Hoje (`B3`) | Em teste (`B3F`) |
+| :-- | :-- | :-- |
+| Termo de SLA da cota de PRB | pela prioridade do pedido e pelo teto: 0,98 com prioridade 90 ou mais e teto a partir de 70 %; 0,65 a 0,85 nos outros | atendimento medido da fatia pior atendida com cada teto |
+| Todo o resto | igual | igual |
+
+Descrição: uma mudança só. Pesos, outros termos, guardas, trava de 1 s e regras entre células são os do `B3`. As duas correções do pré-registro 18 ficam desligadas.
+
+Para cada teto `v` pedido:
+
+```text
+nota(v) = o menor entre  vazão da eMBB com v  ÷ maior vazão medida da eMBB
+                    e    vazão da URLLC com v ÷ maior vazão medida da URLLC
+```
+
+- **De onde vem a vazão:** do KPM, na última janela medida com cada teto, por até 30 s. Entre dois tetos medidos, interpola. São as regras do pré-registro 18.
+- **Sem medida:** se um dos tetos em disputa está fora da faixa já medida, vale o termo atual para todos.
+- **Sentido e carga** entram pela própria medida: onde sobra capacidade, os tetos empatam; onde falta, perde o que tira mais de uma das fatias.
+- **O que não entra:** a oferta de tráfego, curva calibrada, treino e a tabela de dependências do B3L, que só detecta conflito.
+- **As fatias pesam igual.** A medida da campanha dá 0,6 à URLLC e 0,4 à eMBB. A nota não copia esses pesos, para não ser ajustada à régua.
+
+Código: `SliceThroughput.service_scores` (`src/core/slice_throughput.py`).
+
+## O que já se viu sem simular
+
+As decisões gravadas de 90 execuções foram refeitas com o `B3F` ([resultado](../../reports/avaliacao/rdl_n1_pr22_decisoes_refeitas_20261224.json)). As 90 repetem o registro quando refeitas com o braço original.
+
+| Cenário | Execuções com outra decisão | Primeira diferença |
+| :-- | --: | :-- |
+| S8 | 10 de 10 | aceita o teto de 40 %, que o `B3` recusa |
+| S8B | 10 de 10 | `B3`: aceita 40 %; `B3TR`: mantém o teto em vigor, onde ele baixava para 40 % |
+| S8C | 10 de 10 | mantém o teto alto, onde o `B3` baixa para 40 % |
+| S8D | 6 de 10 | aceita o teto de 40 % |
+| S1, S3, S6, S7, S11, S13 e G2 | 0 de 45 | nenhuma |
+
+Descrição: no S8 e nas suas cargas, 5 execuções do `B3` e 5 do `B3TR` cada; nos outros, só do `B3`. Só a primeira diferença é exata: depois dela, a rede teria sido outra.
+
+A fórmula foi escrita antes dessa conta e não mudou depois dela.
+
+**Consequência para o desenho:** fora do fatiamento, o `B3F` decide igual ao `B3`. Por isso, só as cargas do S8 rodam.
+
+## Desenho
+
+| Item | Valor |
+| :-- | :-- |
+| Caminho | o do pré-registro 18: NORI v3.00, E2Term, RMR, xApps em pods, rApps pelo A1; executor `scripts/run_nori3.sh` |
+| Cluster | o local, só a fila 1, do começo ao fim |
+| Braços | `B2` (prioridade fixa), `B3` (RDL-N1 em uso) e `B3F` |
+| Sementes | 18501 a 18505, nunca usadas |
+| Execuções | 75: 15 em cada carga |
+| Ordem dos braços | em rodízio por semente |
+| Validação antes | semente 18500, fora da comparação: `B3F` em S8 e S8E |
+| Duração | cerca de 4 h 30 min, pelos tempos do pré-registro 18 |
+
+| Ordem | Carga | Papel |
+| :-: | :-- | :-- |
+| 1 | S8 | célula saturada, onde o `B3` perde |
+| 2 | S8E | carga nova para a RDL-N1 |
+| 3 | S8C | controle: baixar o teto é errado |
+| 4 | S8D | UEs em feixes diferentes |
+| 5 | S8B | URLLC com carga menor, onde o `B3` também perde |
+
+Descrição: ordem de execução e, do fim para o começo, de corte se faltar tempo.
+
+**A S8E não é um teste cego.** Ela rodou no [pré-registro 16](16_s8_regra_com_medidas.md), com a RDL-N2, e lá baixar o teto ajudou. O que nunca se viu é a RDL-N1 nela, e nenhum dado dela entrou na fórmula.
+
+## Medidas, hipóteses e critério
+
+Medidas e vereditos (melhor, pior, misto e igual, com margem de 0,02 na satisfação e de 1 nas reversões) são os do pré-registro 17, por semente.
+
+| | Carga | Hipótese | Confirmada se |
+| :-: | :-- | :-- | :-- |
+| H22.1 | S8 | o termo medido melhora o serviço | `B3F` "melhor" que o `B3` na satisfação |
+| H22.2 | S8E | o ganho vale numa carga nova | `B3F` "melhor" que o `B3` na satisfação |
+| H22.3 | as cinco | nada piora | contra o `B3`: satisfação sem "pior" nem "misto", no máximo uma reversão a mais por execução, em média, e nenhum comando inseguro do `B3F` na captura |
+| H22.4 | S8 e S8B | a RDL-N1 deixa de perder para a prioridade fixa | `B3F` "igual" ou "melhor" que o `B2` na satisfação, nas duas |
+
+**Por que uma reversão é tolerada:** sair do teto ruim já conta como uma (35 → 79 → 40 %).
+
+| Condição | Decisão |
+| :-- | :-- |
+| H22.1, H22.2 e H22.3 confirmadas | propor o termo medido como padrão |
+| Qualquer uma das três refutada | manter o `B3` |
+| Falta execução válida, e nenhuma refutada | sem resposta |
+
+A H22.4 não decide a troca. Ela diz se o artigo pode afirmar que a perda para a regra simples foi resolvida. A troca do padrão depende do autor. A conta está em `scripts/closed_loop/comparar_pr22.py`, com testes, escrita antes das execuções.
+
+## O que se espera
+
+- **S8 e S8B:** melhora. A satisfação deve se aproximar da do `B2` (no pré-registro 18, 0,46 contra 0,36 no S8 e 0,78 contra 0,67 no S8B).
+- **S8C:** igual ou um pouco melhor, porque o teto alto se mantém.
+- **S8D:** incerto. Nas decisões refeitas, a escolha muda em 3 das 5 sementes. A eMBB perde vazão quando o teto baixa.
+- **S8E:** melhora provável, menor que a do S8.
+- **Empate com o `B2`:** incerto. A RDL-N1 só troca de teto depois de medir dois, e esses segundos contam contra ela.
+
+## Limites conhecidos antes de rodar
+
+- **A mudança nasceu dos pré-registros 17, 18 e 21.** S8, S8B, S8C e S8D repetem os casos que a motivaram, com sementes novas. Só a S8E testa outra carga.
+- **No S8, na S8B e na S8C as sementes quase não variam a rede.** As cinco repetem o mesmo caso.
+- **As medidas vencem em 30 s, e a simulação dura até 40 s.** Quando a do teto antigo vence, volta o termo original, e o teto pode subir de novo no fim da execução.
+- **A referência é a maior vazão já medida, e não a demanda.** Se nenhum teto testado atende uma fatia, a nota não mostra a falta.
+- **O termo de vazão continua supondo que teto maior é mais vazão, e o de energia, que é mais consumo.** Muda um termo por vez.
+- **A política A1 da GREENRAN continua mexendo no peso do SLA** (0,35 e depois 0,75), igual nos três braços. Se uma política de energia pode fazer isso é decisão do autor, e fica fora daqui.
+
+## Regras de execução
+
+São as do [pré-registro 18](18_correcoes_rdl_n1.md#regras-de-execução), com três diferenças:
+
+- **Commit:** o mesmo do começo ao fim, anotado abaixo antes da semente 18501.
+- **Se faltar tempo:** saem cargas inteiras, da última para a primeira. O mínimo é S8, S8E e S8C, com 45 execuções. Carga cortada conta como falta de execução.
+- **Validação:** só se olha se a execução é válida e se o termo medido agiu. Vazão, atraso e satisfação não são abertos.
+
+## Registro antes da comparação
+
+A preencher depois da validação e antes da semente 18501: commit, cluster, simulador, emendas e situação das duas execuções de validação.
+
+## Execução
+
+```bash
+bash scripts/campanha_pr22.sh validar       # semente 18500
+bash scripts/campanha_pr22.sh comparar      # as 75, na ordem acima; rodar de novo retoma de onde parou
+python scripts/closed_loop/comparar_pr22.py --json resultado.json experiments/runs/pr22_*_seed1850[1-5]
+```

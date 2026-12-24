@@ -46,15 +46,15 @@ def tabela_sem(semente, dependencias):
     return {e: {p: sorted(k) for p, k in v.items()} for e, v in out.items()}
 
 
-def refaz(run, tabela):
-    """Ids escolhidos e conflitos por janela; ``tabela``: None (B3) ou a tabela medida (B3L)."""
+def refaz(run, tabela, braco="B3"):
+    """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide."""
     from src.closed_loop.ric_windows import RicWindows
     from src.core.learned_knowledge import apply_learned
     linhas = [json.loads(x) for x in (run / "raw/closed_loop_log.jsonl").read_text(encoding="utf-8").splitlines()]
     janelas = [w for w in linhas if w["type"] == "window"]
     cenario = json.loads((run / "raw/cenario_resolvido.json").read_text(encoding="utf-8"))
     potencia = {f"gnb_{c['gnb']}": c["tx_power_dbm"] for c in janelas[0]["kpm"]["cells"] if c.get("tx_power_dbm") is not None}
-    w = RicWindows(linhas[0]["scenario"], "B3", json.loads(CATALOGO.read_text(encoding="utf-8")),
+    w = RicWindows(linhas[0]["scenario"], braco, json.loads(CATALOGO.read_text(encoding="utf-8")),
                    f"refazer-{uuid.uuid4().hex[:12]}", closed_loop=json.loads(MALHA.read_text(encoding="utf-8")),
                    proposals="xapps", window_s=linhas[0]["window_s"], topology=(cenario.get("_xapps") or {}).get("topology"),
                    initial_power_dbm=potencia)
@@ -68,6 +68,7 @@ def refaz(run, tabela):
                 if nova and nova != vigente.get(alvo):
                     w.app.a1_policies.put_policy(*alvo, nova)
                     vigente[alvo] = nova
+            w.baseline.observe_kpm(j["kpm"], None)              # só os braços com termo medido usam
             acoes, registro = w.baseline.decide(j["proposals"], j["t"])
             out.append((sorted(a["id"] for a in acoes),
                         sorted((r["conflict_type"], *sorted(r["involved"])) for r in registro.get("resolutions") or [])))
