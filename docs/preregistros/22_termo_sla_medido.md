@@ -128,7 +128,22 @@ São as do [pré-registro 18](18_correcoes_rdl_n1.md#regras-de-execução), com 
 
 ## Registro antes da comparação
 
-A preencher depois da validação e antes da semente 18501: commit, cluster, simulador, emendas e situação das duas execuções de validação.
+Preenchido em 2026-12-24, depois da validação e antes da semente 18501.
+
+| Item | Valor |
+| :-- | :-- |
+| Commit | `1be5c54f`, fixo do começo ao fim |
+| Cluster | o local: Kubernetes v1.36.7 no WSL2, 4 núcleos, 9 GB |
+| Simulador | ns-3.48, 5G-LENA v5.1, NORI v3.00 |
+| Bancada | em ordem, com a correção do e2sim; endereços e rotas das duas filas isolados |
+| Emendas | nenhuma |
+
+| Validação (`B3F`, semente 18500) | Situação | Tempo | Disputas com o termo medido |
+| :-- | :-- | --: | --: |
+| S8 | válida | 4 min 4 s | 1 de 2 |
+| S8E | válida | 3 min 33 s | 1 de 2 |
+
+Descrição: as duas passaram na conferência, sem problemas, e todos os controles tiveram ACK. Na outra disputa valeu o termo original. Vazão, atraso e satisfação não foram abertos.
 
 ## Execução
 
