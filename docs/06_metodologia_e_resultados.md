@@ -61,7 +61,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; a validação roda depois da 1, e a comparação, depois da 3 |
 | 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | antecipada em 2026-12-23, a pedido do autor; pilha fixada na emenda 2; o S15 ficou fora |
 | 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | primeiro a análise das execuções que já existem, com o critério escrito antes; campanha só se alguma dependência passar |
-| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | parte do notebook (8 e 10 xApps) concluída em 2026-12-24: H19.1 refutada nos dois ([§5.12](#512-s6e-com-8-e-10-xapps-rdl-n1-contra-a-prioridade-fixa-2026-12-24)); 6 e 12 ficam para o servidor remoto, depois da 2 |
+| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | parte do notebook (8 e 10 xApps) concluída em 2026-12-24: H19.1 refutada nos dois ([§5.12](#512-s6e-com-8-e-10-xapps-rdl-n1-contra-a-prioridade-fixa-2026-12-24)); 6 e 12 concluídos em 2026-12-25: com 12 xApps a RDL-N1 é melhor (+0,089), H19.3 confirmada e H19.2 sem resposta |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 | 7 | Certificação dos gates G0, G1, G3 e G4 no NORI v3.00, com xApps reais | a cadeia KPM, decisão, RIC Control, ACK e efeito na RAN se confirma na pilha em uso? | agendada em 2026-12-23; falta escrever o pré-registro e portar a regra de efeito do G4 |
 | 8 | Certificação do gate G5: B0 a B3 com pelo menos 30 sementes pareadas, no RIC real | há réplicas bastantes para comparar os braços? | agendada em 2026-12-23, depois da 7; falta o pré-registro (cenário e sementes) |
@@ -105,6 +105,23 @@ Descrição: médias de cinco sementes. A diferença é `B3` menos `B2`; a marge
 - **Não cresceu de 8 para 10 xApps.** Se cresce de 6 para 12 (H19.2) depende do servidor remoto.
 - **As reversões caíram, mas a medida é instável:** com a mesma semente, o `B2` variou até 15 entre tentativas.
 - **Nenhum comando inseguro** nos dois braços: estes degraus não têm xApp que peça fora dos limites.
+
+**Com 6 e 12 xApps (2026-12-25, servidor remoto, 20 execuções válidas):**
+
+| xApps | Satisfação `B2` | Satisfação `B3` | Veredito | Reversões `B2` | Reversões `B3` | Veredito |
+| --: | --: | --: | :-- | --: | --: | :-- |
+| 6 | 0,697 | 0,695 | igual (−0,002) | 5,2 | 1,2 | melhor (−4,0) |
+| 12 | 0,654 | 0,743 | melhor (+0,089) | 42,4 | 0,4 | melhor (−42,0) |
+
+Descrição: médias de cinco sementes, com as mesmas margens.
+
+![Satisfação e reversões do S6E por degrau](figures/04_grafo_conhecimento/pr19_resultados.png)
+
+Descrição: médias de cinco sementes, de 6 a 12 xApps. A marca é o veredito da RDL-N1 contra a prioridade fixa.
+
+- **A perda não cresce com a escala.** De 6 a 10 xApps, os dois empatam em satisfação. Com 12, a RDL-N1 é melhor nas cinco sementes.
+- **Segurança (H19.3 confirmada):** a RDL-N1 recusou os 75 pedidos da xApp invasora, que só existe com 12. A prioridade fixa aceitou todos, e 26 comandos inseguros chegaram à rede.
+- **Limite:** com 12 xApps entram a invasora e a RANSlicer juntas; o ganho não foi separado entre as duas. A H19.2 fica sem resposta até a execução comum do notebook ser publicada.
 
 ## 6. Malha fechada
 

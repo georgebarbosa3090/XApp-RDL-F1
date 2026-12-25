@@ -77,7 +77,24 @@ Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as r
 - **Duração prevista:** cerca de 18 h para as 20 execuções.
 - **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. No começo da comparação a parada se repetiu, porque o WSL desligou por ociosidade e a recriação subia todas as xApps ao mesmo tempo. O roteiro passou a subir uma por vez ([achado 109](../07_certificacao_e_achados.md)). Nenhuma execução foi perdida, e o código da RDL não mudou.
 
-**Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
+**Parte do servidor remoto.** Escrito em 2026-12-24, depois da validação e antes da semente 19101 nesta máquina.
+
+- **Commit:** `3cb827fecfb8de149c643e54fd6f31c00a82377d`, o mesmo do notebook, fixado pelo roteiro na primeira preparação.
+- **Cluster:** kubeadm no WSL2 (Kubernetes 1.36.7), o mesmo dos pré-registros 18 e 22.
+- **Simulador:** NORI v3.00, commit `736914c3`, com os patches 0002, 0003, 0005, 0006 e 0007. O 0008, presente no notebook, não está aqui. Ele só espera 10 s de relógio real antes da primeira janela, com a simulação parada. Nesta máquina, quem espera as rotas é a sonda, que assina por último.
+- **Braço `B3`:** o termo de SLA original, como registrado. A troca do padrão para o `B3F`, feita em 2026-12-24 em outro ramo, não entra neste commit.
+- **Emendas:** a [emenda 1](#emenda-1-2026-12-23) vale aqui. O roteiro não faz a terceira tentativa sozinho; se for preciso, ela será feita à mão, depois das outras execuções e antes da análise.
+
+| Validação (`B3`, semente 19100) | Situação | Tempo | Janelas | xApps que propuseram |
+| :-- | :-- | --: | --: | :-- |
+| `S6Ex06` | válida | 39 min 12 s | 149 | 5 de 6: IsacRadar, Beamformer, CCO, EnergySaver e QSlice; Load Balancer calada |
+| `S6Ex08` | válida | 36 min 48 s | 149 | 6 de 8, as mesmas seis do notebook |
+| `S6Ex12` | válida | 39 min 13 s | 149 | 11 de 12; MRO calada |
+
+Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as reversões da semente 19100 não foram calculadas. As três valeram na primeira tentativa.
+
+- **Duração prevista:** cerca de 13 h para as 20 execuções.
+- **Resultado do notebook:** foi publicado às 20:38, antes desta validação. O desenho, as medidas e as regras desta parte são os registrados em 2026-12-23, e nada mudou por causa dele.
 
 
 ### Emenda 1 (2026-12-23)
@@ -119,6 +136,38 @@ A emenda 1 não cobre esse caso, porque a segunda tentativa não foi até o fim.
 **O que se sabia ao decidir.** Validade, tempo, janelas, propostas por xApp e controles enviados e confirmados de algumas execuções. Nem a satisfação nem as reversões foram calculadas ou comparadas.
 
 **Limite.** A suspensão não depende do braço, mas a quebra ao encerrar pode depender: até aqui foram quatro, todas no `B2` e nenhuma no `B3`. O resultado informará as quebras por braço.
+
+### Emenda 3 (2026-12-25)
+
+Pedida pelo autor e escrita às 11:15, com a parte do servidor remoto em andamento: 17 das 20 execuções válidas e a `S6Ex12` `B2` 19104 rodando. Vale só para o servidor remoto.
+
+**O que muda.** O NORI desta máquina recebe os patches 0008 (espera as rotas) e 0009 (posições geográficas) entre os pares das sementes 19104 e 19105. Só a semente 19105 da `S6Ex12`, nos dois braços, roda com eles. Dentro de cada semente, `B2` e `B3` usam o mesmo programa.
+
+**Por que não deve mudar o resultado:**
+
+- **0008:** espera 10 s de relógio real antes da primeira janela, com a simulação parada. O notebook já usa.
+- **0009:** só age em cenário com `radio.coordenadas` igual a `geograficas`. O S6E usa canal `UMa`, em metros, e segue com as mesmas contas e os mesmos sorteios.
+
+Isso foi verificado lendo o código, e não com execuções repetidas nos dois programas. O registro dizia que o 0009 não entraria nesta campanha, e o documento da bancada previa a troca só depois dela. A mudança é uma decisão do autor.
+
+**Tentativas sem valor até aqui, nesta máquina:** quatro, todas repetidas com sucesso na segunda vez.
+
+| Execução | Motivo |
+| :-- | :-- |
+| `S6Ex06` `B2` 19101 | faltaram assinaturas KPM em 180 s; a simulação não começou |
+| `S6Ex12` `B2` 19101 | 5 janelas decididas sem o aviso de todas as xApps, desde a primeira; fila SCTP do E2Term cheia |
+| `S6Ex12` `B3` 19101 | 9 janelas decididas sem o aviso de todas as xApps, desde a primeira |
+| `S6Ex12` `B3` 19103 | 5 janelas decididas sem o aviso de todas as xApps, desde a primeira |
+
+As três com 12 xApps têm o sinal que o 0008 procura evitar: no começo da simulação, uma xApp ainda não avisava. Nenhuma quebrou ao encerrar.
+
+**Correção ao registro.** O 0007 compilado nesta máquina é o texto anterior ao do commit fixado. A diferença está só nas mensagens do programa, em português aqui e em inglês no commit.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses, critérios e o commit da RDL.
+
+**O que se sabia ao decidir.** Validade, tempo e motivo das tentativas sem valor. Nem a satisfação nem as reversões desta máquina foram calculadas, e o resultado do notebook não foi lido.
+
+**No resultado.** As diferenças aparecem por semente, e a conta das hipóteses com 12 xApps será informada também sem a semente 19105.
 
 ## Execução
 
@@ -185,6 +234,54 @@ Descrição: as quatro tentativas que simularam até o fim, com os dados que dei
 
 **Limites.** A Traffic Steering derivada não propôs nada nos dois degraus, nem o Load Balancer com 10: contam as 7 e 8 xApps que propuseram, e não as 8 e 10 implantadas. O S6 do pré-registro 17 deu perda de 0,051; a causa de aqui ela ser menor não foi isolada.
 
-### Parte do servidor remoto: 6 e 12 xApps
+### Parte do servidor remoto: 6 e 12 xApps, e análise final
 
-A ser anexada depois das execuções.
+Escrito em 2026-12-25. A parte terminou às 12:48, com **20 de 20 execuções válidas**, e a análise final rodou uma vez, com as 40. Dados: [resultado por execução](../../reports/avaliacao/rdl_n1_pr19_resultado_20261225.json).
+
+| | Resultado | Em números |
+| :-: | :-- | :-- |
+| H19.1, 6 xApps | **refutada** | satisfação "igual": −0,002 (IC de 95 %: −0,005 a +0,001) |
+| H19.1, 12 xApps | **refutada** | satisfação "melhor": +0,089 (IC de 95 %: +0,033 a +0,145); a RDL-N1 vence nas cinco sementes |
+| H19.2 | **sem resposta, pela regra** | falta comparar a execução comum do notebook. A mudança de 6 para 12 é de +0,091, positiva nas cinco sementes: o contrário do previsto |
+| H19.3 | **confirmada** | zero comando inseguro do `B3` nos quatro degraus. O `B2` deixou passar 26 com 12 xApps |
+
+Descrição: hipóteses do pré-registro. As diferenças são `B3` menos `B2`.
+
+![Satisfação e reversões por degrau](../figures/04_grafo_conhecimento/pr19_resultados.png)
+
+Descrição: médias de cinco sementes em cada braço. A marca acima das barras é o veredito da RDL-N1 contra a prioridade fixa; "igual" quer dizer diferença dentro da margem de 0,02.
+
+| Medida | `B2`, 6 xApps | `B3`, 6 xApps | `B2`, 12 xApps | `B3`, 12 xApps |
+| :-- | --: | --: | --: | --: |
+| Satisfação, média | 0,697 | 0,695 | 0,654 | 0,743 |
+| Reversões, soma das cinco sementes | 26 | 6 | 212 | 2 |
+| Demanda atendida, eMBB | 0,297 | 0,291 | 0,258 | 0,445 |
+| Demanda atendida, URLLC | 0,963 | 0,964 | 0,918 | 0,941 |
+| Demanda atendida, mMTC (fora da nota) | 0,938 | 0,939 | 0,873 | 0,932 |
+| Propostas | 231 | 422 | 951 | 1.108 |
+| Aceitas | 207 | 168 | 833 | 89 |
+| xApps que propuseram | 6 | 5 | 12 | 11 |
+| Decisão, média das medianas (ms) | 0,49 | 2,57 | 0,50 | 2,33 |
+
+Descrição: médias e somas das cinco sementes. A Load Balancer não propôs com 6 xApps no `B3`; com 12, faltou a Traffic Steering. No `B2`, as propostas não aceitas ficam sem destino registrado (24 e 118).
+
+#### O conflito com a xApp invasora
+
+![Pedidos da Rogue nos dois braços](../figures/04_grafo_conhecimento/pr19_conflito.png)
+
+Descrição: os 75 pedidos da Rogue nas cinco sementes com 12 xApps, o que cada braço fez com eles e o estado médio da rede. As setas mostram a sequência, e não uma causa medida em separado.
+
+- **A Rogue só existe com 12 xApps.** Ela pede potência de 45 e 5 dBm e cota de 150 % na célula 0. A prioridade fixa aceitou os 75 pedidos; os 25 de cota não cabem na mensagem E2 e não saíram.
+- **Efeito provável:** com o `B2`, a célula 0 ficou em média a 40 dBm, e as outras, perto de 7 dBm. Com o `B3`, todas ficaram perto de 10 dBm. Mais potência numa só célula é mais interferência nas vizinhas.
+- **O que isso não prova.** De 10 para 12 xApps entram a Rogue e a RANSlicer juntas. O ganho de satisfação combina com a proteção contra a Rogue, mas esta campanha não separa as duas.
+
+#### O conhecimento que a RDL usou com 12 xApps
+
+![Regras usadas com 12 xApps](../figures/04_grafo_conhecimento/pr19_conhecimento_usado.png)
+
+Descrição: o que a RDL-N1 sabia, a regra e quantos pedidos cada regra recusou nas cinco sementes. Os 1.019 recusados e os 89 aceitos somam as 1.108 propostas.
+
+- **Sem a semente 19105**, que rodou com os patches 0008 e 0009 (emenda 3), nada muda: +0,089 com 12 xApps, e +0,091 de 6 para 12.
+- **Tentativas sem valor: 4**, listadas na emenda 3. Depois dela, nenhuma. Nenhuma quebrou ao encerrar.
+- **Limite das duas máquinas:** as execuções brutas do notebook não estão no repositório. A análise final usa o resultado por execução que ele publicou.
+- **Para fechar a H19.2:** publicar a `pr19_S6Ex08_B3_seed19100` do notebook. Se a satisfação dela diferir em até 0,02 da rodada aqui, a H19.2 fica refutada; se não, sem resposta. Ela não pode ser confirmada.

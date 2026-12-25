@@ -1,0 +1,34 @@
+{
+  "run_id": "pr19_S6Ex06_B3_seed19105",
+  "valida": true,
+  "problemas": [],
+  "janelas": 149,
+  "rdl_n2": null,
+  "conflitos": {
+    "INDIRECT:-:EEVS": 30,
+    "DIRECT:-:TVS": 30
+  },
+  "propostas": {
+    "isac_radar": 24,
+    "beamformer": 38,
+    "cco": 7,
+    "qslice": 1
+  },
+  "janelas_com_acao": 10,
+  "controles": {
+    "PRB_QUOTA": 22,
+    "TX_POWER": 8
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 22,
+    "TX_POWER:ACK": 8
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54094,
+  "recusas_as_xapps": 40,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 1.405,
+    "maximo": 18.894
+  }
+}
