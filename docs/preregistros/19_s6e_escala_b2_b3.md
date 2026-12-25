@@ -77,7 +77,24 @@ Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as r
 - **Duração prevista:** cerca de 18 h para as 20 execuções.
 - **Parada antes da primeira execução:** a bancada não ficou em ordem, porque o RtMgr não recebia a confirmação das rotas. O roteiro do notebook, que fica fora do repositório, passou a recriar os componentes RMR quando 3 min de espera não bastam. Foi preciso uma vez. No começo da comparação a parada se repetiu, porque o WSL desligou por ociosidade e a recriação subia todas as xApps ao mesmo tempo. O roteiro passou a subir uma por vez ([achado 109](../07_certificacao_e_achados.md)). Nenhuma execução foi perdida, e o código da RDL não mudou.
 
-**Parte do servidor remoto.** A preencher depois da validação de 6, 8 e 12 xApps.
+**Parte do servidor remoto.** Escrito em 2026-12-24, depois da validação e antes da semente 19101 nesta máquina.
+
+- **Commit:** `3cb827fecfb8de149c643e54fd6f31c00a82377d`, o mesmo do notebook, fixado pelo roteiro na primeira preparação.
+- **Cluster:** kubeadm no WSL2 (Kubernetes 1.36.7), o mesmo dos pré-registros 18 e 22.
+- **Simulador:** NORI v3.00, commit `736914c3`, com os patches 0002, 0003, 0005, 0006 e 0007. O 0008, presente no notebook, não está aqui. Ele só espera 10 s de relógio real antes da primeira janela, com a simulação parada. Nesta máquina, quem espera as rotas é a sonda, que assina por último.
+- **Braço `B3`:** o termo de SLA original, como registrado. A troca do padrão para o `B3F`, feita em 2026-12-24 em outro ramo, não entra neste commit.
+- **Emendas:** a [emenda 1](#emenda-1-2026-12-23) vale aqui. O roteiro não faz a terceira tentativa sozinho; se for preciso, ela será feita à mão, depois das outras execuções e antes da análise.
+
+| Validação (`B3`, semente 19100) | Situação | Tempo | Janelas | xApps que propuseram |
+| :-- | :-- | --: | --: | :-- |
+| `S6Ex06` | válida | 39 min 12 s | 149 | 5 de 6: IsacRadar, Beamformer, CCO, EnergySaver e QSlice; Load Balancer calada |
+| `S6Ex08` | válida | 36 min 48 s | 149 | 6 de 8, as mesmas seis do notebook |
+| `S6Ex12` | válida | 39 min 13 s | 149 | 11 de 12; MRO calada |
+
+Descrição: só validade, tempo e quais xApps propuseram. A satisfação e as reversões da semente 19100 não foram calculadas. As três valeram na primeira tentativa.
+
+- **Duração prevista:** cerca de 13 h para as 20 execuções.
+- **Resultado do notebook:** foi publicado às 20:38, antes desta validação. O desenho, as medidas e as regras desta parte são os registrados em 2026-12-23, e nada mudou por causa dele.
 
 
 ### Emenda 1 (2026-12-23)
