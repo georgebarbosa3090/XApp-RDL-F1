@@ -118,4 +118,45 @@ Pedida pelo autor antes da análise, sem nenhum resultado visto. As 180 execuç�
 
 ## Resultado
 
-A ser anexado depois da análise.
+Analisado em 2026-12-25, numa rodada só, com o programa do commit `ac2edd47`, enviado antes. Todas as 108 combinações, com o efeito de cada grupo, estão em [rdl_n1_pr20_dependencias_20261225.json](../../reports/avaliacao/rdl_n1_pr20_dependencias_20261225.json).
+
+**O controle do método falhou.** Potência → SINR não passou em nenhum nível. Pelo critério, H20.1 e H20.2 ficam **sem resposta**, e **não se propõe a campanha do B3L**.
+
+| Hipótese | Resultado |
+| :-- | :-- |
+| Controle do método: potência → SINR positivo | **falhou**: na célula, efeito +0,67 (exigido 1) e mesmo sinal em 58 % dos grupos (exigido 80 %) |
+| H20.1: a média da célula esconde dependências | **sem resposta** |
+| H20.2: os registros mostram algo que a tabela não diz | **sem resposta** |
+
+### O que faltou nos dados
+
+Verificação exploratória, feita depois do resultado:
+
+- **S7: a regra do desvio zero tirou os casos mais claros.** A SINR subiu ou desceu 40 dB junto com a potência, no sentido certo, nos 105 controles isolados. Em 84 deles a SINR não varia nada fora dos controles; o desvio é zero, e o critério manda excluir. Sobrou 1 dos 5 grupos. É um defeito do critério, não da rede.
+- **S6: controles simultâneos em outras células.** Dos 20 controles, 16 tiveram controle em outra célula a até 1 s, e o critério só exige isolamento na própria célula. A SINR andou no sentido contrário ao da potência. A causa não foi separada.
+- **S6E: sentido certo** nos 5 grupos, com mediana de +1,35.
+
+### O que passou
+
+Seis das 28 combinações testadas cumpriram as cinco condições; as outras 80 ficaram sem dados. Como o controle do método falhou, são **indícios**, e não descobertas.
+
+| Parâmetro → KPI | Onde | Efeito | Mesmo sinal | Na tabela fixa? |
+| :-- | :-- | --: | --: | :-- |
+| cota de PRB → atraso da eMBB | própria célula, por fatia | −2,14 | 82 % | não |
+| cota de PRB → atraso da eMBB | própria célula, por usuário | −8,60 | 91 % | não |
+| cota de PRB → atraso da URLLC | própria célula, por fatia | +2,31 | 100 % | não |
+| cota de PRB → atraso da URLLC | própria célula, por usuário | +1,04 | 100 % | não |
+| potência → uso de PRB | vizinha, célula inteira | +2,06 | 91 % | a tabela não tem vizinha |
+| potência → uso de PRB | vizinha, eMBB | +2,06 | 82 % | a tabela não tem vizinha |
+
+Descrição: efeito em unidades da variação normal; positivo quer dizer que o KPI sobe quando o parâmetro sobe. Todas têm p corrigido de 0,0028.
+
+- **Cota de PRB e atraso:** mais cota para a eMBB reduz o atraso dela e aumenta o da URLLC. Na célula inteira os dois se anulam (+0,03). É o padrão que H20.1 procurava, mas o efeito oposto era esperado por construção, porque a URLLC fica com o resto.
+- **O tamanho não é comparável entre cenários.** No S8 a variação fora dos controles é quase nula em parte das execuções, e o efeito chega a centenas ou milhares de vezes ela. No S6E, a mediana por fatia é −0,27 na eMBB e +0,74 na URLLC, abaixo de 1.
+- **Potência e vizinha:** aparece no S6 (+1,42) e no S7 (+2,09), e não no S6E (+0,11 na célula).
+
+### O que fica decidido
+
+- A tabela fixa e o braço em uso não mudam.
+- Repetir a pergunta exige outro pré-registro. Ele precisa tratar o desvio zero, por exemplo com um desvio mínimo por KPI, e exigir isolamento em toda a rede. Estas 180 execuções já foram vistas e só servem para desenhar o método, não para confirmá-lo.
+- **`A3_OFFSET`:** pela regra completa restaram 5 controles em 2 grupos, porque um caiu no último segundo da simulação. A coleta da emenda 1 não deve usar este método sem essas correções.

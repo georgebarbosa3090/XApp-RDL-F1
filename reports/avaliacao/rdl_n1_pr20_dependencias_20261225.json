@@ -1,0 +1,1966 @@
+{
+ "execucoes": {
+  "S0/18301": 4,
+  "S0/18302": 4,
+  "S0/18303": 4,
+  "S0/18304": 4,
+  "S0/18305": 4,
+  "S1/18301": 4,
+  "S1/18302": 4,
+  "S1/18303": 4,
+  "S1/18304": 4,
+  "S1/18305": 4,
+  "S2/18301": 4,
+  "S2/18302": 4,
+  "S2/18303": 4,
+  "S2/18304": 4,
+  "S2/18305": 4,
+  "S3/18301": 4,
+  "S3/18302": 4,
+  "S3/18303": 4,
+  "S3/18304": 4,
+  "S3/18305": 4,
+  "S5/18301": 4,
+  "S5/18302": 4,
+  "S5/18303": 4,
+  "S5/18304": 4,
+  "S5/18305": 4,
+  "S6/18301": 4,
+  "S6/18302": 4,
+  "S6/18303": 4,
+  "S6/18304": 4,
+  "S6/18305": 4,
+  "S7/18301": 4,
+  "S7/18302": 4,
+  "S7/18303": 4,
+  "S7/18304": 4,
+  "S7/18305": 4,
+  "S8/18301": 4,
+  "S8/18302": 4,
+  "S8/18303": 4,
+  "S8/18304": 4,
+  "S8/18305": 4,
+  "S6E/19101": 4,
+  "S6E/19102": 4,
+  "S6E/19103": 4,
+  "S6E/19104": 4,
+  "S6E/19105": 4
+ },
+ "decisao": {
+  "controle_do_metodo": false,
+  "H20.1 (a média da célula esconde dependências)": "sem resposta",
+  "H20.2 (algo que a tabela fixa não diz)": "sem resposta",
+  "escondidas_pela_celula": [
+   [
+    "PRB_QUOTA",
+    "DRB.RlcSduDelayDl"
+   ]
+  ],
+  "fora_da_tabela": [
+   [
+    "PRB_QUOTA",
+    "DRB.RlcSduDelayDl"
+   ]
+  ],
+  "na_vizinha": [
+   [
+    "TX_POWER",
+    "RRU.PrbUsedDl"
+   ]
+  ],
+  "decisao": "sem campanha: o controle do método falhou"
+ },
+ "combinacoes": [
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.UEThpDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "L1M.DL-sinr",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.UEThpDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "L1M.DL-sinr",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "A3_OFFSET",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 5,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 81,
+   "grupos": 11,
+   "efeito": 0.03,
+   "p": 0.6754324567543246,
+   "antes": 0.008,
+   "controles_antes": 49,
+   "mesmo_sinal": 0.636,
+   "cenarios_com_o_sinal": [
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": 0.03,
+    "S6E/19101": 0.03,
+    "S6E/19102": -0.988,
+    "S6E/19103": -1.189,
+    "S6E/19104": -0.384,
+    "S6E/19105": -0.264,
+    "S8/18301": 830.485,
+    "S8/18302": 836.739,
+    "S8/18303": 862.149,
+    "S8/18304": 830.03,
+    "S8/18305": 862.436
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.UEThpDl",
+   "controles": 54,
+   "grupos": 11,
+   "efeito": 0.893,
+   "p": 0.0014998500149985001,
+   "antes": -0.002,
+   "controles_antes": 39,
+   "mesmo_sinal": 0.545,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S1/18301": 12.085,
+    "S6E/19101": 4.895,
+    "S6E/19102": 2.57,
+    "S6E/19103": 0.893,
+    "S6E/19104": 2.603,
+    "S6E/19105": 2.325,
+    "S8/18301": -7630.134,
+    "S8/18302": -7746.069,
+    "S8/18303": -7744.879,
+    "S8/18304": -7746.069,
+    "S8/18305": -7628.961
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0196,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "L1M.DL-sinr",
+   "controles": 49,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 49,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 78,
+   "grupos": 11,
+   "efeito": -2.137,
+   "p": 9.999000099990002e-05,
+   "antes": 0.058,
+   "controles_antes": 46,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6E",
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": 0.032,
+    "S6E/19101": -0.197,
+    "S6E/19102": -2.137,
+    "S6E/19103": 0.708,
+    "S6E/19104": -0.674,
+    "S6E/19105": -0.266,
+    "S8/18301": -47.755,
+    "S8/18302": -387.427,
+    "S8/18303": -381.008,
+    "S8/18304": -338.379,
+    "S8/18305": -344.018
+   },
+   "situacao": "passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": true,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 46,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 46,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 46,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 44,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 39,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 44,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 28,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 79,
+   "grupos": 11,
+   "efeito": 2.314,
+   "p": 9.999000099990002e-05,
+   "antes": -0.538,
+   "controles_antes": 47,
+   "mesmo_sinal": 1.0,
+   "cenarios_com_o_sinal": [
+    "S6E",
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": 0.003,
+    "S6E/19101": 2.314,
+    "S6E/19102": 1.215,
+    "S6E/19103": 0.461,
+    "S6E/19104": 0.743,
+    "S6E/19105": 0.684,
+    "S8/18301": 1587.446,
+    "S8/18302": 1586.968,
+    "S8/18303": 1646.053,
+    "S8/18304": 1645.985,
+    "S8/18305": 1646.8
+   },
+   "situacao": "passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": true,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 52,
+   "grupos": 11,
+   "efeito": -0.133,
+   "p": 0.024197580241975804,
+   "antes": -0.003,
+   "controles_antes": 37,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6E",
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": 0.739,
+    "S6E/19101": -0.016,
+    "S6E/19102": -0.011,
+    "S6E/19103": -0.133,
+    "S6E/19104": 0.013,
+    "S6E/19105": -0.002,
+    "S8/18301": -10044.525,
+    "S8/18302": -10195.579,
+    "S8/18303": -10195.579,
+    "S8/18304": -10195.579,
+    "S8/18305": -10044.525
+   },
+   "situacao": "não passa",
+   "p_holm": 0.19358,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": true,
+    "acaso": false,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 47,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 47,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 78,
+   "grupos": 11,
+   "efeito": -8.597,
+   "p": 9.999000099990002e-05,
+   "antes": 0.146,
+   "controles_antes": 46,
+   "mesmo_sinal": 0.909,
+   "cenarios_com_o_sinal": [
+    "S6E",
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": -8.597,
+    "S6E/19101": -1.727,
+    "S6E/19102": -1.076,
+    "S6E/19103": 0.708,
+    "S6E/19104": -2.473,
+    "S6E/19105": -2.261,
+    "S8/18301": -47.755,
+    "S8/18302": -387.427,
+    "S8/18303": -381.008,
+    "S8/18304": -338.379,
+    "S8/18305": -344.018
+   },
+   "situacao": "passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": true,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 46,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 46,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 46,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 44,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 29,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 44,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 15,
+   "grupos": 4,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 79,
+   "grupos": 11,
+   "efeito": 1.039,
+   "p": 9.999000099990002e-05,
+   "antes": -0.266,
+   "controles_antes": 47,
+   "mesmo_sinal": 1.0,
+   "cenarios_com_o_sinal": [
+    "S6E",
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": 0.2,
+    "S6E/19101": 1.039,
+    "S6E/19102": 0.282,
+    "S6E/19103": 0.461,
+    "S6E/19104": 0.656,
+    "S6E/19105": 0.298,
+    "S8/18301": 1587.446,
+    "S8/18302": 1586.968,
+    "S8/18303": 1646.053,
+    "S8/18304": 1645.985,
+    "S8/18305": 1646.8
+   },
+   "situacao": "passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": true,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 52,
+   "grupos": 11,
+   "efeito": -0.235,
+   "p": 0.025397460253974602,
+   "antes": 0.0,
+   "controles_antes": 37,
+   "mesmo_sinal": 0.636,
+   "cenarios_com_o_sinal": [
+    "S8"
+   ],
+   "por_grupo": {
+    "S1/18301": 1.466,
+    "S6E/19101": -0.108,
+    "S6E/19102": 0.042,
+    "S6E/19103": -0.235,
+    "S6E/19104": 0.143,
+    "S6E/19105": 0.002,
+    "S8/18301": -10044.525,
+    "S8/18302": -10195.579,
+    "S8/18303": -10195.579,
+    "S8/18304": -10195.579,
+    "S8/18305": -10044.525
+   },
+   "situacao": "não passa",
+   "p_holm": 0.19358,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 47,
+   "grupos": 6,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 43,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.UEThpDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "L1M.DL-sinr",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 22,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 20,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 22,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 19,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 21,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 21,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 21,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "PRB_QUOTA",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 21,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 81,
+   "grupos": 12,
+   "efeito": -0.325,
+   "p": 9.999000099990002e-05,
+   "antes": 0.0,
+   "controles_antes": 25,
+   "mesmo_sinal": 0.75,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": -0.024,
+    "S6/18301": 0.231,
+    "S6/18302": -0.945,
+    "S6/18303": -5.325,
+    "S6/18304": -1.811,
+    "S6/18305": 0.232,
+    "S6E/19101": -1.129,
+    "S6E/19102": 0.0,
+    "S6E/19103": -0.127,
+    "S6E/19104": -0.523,
+    "S6E/19105": -0.127,
+    "S7/18301": -16.616
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.UEThpDl",
+   "controles": 160,
+   "grupos": 16,
+   "efeito": 0.0,
+   "p": 0.30826917308269175,
+   "antes": 0.0,
+   "controles_antes": 58,
+   "mesmo_sinal": 0.5,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": -0.076,
+    "S6/18301": -0.037,
+    "S6/18302": 0.393,
+    "S6/18303": -1.125,
+    "S6/18304": -0.405,
+    "S6/18305": 0.031,
+    "S6E/19101": 0.0,
+    "S6E/19102": 0.0,
+    "S6E/19103": 0.388,
+    "S6E/19104": 0.458,
+    "S6E/19105": 0.22,
+    "S7/18301": 0.619,
+    "S7/18302": 0.0,
+    "S7/18303": 0.0,
+    "S7/18304": 0.0,
+    "S7/18305": 0.0
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "L1M.DL-sinr",
+   "controles": 82,
+   "grupos": 12,
+   "efeito": 0.674,
+   "p": 9.999000099990002e-05,
+   "antes": -0.449,
+   "controles_antes": 26,
+   "mesmo_sinal": 0.583,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": 0.156,
+    "S6/18301": -1.692,
+    "S6/18302": -0.353,
+    "S6/18303": -1.012,
+    "S6/18304": -1.15,
+    "S6/18305": -1.808,
+    "S6E/19101": 1.191,
+    "S6E/19102": 1.693,
+    "S6E/19103": 1.339,
+    "S6E/19104": 1.939,
+    "S6E/19105": 1.346,
+    "S7/18301": 9.992
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 76,
+   "grupos": 12,
+   "efeito": -0.171,
+   "p": 0.0013998600139986002,
+   "antes": 0.0,
+   "controles_antes": 22,
+   "mesmo_sinal": 0.583,
+   "cenarios_com_o_sinal": [
+    "S6"
+   ],
+   "por_grupo": {
+    "S3/18301": -0.155,
+    "S6/18301": -1.475,
+    "S6/18302": 3.346,
+    "S6/18303": -0.187,
+    "S6/18304": 1.585,
+    "S6/18305": -1.214,
+    "S6E/19101": 0.0,
+    "S6E/19102": 0.0,
+    "S6E/19103": 0.047,
+    "S6E/19104": -0.274,
+    "S6E/19105": -0.57,
+    "S7/18301": -9.035
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0196,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 65,
+   "grupos": 11,
+   "efeito": -0.945,
+   "p": 9.999000099990002e-05,
+   "antes": 0.027,
+   "controles_antes": 21,
+   "mesmo_sinal": 0.727,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": 2.22,
+    "S6/18301": 0.231,
+    "S6/18302": -0.945,
+    "S6/18303": -5.325,
+    "S6/18304": -1.811,
+    "S6/18305": 0.232,
+    "S6E/19101": -1.079,
+    "S6E/19103": -0.023,
+    "S6E/19104": -1.033,
+    "S6E/19105": -0.092,
+    "S7/18301": -16.616
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 149,
+   "grupos": 15,
+   "efeito": 0.0,
+   "p": 1.0,
+   "antes": 0.0,
+   "controles_antes": 57,
+   "mesmo_sinal": 0.0,
+   "cenarios_com_o_sinal": [],
+   "por_grupo": {
+    "S3/18301": -0.061,
+    "S6/18301": -0.037,
+    "S6/18302": 0.393,
+    "S6/18303": -1.125,
+    "S6/18304": -0.405,
+    "S6/18305": 0.031,
+    "S6E/19101": 1.098,
+    "S6E/19103": 0.403,
+    "S6E/19104": 0.622,
+    "S6E/19105": 0.735,
+    "S7/18301": 0.619,
+    "S7/18302": 0.0,
+    "S7/18303": 0.0,
+    "S7/18304": 0.0,
+    "S7/18305": 0.0
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 65,
+   "grupos": 11,
+   "efeito": -0.353,
+   "p": 0.018998100189981004,
+   "antes": -0.351,
+   "controles_antes": 21,
+   "mesmo_sinal": 0.545,
+   "cenarios_com_o_sinal": [
+    "S6"
+   ],
+   "por_grupo": {
+    "S3/18301": -0.453,
+    "S6/18301": -1.692,
+    "S6/18302": -0.353,
+    "S6/18303": -1.012,
+    "S6/18304": -1.15,
+    "S6/18305": -1.808,
+    "S6E/19101": 0.846,
+    "S6E/19103": 0.442,
+    "S6E/19104": 0.866,
+    "S6E/19105": 0.351,
+    "S7/18301": 9.992
+   },
+   "situacao": "não passa",
+   "p_holm": 0.17098,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 65,
+   "grupos": 11,
+   "efeito": -0.187,
+   "p": 0.0150984901509849,
+   "antes": -0.122,
+   "controles_antes": 21,
+   "mesmo_sinal": 0.636,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": 0.092,
+    "S6/18301": -1.475,
+    "S6/18302": 3.346,
+    "S6/18303": -0.187,
+    "S6/18304": 1.585,
+    "S6/18305": -1.214,
+    "S6E/19101": -0.331,
+    "S6E/19103": 0.037,
+    "S6E/19104": -0.067,
+    "S6E/19105": -1.053,
+    "S7/18301": -9.035
+   },
+   "situacao": "não passa",
+   "p_holm": 0.15098,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 37,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 30,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 38,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 29,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 38,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 33,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 39,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 33,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 64,
+   "grupos": 11,
+   "efeito": -0.75,
+   "p": 9.999000099990002e-05,
+   "antes": -0.008,
+   "controles_antes": 21,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": 1.222,
+    "S6/18301": -1.066,
+    "S6/18302": -0.188,
+    "S6/18303": -2.188,
+    "S6/18304": 0.017,
+    "S6/18305": -0.75,
+    "S6E/19101": -0.447,
+    "S6E/19103": -0.825,
+    "S6E/19104": -0.035,
+    "S6E/19105": -1.266,
+    "S7/18301": -13.98
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 148,
+   "grupos": 15,
+   "efeito": 0.0,
+   "p": 1.0,
+   "antes": 0.0,
+   "controles_antes": 57,
+   "mesmo_sinal": 0.0,
+   "cenarios_com_o_sinal": [],
+   "por_grupo": {
+    "S3/18301": -0.056,
+    "S6/18301": -0.381,
+    "S6/18302": 0.148,
+    "S6/18303": -0.661,
+    "S6/18304": 0.045,
+    "S6/18305": -0.06,
+    "S6E/19101": 1.014,
+    "S6E/19103": 0.421,
+    "S6E/19104": 0.477,
+    "S6E/19105": 0.684,
+    "S7/18301": 0.0,
+    "S7/18302": 0.0,
+    "S7/18303": 0.0,
+    "S7/18304": 0.0,
+    "S7/18305": 0.0
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 64,
+   "grupos": 11,
+   "efeito": 0.049,
+   "p": 0.0912908709129087,
+   "antes": -0.253,
+   "controles_antes": 21,
+   "mesmo_sinal": 0.545,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": -0.309,
+    "S6/18301": 0.049,
+    "S6/18302": -0.675,
+    "S6/18303": -0.468,
+    "S6/18304": -0.16,
+    "S6/18305": -0.374,
+    "S6E/19101": 0.962,
+    "S6E/19103": 0.411,
+    "S6E/19104": 0.8,
+    "S6E/19105": 0.56,
+    "S7/18301": 0.383
+   },
+   "situacao": "não passa",
+   "p_holm": 0.54775,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 64,
+   "grupos": 11,
+   "efeito": -0.047,
+   "p": 0.12218778122187782,
+   "antes": 0.0,
+   "controles_antes": 21,
+   "mesmo_sinal": 0.636,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S3/18301": -0.029,
+    "S6/18301": 0.0,
+    "S6/18302": 3.426,
+    "S6/18303": 0.076,
+    "S6/18304": 0.764,
+    "S6/18305": -0.131,
+    "S6E/19101": -0.173,
+    "S6E/19103": -0.047,
+    "S6E/19104": -0.304,
+    "S6E/19105": -0.346,
+    "S7/18301": -6.712
+   },
+   "situacao": "não passa",
+   "p_holm": 0.61094,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 37,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 26,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 38,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "mmtc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 23,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 38,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 33,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 39,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "propria",
+   "nivel": "usuario",
+   "fatia": "urllc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 33,
+   "grupos": 5,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 120,
+   "grupos": 11,
+   "efeito": 0.489,
+   "p": 9.999000099990002e-05,
+   "antes": -0.007,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": -0.556,
+    "S6/18302": 0.266,
+    "S6/18303": 0.489,
+    "S6/18305": -0.997,
+    "S6E/19101": 0.177,
+    "S6E/19102": 0.335,
+    "S7/18301": 1.999,
+    "S7/18302": 1.889,
+    "S7/18303": 1.945,
+    "S7/18304": 2.029,
+    "S7/18305": 2.017
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "DRB.UEThpDl",
+   "controles": 121,
+   "grupos": 11,
+   "efeito": -0.687,
+   "p": 9.999000099990002e-05,
+   "antes": -0.304,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": -1.706,
+    "S6/18302": -0.022,
+    "S6/18303": -1.685,
+    "S6/18305": -1.38,
+    "S6E/19101": 0.267,
+    "S6E/19102": -0.07,
+    "S7/18301": -0.687,
+    "S7/18302": -0.398,
+    "S7/18303": 0.289,
+    "S7/18304": -0.804,
+    "S7/18305": -1.134
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "L1M.DL-sinr",
+   "controles": 121,
+   "grupos": 11,
+   "efeito": 0.595,
+   "p": 0.0013998600139986002,
+   "antes": -0.615,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": 0.635,
+    "S6/18302": 0.924,
+    "S6/18303": -0.897,
+    "S6/18305": 1.641,
+    "S6E/19101": -0.206,
+    "S6E/19102": 1.067,
+    "S7/18301": 0.662,
+    "S7/18302": 0.325,
+    "S7/18303": 0.498,
+    "S7/18304": 0.595,
+    "S7/18305": 0.548
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0196,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": true,
+    "acaso": true,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "celula",
+   "fatia": "todas",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 121,
+   "grupos": 11,
+   "efeito": 2.058,
+   "p": 9.999000099990002e-05,
+   "antes": -0.03,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.909,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": 1.389,
+    "S6/18302": 0.312,
+    "S6/18303": 2.652,
+    "S6/18305": 1.46,
+    "S6E/19101": -0.015,
+    "S6E/19102": 0.241,
+    "S7/18301": 2.058,
+    "S7/18302": 2.097,
+    "S7/18303": 2.062,
+    "S7/18304": 2.103,
+    "S7/18305": 2.093
+   },
+   "situacao": "passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": true,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 120,
+   "grupos": 11,
+   "efeito": 0.489,
+   "p": 9.999000099990002e-05,
+   "antes": -0.004,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.727,
+   "cenarios_com_o_sinal": [
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": -0.556,
+    "S6/18302": 0.266,
+    "S6/18303": 0.489,
+    "S6/18305": -0.997,
+    "S6E/19101": 0.162,
+    "S6E/19102": -0.158,
+    "S7/18301": 1.999,
+    "S7/18302": 1.889,
+    "S7/18303": 1.945,
+    "S7/18304": 2.029,
+    "S7/18305": 2.017
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "DRB.UEThpDl",
+   "controles": 121,
+   "grupos": 11,
+   "efeito": -0.687,
+   "p": 9.999000099990002e-05,
+   "antes": -0.303,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.727,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": -1.706,
+    "S6/18302": -0.022,
+    "S6/18303": -1.685,
+    "S6/18305": -1.38,
+    "S6E/19101": 0.269,
+    "S6E/19102": 0.036,
+    "S7/18301": -0.687,
+    "S7/18302": -0.398,
+    "S7/18303": 0.289,
+    "S7/18304": -0.804,
+    "S7/18305": -1.134
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "L1M.DL-sinr",
+   "controles": 121,
+   "grupos": 11,
+   "efeito": 0.548,
+   "p": 0.0021997800219978004,
+   "antes": -0.615,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": 0.635,
+    "S6/18302": 0.924,
+    "S6/18303": -0.897,
+    "S6/18305": 1.641,
+    "S6E/19101": 0.026,
+    "S6E/19102": -0.53,
+    "S7/18301": 0.662,
+    "S7/18302": 0.325,
+    "S7/18303": 0.498,
+    "S7/18304": 0.595,
+    "S7/18305": 0.548
+   },
+   "situacao": "não passa",
+   "p_holm": 0.0242,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": true,
+    "acaso": true,
+    "antes": false
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "embb",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 121,
+   "grupos": 11,
+   "efeito": 2.058,
+   "p": 9.999000099990002e-05,
+   "antes": -0.03,
+   "controles_antes": 50,
+   "mesmo_sinal": 0.818,
+   "cenarios_com_o_sinal": [
+    "S6",
+    "S7"
+   ],
+   "por_grupo": {
+    "S6/18301": 1.389,
+    "S6/18302": 0.312,
+    "S6/18303": 2.652,
+    "S6/18305": 1.46,
+    "S6E/19101": -0.018,
+    "S6E/19102": -0.127,
+    "S7/18301": 2.058,
+    "S7/18302": 2.097,
+    "S7/18303": 2.062,
+    "S7/18304": 2.103,
+    "S7/18305": 2.093
+   },
+   "situacao": "passa",
+   "p_holm": 0.0028,
+   "condicoes": {
+    "tamanho": true,
+    "sentido": true,
+    "acaso": true,
+    "antes": true
+   }
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 8,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 9,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 9,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "mmtc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 9,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 7,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "DRB.UEThpDl",
+   "controles": 7,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "L1M.DL-sinr",
+   "controles": 7,
+   "grupos": 2,
+   "situacao": "sem dados"
+  },
+  {
+   "parametro": "TX_POWER",
+   "onde": "vizinha",
+   "nivel": "fatia",
+   "fatia": "urllc",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 7,
+   "grupos": 2,
+   "situacao": "sem dados"
+  }
+ ]
+}
