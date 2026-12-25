@@ -97,6 +97,17 @@ Descrição: vale a primeira linha que se aplicar. Nenhum resultado muda a tabel
 - **Limiares não mudam depois.** Tudo o que for calculado a mais é relatado como exploratório.
 - **Relato completo:** todas as combinações testadas, com mediana, sinal por grupo, p corrigido e a conta de 1 s antes, inclusive as que não passarem.
 
+### Emenda 1 (2026-12-25): margem do A3
+
+Pedida pelo autor antes da análise, sem nenhum resultado visto. As 180 execuções têm 6 controles utilizáveis de `A3_OFFSET`, em 3 grupos, e o critério exige 30 em 8.
+
+**O que muda.** O A3 passa a ter coleta própria, com simulações novas no RIC real, até alcançar esse mínimo.
+
+- **O que se coleta e quando parar** será escrito aqui, com cenários e sementes novas, antes da primeira execução. A parada depende só do número de controles e de grupos, nunca do efeito medido.
+- **Mesma medida, mesmos limiares e mesmo programa.** A correção de Holm do A3 é feita à parte, só com as combinações dele.
+
+**O que não muda.** A análise de potência e cota de PRB roda agora, com as 180 execuções, e não espera o A3.
+
 ## Limites conhecidos antes de rodar
 
 - **Os controles não foram sorteados.** Vieram de xApps que reagem à rede. As condições 3 e 4 reduzem esse viés, mas não o eliminam.
