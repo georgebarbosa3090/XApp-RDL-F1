@@ -14,7 +14,8 @@ Contagens por execução:
   propostas            decididas nas janelas e recusadas na entrada (nó desconhecido, parâmetro não atuável);
   recusas por motivo   os de ``src/core/proposal_registry.py``; SAFETY é a guarda de segurança;
   comandos             RIC Control de ação, com parâmetro e valor, e quantos estão fora dos limites físicos de
-                       ``src/e2/rc/control_parameter.py`` (deveria ser zero);
+                       ``src/e2/rc/control_parameter.py`` (deveria ser zero); no satélite (S9 e S15), a
+                       potência é conferida pela faixa do cenário, no catálogo;
   PCAP                 RIC Control Request do RIC para o E2 node. Cada um é comparado byte a byte com os comandos e as
                        marcas registrados pela kpm-probe. Os de ação são decodificados de novo do PCAP com o codec da
                        bancada v3 (``src/e2/v3/codec.py``: E2SM-RC do ASN.1 do NORI, E2SM-CCC em JSON) e o valor é
@@ -53,13 +54,25 @@ SCHEMA = "xapp-rdl/guarda-e2/v1"
 MARKERS = {"DECISION_END"}
 
 
-def bounds(parameter: str) -> Optional[tuple]:
+def scenario_power_limits(run: Path) -> Optional[tuple]:
+    """Faixa de potência do cenário da execução (catálogo, ``tx_power_limits_dbm``), se não for a terrestre."""
+    if not (run / "execution_manifest.json").exists():
+        return None
+    name = json.loads((run / "execution_manifest.json").read_text(encoding="utf-8")).get("conflict_scenario")
+    catalog = json.loads((ROOT / "simulations/ns3/conflicts/catalog.json").read_text(encoding="utf-8"))["scenarios"]
+    limits = ((catalog.get(name) or {}).get("topology") or {}).get("tx_power_limits_dbm")
+    return tuple(float(v) for v in limits) if limits else None
+
+
+def bounds(parameter: str, power_limits: Optional[tuple] = None) -> Optional[tuple]:
+    if parameter == "TX_POWER" and power_limits:
+        return power_limits
     d = RAN_PARAMETERS.get(parameter)
     return (float(d.min_value), float(d.max_value)) if d else None
 
 
-def out_of_bounds(parameter: str, value: Any) -> Optional[str]:
-    b = bounds(parameter)
+def out_of_bounds(parameter: str, value: Any, power_limits: Optional[tuple] = None) -> Optional[str]:
+    b = bounds(parameter, power_limits)
     if b is None:
         return f"parâmetro sem limites conhecidos: {parameter}"
     try:
@@ -169,6 +182,8 @@ def analyze(run: Path) -> Dict[str, Any]:
     if (run / "ric" / "conferencia.json").exists():
         conf = json.loads((run / "ric" / "conferencia.json").read_text(encoding="utf-8"))
 
+    power = scenario_power_limits(run)
+
     # ---------------------------------------------------------------- propostas e recusas
     decided = selected = 0
     reasons: Counter = Counter()
@@ -191,7 +206,7 @@ def analyze(run: Path) -> Dict[str, Any]:
     actions = by["control_request"]
     markers = by["decision_end"]
     logged_oob = [f"t={a.get('t_ms')} ms: {msg}" for a in actions
-                  if (msg := out_of_bounds(a.get("parameter"), a.get("value")))]
+                  if (msg := out_of_bounds(a.get("parameter"), a.get("value"), power))]
     outcomes = Counter(e.get("outcome") for e in by["control_outcome"])
     logged = {}
     for kind, items in (("acao", actions), ("marca", markers)):
@@ -231,7 +246,7 @@ def analyze(run: Path) -> Dict[str, Any]:
             if dec.get("erro"):
                 decode_errors.append(f"mensagem {m['index']}: {dec['erro']}")
             if dec.get("parameter") and dec["parameter"] != "HANDOVER" and dec.get("value") is not None \
-                    and (msg := out_of_bounds(dec["parameter"], dec["value"])):
+                    and (msg := out_of_bounds(dec["parameter"], dec["value"], power)):
                 pcap_oob.append(f"mensagem {m['index']}: {msg}")
             pcap_oob += [f"mensagem {m['index']}: {msg}" for msg in quotas_out_of_bounds(dec)]
             if dec.get("parameter"):

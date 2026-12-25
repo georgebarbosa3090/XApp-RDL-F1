@@ -180,6 +180,7 @@ class RDLxApp:
             committed_action_lookup=self.perception.get_committed_action,
         )
         self.refinement.handover_target_check = self._handover_target_known
+        self.refinement.tx_power_limits_lookup = lambda: self.inter_cell_rules.tx_power_limits_dbm
         self.refinement.initial_value_lookup = lambda a: {
             "TX_POWER": self.inter_cell_rules.initial_power_dbm.get(a.node_id), "CELL_STATE": 1.0}.get(a.parameter)
 

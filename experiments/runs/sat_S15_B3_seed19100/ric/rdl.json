@@ -1,0 +1,1 @@
+{"level": "N1", "scenario": "S15", "arm": "B3", "run_id": "sat_S15_B3_seed19100-20261225T174131282055Z", "window_s": 0.2, "proposals": "xapps", "sdl_namespace": "ric-sat_S15_B3_seed19100-20261225T174131282055Z", "rdl_n2": null, "engine": "src/closed_loop/window_decision.py WindowBaseline", "finished": true}
