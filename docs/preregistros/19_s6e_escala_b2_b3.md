@@ -137,6 +137,38 @@ A emenda 1 não cobre esse caso, porque a segunda tentativa não foi até o fim.
 
 **Limite.** A suspensão não depende do braço, mas a quebra ao encerrar pode depender: até aqui foram quatro, todas no `B2` e nenhuma no `B3`. O resultado informará as quebras por braço.
 
+### Emenda 3 (2026-12-25)
+
+Pedida pelo autor e escrita às 11:15, com a parte do servidor remoto em andamento: 17 das 20 execuções válidas e a `S6Ex12` `B2` 19104 rodando. Vale só para o servidor remoto.
+
+**O que muda.** O NORI desta máquina recebe os patches 0008 (espera as rotas) e 0009 (posições geográficas) entre os pares das sementes 19104 e 19105. Só a semente 19105 da `S6Ex12`, nos dois braços, roda com eles. Dentro de cada semente, `B2` e `B3` usam o mesmo programa.
+
+**Por que não deve mudar o resultado:**
+
+- **0008:** espera 10 s de relógio real antes da primeira janela, com a simulação parada. O notebook já usa.
+- **0009:** só age em cenário com `radio.coordenadas` igual a `geograficas`. O S6E usa canal `UMa`, em metros, e segue com as mesmas contas e os mesmos sorteios.
+
+Isso foi verificado lendo o código, e não com execuções repetidas nos dois programas. O registro dizia que o 0009 não entraria nesta campanha, e o documento da bancada previa a troca só depois dela. A mudança é uma decisão do autor.
+
+**Tentativas sem valor até aqui, nesta máquina:** quatro, todas repetidas com sucesso na segunda vez.
+
+| Execução | Motivo |
+| :-- | :-- |
+| `S6Ex06` `B2` 19101 | faltaram assinaturas KPM em 180 s; a simulação não começou |
+| `S6Ex12` `B2` 19101 | 5 janelas decididas sem o aviso de todas as xApps, desde a primeira; fila SCTP do E2Term cheia |
+| `S6Ex12` `B3` 19101 | 9 janelas decididas sem o aviso de todas as xApps, desde a primeira |
+| `S6Ex12` `B3` 19103 | 5 janelas decididas sem o aviso de todas as xApps, desde a primeira |
+
+As três com 12 xApps têm o sinal que o 0008 procura evitar: no começo da simulação, uma xApp ainda não avisava. Nenhuma quebrou ao encerrar.
+
+**Correção ao registro.** O 0007 compilado nesta máquina é o texto anterior ao do commit fixado. A diferença está só nas mensagens do programa, em português aqui e em inglês no commit.
+
+**O que não muda.** Sementes, braços, medidas, margens, hipóteses, critérios e o commit da RDL.
+
+**O que se sabia ao decidir.** Validade, tempo e motivo das tentativas sem valor. Nem a satisfação nem as reversões desta máquina foram calculadas, e o resultado do notebook não foi lido.
+
+**No resultado.** As diferenças aparecem por semente, e a conta das hipóteses com 12 xApps será informada também sem a semente 19105.
+
 ## Execução
 
 No servidor remoto, depois da comparação do pré-registro 18, com a fila 1 livre:
