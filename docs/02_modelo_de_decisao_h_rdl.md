@@ -187,6 +187,7 @@ Confiança registrada: 0,92 (TVS), 0,88 (EEVS exato), 0,70 (EEVS guloso). A reso
 - **histerese**: no máximo um controle por alvo a cada 1000 ms (`minimum_control_interval_ms`); para ações da classe `CRITICAL`, 100 ms (`critical_control_interval_ms`). Em avaliação, desligado por padrão (`release_service_return`): a xApp pode desfazer a própria redução de potência ou religar a célula depois de 100 ms ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md));
 - **slew-rate** (desligado por padrão): variação máxima de 3 dB em `TX_POWER` e 30 pontos em `PRB_QUOTA` em relação ao último valor confirmado pela RAN, lido da Perception. Ligado sem fonte de estado confirmado, falha fechado.
 - **destino de HANDOVER**: com topologia configurada, o destino tem de ser uma célula conhecida; um handover para fora da topologia é rejeitado (cenário S15);
+- **faixa de potência do satélite**: em S9 e S15, `TX_POWER` só passa entre 57 e 77 dBm (`tx_power_limits_dbm`, na topologia do catálogo); nos demais cenários, entre −10 e 43 dBm. O máximo é a potência nominal do cenário. O mínimo desconta 20,2 dB, a faixa dinâmica da 3GPP TS 38.108 (tabela 6.3.3.2-1, 20 MHz e 15 kHz);
 - **restrições de política A1** (seção 7.1): teto de `PRB_QUOTA` (`max_cell_prb_limit`), proibição de desligar células (`energy_saving_allowed = false`) e intervalo mínimo de controle (`cooling_lockout_ms`). Uma política só restringe dentro dos limites físicos, nunca os amplia.
 
 Os carimbos de tempo da histerese só são gravados depois que o lote inteiro é decidido.
