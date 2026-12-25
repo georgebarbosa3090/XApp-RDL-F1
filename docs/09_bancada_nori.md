@@ -81,7 +81,7 @@ Descrição: o que cada atualização acrescenta.
 | :-- | :-- | :-- |
 | S11 (rodovia), S13 (desastre) | arquivo pronto | validar e rodar no servidor remoto (pré-registro 13, parte B) |
 | S10 (UAV), S12 (fábrica), S14 (radar) | arquivo escrito em 2026-12-23 | validar no RIC real |
-| S9, S15 (satélite) | rodaram com o RIC em 2026-12-25, com o 0009 | [ver a validação](#imagem-pronta-sem-compilar-no-cluster): S9 sem pedidos, S15 com limite de potência a corrigir |
+| S9, S15 (satélite) | rodaram com o RIC em 2026-12-25, com o 0009 | [ver a validação](#imagem-pronta-sem-compilar-no-cluster): faixa de potência própria desde então; nos dois, só a `rogue` do S15 faz pedidos |
 
 Descrição: situação de cada cenário na pilha com o RIC real.
 
@@ -184,8 +184,8 @@ helm upgrade --install nori3 deploy/helm/nori-ns3 -n ricsim --create-namespace \
 Descrição: uma execução por cenário. Elas mostram que a imagem funciona com o RIC, e não que as duas formas de compilar dão o mesmo resultado.
 
 - **Tentativa perdida:** a primeira `S6Ex12` caiu por falta de assinaturas. O Subscription Manager do RIC tinha esgotado os 1.024 arquivos que pode abrir e reiniciou no meio da execução. Uma execução com 12 xApps o levou de 29 para 102 arquivos abertos.
-- **S15, a corrigir na RDL:** o Safety Guard recusou os dois pedidos de 45 dBm e os dois de 150 % da `rogue`, mas aceitou os dois de 5 dBm. O satélite transmite a 77 dBm, e o limite da RDL, de −10 a 43 dBm, é o de célula terrestre. Aos 8,2 s o segundo feixe caiu para 5 dBm, e nenhum pacote chegou dos 10 s até o fim.
-- **S9, a examinar:** falta saber por que as xApps não pediram nada antes de usá-lo numa comparação.
+- **S15, corrigido na RDL no mesmo dia:** o Safety Guard aceitou da `rogue` 5 dBm num satélite de 77 dBm, e a rede parou. Com a faixa de 57 a 77 dBm, a repetição entregou tráfego até o fim e recusou os 15 pedidos dela ([achado 116](07_certificacao_e_achados.md)).
+- **Limite do S9 e do S15:** com a rede funcionando, o Traffic Steering e o Energy Saving não fizeram pedidos. Sem disputa entre xApps legítimas, eles ainda não servem para comparar braços.
 
 
 ### Opção 2 — Manual pelo Kubernetes, sem Helm
