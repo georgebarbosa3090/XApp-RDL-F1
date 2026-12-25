@@ -20,7 +20,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0006 — Cota com peso e medições | 2026-12-15 | Escrito; em validação | Cota de PRB e peso do escalonador ativos ao mesmo tempo; contadores de handover; estado real da célula no CCC; relatórios KPM alinhados ao período. |
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
-| 0009 — Posições geográficas na NLI | 2026-12-23 | Compilado em 2026-12-25; **falta validar com o RIC** | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
+| 0009 — Posições geográficas na NLI | 2026-12-23 | Validado com o RIC em 2026-12-25 (S9 e S15, uma execução cada) | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
@@ -81,7 +81,7 @@ Descrição: o que cada atualização acrescenta.
 | :-- | :-- | :-- |
 | S11 (rodovia), S13 (desastre) | arquivo pronto | validar e rodar no servidor remoto (pré-registro 13, parte B) |
 | S10 (UAV), S12 (fábrica), S14 (radar) | arquivo escrito em 2026-12-23 | validar no RIC real |
-| S9, S15 (satélite) | arquivo e patch 0009 escritos em 2026-12-23 | compilar o NORI com o 0009 e validar |
+| S9, S15 (satélite) | rodaram com o RIC em 2026-12-25, com o 0009 | [ver a validação](#imagem-pronta-sem-compilar-no-cluster): S9 sem pedidos, S15 com limite de potência a corrigir |
 
 Descrição: situação de cada cenário na pilha com o RIC real.
 
@@ -171,7 +171,22 @@ helm upgrade --install nori3 deploy/helm/nori-ns3 -n ricsim --create-namespace \
 - **Conferência:** o pod só fica pronto se os patches do chart forem os da imagem. O manifesto de cada execução grava a versão em `nori_imagem`.
 - **Atualização automática:** o workflow `imagem-nori.yml` compila, confere e publica quando os patches mudam na `main`. Um patch só entra na pasta `patches-v3` da `main` depois de validado. Uma versão publicada nunca é trocada: patch novo pede versão nova em `values-imagem.yaml` e em `Chart.yaml`.
 - **Perfil de compilação:** `release`, e não `optimized`. As otimizações são as mesmas, sem a opção que prende o programa ao processador de quem compilou. Por isso, uma campanha usa uma forma só, do começo ao fim: imagem ou compilação no cluster.
-- **Falta validar:** uma execução com o RIC real usando a imagem, e os cenários de satélite (S9 e S15) com o RIC.
+- **Conflito de campo no `helm upgrade`:** se o ConfigMap `nori3-scripts` já foi aplicado com `kubectl`, acrescente `--force-conflicts`.
+
+**Validação com o RIC real (2026-12-25):** braço `B3`, semente 19100, fora de qualquer comparação. As três execuções foram válidas, com 149 janelas decididas e todos os comandos confirmados.
+
+| Cenário | Código da RDL | Comandos confirmados | O que mostrou |
+| :-- | :-- | --: | :-- |
+| `S6Ex12` | `3cb827fe` | 28 | satisfação de 0,751, contra 0,744 no NORI compilado no cluster, com a mesma semente |
+| S9 | `0ca3338d` | 0 | o canal de satélite entrega tráfego até o fim, mas nenhuma xApp fez pedido: não houve conflito |
+| S15 | `0ca3338d` | 23 | houve disputa e recusa por segurança, e a rede parou aos 8 s |
+
+Descrição: uma execução por cenário. Elas mostram que a imagem funciona com o RIC, e não que as duas formas de compilar dão o mesmo resultado.
+
+- **Tentativa perdida:** a primeira `S6Ex12` caiu por falta de assinaturas. O Subscription Manager do RIC tinha esgotado os 1.024 arquivos que pode abrir e reiniciou no meio da execução. Uma execução com 12 xApps o levou de 29 para 102 arquivos abertos.
+- **S15, a corrigir na RDL:** o Safety Guard recusou os dois pedidos de 45 dBm e os dois de 150 % da `rogue`, mas aceitou os dois de 5 dBm. O satélite transmite a 77 dBm, e o limite da RDL, de −10 a 43 dBm, é o de célula terrestre. Aos 8,2 s o segundo feixe caiu para 5 dBm, e nenhum pacote chegou dos 10 s até o fim.
+- **S9, a examinar:** falta saber por que as xApps não pediram nada antes de usá-lo numa comparação.
+
 
 ### Opção 2 — Manual pelo Kubernetes, sem Helm
 

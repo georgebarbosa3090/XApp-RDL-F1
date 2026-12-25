@@ -123,7 +123,7 @@ Situação no RIC real (2026-12-23):
 | :-- | :-- | :-- |
 | S11, S13 e G2 | sim | validar e rodar: [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte B |
 | S10, S12 e S14 | sim, desde 2026-12-23 | validar |
-| S9 e S15 | sim, desde 2026-12-23 | compilar o NORI com o patch 0009 (posições geográficas) e validar |
+| S9 e S15 | sim, desde 2026-12-23 | rodaram com o RIC em 2026-12-25 ([09](09_bancada_nori.md#imagem-pronta-sem-compilar-no-cluster)); falta o limite de potência do satélite e entender o S9 sem pedidos |
 | G1 | não | escrever o arquivo e validar |
 
 Descrição: situação de cada cenário na pilha com o RIC real. Detalhes em [09](09_bancada_nori.md#o-que-sustenta-s9-a-s15-no-ric-real).
