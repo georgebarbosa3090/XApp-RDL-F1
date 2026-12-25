@@ -8,6 +8,7 @@ medida falha aqui.
 
 - B0, B1 e B2: todas as execuções.
 - B3 e B3A: o B3 das execuções registradas usou o EEVS por média (B3M hoje); o B3A, o aditivo.
+  As do pré-registro 13 (sementes 18001 a 18005) já são do B3 atual, aditivo.
 - Exceção documentada: S4 e S5 da campanha C1 (2026-11-08) são anteriores às regras entre células
   (achado 52 de docs/07: "as campanhas anteriores não refletem isso").
 - Exceção documentada (docs/08 §10.10 e §10.16): os B3 do S15 são anteriores à regra de que um handover já
@@ -39,6 +40,8 @@ PRE_INTER_CELL = {f"nr_{s}_B3_seed{seed}" for s in ("S4", "S5") for seed in rang
 DECIDER = {"B0": "B0", "B1": "B1", "B2": "B2", "B3": "B3M", "B3A": "B3A"}
 # Execuções anteriores à regra do handover confirmado (docs/08 §10.10; commit 69e241b)
 PRE_CONFIRMED_HO = {f"nr_S15_B3_seed{seed}" for seed in (9101, *range(11001, 11006), *range(12001, 12006))}
+# Pré-registro 13, parte A: rodadas depois de o B3 passar ao EEVS aditivo
+CURRENT_B3 = tuple(f"_B3_seed{seed}" for seed in range(18001, 18006))
 
 
 def _runs():
@@ -84,7 +87,8 @@ def test_registered_native_schedules_are_reproduced():
             scenario = run.split("_")[1]
             if scenario not in catalog["scenarios"]:
                 continue
-            _, _, schedule, _ = rce.decide(scenario, DECIDER[manifest["baseline"]], catalog)
+            decider = "B3" if run.endswith(CURRENT_B3) else DECIDER[manifest["baseline"]]
+            _, _, schedule, _ = rce.decide(scenario, decider, catalog)
             if run in PRE_CONFIRMED_HO:
                 if not _only_prb_added_after_confirmed_handover(run, schedule):
                     mismatched.append(run)
