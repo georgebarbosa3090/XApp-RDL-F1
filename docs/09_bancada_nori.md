@@ -20,7 +20,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0006 — Cota com peso e medições | 2026-12-15 | Escrito; em validação | Cota de PRB e peso do escalonador ativos ao mesmo tempo; contadores de handover; estado real da célula no CCC; relatórios KPM alinhados ao período. |
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
-| 0009 — Posições geográficas na NLI | 2026-12-23 | Escrito; **não compilado nem validado** | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
+| 0009 — Posições geográficas na NLI | 2026-12-23 | Compilado em 2026-12-25; **falta validar com o RIC** | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
@@ -151,6 +151,27 @@ Ajustes mais comuns, acrescentados ao comando:
 | `--set ric.e2termAddress=<endereço>` | E2Term fora do endereço padrão |
 
 Para trocar ou acrescentar um patch, mude o arquivo em `files/patches-v3` e repita o comando. Só o que mudou é recompilado.
+
+### Imagem pronta (sem compilar no cluster)
+
+Desde 2026-12-25, o NORI v3.00 com os patches também sai compilado, em imagem e chart no GitHub Packages:
+
+| Item | Endereço |
+| :-- | :-- |
+| Imagem | `ghcr.io/georgebarbosa3090/nori-rdl:v3.00-rdl.1` |
+| Chart | `oci://ghcr.io/georgebarbosa3090/charts/nori-ns3`, versão 0.2.0 |
+
+```bash
+helm upgrade --install nori3 deploy/helm/nori-ns3 -n ricsim --create-namespace \
+  -f deploy/helm/nori-ns3/values-v3.yaml -f deploy/helm/nori-ns3/values-imagem.yaml
+```
+
+- **O que traz:** os patches 0002, 0003, 0005, 0006, 0007, 0008 e 0009, e a correção dos limites do e2sim.
+- **O que fica no volume:** só as execuções e os logs. O programa vem sempre da imagem.
+- **Conferência:** o pod só fica pronto se os patches do chart forem os da imagem. O manifesto de cada execução grava a versão em `nori_imagem`.
+- **Atualização automática:** o workflow `imagem-nori.yml` compila, confere e publica quando os patches mudam na `main`. Um patch só entra na pasta `patches-v3` da `main` depois de validado. Uma versão publicada nunca é trocada: patch novo pede versão nova em `values-imagem.yaml` e em `Chart.yaml`.
+- **Perfil de compilação:** `release`, e não `optimized`. As otimizações são as mesmas, sem a opção que prende o programa ao processador de quem compilou. Por isso, uma campanha usa uma forma só, do começo ao fim: imagem ou compilação no cluster.
+- **Falta validar:** uma execução com o RIC real usando a imagem, e os cenários de satélite (S9 e S15) com o RIC.
 
 ### Opção 2 — Manual pelo Kubernetes, sem Helm
 
