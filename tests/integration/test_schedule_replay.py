@@ -35,17 +35,17 @@ sys.path.insert(0, str(ROOT / "scripts" / "certification"))
 
 import run_conflict_experiment as rce  # noqa: E402
 
+from tests.dados_locais import raiz  # noqa: E402
+
 # Execuções anteriores às regras entre células (achado 52)
 PRE_INTER_CELL = {f"nr_{s}_B3_seed{seed}" for s in ("S4", "S5") for seed in range(1001, 1006)}
 DECIDER = {"B0": "B0", "B1": "B1", "B2": "B2", "B3": "B3M", "B3A": "B3A"}
 # Execuções anteriores à regra do handover confirmado (docs/08 §10.10; commit 69e241b)
 PRE_CONFIRMED_HO = {f"nr_S15_B3_seed{seed}" for seed in (9101, *range(11001, 11006), *range(12001, 12006))}
-# Pré-registro 13, parte A: rodadas depois de o B3 passar ao EEVS aditivo
-CURRENT_B3 = tuple(f"_B3_seed{seed}" for seed in range(18001, 18006))
 
 
 def _runs():
-    for f in sorted(glob.glob(str(ROOT / "experiments" / "runs" / "nr_*_seed*" / "execution_manifest.json"))):
+    for f in sorted(glob.glob(str(raiz() / "experiments" / "runs" / "nr_*_seed*" / "execution_manifest.json"))):
         run = Path(f).parent.name
         manifest = json.loads(Path(f).read_text(encoding="utf-8"))
         if manifest.get("baseline") in DECIDER and run not in PRE_INTER_CELL:
@@ -62,7 +62,7 @@ def _schedule_sha(schedule):
 
 def _only_prb_added_after_confirmed_handover(run, schedule):
     """O cronograma atual contém o registrado, e o que sobra são cotas de PRB de xApps que não pediram handover."""
-    path = ROOT / "experiments" / "runs" / run / "raw" / "action_schedule.csv"
+    path = raiz() / "experiments" / "runs" / run / "raw" / "action_schedule.csv"
     with open(path, newline="", encoding="utf-8") as fh:
         registered = {(round(float(r["time_s"]), 6), r["action_id"]) for r in csv.DictReader(fh)}
     current = {(round(float(r["time_s"]), 6), r["action_id"]): r for r in schedule}
@@ -87,8 +87,9 @@ def test_registered_native_schedules_are_reproduced():
             scenario = run.split("_")[1]
             if scenario not in catalog["scenarios"]:
                 continue
-            decider = "B3" if run.endswith(CURRENT_B3) else DECIDER[manifest["baseline"]]
-            _, _, schedule, _ = rce.decide(scenario, decider, catalog)
+            # desde o pré-registro 13 (sementes 18001 em diante), o B3 registrado já usa o EEVS aditivo
+            arm = "B3" if manifest["baseline"] == "B3" and int(run.rsplit("seed", 1)[1]) >= 18001 else DECIDER[manifest["baseline"]]
+            _, _, schedule, _ = rce.decide(scenario, arm, catalog)
             if run in PRE_CONFIRMED_HO:
                 if not _only_prb_added_after_confirmed_handover(run, schedule):
                     mismatched.append(run)

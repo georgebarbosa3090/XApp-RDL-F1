@@ -117,4 +117,4 @@ A tabela de "O que já se sabia" diz que, em 18001, 18002 e 18004, os handovers 
 - Antes de a rede mudar, nenhuma ação chegou em outra ordem. A ordem das assinaturas muda em todos os pares, com ou sem efeito na rede: sozinha, ela não basta para explicar a mudança.
 - Cinco pares, rodados um logo depois do outro, mostraram uma variação menor que a vista entre dois dias. Uma comparação de atraso no S11 precisa de repetições em momentos diferentes.
 
-Grafo e gráfico: [06 §4.6](../06_metodologia_e_resultados.md#46-e-com-o-ric-real).
+Grafo e gráfico: [06 §4.6](../06_metodologia_e_resultados.md#46-conhecer-a-célula-vizinha-piora-a-rede-com-o-ric-real).

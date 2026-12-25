@@ -180,6 +180,7 @@ class RDLxApp:
             committed_action_lookup=self.perception.get_committed_action,
         )
         self.refinement.handover_target_check = self._handover_target_known
+        self.refinement.tx_power_limits_lookup = lambda: self.inter_cell_rules.tx_power_limits_dbm
         self.refinement.initial_value_lookup = lambda a: {
             "TX_POWER": self.inter_cell_rules.initial_power_dbm.get(a.node_id), "CELL_STATE": 1.0}.get(a.parameter)
 
@@ -1074,7 +1075,7 @@ class RDLxApp:
             return self._process_action_group(actions, fast_path=fast_path, on_demand=on_demand)
 
     def _process_action_group(self, actions: List[XAppAction], fast_path: bool = False, on_demand: bool = False):
-        """Decide o grupo. Os registros da decisão vão ao SDL juntos, depois do despacho (docs/11, etapa 1)."""
+        """Decide o grupo. Os registros da decisão vão ao SDL juntos, depois do despacho (docs/01 §C.8, etapa 1)."""
         with self.memory.batch():
             self._decide_group(actions, fast_path=fast_path, on_demand=on_demand)
 

@@ -1,0 +1,11 @@
+{
+  "nome": "S9", "descricao": "Satélite LEO a 600 km: mudança de feixe para uma célula que pode ser desligada.",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S9 no catalog.json",
+  "simTime": 30, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 2000000000, "larguraHz": 20000000, "canal": "NTN-Rural", "srs": false, "potenciaDbm": 77, "antenaGnb": [1, 1], "antenaUe": [1, 1], "coordenadas": "geograficas"},
+  "gnbs": [{"posicao": [-1.45, -48.49, 600000]}, {"posicao": [-1.1, -48.49, 600000]}],
+  "ues": [{"quantidade": 20, "posicao": {"tipo": "disco", "centro": [-1.45, -48.49], "raio": [0, 15000], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 200, "intervaloUs": 100000}]}]},
+          {"quantidade": 20, "posicao": {"tipo": "disco", "centro": [-1.1, -48.49], "raio": [0, 15000], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 200, "intervaloUs": 100000}]}]}]
+}

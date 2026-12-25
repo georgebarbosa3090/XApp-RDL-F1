@@ -1,0 +1,11 @@
+{
+  "nome": "S12", "descricao": "Fábrica: duas classes de dispositivos disputam PRB numa célula de 10 MHz.",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S12 no catalog.json",
+  "simTime": 25, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3500000000, "larguraHz": 10000000, "canal": "InH-OfficeMixed", "srs": false, "potenciaDbm": 43, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 3]}],
+  "ues": [{"quantidade": 20, "posicao": {"tipo": "disco", "centro": [0, 0], "raio": [2, 30], "z": 1},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 128, "intervaloUs": 2000}]}]},
+          {"quantidade": 10, "posicao": {"tipo": "disco", "centro": [0, 0], "raio": [2, 30], "z": 1},
+           "perfis": [{"sst": 2, "trafego": [{"bytes": 128, "intervaloUs": 1000}]}]}]
+}

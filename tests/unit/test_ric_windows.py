@@ -27,12 +27,13 @@ import run_conflict_experiment as rce  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver  # noqa: E402
 from scripts.closed_loop.orchestrator import F2_ROOT, WindowBaseline  # noqa: E402
 from scripts.closed_loop import registro_nori3  # noqa: E402
+from tests.dados_locais import raiz  # noqa: E402
 
 CATALOG = rce.load_catalog()
 CLOSED_LOOP = json.loads((ROOT / "simulations/ns3/conflicts/closed_loop.json").read_text(encoding="utf-8"))
-NATIVE = ROOT / "experiments/runs/cl_p3v5_S5_B3_completo_seed16907/raw/closed_loop_log.jsonl"
-E2_RUN = ROOT / "experiments/e2_dissection/nori_S8_B3_seed9501"
-E2_PDUS = ROOT / "tests/fixtures/e2/nori_S8_B3_seed9501_indications.jsonl"
+NATIVE = ROOT / "experiments/runs/aq_adqp_S5_N12_completo_seed16801/raw/closed_loop_log.jsonl"
+E2_RUN = ROOT / "experiments/e2_dissection/nori_S8_B3_xapps_seed9601"
+E2_PDUS = ROOT / "tests/fixtures/e2/nori_S8_B3_xapps_seed9601_indications.jsonl"
 
 
 @pytest.fixture(autouse=True)
@@ -60,8 +61,8 @@ def kpm_of(window) -> dict:
                                                   if u["gnb"] == c["gnb"]]} for c in window["kpm"]["cells"]}
 
 
-def native_windows():
-    with open(NATIVE, encoding="utf-8") as fh:
+def native_windows(path=NATIVE):
+    with open(path, encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh]
     return [r for r in rows if r["type"] == "window"]
 
@@ -77,10 +78,11 @@ def test_node_names():
 
 def test_recorded_native_run_gives_the_same_decisions():
     """As propostas gravadas, entregues como mensagens 30000, têm a mesma decisão da execução nativa."""
+    recorded = native_windows(raiz() / "experiments/runs/cl_p3v5_S5_B3_completo_seed16907/raw/closed_loop_log.jsonl")
     run = RicWindows("S5", "B3", CATALOG, "teste-ric-windows", closed_loop=CLOSED_LOOP, proposals="xapps")
     handovers = 0
     try:
-        for w in native_windows():
+        for w in recorded:
             a1 = w.get("a1") or {}
             policies = {"20001:greenran-rdl": p for p in [(a1.get("policies") or {}).get("20001")] if p}
             gov = (a1.get("governanca") or {}).get("20000")

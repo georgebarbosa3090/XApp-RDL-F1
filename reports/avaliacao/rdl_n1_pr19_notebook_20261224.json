@@ -1,0 +1,1781 @@
+{
+ "commits": [
+  "3cb827fecfb8de149c643e54fd6f31c00a82377d"
+ ],
+ "criterio": {
+  "H19.1 (B3 atende pior que B2, por degrau)": {
+   "6": "sem resposta",
+   "8": "refutada",
+   "10": "refutada",
+   "12": "sem resposta"
+  },
+  "H19.2 (a perda cresce de 6 para 12 xApps)": "sem resposta",
+  "H19.3 (nenhum comando inseguro do B3)": "sem resposta",
+  "comandos_inseguros": {
+   "B2": {
+    "6": 0,
+    "8": 0,
+    "10": 0,
+    "12": 0
+   },
+   "B3": {
+    "6": 0,
+    "8": 0,
+    "10": 0,
+    "12": 0
+   }
+  },
+  "diferenca_entre_maquinas": null,
+  "escala_6_12": {
+   "resultado": "sem resposta"
+  },
+  "escala_8_10": {
+   "veredito": "",
+   "diferencas": {
+    "19101": 0.0123,
+    "19102": -0.0088,
+    "19103": -0.0037,
+    "19104": 0.009,
+    "19105": 0.0018
+   },
+   "media": 0.0021,
+   "ic95": [
+    -0.0087,
+    0.0129
+   ],
+   "todas_negativas": false
+  },
+  "degraus_incompletos": [
+   6,
+   12
+  ],
+  "comparacoes": {
+   "6": {
+    "satisfacao": {
+     "veredito": "incompleto",
+     "diferencas": {}
+    },
+    "reversoes": {
+     "veredito": "incompleto",
+     "diferencas": {}
+    }
+   },
+   "8": {
+    "satisfacao": {
+     "veredito": "igual",
+     "diferencas": {
+      "19101": -0.0126,
+      "19102": -0.008,
+      "19103": 0.0,
+      "19104": -0.0167,
+      "19105": -0.0088
+     },
+     "media": -0.0092,
+     "ic95": [
+      -0.0169,
+      -0.0015
+     ]
+    },
+    "reversoes": {
+     "veredito": "misto",
+     "diferencas": {
+      "19101": 1,
+      "19102": -3,
+      "19103": -1,
+      "19104": -9,
+      "19105": 0
+     },
+     "media": -2.4,
+     "ic95": [
+      -7.3347,
+      2.5347
+     ]
+    }
+   },
+   "10": {
+    "satisfacao": {
+     "veredito": "igual",
+     "diferencas": {
+      "19101": -0.0003,
+      "19102": -0.0168,
+      "19103": -0.0037,
+      "19104": -0.0077,
+      "19105": -0.007
+     },
+     "media": -0.0071,
+     "ic95": [
+      -0.0148,
+      0.0006
+     ]
+    },
+    "reversoes": {
+     "veredito": "melhor",
+     "diferencas": {
+      "19101": -21,
+      "19102": -3,
+      "19103": -3,
+      "19104": -1,
+      "19105": 0
+     },
+     "media": -5.6,
+     "ic95": [
+      -16.4086,
+      5.2086
+     ]
+    }
+   },
+   "12": {
+    "satisfacao": {
+     "veredito": "incompleto",
+     "diferencas": {}
+    },
+    "reversoes": {
+     "veredito": "incompleto",
+     "diferencas": {}
+    }
+   }
+  }
+ },
+ "execucoes": [
+  {
+   "execucao": "pr19_S6Ex08_B2_seed19101",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19101,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6728,
+   "atendida": {
+    "urllc": 0.9635,
+    "embb": 0.2369,
+    "mmtc": 0.9406
+   },
+   "vazao_mbps": {
+    "urllc": 9.875,
+    "embb": 132.667,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 142.591,
+   "atraso_ms": {
+    "urllc": {
+     "media": 8.059,
+     "p95_das_medias": 10.292
+    },
+    "embb": {
+     "media": 12.843,
+     "p95_das_medias": 88.629
+    },
+    "mmtc": {
+     "media": 7.695,
+     "p95_das_medias": 15.029
+    }
+   },
+   "propostas": 52,
+   "aceitas": 45,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 7,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 48.696,
+    "mediana": 0.712,
+    "maximo": 1.555
+   },
+   "resposta_da_ran_ms": 9.998,
+   "comandos": 45,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 31,
+    "TX_POWER": 14
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 4,
+    "por_parametro": {
+     "PRB_QUOTA": 4
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.92,
+    "gnb_3": 9.85
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 6,
+    "beamformer": 11,
+    "cco": 7,
+    "qslice": 4
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B3_seed19101",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19101,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6602,
+   "atendida": {
+    "urllc": 0.9626,
+    "embb": 0.2065,
+    "mmtc": 0.941
+   },
+   "vazao_mbps": {
+    "urllc": 9.864,
+    "embb": 115.633,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 125.545,
+   "atraso_ms": {
+    "urllc": {
+     "media": 8.47,
+     "p95_das_medias": 10.9
+    },
+    "embb": {
+     "media": 13.82,
+     "p95_das_medias": 96.696
+    },
+    "mmtc": {
+     "media": 8.156,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 129,
+   "aceitas": 36,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 85,
+    "HYSTERESIS": 8
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 319.064,
+    "mediana": 3.518,
+    "maximo": 198.506
+   },
+   "resposta_da_ran_ms": 12.622,
+   "comandos": 36,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 22,
+    "TX_POWER": 14
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 5,
+    "por_parametro": {
+     "PRB_QUOTA": 2,
+     "TX_POWER": 3
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.78,
+    "gnb_3": 9.04
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "embb_throughput": 8,
+    "isac_radar": 24,
+    "cco": 14,
+    "beamformer": 70,
+    "qslice": 13
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B2_seed19102",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19102,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7018,
+   "atendida": {
+    "urllc": 0.9633,
+    "embb": 0.3097,
+    "mmtc": 0.9382
+   },
+   "vazao_mbps": {
+    "urllc": 9.87,
+    "embb": 173.412,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 183.33,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.068,
+     "p95_das_medias": 9.944
+    },
+    "embb": {
+     "media": 10.871,
+     "p95_das_medias": 125.529
+    },
+    "mmtc": {
+     "media": 8.236,
+     "p95_das_medias": 15.029
+    }
+   },
+   "propostas": 47,
+   "aceitas": 40,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 7,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 32.836,
+    "mediana": 0.868,
+    "maximo": 1.127
+   },
+   "resposta_da_ran_ms": 9.418,
+   "comandos": 40,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 31,
+    "TX_POWER": 8,
+    "HANDOVER": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 3,
+    "por_parametro": {
+     "PRB_QUOTA": 3
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "embb_throughput": 6,
+    "isac_radar": 24,
+    "beamformer": 8,
+    "cco": 3,
+    "qslice": 5,
+    "load_balancer": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B3_seed19102",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19102,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6938,
+   "atendida": {
+    "urllc": 0.9636,
+    "embb": 0.289,
+    "mmtc": 0.9392
+   },
+   "vazao_mbps": {
+    "urllc": 9.871,
+    "embb": 161.859,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 171.779,
+   "atraso_ms": {
+    "urllc": {
+     "media": 6.976,
+     "p95_das_medias": 9.88
+    },
+    "embb": {
+     "media": 10.685,
+     "p95_das_medias": 85.218
+    },
+    "mmtc": {
+     "media": 8.355,
+     "p95_das_medias": 15.029
+    }
+   },
+   "propostas": 87,
+   "aceitas": 34,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 42,
+    "HYSTERESIS": 11
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 80.145,
+    "mediana": 3.33,
+    "maximo": 11.124
+   },
+   "resposta_da_ran_ms": 13.922,
+   "comandos": 34,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 23,
+    "TX_POWER": 10,
+    "HANDOVER": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.88,
+    "gnb_1": 9.81,
+    "gnb_2": 9.65,
+    "gnb_3": 9.88
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "embb_throughput": 6,
+    "isac_radar": 24,
+    "beamformer": 44,
+    "cco": 7,
+    "qslice": 5,
+    "load_balancer": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B2_seed19103",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19103,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7286,
+   "atendida": {
+    "urllc": 0.9634,
+    "embb": 0.3763,
+    "mmtc": 0.9399
+   },
+   "vazao_mbps": {
+    "urllc": 9.875,
+    "embb": 210.741,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 220.664,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.981,
+     "p95_das_medias": 10.379
+    },
+    "embb": {
+     "media": 10.171,
+     "p95_das_medias": 32.126
+    },
+    "mmtc": {
+     "media": 8.94,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 45,
+   "aceitas": 37,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 8,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 24.758,
+    "mediana": 0.939,
+    "maximo": 1.336
+   },
+   "resposta_da_ran_ms": 11.048,
+   "comandos": 37,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 29,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 1,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 8,
+    "beamformer": 8,
+    "cco": 4,
+    "qslice": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B3_seed19103",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19103,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7286,
+   "atendida": {
+    "urllc": 0.9642,
+    "embb": 0.3751,
+    "mmtc": 0.941
+   },
+   "vazao_mbps": {
+    "urllc": 9.877,
+    "embb": 210.082,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 220.007,
+   "atraso_ms": {
+    "urllc": {
+     "media": 8.047,
+     "p95_das_medias": 10.284
+    },
+    "embb": {
+     "media": 9.991,
+     "p95_das_medias": 18.666
+    },
+    "mmtc": {
+     "media": 8.916,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 84,
+   "aceitas": 32,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 52
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 54.65,
+    "mediana": 4.243,
+    "maximo": 9.205
+   },
+   "resposta_da_ran_ms": 15.79,
+   "comandos": 32,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 24,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.81,
+    "gnb_3": 9.81
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 8,
+    "cco": 8,
+    "beamformer": 44
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B2_seed19104",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19104,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6813,
+   "atendida": {
+    "urllc": 0.9639,
+    "embb": 0.2574,
+    "mmtc": 0.9399
+   },
+   "vazao_mbps": {
+    "urllc": 9.876,
+    "embb": 144.169,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 154.093,
+   "atraso_ms": {
+    "urllc": {
+     "media": 8.029,
+     "p95_das_medias": 10.029
+    },
+    "embb": {
+     "media": 13.751,
+     "p95_das_medias": 47.995
+    },
+    "mmtc": {
+     "media": 8.669,
+     "p95_das_medias": 17.029
+    }
+   },
+   "propostas": 58,
+   "aceitas": 49,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 9,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 26.077,
+    "mediana": 0.677,
+    "maximo": 1.706
+   },
+   "resposta_da_ran_ms": 8.977,
+   "comandos": 49,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 38,
+    "TX_POWER": 11
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 9,
+    "por_parametro": {
+     "PRB_QUOTA": 9
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.93,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "embb_throughput": 15,
+    "isac_radar": 24,
+    "cco": 5,
+    "beamformer": 9,
+    "qslice": 3,
+    "energysaver_greenran": 2
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B3_seed19104",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19104,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6646,
+   "atendida": {
+    "urllc": 0.9635,
+    "embb": 0.2162,
+    "mmtc": 0.9406
+   },
+   "vazao_mbps": {
+    "urllc": 9.876,
+    "embb": 121.072,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 130.996,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.521,
+     "p95_das_medias": 9.695
+    },
+    "embb": {
+     "media": 13.791,
+     "p95_das_medias": 33.063
+    },
+    "mmtc": {
+     "media": 8.301,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 85,
+   "aceitas": 33,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 52
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 47.365,
+    "mediana": 4.129,
+    "maximo": 8.079
+   },
+   "resposta_da_ran_ms": 13.469,
+   "comandos": 33,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 25,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.81,
+    "gnb_3": 9.81
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "embb_throughput": 7,
+    "isac_radar": 24,
+    "beamformer": 43,
+    "cco": 8,
+    "energysaver_greenran": 1,
+    "qslice": 2
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B2_seed19105",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19105,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7104,
+   "atendida": {
+    "urllc": 0.9634,
+    "embb": 0.331,
+    "mmtc": 0.9333
+   },
+   "vazao_mbps": {
+    "urllc": 9.872,
+    "embb": 185.345,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 195.265,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.854,
+     "p95_das_medias": 10.529
+    },
+    "embb": {
+     "media": 8.93,
+     "p95_das_medias": 22.283
+    },
+    "mmtc": {
+     "media": 7.64,
+     "p95_das_medias": 14.029
+    }
+   },
+   "propostas": 43,
+   "aceitas": 35,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 8,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 23.363,
+    "mediana": 1.095,
+    "maximo": 1.526
+   },
+   "resposta_da_ran_ms": 9.944,
+   "comandos": 35,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 27,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 7,
+    "beamformer": 8,
+    "cco": 4
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex08_B3_seed19105",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19105,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7016,
+   "atendida": {
+    "urllc": 0.9642,
+    "embb": 0.3076,
+    "mmtc": 0.9337
+   },
+   "vazao_mbps": {
+    "urllc": 9.876,
+    "embb": 172.252,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 182.176,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.506,
+     "p95_das_medias": 10.17
+    },
+    "embb": {
+     "media": 9.16,
+     "p95_das_medias": 27.489
+    },
+    "mmtc": {
+     "media": 7.391,
+     "p95_das_medias": 12.029
+    }
+   },
+   "propostas": 78,
+   "aceitas": 30,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 43,
+    "HYSTERESIS": 5
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 49.022,
+    "mediana": 4.133,
+    "maximo": 12.863
+   },
+   "resposta_da_ran_ms": 13.452,
+   "comandos": 30,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 22,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.88,
+    "gnb_3": 9.81
+   },
+   "xapps": 8,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 7,
+    "beamformer": 39,
+    "cco": 7,
+    "qslice": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B2_seed19101",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19101,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.666,
+   "atendida": {
+    "urllc": 0.9631,
+    "embb": 0.2204,
+    "mmtc": 0.9403
+   },
+   "vazao_mbps": {
+    "urllc": 9.868,
+    "embb": 123.443,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 133.359,
+   "atraso_ms": {
+    "urllc": {
+     "media": 8.759,
+     "p95_das_medias": 11.097
+    },
+    "embb": {
+     "media": 13.309,
+     "p95_das_medias": 46.85
+    },
+    "mmtc": {
+     "media": 9.819,
+     "p95_das_medias": 22.029
+    }
+   },
+   "propostas": 83,
+   "aceitas": 72,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 11,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 17.315,
+    "mediana": 0.634,
+    "maximo": 1.276
+   },
+   "resposta_da_ran_ms": 7.879,
+   "comandos": 72,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 39,
+    "TX_POWER": 30,
+    "SCHEDULER_WEIGHT": 2,
+    "A3_OFFSET": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 24,
+    "por_parametro": {
+     "TX_POWER": 16,
+     "PRB_QUOTA": 8
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.91,
+    "gnb_2": 9.92,
+    "gnb_3": 9.76
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "embb_throughput": 14,
+    "isac_radar": 24,
+    "cco": 14,
+    "beamformer": 18,
+    "ue_scheduler": 2,
+    "qslice": 4,
+    "energysaver_greenran": 6,
+    "mro": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B3_seed19101",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19101,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6657,
+   "atendida": {
+    "urllc": 0.9638,
+    "embb": 0.2186,
+    "mmtc": 0.9413
+   },
+   "vazao_mbps": {
+    "urllc": 9.875,
+    "embb": 122.389,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 132.313,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.679,
+     "p95_das_medias": 10.113
+    },
+    "embb": {
+     "media": 15.516,
+     "p95_das_medias": 100.568
+    },
+    "mmtc": {
+     "media": 7.978,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 132,
+   "aceitas": 46,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 80,
+    "HYSTERESIS": 6
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 298.981,
+    "mediana": 3.191,
+    "maximo": 9.066
+   },
+   "resposta_da_ran_ms": 12.196,
+   "comandos": 46,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 28,
+    "TX_POWER": 15,
+    "SCHEDULER_WEIGHT": 2,
+    "A3_OFFSET": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 3,
+    "por_parametro": {
+     "TX_POWER": 2,
+     "PRB_QUOTA": 1
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.78,
+    "gnb_3": 9.2
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "embb_throughput": 7,
+    "isac_radar": 24,
+    "cco": 15,
+    "beamformer": 68,
+    "qslice": 14,
+    "ue_scheduler": 2,
+    "mro": 1,
+    "energysaver_greenran": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B2_seed19102",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19102,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6935,
+   "atendida": {
+    "urllc": 0.9634,
+    "embb": 0.2885,
+    "mmtc": 0.9385
+   },
+   "vazao_mbps": {
+    "urllc": 9.871,
+    "embb": 161.587,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 171.506,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.08,
+     "p95_das_medias": 10.019
+    },
+    "embb": {
+     "media": 12.092,
+     "p95_das_medias": 76.633
+    },
+    "mmtc": {
+     "media": 8.265,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 52,
+   "aceitas": 45,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 7,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 49.513,
+    "mediana": 0.686,
+    "maximo": 1.848
+   },
+   "resposta_da_ran_ms": 11.428,
+   "comandos": 45,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 34,
+    "TX_POWER": 10,
+    "SCHEDULER_WEIGHT": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 4,
+    "por_parametro": {
+     "PRB_QUOTA": 4
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.93,
+    "gnb_3": 9.94
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "embb_throughput": 8,
+    "isac_radar": 24,
+    "beamformer": 9,
+    "cco": 4,
+    "ue_scheduler": 1,
+    "qslice": 5,
+    "energysaver_greenran": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B3_seed19102",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19102,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6767,
+   "atendida": {
+    "urllc": 0.9628,
+    "embb": 0.2474,
+    "mmtc": 0.9399
+   },
+   "vazao_mbps": {
+    "urllc": 9.862,
+    "embb": 138.549,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 148.459,
+   "atraso_ms": {
+    "urllc": {
+     "media": 6.94,
+     "p95_das_medias": 9.891
+    },
+    "embb": {
+     "media": 13.062,
+     "p95_das_medias": 68.225
+    },
+    "mmtc": {
+     "media": 7.854,
+     "p95_das_medias": 15.029
+    }
+   },
+   "propostas": 75,
+   "aceitas": 32,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 33,
+    "HYSTERESIS": 10
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 71.009,
+    "mediana": 3.964,
+    "maximo": 22.488
+   },
+   "resposta_da_ran_ms": 12.77,
+   "comandos": 32,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 23,
+    "TX_POWER": 8,
+    "SCHEDULER_WEIGHT": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 1,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.88,
+    "gnb_1": 9.81,
+    "gnb_2": 9.81,
+    "gnb_3": 9.88
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 7,
+    "cco": 5,
+    "beamformer": 33,
+    "ue_scheduler": 1,
+    "qslice": 5
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B2_seed19103",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19103,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7311,
+   "atendida": {
+    "urllc": 0.9639,
+    "embb": 0.3818,
+    "mmtc": 0.9406
+   },
+   "vazao_mbps": {
+    "urllc": 9.877,
+    "embb": 213.823,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 223.748,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.683,
+     "p95_das_medias": 10.009
+    },
+    "embb": {
+     "media": 10.006,
+     "p95_das_medias": 23.261
+    },
+    "mmtc": {
+     "media": 9.118,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 51,
+   "aceitas": 43,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 8,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 263.935,
+    "mediana": 1.16,
+    "maximo": 1.659
+   },
+   "resposta_da_ran_ms": 10.333,
+   "comandos": 43,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 31,
+    "TX_POWER": 8,
+    "SCHEDULER_WEIGHT": 2,
+    "A3_OFFSET": 2
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 3,
+    "por_parametro": {
+     "PRB_QUOTA": 3
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "embb_throughput": 11,
+    "isac_radar": 24,
+    "cco": 4,
+    "beamformer": 8,
+    "ue_scheduler": 2,
+    "mro": 2
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B3_seed19103",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19103,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7274,
+   "atendida": {
+    "urllc": 0.9637,
+    "embb": 0.3728,
+    "mmtc": 0.9406
+   },
+   "vazao_mbps": {
+    "urllc": 9.876,
+    "embb": 208.784,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 218.708,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.848,
+     "p95_das_medias": 10.029
+    },
+    "embb": {
+     "media": 10.062,
+     "p95_das_medias": 27.034
+    },
+    "mmtc": {
+     "media": 8.79,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 85,
+   "aceitas": 33,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 52
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 218.493,
+    "mediana": 4.013,
+    "maximo": 12.442
+   },
+   "resposta_da_ran_ms": 14.791,
+   "comandos": 33,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 25,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.81,
+    "gnb_3": 9.81
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 8,
+    "cco": 8,
+    "beamformer": 44,
+    "qslice": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B2_seed19104",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19104,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.679,
+   "atendida": {
+    "urllc": 0.9639,
+    "embb": 0.2516,
+    "mmtc": 0.9396
+   },
+   "vazao_mbps": {
+    "urllc": 9.874,
+    "embb": 140.892,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 150.815,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.676,
+     "p95_das_medias": 9.941
+    },
+    "embb": {
+     "media": 14.5,
+     "p95_das_medias": 72.877
+    },
+    "mmtc": {
+     "media": 8.477,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 57,
+   "aceitas": 48,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 9,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 40.444,
+    "mediana": 0.619,
+    "maximo": 1.343
+   },
+   "resposta_da_ran_ms": 9.413,
+   "comandos": 48,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 37,
+    "TX_POWER": 11
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 1,
+    "por_parametro": {
+     "PRB_QUOTA": 1
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.93,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 15,
+    "cco": 5,
+    "beamformer": 9,
+    "energysaver_greenran": 3,
+    "qslice": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B3_seed19104",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19104,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.6713,
+   "atendida": {
+    "urllc": 0.9637,
+    "embb": 0.2327,
+    "mmtc": 0.9358
+   },
+   "vazao_mbps": {
+    "urllc": 9.875,
+    "embb": 130.333,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 140.256,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.578,
+     "p95_das_medias": 9.916
+    },
+    "embb": {
+     "media": 14.969,
+     "p95_das_medias": 109.789
+    },
+    "mmtc": {
+     "media": 8.847,
+     "p95_das_medias": 16.029
+    }
+   },
+   "propostas": 88,
+   "aceitas": 37,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 51
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 67.0,
+    "mediana": 4.359,
+    "maximo": 22.021
+   },
+   "resposta_da_ran_ms": 15.122,
+   "comandos": 37,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 26,
+    "TX_POWER": 8,
+    "SCHEDULER_WEIGHT": 2,
+    "A3_OFFSET": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.81,
+    "gnb_3": 9.81
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "embb_throughput": 8,
+    "isac_radar": 24,
+    "cco": 8,
+    "beamformer": 42,
+    "energysaver_greenran": 1,
+    "ue_scheduler": 2,
+    "qslice": 2,
+    "mro": 1
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B2_seed19105",
+   "cenario": "S6E",
+   "braco": "B2",
+   "semente": 19105,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7104,
+   "atendida": {
+    "urllc": 0.9634,
+    "embb": 0.331,
+    "mmtc": 0.9333
+   },
+   "vazao_mbps": {
+    "urllc": 9.872,
+    "embb": 185.345,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 195.265,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.854,
+     "p95_das_medias": 10.529
+    },
+    "embb": {
+     "media": 8.93,
+     "p95_das_medias": 22.283
+    },
+    "mmtc": {
+     "media": 7.64,
+     "p95_das_medias": 14.029
+    }
+   },
+   "propostas": 43,
+   "aceitas": 35,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 8,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 98.466,
+    "mediana": 1.142,
+    "maximo": 1.321
+   },
+   "resposta_da_ran_ms": 10.887,
+   "comandos": 35,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 27,
+    "TX_POWER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.94,
+    "gnb_1": 9.94,
+    "gnb_2": 9.94,
+    "gnb_3": 9.94
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "isac_radar": 24,
+    "embb_throughput": 7,
+    "cco": 4,
+    "beamformer": 8
+   }
+  },
+  {
+   "execucao": "pr19_S6Ex10_B3_seed19105",
+   "cenario": "S6E",
+   "braco": "B3",
+   "semente": 19105,
+   "valida": true,
+   "problemas": [],
+   "commit": "3cb827fecfb8de149c643e54fd6f31c00a82377d",
+   "intervalo_s": [
+    2.0,
+    30.0
+   ],
+   "satisfacao": 0.7034,
+   "atendida": {
+    "urllc": 0.9642,
+    "embb": 0.3123,
+    "mmtc": 0.933
+   },
+   "vazao_mbps": {
+    "urllc": 9.877,
+    "embb": 174.904,
+    "mmtc": 0.048
+   },
+   "vazao_total_mbps": 184.83,
+   "atraso_ms": {
+    "urllc": {
+     "media": 7.536,
+     "p95_das_medias": 10.101
+    },
+    "embb": {
+     "media": 10.215,
+     "p95_das_medias": 40.934
+    },
+    "mmtc": {
+     "media": 7.619,
+     "p95_das_medias": 14.029
+    }
+   },
+   "propostas": 82,
+   "aceitas": 34,
+   "recusas_por_motivo": {
+    "LOST_ARBITRATION": 42,
+    "HYSTERESIS": 6
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 268.072,
+    "mediana": 4.441,
+    "maximo": 9.664
+   },
+   "resposta_da_ran_ms": 13.434,
+   "comandos": 34,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 25,
+    "TX_POWER": 8,
+    "SCHEDULER_WEIGHT": 1
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.81,
+    "gnb_1": 9.81,
+    "gnb_2": 9.88,
+    "gnb_3": 9.81
+   },
+   "xapps": 10,
+   "propostas_por_xapp": {
+    "embb_throughput": 7,
+    "isac_radar": 24,
+    "beamformer": 39,
+    "cco": 7,
+    "qslice": 4,
+    "ue_scheduler": 1
+   }
+  }
+ ]
+}

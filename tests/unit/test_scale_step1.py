@@ -1,4 +1,4 @@
-"""Etapa 1 da escala (docs/11 §8): registros da decisão numa só ida ao SDL e índice dos conflitos por alvo.
+"""Etapa 1 da escala (docs/01 §C.8): registros da decisão numa só ida ao SDL e índice dos conflitos por alvo.
 
 As decisões vêm de execuções gravadas (S5) e das propostas do catálogo; o grafo aleatório confere o índice contra a
 busca que ele substituiu."""

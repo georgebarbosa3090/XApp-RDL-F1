@@ -14,8 +14,6 @@ O mesmo fluxo em três formatos, conferido com o código da `kpm-probe` e com os
 
 [`04_grafo_conhecimento/declarado_e_historico`](04_grafo_conhecimento/declarado_e_historico.png) (`.png` e `.svg`; o roteiro também gera o `.pdf`, que fica só local): as duas partes do grafo numa execução real do S2, geradas por [`scripts/figuras_grafo_conhecimento.py`](../../scripts/figuras_grafo_conhecimento.py) ([02 §4.5.2](../02_modelo_de_decisao_h_rdl.md#452-conhecimento-declarado-e-histórico)).
 
-`04_grafo_conhecimento/ablacao_*` (`.png` e `.svg`): conhecimento usado, conflitos por situação e resultados da ablação do pré-registro 13, gerados por [`scripts/figuras_ablacao_conhecimento.py`](../../scripts/figuras_ablacao_conhecimento.py) ([06 §4.5](../06_metodologia_e_resultados.md#45-conhecer-a-célula-vizinha-melhora-ou-piora-a-rede)).
-
 ## Diagramas de arquitetura e conceituais
 
 `01_arquitetura_e_governanca/` e `01_arquitetura_e_modelagem/` contêm diagramas ilustrativos (pipeline, componentes, infraestrutura, observabilidade, roadmap). Eles representam a arquitetura pretendida; quando divergirem do código, vale a descrição de [`../02_modelo_de_decisao_h_rdl.md`](../02_modelo_de_decisao_h_rdl.md). Em particular, figuras que mostram conformidade O-RAN ou integração E2 retratam objetivos, não interoperabilidade verificada.

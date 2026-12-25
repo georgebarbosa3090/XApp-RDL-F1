@@ -2,7 +2,7 @@
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """
-Custo da decisão da RDL-N1 quando crescem as células e as xApps (docs/11).
+Custo da decisão da RDL-N1 quando crescem as células e as xApps (docs/01, Parte C).
 
 Mede só o processamento: carga sintética, sem RAN, sem KPM e sem RIC. **Não é evidência de desempenho de rede.** Cada
 célula tem até 6 vizinhas. A cada janela, ``--por-celula`` xApps, sorteadas entre ``--xapps``, propõem em cada célula.

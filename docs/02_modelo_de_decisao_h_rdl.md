@@ -187,6 +187,7 @@ Confiança registrada: 0,92 (TVS), 0,88 (EEVS exato), 0,70 (EEVS guloso). A reso
 - **histerese**: no máximo um controle por alvo a cada 1000 ms (`minimum_control_interval_ms`); para ações da classe `CRITICAL`, 100 ms (`critical_control_interval_ms`). Em avaliação, desligado por padrão (`release_service_return`): a xApp pode desfazer a própria redução de potência ou religar a célula depois de 100 ms ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md));
 - **slew-rate** (desligado por padrão): variação máxima de 3 dB em `TX_POWER` e 30 pontos em `PRB_QUOTA` em relação ao último valor confirmado pela RAN, lido da Perception. Ligado sem fonte de estado confirmado, falha fechado.
 - **destino de HANDOVER**: com topologia configurada, o destino tem de ser uma célula conhecida; um handover para fora da topologia é rejeitado (cenário S15);
+- **faixa de potência do satélite**: em S9 e S15, `TX_POWER` só passa entre 57 e 77 dBm (`tx_power_limits_dbm`, na topologia do catálogo); nos demais cenários, entre −10 e 43 dBm. O máximo é a potência nominal do cenário. O mínimo desconta 20,2 dB, a faixa dinâmica da 3GPP TS 38.108 (tabela 6.3.3.2-1, 20 MHz e 15 kHz);
 - **restrições de política A1** (seção 7.1): teto de `PRB_QUOTA` (`max_cell_prb_limit`), proibição de desligar células (`energy_saving_allowed = false`) e intervalo mínimo de controle (`cooling_lockout_ms`). Uma política só restringe dentro dos limites físicos, nunca os amplia.
 
 Os carimbos de tempo da histerese só são gravados depois que o lote inteiro é decidido.
@@ -212,7 +213,7 @@ A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxAp
 
 Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram na próxima gravação. Os conflitos recarregados levam `restored: true` e mantêm a idade real, para um conflito de antes da queda não contar como recente no roteamento da RDL-N2.
 
-**Custo das consultas (17/12, [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito)):** o grafo mantém um índice dos conflitos por alvo, e outro em ordem do instante do roteamento, que a RDL-N2 lê para saber se a disputa é recorrente. Os registros da decisão vão ao SDL juntos e, no modo window, depois do fim de decisão.
+**Custo das consultas (17/12, [01 §C.8.1](01_componentes_e_fluxos.md#c81-etapa-1-o-que-foi-feito)):** o grafo mantém um índice dos conflitos por alvo, e outro em ordem do instante do roteamento, que a RDL-N2 lê para saber se a disputa é recorrente. Os registros da decisão vão ao SDL juntos e, no modo window, depois do fim de decisão.
 
 #### 4.5.1 Grafo de estado da rede
 
@@ -241,7 +242,7 @@ As medidas vêm do KPM da janela e os ajustes, do último ACK da RAN. Medida que
 
 **Falha:** um erro ao montar ou gravar o estado não impede a decisão. Ele vai para o evento `state_graph` da kpm-probe, e a gravação é refeita na janela seguinte.
 
-**Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [11 §8.1](11_arquitetura_em_escala.md#81-etapa-1-o-que-foi-feito).
+**Conferido no RIC real (2026-12-17):** em duas execuções de uma célula, o estado foi montado nas 39 janelas de cada uma. O histórico da RDL, o Redis e o Neo4j ficaram iguais (10 janelas com decisão por execução), com as decisões ligadas ao estado. Gravar levou 0,5 ms por janela, depois do controle, com 3 a 5 kB (medianas); ler o estado atual do Redis levou 0,3 ms. Números em [01 §C.8.1](01_componentes_e_fluxos.md#c81-etapa-1-o-que-foi-feito).
 
 **Limite:** existe só na decisão por janela (`RC_DECISION=window`), com a RDL no braço. A xApp RDL autônoma e o decisor persistente (modo `xapps`, usado com RAN real) ainda não o montam.
 
@@ -726,7 +727,7 @@ Os escores supõem que um valor maior é mais recurso para todos. Isso vale na c
 ### C.4 Etapa A: modelo de efeito por fatia
 
 - **Esquema:** campos opcionais `scope` (`cell` ou `slice`), `slice_sst` e `ratio_kind` (`max`, `min` ou `dedicated`), com padrão declarado no perfil de backend.
-- **Efeito previsto:** a vazão de cada fatia sai da curva teto → vazão medida no NORI (`experiments/calibration/slice_cap_curve_v5.json`, sha256 `d7c2f54e…8282d`). No teto de 25 %, fora da amostra, o erro foi de −0,025 % (n = 64). A curva vale só na condição calibrada (100 MHz, 300 Mb/s); a transferência para 50 MHz foi refutada (H6.4).
+- **Efeito previsto:** a vazão de cada fatia sai da curva teto → vazão medida no NORI (`slice_cap_curve_v5.json`, fora do repositório, sha256 `d7c2f54e…8282d`). No teto de 25 %, fora da amostra, o erro foi de −0,025 % (n = 64). A curva vale só na condição calibrada (100 MHz, 300 Mb/s); a transferência para 50 MHz foi refutada (H6.4).
 - **Guarda de SLA:** uma candidata que leva uma fatia com SLA abaixo do requisito é inelegível se outra o mantém. A recusa sai como `SLA_PROTECTION`, e não como `LOST_ARBITRATION`.
 - **Sem curva válida:** valem os escores atuais, com `effect_model: "heuristic"` no log.
 - **Previsão para o S8:** a margem passaria de −0,0125 para **+0,244** a favor do xSlice. São os mesmos dados que motivaram a correção, e por isso não testam a generalização.

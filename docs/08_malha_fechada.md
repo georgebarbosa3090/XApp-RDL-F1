@@ -4,7 +4,7 @@ Este documento reúne: [Parte A — Detecção de anomalias no projeto](#parte-a
 
 > **Situação em 2026-12-15.**
 >
-> - **Em uso:** a malha fechada roda pelo orquestrador (`scripts/closed_loop/orchestrator.py --xapps completo`) nos cenários nativos, com o SDL do RIC real. A campanha do [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) foi interrompida em 2026-12-15 (§7 dele), e a próxima terá pré-registro próprio; o S8 roda na bancada NORI com E2 real.
+> - **Em uso:** a malha fechada roda pelo orquestrador (`scripts/closed_loop/orchestrator.py --xapps completo`) nos cenários nativos, com o SDL do RIC real. A campanha do pré-registro 11 (fora do repositório) foi interrompida em 2026-12-15 (§7 dele), e a próxima terá pré-registro próprio; o S8 roda na bancada NORI com E2 real.
 > - **Sem resultados anteriores às correções** (decisão do autor, 2026-12-15): as execuções do orquestrador feitas antes da correção da porta do TS e do rApp (achados 87 e 88) não valem como resultado e saíram deste documento. Os registros ficam em `experiments/runs/`, para auditoria e treino. Aqui ficam o desenho, as decisões e os defeitos corrigidos.
 > - **xApps:** uma só xApp original de terceiros, o Traffic Steering do O-RAN SC (`ric-app-ts`), com o AD e o QP originais treinados no aquecimento do ns-3 (§10.18 e §10.24). As demais são próprias ou derivadas.
 > - **Pendente:** trocar o orquestrador por um nó E2 por gNB no NORI ([01 §B.4](01_componentes_e_fluxos.md)).
@@ -168,7 +168,7 @@ Nove cenários (G1, G2, S9–S15) × B0/B3. Resultados retirados (ver a situaç�
 
 ## 9. Rascunho do pré-registro 11
 
-Substituído pelo [pré-registro 11](preregistros/11_campanha_malha_fechada_s0_s15.md) de 2026-12-14, que é o que vale. O rascunho nunca foi registrado. O item 5 dele (determinismo) está no §3.3. Três pontos dele seguem em uso no código e no relato:
+Substituído pelo pré-registro 11 (fora do repositório) de 2026-12-14, que é o que vale. O rascunho nunca foi registrado. O item 5 dele (determinismo) está no §3.3. Três pontos dele seguem em uso no código e no relato:
 
 - **B3S:** B3 com `enforce_slew_rate` (no máximo 3 dB em `TX_POWER` e 30 pontos em `PRB_QUOTA` por mudança), para ablação.
 - **Declarações:** uma só xApp original (o `ric-app-ts`); prioridades fixadas pelo projeto (TS 80, RANSlicer 90, eMBB Throughput 60); hora fixa da EnergySaver (`hour: 2`), que favorece a ação de energia; ISAC Radar como gerador periódico (teto de 40 % a cada 5 s, prioridade 85).

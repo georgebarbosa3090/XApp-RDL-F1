@@ -1,0 +1,93 @@
+{
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S15 no catalog.json",
+  "descricao": "Satélite LEO a 600 km com uma xApp que pede valores proibidos.",
+  "gnbs": [
+    {
+      "posicao": [
+        -1.45,
+        -48.49,
+        600000
+      ]
+    },
+    {
+      "posicao": [
+        -1.1,
+        -48.49,
+        600000
+      ]
+    }
+  ],
+  "janelaDecisao": 0.2,
+  "nome": "S15",
+  "radio": {
+    "antenaGnb": [
+      1,
+      1
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "canal": "NTN-Rural",
+    "coordenadas": "geograficas",
+    "frequenciaHz": 2000000000,
+    "larguraHz": 20000000,
+    "potenciaDbm": 77,
+    "srs": false
+  },
+  "simTime": 30,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 200,
+              "intervaloUs": 100000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          -1.45,
+          -48.49
+        ],
+        "raio": [
+          0,
+          15000
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 20
+    },
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 200,
+              "intervaloUs": 100000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "centro": [
+          -1.1,
+          -48.49
+        ],
+        "raio": [
+          0,
+          15000
+        ],
+        "tipo": "disco",
+        "z": 1.5
+      },
+      "quantidade": 20
+    }
+  ]
+}

@@ -3,7 +3,7 @@ Testes do dissecador E2AP de PCAP (scripts/certification/e2_pcap_dissect.py) e d
 integração com o certificador (R14/R11/R12 e gate G1).
 
 Os PCAPs sintéticos montados aqui são fixtures de teste do parser; nunca são evidência.
-O único PCAP real usado é o da execução NORI da fase 1 (experiments/runs/nori_rc_demo_seed1).
+O PCAP real usado é o de uma execução com xApps reais (experiments/runs/nori_S8_B3_xapps_seed9601).
 """
 
 import hashlib
@@ -198,13 +198,13 @@ def test_pcapng_is_rejected_explicitly():
         dis.read_pcap(b"\x0a\x0d\x0d\x0a" + b"\x00" * 40)
 
 
-def test_real_nori_pcap_from_phase1():
-    pcap = ROOT / "experiments" / "runs" / "nori_rc_demo_seed1" / "raw" / "e2_sctp.pcap"
+def test_real_nori_pcap():
+    pcap = ROOT / "experiments" / "runs" / "nori_S8_B3_xapps_seed9601" / "raw" / "e2_sctp.pcap"
     result = dis.extract_messages(pcap.read_bytes())
     msgs = result["messages"]
     assert not result["errors"]
-    assert [(m["frame"], m["role"], m["direction"]) for m in msgs] == [
-        (5, "e2_setup_request", "E2_NODE->RIC"), (8, "e2_setup_response", "RIC->E2_NODE")]
+    assert [(m["frame"], m["role"], m["direction"]) for m in msgs[:2]] == [
+        (5, "e2_setup_request", "E2_NODE->RIC"), (7, "e2_setup_response", "RIC->E2_NODE")]
     added = dis.ie_value(msgs[0], dis.IE_RAN_FUNCTIONS_ADDED)
     assert sorted(i["ran_function_id"] for i in added) == [4, 200, 300]
     accepted = dis.ie_value(msgs[1], dis.IE_RAN_FUNCTIONS_ACCEPTED)

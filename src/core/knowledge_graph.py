@@ -29,7 +29,7 @@ eventos no SDL (``take_changes``) e remontá-los depois de uma queda (``restore`
 parâmetro → KPI não vão para o SDL: vêm da configuração a cada partida.
 
 Um índice por alvo (célula e parâmetro) responde quais conflitos passaram por ele sem percorrer as ações do histórico,
-e outro, em ordem do instante do roteamento (``t_route``), quais são recentes (docs/11, etapa 1).
+e outro, em ordem do instante do roteamento (``t_route``), quais são recentes (docs/01 §C.8, etapa 1).
 """
 
 import json

@@ -50,7 +50,7 @@ O resto do pipeline é igual: conflito direto (TVS), Safety Guard, Refinement e 
 | B3C | 10 | S15 (5 de 5), S11 (2 de 5), S13 (1 de 5), S4 (1 de 2), G2 (1 de 2) |
 | B3K | 11 | as do B3C e mais uma do S13 |
 
-Resultado completo: [`ablacao_conhecimento_replay_20261215.json`](../../reports/avaliacao/ablacao_conhecimento_replay_20261215.json). Só a primeira divergência de cada execução é exata, porque depois dela a rede reagiria de outro modo. Da `cl_pr11` foram lidas só as decisões do B3; nenhuma hipótese do pré-registro 11 foi avaliada.
+Resultado completo: `ablacao_conhecimento_replay_20261215.json` (fora do repositório). Só a primeira divergência de cada execução é exata, porque depois dela a rede reagiria de outro modo. Da `cl_pr11` foram lidas só as decisões do B3; nenhuma hipótese do pré-registro 11 foi avaliada.
 
 **Efeito na RAN já conhecido.** Campanhas anteriores mediram o B3 contra B0 a B2 nesses cenários, e em S5 e S11 o cronograma do B3C é igual ao do B1. Por isso a direção esperada abaixo não é uma previsão às cegas: em G2, S13, S11 e S5 o B3 foi melhor; em S9 e S10 teve atraso cerca de 3 vezes maior; no S4, vazão menor. A campanha mede esse efeito com a única diferença sendo o conhecimento, em sementes novas.
 
@@ -106,7 +106,7 @@ Comparação pareada por semente, na janela de conflito do catálogo, com as mé
 
 Registrada antes de qualquer execução deste pré-registro: em 2026-12-18 não há no repositório nenhuma execução com as sementes 18001 a 18005.
 
-**Motivo.** A §4 diz que a ablação roda "depois do fim da `cl_pr11`". Essa campanha foi interrompida em 2026-12-15, sem chegar ao fim ([pré-registro 11, §7](11_campanha_malha_fechada_s0_s15.md#7-resultados)), e a campanha corrigida terá pré-registro próprio. A condição da §4 não vai acontecer.
+**Motivo.** A §4 diz que a ablação roda "depois do fim da `cl_pr11`". Essa campanha foi interrompida em 2026-12-15, sem chegar ao fim (pré-registro 11, §7 (fora do repositório)), e a campanha corrigida terá pré-registro próprio. A condição da §4 não vai acontecer.
 
 **Mudanças.**
 
@@ -158,42 +158,9 @@ bash scripts/campanha_pr13b.sh comparar      # as 30; rodar de novo retoma de on
 python scripts/closed_loop/comparar_pr13b.py --json resultado.json experiments/runs/pr13b_*_seed1800[1-5]
 ```
 
-## 9. Resultados da parte A (2026-12-23)
+## 9. Parte A (2026-12-23)
 
-70 de 70 execuções válidas, sem repetição, no commit `10fd783d`, em malha aberta no ns-3 (propostas do catálogo, sem E2). Médias na janela de conflito:
-
-| Cenário | Vazão B3 / B3C (Mb/s) | Sementes com B3 maior | Atraso B3 / B3C (ms) | Sementes com B3 maior | Hipótese |
-| :-- | --: | :-: | --: | :-: | :-- |
-| G2 | 1,8 / 0,2 | 5 de 5 | 4,8 / 16,3 | 0 de 5 | H14.2: atende |
-| S13 | 28,0 / 23,2 | 5 de 5 | 5,9 / 10,4 | 0 de 5 | H14.2: atende |
-| S5 | 9,8 / 9,1 | 5 de 5 | 8,7 / 31,8 | 0 de 5 | H14.2: atende |
-| S11 | 19,8 / 19,7 | 3 de 5 | 15,6 / 21,4 | 0 de 5 | H14.2: não atende (exige 4) |
-| S9 | 0,6 / 0,5 | 5 de 5 | 19,7 / 6,6 | 5 de 5 | H14.3: atende |
-| S10 | 32,1 / 31,2 | 5 de 5 | 27,3 / 9,5 | 5 de 5 | H14.3: atende |
-| S4 | 21,9 / 23,8 | 0 de 5 | 150,4 / 150,8 | 2 de 5 | sem hipótese |
-
-Descrição: B3 tem as regras entre células; B3C não tem. Para vazão, maior é melhor; para atraso, menor é melhor. Diferenças por semente e intervalos saem do [JSON da análise](../../reports/avaliacao/ablacao_conhecimento_ns3_20261223.json).
-
-| Hipótese | Resultado |
-| :-- | :-- |
-| **H14.1** Decisão | **confirmada**: o número de ações decididas é o da §3 nas 70 execuções |
-| **H14.2** Benefício | **não confirmada por inteiro**: vale em G2, S13 e S5, não no S11 |
-| **H14.3** Custo | **confirmada**: atraso maior no B3 em S9 (3,0 vezes) e S10 (2,9 vezes), nas cinco sementes |
-| **H14.4** Malha fechada | não avaliada nesta parte; resultado na §10 |
-
-**O que se pode afirmar.** Com 3 dos 4 cenários, a condição da §6 está cumprida: "decisão orientada por conhecimento" vale para as regras entre células, sempre junto com o custo em S9 e S10. A tabela de dependências continua descrita como detecção e explicação.
-
-**Fora das hipóteses.**
-
-- O atraso caiu nos quatro cenários da H14.2, nas cinco sementes, inclusive no S11.
-- Em S9 e S10 a vazão na janela também foi maior no B3 (5 de 5).
-- No S4 a vazão caiu 8,2 % com as regras (5 de 5).
-- O atraso só conta pacotes entregues.
-- Refeitas sem a lista de vizinhas, as decisões do B3 não mudam em nenhum dos sete cenários: bastou o destino do handover. Os grafos e gráficos estão em [06 §4.5](../06_metodologia_e_resultados.md#45-conhecer-a-célula-vizinha-melhora-ou-piora-a-rede).
-
-**Sementes repetidas.** No S4, as cinco execuções do B3 são idênticas e contam como uma observação. No S5, o B3 tem três resultados distintos (18002 = 18003 e 18004 = 18005).
-
-**Ações decididas e aplicadas.** Em S5 e S11, parte dos handovers decididos pelo B3 não teve efeito ou foi recusada pela RAN simulada. A H14.1 trata da decisão, como fixado.
+Concluída: 70 de 70 execuções válidas, no commit `10fd783d`, em malha aberta no ns-3. Como não usou o RIC real, os dados e o resultado saíram do repositório em 2026-12-23, por decisão do autor ([06, Dados fora do repositório](../06_metodologia_e_resultados.md#dados-fora-do-repositório)). Ela não sustenta afirmação neste repositório. A pergunta com o RIC real é a parte B (§8).
 
 ## 10. Resultados da parte B (2026-12-23)
 
@@ -227,4 +194,4 @@ Conflitos entre células no B3: 7, todos no G2 (3 de "handover para célula redu
 
 **O que se pode afirmar.** No RIC real, as regras agiram em 3 de 15 execuções. Onde agiram, atenderam ao critério e evitaram uma queda curta. Não há evidência de que piorem a rede no S11, nem de que melhorem os indicadores na janela registrada. O S15 continua sem avaliação.
 
-**Arquivos.** As 30 execuções estão em `experiments/runs/pr13b_*`. Os arquivos gravados depois do fim da simulação (`ric/` e `raw/closed_loop_log.jsonl`) tiveram o hash acrescentado ao `hashes.sha256` na cópia, sem mudar as linhas originais. Gráficos e grafos: [06 §4.6](../06_metodologia_e_resultados.md#46-e-com-o-ric-real).
+**Arquivos.** As 30 execuções estão em `experiments/runs/pr13b_*`. Os arquivos gravados depois do fim da simulação (`ric/` e `raw/closed_loop_log.jsonl`) tiveram o hash acrescentado ao `hashes.sha256` na cópia, sem mudar as linhas originais. Gráficos e grafos: [06 §4.6](../06_metodologia_e_resultados.md#46-conhecer-a-célula-vizinha-piora-a-rede-com-o-ric-real).

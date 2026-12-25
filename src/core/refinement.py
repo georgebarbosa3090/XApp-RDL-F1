@@ -54,6 +54,9 @@ class Refinement:
         self.policy_allow_cell_sleep: bool = True
         # Verificação opcional do destino de HANDOVER contra a topologia conhecida (grafo de conhecimento)
         self.handover_target_check: Optional[Callable[[XAppAction], bool]] = None
+        # Faixa de potência do cenário (InterCellRules.tx_power_limits_dbm), no lugar da terrestre; None = a padrão.
+        # No modo estrito vale só a capacidade anunciada pelo nó.
+        self.tx_power_limits_lookup: Optional[Callable[[], Optional[Tuple[float, float]]]] = None
 
     def apply_policy(
         self,
@@ -178,6 +181,9 @@ class Refinement:
             if configured_max is None:
                 return False, f"TX_POWER capability not discovered for node {action.node_id}"
             max_value = min(max_value, configured_max)
+            limits = self.tx_power_limits_lookup() if self.tx_power_limits_lookup and not self.strict_capabilities else None
+            if limits is not None:
+                min_value, max_value = limits
         if value < min_value or value > max_value:
             if action.parameter == "TX_POWER":
                 return False, f"TX Power out of bounds ({min_value}-{max_value} dBm)"

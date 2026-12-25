@@ -8,6 +8,8 @@ nameOverride: ""             # vazio: nori-ns3
 patchesDir: files/patches
 
 image: ubuntu:20.04          # mesma base do Dockerfile oficial do NORI
+imagemPronta: false          # true: a imagem já traz o NORI compilado (values-imagem.yaml); nada é compilado no cluster
+imagePullSecrets: []         # ex.: [{ name: ghcr }], se o pacote da imagem for privado
 
 # Origem do gcc-11 exigido pelo NORI:
 #   ppa    — PPA ubuntu-toolchain-r/test, como no Dockerfile oficial (com image: ubuntu:20.04)
