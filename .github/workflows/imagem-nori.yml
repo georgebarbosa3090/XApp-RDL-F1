@@ -1,0 +1,110 @@
+name: Imagem do NORI
+
+# Compila o NORI v3.00 com os patches de deploy/helm/nori-ns3/files/patches-v3 e publica a imagem e o chart no
+# GitHub Packages. Um patch só entra nessa pasta da main depois de validado; juntar na main publica sozinho.
+# Uma versão publicada nunca é trocada: se os insumos mudarem, suba a versão em values-imagem.yaml e em Chart.yaml.
+on:
+  push:
+    branches: [main, feat/nori-imagem]
+    paths:
+      - docker/nori/**
+      - deploy/helm/nori-ns3/**
+      - .github/workflows/imagem-nori.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: imagem-nori
+  cancel-in-progress: false
+
+env:
+  CHART: deploy/helm/nori-ns3
+
+jobs:
+  publica:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+
+      - name: Entrar no GitHub Packages
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          echo "${{ secrets.GITHUB_TOKEN }}" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Versão e insumos
+        id: v
+        run: |
+          set -euo pipefail
+          IMAGEM="$(awk '/^image:/{print $2}' $CHART/values-imagem.yaml)"
+          INSUMOS="$(cat docker/nori/Dockerfile $CHART/files/entrypoint.sh $CHART/files/patches-v3/*.patch | sha256sum | cut -d' ' -f1)"
+          ACAO=compilar
+          if docker pull -q "$IMAGEM" 2> /tmp/pull.txt; then
+            ANTES="$(docker inspect -f '{{ index .Config.Labels "rdl.insumos" }}' "$IMAGEM")"
+            [ "$ANTES" = "$INSUMOS" ] || { echo "::error::$IMAGEM já existe com outros patches; suba a versão"; exit 1; }
+            ACAO=manter
+          elif ! grep -qiE "not found|unknown|denied" /tmp/pull.txt; then
+            cat /tmp/pull.txt; echo "::error::não deu para saber se a versão já existe"; exit 1
+          fi
+          { echo "imagem=$IMAGEM"; echo "insumos=$INSUMOS"; echo "acao=$ACAO"; } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Compilar
+        if: steps.v.outputs.acao == 'compilar'
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          docker build -f docker/nori/Dockerfile -t "${{ steps.v.outputs.imagem }}" \
+            --build-arg BUILD_JOBS=4 --build-arg VERSAO="${{ steps.v.outputs.imagem }}" \
+            --label rdl.insumos="${{ steps.v.outputs.insumos }}" \
+            --label org.opencontainers.image.source="https://github.com/${{ github.repository }}" \
+            --label org.opencontainers.image.revision="${{ github.sha }}" \
+            --label org.opencontainers.image.licenses=GPL-2.0-only \
+            --label org.opencontainers.image.description="NORI v3.00 (ns-3.48, 5G-LENA v5.1) com os patches do projeto xApp RDL" \
+            $CHART/files
+          docker image ls
+
+      - name: Conferir a imagem
+        run: |
+          set -euo pipefail
+          # os cenários entram na imagem só aqui; a rede é simulada sem o E2, por 1 s
+          docker run --rm -i --user root -v "$PWD/$CHART/files:/chart:ro" -v "$PWD/simulations/nori/cenarios:/cen:ro" \
+            "${{ steps.v.outputs.imagem }}" bash -s <<'EOF'
+          set -euo pipefail
+          for p in /chart/patches-v3/*.patch; do grep -q "$(sha256sum "$p" | cut -d' ' -f1)" /workspace/BUILD_INFO.json; done
+          cd /workspace/src/e2-interface/e2sim/src
+          grep -Eq '^#define MAX_SCTP_BUFFER +262144$' DEF/e2sim_defs.h
+          grep -q 'RICindicationMessage.buf = (uint8_t\*)calloc(1, message_length);' encoding/encode_e2apv1.cpp
+          grep -q 'sstat_rwnd >= 60000' /workspace/ns-3-dev/contrib/nori/model/e2sim-mod.h
+          ls /workspace/.stamp-e2sim-*-ind
+          if grep -rq 'march=native' /workspace/ns-3-dev/cmake-cache/contrib/nori; then echo "compilado só para este processador"; exit 1; fi
+          cd /workspace/ns-3-dev
+          mkdir -p /tmp/s && chown developer: /tmp/s
+          for f in /cen/*.json; do
+            su developer -c "./ns3 run --no-build 'nori-nli --arquivo=$f --validar=true' --cwd /tmp/s" > /tmp/v.txt 2>&1 \
+              || { cat /tmp/v.txt; echo "cenário recusado: $f"; exit 1; }
+          done
+          for c in S6E S8 S9 S15; do
+            su developer -c "timeout 900 ./ns3 run --no-build 'nori-nli --arquivo=/cen/$c.json --e2=false --execucao=1 --ajustes=/simTime=1' --cwd /tmp/s" > /tmp/v.txt 2>&1 \
+              || { tail -n 30 /tmp/v.txt; echo "a simulação falhou: $c"; exit 1; }
+            echo "simulou sem E2: $c"
+          done
+          EOF
+          helm lint $CHART -f $CHART/values-v3.yaml -f $CHART/values-imagem.yaml
+          helm template nori3 $CHART -n ricsim -f $CHART/values-v3.yaml -f $CHART/values-imagem.yaml > /dev/null
+
+      - name: Publicar a imagem
+        if: steps.v.outputs.acao == 'compilar'
+        run: docker push "${{ steps.v.outputs.imagem }}"
+
+      - name: Publicar o chart
+        run: |
+          set -euo pipefail
+          V="$(awk '/^version:/{print $2}' $CHART/Chart.yaml)"
+          R="oci://ghcr.io/${{ github.repository_owner }}/charts"
+          if helm show chart "$R/nori-ns3" --version "$V" > /dev/null 2>&1; then echo "chart $V já publicado"; exit 0; fi
+          helm package $CHART -d /tmp/chart
+          helm push /tmp/chart/nori-ns3-"$V".tgz "$R"

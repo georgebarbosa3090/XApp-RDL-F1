@@ -100,6 +100,7 @@ manifest = {
     "e2sim_commit": info.get("e2sim_commit"),
     "e2ap": info.get("e2ap"), "e2sm_kpm": info.get("e2sm_kpm"), "e2sm_rc": info.get("e2sm_rc"),
     "nori_patches": info.get("nori_patches", []),
+    "nori_imagem": info.get("imagem"),   # versão da imagem pronta; nulo quando o NORI é compilado no cluster
     "e2term": "${E2TERM_ADDRESS}:${E2TERM_PORT}",
     "e2term_ip": "${E2TERM_IP}",
     "pcap_has_packets": pcap_has_packets,

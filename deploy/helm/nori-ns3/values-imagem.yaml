@@ -1,0 +1,4 @@
+# NORI v3.00 já compilado (imagem docker/nori), no lugar da compilação no cluster. Usar com values-v3.yaml:
+# helm -n ricsim upgrade --install nori3 deploy/helm/nori-ns3 -f deploy/helm/nori-ns3/values-v3.yaml -f deploy/helm/nori-ns3/values-imagem.yaml
+image: ghcr.io/georgebarbosa3090/nori-rdl:v3.00-rdl.1
+imagemPronta: true
