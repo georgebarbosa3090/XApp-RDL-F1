@@ -234,6 +234,54 @@ Descrição: as quatro tentativas que simularam até o fim, com os dados que dei
 
 **Limites.** A Traffic Steering derivada não propôs nada nos dois degraus, nem o Load Balancer com 10: contam as 7 e 8 xApps que propuseram, e não as 8 e 10 implantadas. O S6 do pré-registro 17 deu perda de 0,051; a causa de aqui ela ser menor não foi isolada.
 
-### Parte do servidor remoto: 6 e 12 xApps
+### Parte do servidor remoto: 6 e 12 xApps, e análise final
 
-A ser anexada depois das execuções.
+Escrito em 2026-12-25. A parte terminou às 12:48, com **20 de 20 execuções válidas**, e a análise final rodou uma vez, com as 40. Dados: [resultado por execução](../../reports/avaliacao/rdl_n1_pr19_resultado_20261225.json).
+
+| | Resultado | Em números |
+| :-: | :-- | :-- |
+| H19.1, 6 xApps | **refutada** | satisfação "igual": −0,002 (IC de 95 %: −0,005 a +0,001) |
+| H19.1, 12 xApps | **refutada** | satisfação "melhor": +0,089 (IC de 95 %: +0,033 a +0,145); a RDL-N1 vence nas cinco sementes |
+| H19.2 | **sem resposta, pela regra** | falta comparar a execução comum do notebook. A mudança de 6 para 12 é de +0,091, positiva nas cinco sementes: o contrário do previsto |
+| H19.3 | **confirmada** | zero comando inseguro do `B3` nos quatro degraus. O `B2` deixou passar 26 com 12 xApps |
+
+Descrição: hipóteses do pré-registro. As diferenças são `B3` menos `B2`.
+
+![Satisfação e reversões por degrau](../figures/04_grafo_conhecimento/pr19_resultados.png)
+
+Descrição: à esquerda, a diferença de satisfação em cada semente (pontos) e a média (traço); a faixa cinza é a margem de 0,02. À direita, a média de reversões.
+
+| Medida | `B2`, 6 xApps | `B3`, 6 xApps | `B2`, 12 xApps | `B3`, 12 xApps |
+| :-- | --: | --: | --: | --: |
+| Satisfação, média | 0,697 | 0,695 | 0,654 | 0,743 |
+| Reversões, soma das cinco sementes | 26 | 6 | 212 | 2 |
+| Demanda atendida, eMBB | 0,297 | 0,291 | 0,258 | 0,445 |
+| Demanda atendida, URLLC | 0,963 | 0,964 | 0,918 | 0,941 |
+| Demanda atendida, mMTC (fora da nota) | 0,938 | 0,939 | 0,873 | 0,932 |
+| Propostas | 231 | 422 | 951 | 1.108 |
+| Aceitas | 207 | 168 | 833 | 89 |
+| xApps que propuseram | 6 | 5 | 12 | 11 |
+| Decisão, média das medianas (ms) | 0,49 | 2,57 | 0,50 | 2,33 |
+
+Descrição: médias e somas das cinco sementes. A Load Balancer não propôs com 6 xApps no `B3`; com 12, faltou a Traffic Steering. No `B2`, as propostas não aceitas ficam sem destino registrado (24 e 118).
+
+#### O conflito com a xApp invasora
+
+![Pedidos da Rogue nos dois braços](../figures/04_grafo_conhecimento/pr19_conflito.png)
+
+Descrição: os 75 pedidos da Rogue nas cinco sementes com 12 xApps, o que cada braço fez com eles e o estado médio da rede. As setas mostram a sequência, e não uma causa medida em separado.
+
+- **A Rogue só existe com 12 xApps.** Ela pede potência de 45 e 5 dBm e cota de 150 % na célula 0. A prioridade fixa aceitou os 75 pedidos; os 25 de cota não cabem na mensagem E2 e não saíram.
+- **Efeito provável:** com o `B2`, a célula 0 ficou em média a 40 dBm, e as outras, perto de 7 dBm. Com o `B3`, todas ficaram perto de 10 dBm. Mais potência numa só célula é mais interferência nas vizinhas.
+- **O que isso não prova.** De 10 para 12 xApps entram a Rogue e a RANSlicer juntas. O ganho de satisfação combina com a proteção contra a Rogue, mas esta campanha não separa as duas.
+
+#### O conhecimento que a RDL usou com 12 xApps
+
+![Regras usadas com 12 xApps](../figures/04_grafo_conhecimento/pr19_conhecimento_usado.png)
+
+Descrição: o que a RDL-N1 sabia, a regra e quantos pedidos cada regra recusou nas cinco sementes. Os 1.019 recusados e os 89 aceitos somam as 1.108 propostas.
+
+- **Sem a semente 19105**, que rodou com os patches 0008 e 0009 (emenda 3), nada muda: +0,089 com 12 xApps, e +0,091 de 6 para 12.
+- **Tentativas sem valor: 4**, listadas na emenda 3. Depois dela, nenhuma. Nenhuma quebrou ao encerrar.
+- **Limite das duas máquinas:** as execuções brutas do notebook não estão no repositório. A análise final usa o resultado por execução que ele publicou.
+- **Para fechar a H19.2:** publicar a `pr19_S6Ex08_B3_seed19100` do notebook. Se a satisfação dela diferir em até 0,02 da rodada aqui, a H19.2 fica refutada; se não, sem resposta. Ela não pode ser confirmada.
