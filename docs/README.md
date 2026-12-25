@@ -29,7 +29,7 @@
 | 08 | [Malha fechada](08_malha_fechada.md) | orquestrador, xApps originais, braços B0/B3/N12/N12G e diário | A: detecção de anomalias |
 | 09 | [Bancada NORI](09_bancada_nori.md) | o que o NORI cobre de S0–S15; compatibilidade com o O-RAN SC | A: patches do NORI |
 | 10 | [Testbed](10_testbed_greenran_energia_fatiamento.md) | xApps do GreenRAN, rApp e perfis srsRAN e OAI | A: modelo de energia; B: fatiamento P1 e P4 |
-| — | [Pré-registros](preregistros/README.md) | 13 a 20, fixados antes de cada avaliação |
+| — | [Pré-registros](preregistros/README.md) | 13 a 21, fixados antes de cada avaliação |
 | — | [Apresentação v5](apresentacao_v5/NOTAS.md) | notas e fonte LaTeX da apresentação |
 
 Outras pastas: [`compliance/`](compliance/README.md) (perfis e política de evidência), [`e2/`](e2/version-matrix.md) (versões E2), [`figures/`](figures/README.md), [`osc/`](osc/rtmgr-ack-default-routes-report.md) (relatório para o O-RAN SC).

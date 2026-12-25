@@ -99,6 +99,8 @@ Descrição: vale a primeira linha que se aplicar. Nenhum resultado muda a tabel
 
 ### Emenda 1 (2026-12-25): margem do A3
 
+> Substituída em 2026-12-25 pelo [pré-registro 21](21_margem_a3.md), com método próprio, antes de qualquer execução.
+
 Pedida pelo autor antes da análise, sem nenhum resultado visto. As 180 execuções têm 6 controles utilizáveis de `A3_OFFSET`, em 3 grupos, e o critério exige 30 em 8.
 
 **O que muda.** O A3 passa a ter coleta própria, com simulações novas no RIC real, até alcançar esse mínimo.

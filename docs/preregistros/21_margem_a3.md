@@ -1,0 +1,101 @@
+# 21. Margem do A3: o que muda na rede quando ela baixa?
+
+Registrado em 2026-12-25, antes de qualquer execução. Substitui a emenda 1 do [pré-registro 20](20_dependencias_aprendidas_b3l.md).
+
+**Por que esta coleta.** A tabela fixa da RDL-N1 diz que `A3_OFFSET` move vazão e uso de PRB. As 180 execuções do pré-registro 20 só tinham 5 controles utilizáveis dela, porque a xApp MRO muda a margem de 0 a 4 vezes por execução. O autor pediu dados até bastar.
+
+**Pergunta.** Baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s?
+
+**Por que só a descida.** Quando a margem baixa, o usuário que já via a vizinha melhor troca de célula no relato seguinte (240 ms). Quando ela sobe, nada acontece na hora: apenas se evitam trocas futuras. Sobre o efeito da subida, esta coleta não diz nada.
+
+## O que se sabia ao escrever
+
+- **Poucos usuários dependem da margem.** Em 5 execuções do S5 e 5 do S6E, com margem inicial de 3 dB, há em média de 0 a 1,2 usuário por vez, na rede inteira, em cada uma das faixas de 1 a 3 dB e de 3 a 6 dB de vantagem da vizinha. Por isso a margem muda em todas as células ao mesmo tempo, e não numa só.
+- **O método do pré-registro 20 tinha dois defeitos**, corrigidos aqui: excluía o KPI que não varia fora dos controles e só exigia isolamento na própria célula.
+- **Nenhum efeito da margem foi calculado.** Das execuções antigas saíram só as contagens acima.
+
+## Coleta
+
+| Item | Valor |
+| :-- | :-- |
+| Onde | RIC real, NORI v3.00, braço B3 (RDL-N1), rApps e A1 no ar |
+| Cenários | S5 e S6E, com a rede, o tráfego e a mobilidade de sempre: `S5x00` e `S6Ex00` |
+| xApp | só a de teste, `A3Probe`; as do cenário ficam fora |
+| Validação | semente 21100, uma por cenário, fora da análise |
+| Bloco 1 | sementes 21101 a 21105, 10 execuções |
+| Bloco 2 | sementes 21106 a 21110, 10 execuções, **só se o bloco 1 não bastar** |
+| Repetição | execução inválida é repetida uma vez; a terceira tentativa exige emenda |
+
+**Exceção à regra de rodar com todas as xApps.** As outras xApps mexeriam em potência, cota e handover ao mesmo tempo, e o efeito não seria só da margem. A RDL, o E2 e o RIC são os mesmos.
+
+**O que a xApp faz**, igual em todas as células:
+
+1. com 1 s de simulação, sobe a margem para 6 dB;
+2. espera de 3 a 5 s, tempo sorteado, enquanto se acumulam usuários com a vizinha melhor;
+3. baixa para 1 dB por 1,6 s, volta a 6 dB e repete.
+
+Nenhum KPI influi nos instantes. Cabem cerca de 5 descidas por execução, ou 50 por bloco.
+
+**Quando parar.** Depois do bloco 1, roda-se `analisar_a3.py --contar`, que mostra só quantas descidas e grupos há por medida, sem efeito nenhum. Basta quando as oito medidas têm 30 descidas, 8 grupos e 3 grupos em cada cenário. Se alguma não tiver, roda-se o bloco 2 inteiro. Depois dele não há outro: o que faltar fica "sem dados".
+
+## Medida
+
+**Grupo:** cenário e semente. **Indicadores:** vazão, uso de PRB, SINR e atraso.
+
+**Níveis:**
+
+- **rede:** vazão e PRB somados, SINR e atraso médios, de todos os usuários;
+- **borda:** média da mudança de cada usuário que, na hora da descida, via a vizinha de 1 dB a menos de 6 dB melhor. São os únicos que a descida pode mandar trocar. Cada um é seguido também na célula nova.
+
+**Antes e depois:** média das 4 janelas até t contra a média das janelas de t + 0,4 s a t + 1,0 s, como no pré-registro 20.
+
+**Comparação:** instantes da mesma execução com a margem em 6 dB e sem mudança dela a até 1 s.
+
+**Efeito:** z = (mudança na descida − média das mudanças na comparação) ÷ desvio padrão delas. Positivo quer dizer que o KPI sobe quando a margem baixa. O desvio nunca é menor que 5 % do valor médio do KPI, ou 0,5 dB na SINR; assim, KPI constante não é excluído. São exigidos 10 instantes de comparação.
+
+**Resumo:** mediana das descidas em cada grupo; depois, mediana dos grupos.
+
+## Quando um efeito passa
+
+As cinco condições do pré-registro 20, com os mesmos limiares: mediana dos grupos de pelo menos 1 em valor absoluto; mesmo sinal em 80 % dos grupos e nos dois cenários; p ≤ 0,05 com Holm sobre as oito medidas e 10.000 sorteios; a mesma conta 1 s antes com menos da metade do efeito; e 30 descidas em 8 grupos.
+
+**Controle do método:** baixar a margem tem de aumentar as trocas de célula no segundo seguinte. Exige diferença média positiva, p ≤ 0,05 e aumento em 80 % das execuções. Se falhar, as hipóteses ficam **sem resposta**.
+
+## Hipóteses
+
+| | Hipótese | Confirmada se |
+| :-: | :-- | :-- |
+| H21.1 | a margem move vazão ou uso de PRB, como diz a tabela | alguma das 4 medidas de vazão e PRB passa |
+| H21.2 | a margem move SINR ou atraso, que a tabela não tem | alguma das 4 medidas de SINR e atraso passa |
+
+Sem nenhuma aprovada, a hipótese é refutada se as 4 medidas dela tiverem dados, e fica sem resposta se faltar alguma.
+
+## O que se decide com o resultado
+
+| Resultado | Decisão |
+| :-- | :-- |
+| H21.1 confirmada | a tabela fica como está, com a evidência anexada |
+| H21.1 refutada | a tabela fica como está; registra-se que o efeito não aparece em 1 s |
+| H21.2 confirmada | propor ao autor incluir o KPI na tabela, em pré-registro próprio |
+| controle do método falha | nenhuma mudança; o relato diz o que faltou |
+
+Nenhum resultado muda a tabela, a MRO ou o braço em uso sem nova aprovação.
+
+## Regras
+
+- **Programas antes dos dados:** a xApp está em `src/xapps/proprias.py` (`A3Probe`) e a análise em `scripts/closed_loop/analisar_a3.py`, com testes em dados fabricados, publicados antes da primeira execução.
+- **Uma análise.** Limiares não mudam depois; o que for calculado a mais é exploratório.
+- **Validação olha só o funcionamento:** execução válida, descidas confirmadas por todas as células e quantas foram. Nenhum KPI.
+- **Relato completo:** as oito medidas, inclusive as que não passarem.
+
+## Limites conhecidos antes de rodar
+
+- **O degrau é maior que o da MRO:** 5 dB aqui, 1 dB nela. O resultado diz se a margem move o KPI, e não quanto um passo da MRO moveria.
+- **Pode faltar gente na borda.** Se poucos usuários estiverem na faixa, o nível rede tende a zero, e a borda pode ficar sem dados mesmo com dois blocos.
+- **Efeitos depois de 1 s escapam**, como a volta do usuário à célula anterior.
+- **Todas as células mudam juntas.** O resultado não separa o efeito de uma célula sobre a vizinha.
+- **Os sorteios não se repetem com a semente:** vêm do relógio do pod. Os instantes ficam no registro da xApp e da RDL.
+
+## Resultado
+
+A ser anexado depois da análise.
