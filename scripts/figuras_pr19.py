@@ -59,36 +59,27 @@ def rogue_fate(folder):
 
 
 def draw_results(rows, comp):
-    fig, (left, right) = plt.subplots(1, 2, figsize=(16, 6.8))
-    left.axhspan(-0.02, 0.02, color="#eeeeee", zorder=0)
-    left.axhline(0, color="#999999", lw=1)
-    for i, n in enumerate(STEPS):
-        c = comp[str(n)]["satisfacao"]
-        color = BLUE if c["veredito"] == "melhor" else MUTED
-        d = sorted(c["diferencas"].values())
-        left.scatter([i + 0.05 * (k - 2) for k in range(5)], d, s=75, color=color, alpha=0.55, zorder=3, edgecolor="white")
-        left.plot([i - 0.25, i + 0.25], [c["media"]] * 2, color=color, lw=4, zorder=4)
-        high = c["veredito"] == "melhor"
-        left.text(i + 0.3 if high else i, c["media"] if high else 0.0085, f"{c['media']:+.3f}".replace(".", ",").replace("-", "−"), va="center",
-                  ha="left" if high else "center", fontsize=15, fontweight="bold", color=color)
-    left.text(3.62, 0.0225, "margem de ±0,02", ha="right", va="bottom", fontsize=12, color=MUTED)
-    left.set(xlim=(-0.5, 3.7), ylim=(-0.035, 0.17), xticks=range(4), xticklabels=[f"{n} xApps" for n in STEPS])
-    left.set_title("Satisfação: RDL-N1 menos prioridade fixa\n(acima de zero, a RDL-N1 é melhor)", fontsize=15, fontweight="bold", loc="left")
-    left.set_yticks([0, 0.05, 0.10, 0.15], ["0", "+0,05", "+0,10", "+0,15"])
-    for i, n in enumerate(STEPS):
-        for dx, arm, color in ((-0.2, "B2", GRAY), (0.2, "B3", BLUE)):
-            m = mean(r["reversoes"]["total"] for r in of(rows, n, arm))
-            right.bar(i + dx, m, 0.36, color=color, zorder=2)
-            right.text(i + dx, m + 0.7, br(m, 1), ha="center", fontsize=14, fontweight="bold" if arm == "B3" else "normal")
-    right.set(xticks=range(4), xticklabels=[f"{n} xApps" for n in STEPS], ylim=(0, 48), yticks=[])
-    right.set_title("Reversões por execução\n(menos é melhor)", fontsize=15, fontweight="bold", loc="left")
-    right.legend(handles=[plt.Rectangle((0, 0), 1, 1, fc=GRAY, label="prioridade fixa (B2)"),
-                          plt.Rectangle((0, 0), 1, 1, fc=BLUE, label="RDL-N1 (B3)")], loc="upper left", frameon=False, fontsize=13.5)
-    for ax in (left, right):
-        ax.tick_params(labelsize=13.5, length=0)
+    fig, axes = plt.subplots(1, 2, figsize=(16, 7))
+    panels = (("satisfacao", "Satisfação (maior é melhor)", 2, lambda r: r["satisfacao"], 1.0),
+              ("reversoes", "Reversões por execução (menos é melhor)", 1, lambda r: r["reversoes"]["total"], 56))
+    for ax, (key, title, digits, value, top) in zip(axes, panels):
+        for i, n in enumerate(STEPS):
+            means = [mean(value(r) for r in of(rows, n, arm)) for arm in ("B2", "B3")]
+            for dx, m, color, weight in zip((-0.2, 0.2), means, (GRAY, BLUE), ("normal", "bold")):
+                ax.bar(i + dx, m, 0.37, color=color, zorder=2)
+                ax.text(i + dx, m + top * 0.012, br(m, digits), ha="center", fontsize=15, fontweight=weight)
+            verdict = comp[str(n)][key]["veredito"]
+            ax.text(i, max(means) + top * 0.085, {"melhor": "▲ melhor", "igual": "= igual", "misto": "± misto", "pior": "▼ pior"}[verdict],
+                    ha="center", fontsize=15, fontweight="bold", color=BLUE if verdict == "melhor" else MUTED)
+        ax.set(ylim=(0, top), yticks=[], xticks=range(4))
+        ax.set_xticklabels([f"{n} xApps" for n in STEPS], fontsize=15)
+        ax.set_title(title, fontsize=17, fontweight="bold", loc="left", pad=12)
+        ax.tick_params(length=0)
         for side in ("top", "right", "left"):
             ax.spines[side].set_visible(False)
-    fig.tight_layout(w_pad=4)
+    fig.legend(handles=[plt.Rectangle((0, 0), 1, 1, fc=GRAY, label="prioridade fixa (B2)"),
+                        plt.Rectangle((0, 0), 1, 1, fc=BLUE, label="RDL-N1 (B3)")], loc="lower center", ncol=2, frameon=False, fontsize=15)
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.9, bottom=0.15, wspace=0.06)
     save(fig, "pr19_resultados")
 
 

@@ -249,7 +249,7 @@ Descrição: hipóteses do pré-registro. As diferenças são `B3` menos `B2`.
 
 ![Satisfação e reversões por degrau](../figures/04_grafo_conhecimento/pr19_resultados.png)
 
-Descrição: à esquerda, a diferença de satisfação em cada semente (pontos) e a média (traço); a faixa cinza é a margem de 0,02. À direita, a média de reversões.
+Descrição: médias de cinco sementes em cada braço. A marca acima das barras é o veredito da RDL-N1 contra a prioridade fixa; "igual" quer dizer diferença dentro da margem de 0,02.
 
 | Medida | `B2`, 6 xApps | `B3`, 6 xApps | `B2`, 12 xApps | `B3`, 12 xApps |
 | :-- | --: | --: | --: | --: |

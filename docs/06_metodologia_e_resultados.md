@@ -117,7 +117,7 @@ Descrição: médias de cinco sementes, com as mesmas margens.
 
 ![Satisfação e reversões do S6E por degrau](figures/04_grafo_conhecimento/pr19_resultados.png)
 
-Descrição: diferença de satisfação por semente e reversões médias, de 6 a 12 xApps.
+Descrição: médias de cinco sementes, de 6 a 12 xApps. A marca é o veredito da RDL-N1 contra a prioridade fixa.
 
 - **A perda não cresce com a escala.** De 6 a 10 xApps, os dois empatam em satisfação. Com 12, a RDL-N1 é melhor nas cinco sementes.
 - **Segurança (H19.3 confirmada):** a RDL-N1 recusou os 75 pedidos da xApp invasora, que só existe com 12. A prioridade fixa aceitou todos, e 26 comandos inseguros chegaram à rede.
