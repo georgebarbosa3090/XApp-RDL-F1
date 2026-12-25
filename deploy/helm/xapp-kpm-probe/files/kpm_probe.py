@@ -730,6 +730,7 @@ RUN = {"windows": None, "reset": False, "failed": False, "state": None, "meter":
 if RC_DECISION == "window":
     from src.closed_loop.ric_windows import RicWindows, WindowAssembler, expected_gnbs  # noqa: E402
     from src.closed_loop.ric_xapps import NativeKpm, RanState, SlaMeter  # noqa: E402
+    from src.closed_loop.window_decision import DEFAULT_ARM  # noqa: E402
     ASSEMBLER = WindowAssembler(RC_UE_GRACE_S, RC_PROPOSAL_WAIT_S, RC_WINDOW_XAPPS, wait_proposals=RC_PROPOSALS == "xapps")
 
 
@@ -771,7 +772,7 @@ def start_window_run(scenario: dict):
                          f"({scenario['janelaDecisao']} s): ajuste kpm.reportingPeriodMs")
     run_id = _read_file(RC_RUN_ID_FILE, "exec") + datetime.now(timezone.utc).strftime("-%Y%m%dT%H%M%S%fZ")
     state = RanState(scenario, ran_state_repo())
-    run = RicWindows(current_scenario(), _read_file(RC_BASELINE_FILE, "B3").upper(),
+    run = RicWindows(current_scenario(), _read_file(RC_BASELINE_FILE, DEFAULT_ARM).upper(),
                      _app_json("ns3", "conflicts", "catalog.json"), run_id,
                      closed_loop=_app_json("ns3", "conflicts", "closed_loop.json"), proposals=RC_PROPOSALS,
                      window_s=REPORTING_PERIOD_MS / 1000.0, factory=rdl_pod.hierarchical_factory,

@@ -1,0 +1,62 @@
+{
+  "run_id": "pr18_S8Bx04_B3_seed18405",
+  "source": [
+    "NS3_FLOWMONITOR",
+    "NORI_E2",
+    "E2_PCAP"
+  ],
+  "backend": "NORI_NS3",
+  "scenario": "nori-nli",
+  "conflict_scenario": "S8Bx04",
+  "baseline": "B3",
+  "repo_git_sha": "d099755",
+  "repo_git_sha_full": "d09975529742da2fbd9ee91340b870470a36c743",
+  "xapp_src_commit": "d09975529742da2fbd9ee91340b870470a36c743",
+  "seed": 18405,
+  "command": "cd '/workspace/ns-3-dev' && ./ns3 run --no-build 'nori-nli --execucao=18405 --ricIp=10.108.55.125 --ricPorta=36422 --arquivo=/workspace/cenarios/S8B.json --assinaturas=5' --cwd '/workspace/runs/pr18_S8Bx04_B3_seed18405/raw'",
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-12-24T12:51:23Z",
+  "finished_at_utc": "2026-12-24T12:52:52Z",
+  "ns3_version": "3.48",
+  "ns3_commit": "d2add90b452d600cfb4859baed8e9ea633519447",
+  "fiveg_lena_version": "v5.1",
+  "nr_commit": "cedceadda17392c90587fb9400eb9b1f8c236713",
+  "nori_commit": "736914c3d40384016a68203815fda318e017af6c",
+  "e2sim_commit": "da6f82f286cdbb38af1178f82f85877b12c2f85b",
+  "e2ap": "v03.01",
+  "e2sm_kpm": "v03.00",
+  "e2sm_rc": "v03.01",
+  "nori_patches": [
+    {
+      "file": "0002-rdl-controles-e2.patch",
+      "sha256": "43c1353561d933290711e0c68691c21a6b56064220db990568c9cb00fba61049"
+    },
+    {
+      "file": "0003-network-layout-interface.patch",
+      "sha256": "d7a4d199b86faca73718e565680a0da72466d9b5fe798041de4b6d532fe7f32b"
+    },
+    {
+      "file": "0005-rdl-medidas-kpm.patch",
+      "sha256": "bd08f22a045c3eb011ae126313e603ed93b143387f767ac52e304356ec0262ae"
+    },
+    {
+      "file": "0006-rdl-cota-com-peso-e-medicoes.patch",
+      "sha256": "a7532f7a2330fd9d9b035248d2ff403f137f2ebd7ee4bf20e15174779f013252"
+    },
+    {
+      "file": "0007-rdl-simulacao-espera-a-rdl.patch",
+      "sha256": "70d1a02ef28786c62663f44f855f4986d7736c11c4b3494dbd45173b39670395"
+    }
+  ],
+  "e2term": "service-ricplt-e2term-sctp-alpha.ricplt:36422",
+  "e2term_ip": "10.108.55.125",
+  "pcap_has_packets": true,
+  "scenario_source": null,
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "runtime": "kubernetes pod, kubelet v1.36.7"
+  },
+  "publication_eligible": true
+}

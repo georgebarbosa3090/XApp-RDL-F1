@@ -1,0 +1,31 @@
+{
+  "run_id": "pr18_S1_B3_seed18402",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {
+    "INDIRECT:-:EEVS": 1
+  },
+  "propostas": {
+    "qslice": 1,
+    "ue_scheduler": 1
+  },
+  "janelas_com_acao": 2,
+  "controles": {
+    "PRB_QUOTA": 1,
+    "SCHEDULER_WEIGHT": 1
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 1,
+    "SCHEDULER_WEIGHT:ACK": 1
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54921,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 4,
+  "decisao_ms": {
+    "mediana": 0.783,
+    "maximo": 11.027
+  }
+}

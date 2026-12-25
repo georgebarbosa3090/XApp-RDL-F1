@@ -53,7 +53,8 @@ kpm:
 #                        (padrão: scenario); só a cota de PRB no gNB 0 vira Control (docs/05)
 #   decision: window -> uma decisão a cada janela, com a simulação parada à espera dela (NORI v3.00, patch 0007; um nó
 #                        E2 por gNB). Use com values-window.yaml. Antes de cada execução, o roteiro escreve o cenário
-#                        em /data/rdl_scenario, o braço em /data/rdl_baseline e o nome em /data/rdl_run_id
+#                        em /data/rdl_scenario, o braço em /data/rdl_baseline (sem ele, B3F: a RDL-N1 em uso) e o nome
+#                        em /data/rdl_run_id
 #   decision: fixed -> cotas de sliceQuotas (fase 3; decision_source=FIXED_PROBE)
 rc:
   enabled: true

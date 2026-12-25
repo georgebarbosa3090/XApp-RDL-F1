@@ -8,6 +8,7 @@ medida falha aqui.
 
 - B0, B1 e B2: todas as execuções.
 - B3 e B3A: o B3 das execuções registradas usou o EEVS por média (B3M hoje); o B3A, o aditivo.
+  As do pré-registro 13 (sementes 18001 a 18005) já são do B3 atual, aditivo.
 - Exceção documentada: S4 e S5 da campanha C1 (2026-11-08) são anteriores às regras entre células
   (achado 52 de docs/07: "as campanhas anteriores não refletem isso").
 - Exceção documentada (docs/08 §10.10 e §10.16): os B3 do S15 são anteriores à regra de que um handover já

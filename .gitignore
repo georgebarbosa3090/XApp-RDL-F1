@@ -218,3 +218,8 @@ auto_git_sync.log
 auto_git_sync.err.log
 # rascunhos locais da documentação (fora do controle de versão)
 docs/local/
+
+# Evidência das execuções no RIC real: registros das xApps, dos rApps e da sincronização
+!experiments/runs/*/ric/*.log
+!experiments/runs/*/ric/*.gz
+!experiments/runs/*/raw/rdl_sync.csv

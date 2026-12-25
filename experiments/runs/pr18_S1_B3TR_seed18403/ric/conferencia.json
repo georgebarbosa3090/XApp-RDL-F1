@@ -1,0 +1,34 @@
+{
+  "run_id": "pr18_S1_B3TR_seed18403",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {
+    "INDIRECT:-:EEVS": 25
+  },
+  "propostas": {
+    "qslice": 1,
+    "ue_scheduler": 1,
+    "energysaver_greenran": 12
+  },
+  "janelas_com_acao": 13,
+  "controles": {
+    "PRB_QUOTA": 1,
+    "SCHEDULER_WEIGHT": 1,
+    "TX_POWER": 12
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 1,
+    "SCHEDULER_WEIGHT:ACK": 1,
+    "TX_POWER:ACK": 12
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54793,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.719,
+    "maximo": 10.645
+  }
+}

@@ -1,0 +1,323 @@
+{
+ "commits": [
+  "68ff529a148498dc8732c044caa7ef833803150c"
+ ],
+ "criterio": {
+  "H20.1": "confirmada",
+  "H20.2": "refutada",
+  "H20.3": "confirmada",
+  "pares_nao_identicos": 3,
+  "atraso_ms": {
+   "r1": [
+    7.5746,
+    11.9659,
+    12.3844,
+    7.9295,
+    14.8473
+   ],
+   "r2": [
+    8.4987,
+    11.1076,
+    13.7553,
+    7.9295,
+    14.8473
+   ],
+   "diferencas": [
+    0.9241,
+    -0.8582,
+    1.3708,
+    0.0,
+    0.0
+   ],
+   "media": 11.084,
+   "media_dos_modulos_relativa": 0.0569,
+   "limite": 0.1,
+   "alcanca_o_limite": false,
+   "desvio_das_diferencas": 0.8742,
+   "meia_largura_ic95_relativa": 0.0979
+  },
+  "vazao_mbps": {
+   "r1": [
+    20.4365,
+    20.1957,
+    20.3194,
+    20.4382,
+    19.7468
+   ],
+   "r2": [
+    20.403,
+    20.3006,
+    20.2391,
+    20.4382,
+    19.7468
+   ],
+   "diferencas": [
+    -0.0336,
+    0.1049,
+    -0.0802,
+    0.0,
+    0.0
+   ],
+   "media": 20.2264,
+   "media_dos_modulos_relativa": 0.0022,
+   "limite": 0.05,
+   "alcanca_o_limite": false,
+   "desvio_das_diferencas": 0.0681,
+   "meia_largura_ic95_relativa": 0.0042
+  }
+ },
+ "pares": {
+  "18001": {
+   "identicas": false,
+   "rede_difere_em_s": 12.5,
+   "assinaturas_em_outra_ordem": true,
+   "acoes_em_outra_ordem_em_s": [
+    12.2
+   ],
+   "mesmo_conteudo_ate_la": true
+  },
+  "18002": {
+   "identicas": false,
+   "rede_difere_em_s": 2.6,
+   "assinaturas_em_outra_ordem": true,
+   "acoes_em_outra_ordem_em_s": [],
+   "mesmo_conteudo_ate_la": true
+  },
+  "18003": {
+   "identicas": false,
+   "rede_difere_em_s": 1.2,
+   "assinaturas_em_outra_ordem": true,
+   "acoes_em_outra_ordem_em_s": [],
+   "mesmo_conteudo_ate_la": true
+  },
+  "18004": {
+   "identicas": true,
+   "rede_difere_em_s": null,
+   "assinaturas_em_outra_ordem": true,
+   "acoes_em_outra_ordem_em_s": [
+    27.2
+   ],
+   "mesmo_conteudo_ate_la": true
+  },
+  "18005": {
+   "identicas": true,
+   "rede_difere_em_s": null,
+   "assinaturas_em_outra_ordem": true,
+   "acoes_em_outra_ordem_em_s": [
+    18.0
+   ],
+   "mesmo_conteudo_ate_la": true
+  }
+ },
+ "contra_a_parte_b_descritivo": {
+  "18001": {
+   "parte_b": {
+    "execucao": "pr13b_S11_B3_seed18001",
+    "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+    "thp_conflict": 20.45533,
+    "delay_conflict_ms": 8.491204565478574
+   },
+   "pr20r1": {
+    "identicas": false,
+    "rede_difere_em_s": 12.5,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [
+     12.2
+    ],
+    "mesmo_conteudo_ate_la": true
+   },
+   "pr20r2": {
+    "identicas": false,
+    "rede_difere_em_s": 12.5,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [
+     12.2
+    ],
+    "mesmo_conteudo_ate_la": true
+   }
+  },
+  "18002": {
+   "parte_b": {
+    "execucao": "pr13b_S11_B3_seed18002",
+    "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+    "thp_conflict": 20.37273,
+    "delay_conflict_ms": 10.499627367405203
+   },
+   "pr20r1": {
+    "identicas": false,
+    "rede_difere_em_s": 2.6,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   },
+   "pr20r2": {
+    "identicas": false,
+    "rede_difere_em_s": 13.3,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   }
+  },
+  "18003": {
+   "parte_b": {
+    "execucao": "pr13b_S11_B3_seed18003",
+    "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+    "thp_conflict": 19.477249999999998,
+    "delay_conflict_ms": 19.56223166218035
+   },
+   "pr20r1": {
+    "identicas": false,
+    "rede_difere_em_s": 14.1,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [
+     13.8
+    ],
+    "mesmo_conteudo_ate_la": true
+   },
+   "pr20r2": {
+    "identicas": false,
+    "rede_difere_em_s": 1.2,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   }
+  },
+  "18004": {
+   "parte_b": {
+    "execucao": "pr13b_S11_B3_seed18004",
+    "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+    "thp_conflict": 20.32598,
+    "delay_conflict_ms": 7.35164650169273
+   },
+   "pr20r1": {
+    "identicas": false,
+    "rede_difere_em_s": 1.9,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   },
+   "pr20r2": {
+    "identicas": false,
+    "rede_difere_em_s": 1.9,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   }
+  },
+  "18005": {
+   "parte_b": {
+    "execucao": "pr13b_S11_B3_seed18005",
+    "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+    "thp_conflict": 19.65422,
+    "delay_conflict_ms": 15.774920848616206
+   },
+   "pr20r1": {
+    "identicas": false,
+    "rede_difere_em_s": 1.9,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   },
+   "pr20r2": {
+    "identicas": false,
+    "rede_difere_em_s": 1.9,
+    "assinaturas_em_outra_ordem": true,
+    "acoes_em_outra_ordem_em_s": [],
+    "mesmo_conteudo_ate_la": true
+   }
+  }
+ },
+ "execucoes": [
+  {
+   "execucao": "pr13b_S11_B3_seed18001",
+   "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+   "thp_conflict": 20.45533,
+   "delay_conflict_ms": 8.491204565478574
+  },
+  {
+   "execucao": "pr13b_S11_B3_seed18002",
+   "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+   "thp_conflict": 20.37273,
+   "delay_conflict_ms": 10.499627367405203
+  },
+  {
+   "execucao": "pr13b_S11_B3_seed18003",
+   "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+   "thp_conflict": 19.477249999999998,
+   "delay_conflict_ms": 19.56223166218035
+  },
+  {
+   "execucao": "pr13b_S11_B3_seed18004",
+   "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+   "thp_conflict": 20.32598,
+   "delay_conflict_ms": 7.35164650169273
+  },
+  {
+   "execucao": "pr13b_S11_B3_seed18005",
+   "commit": "8feac535001b29e4d2e6020ca259755ecd43baa8",
+   "thp_conflict": 19.65422,
+   "delay_conflict_ms": 15.774920848616206
+  },
+  {
+   "execucao": "pr20r1_S11_B3_seed18001",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.43653,
+   "delay_conflict_ms": 7.574598428668779
+  },
+  {
+   "execucao": "pr20r1_S11_B3_seed18002",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.19574,
+   "delay_conflict_ms": 11.965878797712246
+  },
+  {
+   "execucao": "pr20r1_S11_B3_seed18003",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.31936,
+   "delay_conflict_ms": 12.384437590711174
+  },
+  {
+   "execucao": "pr20r1_S11_B3_seed18004",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.43823,
+   "delay_conflict_ms": 7.929453605354924
+  },
+  {
+   "execucao": "pr20r1_S11_B3_seed18005",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 19.7468,
+   "delay_conflict_ms": 14.84730114084215
+  },
+  {
+   "execucao": "pr20r2_S11_B3_seed18001",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.40298,
+   "delay_conflict_ms": 8.498678430900185
+  },
+  {
+   "execucao": "pr20r2_S11_B3_seed18002",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.30063,
+   "delay_conflict_ms": 11.107647512206933
+  },
+  {
+   "execucao": "pr20r2_S11_B3_seed18003",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.23914,
+   "delay_conflict_ms": 13.755250951185946
+  },
+  {
+   "execucao": "pr20r2_S11_B3_seed18004",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 20.43823,
+   "delay_conflict_ms": 7.929453605354924
+  },
+  {
+   "execucao": "pr20r2_S11_B3_seed18005",
+   "commit": "68ff529a148498dc8732c044caa7ef833803150c",
+   "thp_conflict": 19.7468,
+   "delay_conflict_ms": 14.84730114084215
+  }
+ ],
+ "fora": []
+}

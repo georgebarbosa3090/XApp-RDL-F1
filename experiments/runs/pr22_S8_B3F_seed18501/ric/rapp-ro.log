@@ -1,0 +1,8 @@
+[18:01:16] ro: rapps/ do commit 1be5c54f1a0c71d3c3bf507646ae720282c63e7c; A1-PMS http://a1pms.nonrtric:8081; RDL http://service-ricxapp-kpm-probe-http.ricxapp:8080
+A1-PMS 20001/greenran-rdl: HTTP 201 
+A1-PMS 21000/greenran-ranslicer: HTTP 201 
+A1-PMS 21001/greenran-energysaver: HTTP 201 
+A1-PMS 21000/greenran-ranslicer: HTTP 200 
+A1-PMS 20001/greenran-rdl: HTTP 200 
+A1-PMS 21000/greenran-ranslicer: HTTP 200 
+A1-PMS 21001/greenran-energysaver: HTTP 200 
