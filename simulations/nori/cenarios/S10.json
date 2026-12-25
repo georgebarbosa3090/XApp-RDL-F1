@@ -1,0 +1,11 @@
+{
+  "nome": "S10", "descricao": "gNB em UAV a 100 m com bateria limitada ao lado de uma macro.",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S10 no catalog.json",
+  "simTime": 30, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3500000000, "larguraHz": 100000000, "canal": "UMa", "srs": false, "potenciaDbm": 43, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [300, 0, 100]}],
+  "ues": [{"quantidade": 30, "posicao": {"tipo": "disco", "centro": [0, 0], "raio": [10, 120], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 8000}]}]},
+          {"quantidade": 10, "posicao": {"tipo": "disco", "centro": [300, 0], "raio": [10, 120], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 20000}]}]}]
+}

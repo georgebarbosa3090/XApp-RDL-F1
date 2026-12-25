@@ -276,8 +276,8 @@ class Reasoning:
             fraction_prb = max(0.05, min(1.0, val / 100.0))
             tput_score = fraction_prb
         elif param == "TX_POWER":
-            max_pwr = self._get_max_tx_power(act.node_id)
-            min_pwr = -10.0
+            limits = getattr(self.inter_cell_rules, "tx_power_limits_dbm", None)
+            min_pwr, max_pwr = limits or (-10.0, self._get_max_tx_power(act.node_id))
             norm_power = (val - min_pwr) / max(1.0, max_pwr - min_pwr)
             tput_score = max(0.1, min(1.0, 0.4 + 0.6 * norm_power))
         elif param == "CELL_STATE":

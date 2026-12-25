@@ -421,6 +421,7 @@ def first(cmd):
     return out[0] if out else ""
 info = {
     "backend": "NORI_NS3",
+    "imagem": "${NORI_IMAGEM:-}" or None,
     "ns3_commit": rev("$NS3"),
     "ns3_version": open("$NS3/VERSION").read().strip() if __import__("os").path.exists("$NS3/VERSION") else first(["git", "-C", "$NS3", "describe", "--tags", "--always"]),
     "nr_commit": rev("$NS3/contrib/nr"),
@@ -444,5 +445,7 @@ print(json.dumps(info, indent=2))
 PY
 
 touch "$W/READY"
+# Compilação da imagem (docker/nori/Dockerfile): o preparo termina aqui
+if [ "${NORI_SO_COMPILA:-false}" = "true" ]; then log "compilação da imagem concluída"; exit 0; fi
 log "Bancada pronta. Execute cenários com: kubectl exec -it <pod> -- bash /scripts/run.sh <exemplo> <run_id> [args]"
 exec sleep infinity

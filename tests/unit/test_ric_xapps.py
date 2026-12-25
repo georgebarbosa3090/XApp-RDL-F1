@@ -127,6 +127,32 @@ def _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod):
     assert per_slice[0] > per_slice[1] > per_slice[2] > 0                                # três demandas diferentes
 
 
+@pytest.mark.parametrize("name, xapps", [("S9", ["energysaver", "ts-gr"]), ("S10", ["energysaver", "ts-gr"]),
+                                         ("S12", ["energysaver", "qslice"]), ("S14", ["isac-radar", "qslice"]),
+                                         ("S15", ["energysaver", "rogue", "ts-gr"])])
+def test_scenarios_s9_to_s15_follow_the_catalog(name, xapps):
+    """O arquivo do NORI descreve a mesma rede e o mesmo tráfego dos argumentos do catálogo, e as xApps têm pod."""
+    spec = importlib.util.spec_from_file_location("valores_ric", ROOT / "scripts/closed_loop/valores_ric.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert sorted(x["name"] for x in mod.values(name, "xapps")["xapps"]) == xapps
+    catalog = json.loads((ROOT / "simulations/ns3/conflicts/catalog.json").read_text(encoding="utf-8"))["scenarios"]
+    args = dict(a[2:].split("=", 1) for a in catalog[name]["args"])
+    sc = json.loads((ROOT / f"simulations/nori/cenarios/{name}.json").read_text(encoding="utf-8"))
+    radio = sc["radio"]
+    assert (radio["canal"], sc["simTime"]) == (args["channel"], float(args["simTime"]))
+    assert radio["larguraHz"] == float(args.get("bandwidth", 100e6)) and radio["frequenciaHz"] == float(args.get("centralFreq", 3.5e9))
+    assert radio["potenciaDbm"] == float(args.get("txPowerDbm", 43))
+    assert (radio.get("coordenadas") == "geograficas") == args["channel"].startswith("NTN")
+    assert [g["posicao"] for g in sc["gnbs"]] == [[float(v) for v in g.split(",")] for g in args["gnbs"].split(";")]
+    groups = [[float(v) for v in g.split(",")] for g in args["ueGroups"].split(";")]
+    assert len(groups) == len(sc["ues"])
+    for (n, cx, cy, rmin, rmax, ms, vx, vy, z), ue in zip(groups, sc["ues"]):
+        assert (ue["quantidade"], ue["posicao"]["centro"], ue["posicao"]["raio"], ue["posicao"]["z"]) == (n, [cx, cy], [rmin, rmax], z)
+        assert vx == vy == 0 and "mobilidade" not in ue
+        assert ue["perfis"][0]["trafego"] == [{"bytes": int(args.get("packetSize", 1024)), "intervaloUs": ms * 1000}]
+
+
 def test_helm_values_list_the_xapps_of_the_native_loop():
     spec = importlib.util.spec_from_file_location("valores_ric", ROOT / "scripts/closed_loop/valores_ric.py")
     mod = importlib.util.module_from_spec(spec)

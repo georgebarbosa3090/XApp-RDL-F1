@@ -122,10 +122,11 @@ Situação no RIC real (2026-12-23):
 | Cenário | Arquivo do NORI (`simulations/nori/cenarios`) | O que falta |
 | :-- | :-- | :-- |
 | S11, S13 e G2 | sim | validar e rodar: [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte B |
-| S10, S12, S14 e G1 | não | escrever o arquivo e validar |
-| S9 e S15 | não | satélite: a NLI só lê posições em metros; exige mudar e recompilar o NORI |
+| S10, S12 e S14 | sim, desde 2026-12-23 | validar |
+| S9 e S15 | sim, desde 2026-12-23 | rodaram com o RIC em 2026-12-25 ([09](09_bancada_nori.md#imagem-pronta-sem-compilar-no-cluster)); falta haver disputa: com a rede funcionando, o Traffic Steering e o Energy Saving não pedem nada |
+| G1 | não | escrever o arquivo e validar |
 
-Descrição: situação de cada cenário na pilha com o RIC real.
+Descrição: situação de cada cenário na pilha com o RIC real. Detalhes em [09](09_bancada_nori.md#o-que-sustenta-s9-a-s15-no-ric-real).
 
 ### 2.4 Teste curto de S9–S15, G1 e G2 (2026-11-10, exploratório)
 

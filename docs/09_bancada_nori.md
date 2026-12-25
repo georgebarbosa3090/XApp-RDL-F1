@@ -20,6 +20,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0006 — Cota com peso e medições | 2026-12-15 | Escrito; em validação | Cota de PRB e peso do escalonador ativos ao mesmo tempo; contadores de handover; estado real da célula no CCC; relatórios KPM alinhados ao período. |
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
+| 0009 — Posições geográficas na NLI | 2026-12-23 | Validado com o RIC em 2026-12-25 (S9 e S15, uma execução cada) | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
@@ -33,6 +34,61 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 4. **Inicia a simulação:** o KPM e o RIC Control passam pelo E2, entre a gNB e o E2Term do RIC. A NLI não participa das decisões.
 
 O desenho mostra uma gNB e simplifica o RIC. Os campos do arquivo estão em [`simulations/nori/cenarios/LEIAME.md`](../simulations/nori/cenarios/LEIAME.md).
+
+### Como o NORI enxerga as células vizinhas
+
+O patch 0005 faz a medida, mas não guarda uma lista de vizinhas. Para cada UE, a cada relatório KPM (`E2Interface::XappRdlUeRadio`), ele:
+
+1. Percorre **todas** as gNBs da simulação, não só a que atende o UE.
+2. Divide a potência atual da gNB pelos elementos de recurso da banda.
+3. Desconta a perda de percurso do modelo de canal. O resultado é o **RSRP** (potência recebida).
+4. Soma a potência das células do mesmo canal mais o ruído e calcula o **RSRQ** da célula que atende: N × RSRP / RSSI, com N igual ao número de RBs dela.
+5. Envia ao RIC `RF.serving.RSRP`, `RF.serving.RSRQ`, `RF.serving.RSSINR` e um `RF.RSRP.cell.<id>` por célula.
+
+- **Por que foi preciso:** o RSRP interno do 5G-LENA dava cerca de −250 dBm, e o RSRQ era sempre 0.
+- **Efeito prático:** se uma xApp baixa a potência de uma célula, o RSRP dela cai no relatório seguinte. O Load Balancer usa essa medida para escolher o destino.
+- **Limites:** não inclui ganho de feixe nem desvanecimento rápido. O RSRQ supõe todas as células com carga plena.
+- **Handover automático (A3):** não usa essas medidas. O UE relata as dele pelo RRC, e a gNB decide com a margem ajustável do patch 0006.
+
+**Quem é vizinha de quem** vem do cenário (`topology` no `catalog.json` ou no `closed_loop.json`), não do patch. A RDL usa isso em três regras ([`inter_cell.py`](../src/core/inter_cell.py)):
+
+| Regra | O que impede | Precisa da lista de vizinhas? |
+| :-- | :-- | :-: |
+| Handover para célula reduzida | mandar UEs para uma célula que outra xApp desliga ou enfraquece | não, basta o destino |
+| Ping-pong | xApps diferentes levando e trazendo o mesmo UE em até 5 s | não |
+| Vizinhas dormindo | desligar duas células vizinhas ao mesmo tempo | sim |
+
+Descrição: as regras entre células da RDL-N1 e o conhecimento que cada uma usa.
+
+### O que sustenta S9 a S15 no RIC real
+
+| Atualização | O que acrescenta |
+| :-- | :-- |
+| 0002 | recebe handover, margem do A3, potência e liga/desliga da célula, com ACK ou falha |
+| 0003 | monta a rede com várias gNBs a partir de um arquivo JSON |
+| 0005 | mede as células vizinhas (seção anterior) |
+| 0006 | contadores de handover, estado real da célula e margem do A3 ajustável durante a simulação |
+| 0007 | para a simulação até a RDL decidir |
+| 0008 | espera as rotas do RIC antes de começar |
+| 0009 | aceita posições em latitude, longitude e altitude, exigidas pelo canal de satélite |
+| Código da RDL ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), emenda 2) | leva a vizinhança às xApps e injeta a falha de célula do S13 |
+
+Descrição: o que cada atualização acrescenta.
+
+**Situação em 2026-12-23.** Nenhum destes cenários tem resultado no RIC real.
+
+| Cenário | Situação | O que falta |
+| :-- | :-- | :-- |
+| S11 (rodovia), S13 (desastre) | arquivo pronto | validar e rodar no servidor remoto (pré-registro 13, parte B) |
+| S10 (UAV), S12 (fábrica), S14 (radar) | arquivo escrito em 2026-12-23 | validar no RIC real |
+| S9, S15 (satélite) | rodaram com o RIC em 2026-12-25, com o 0009 | [ver a validação](#imagem-pronta-sem-compilar-no-cluster): faixa de potência própria desde então; nos dois, só a `rogue` do S15 faz pedidos |
+
+Descrição: situação de cada cenário na pilha com o RIC real.
+
+- **S12 e S14:** têm uma célula só. A cota de PRB vale para a célula inteira, como no cenário nativo.
+- **S15:** a xApp `rogue` em execução pede potência de 45 e 5 dBm e cota de 150 %. Os pedidos do catálogo (célula inexistente e 90 dBm) não se repetem em malha fechada.
+- **S9 e S15:** o satélite fica parado, como um instantâneo do feixe. Não há movimento orbital nem Doppler, como no cenário nativo.
+- **O 0009 muda o programa compilado.** As campanhas já registradas (pré-registros 13, 18 e 19) terminam no NORI sem ele; a troca vem depois delas.
 
 ## Como instalar a bancada
 
@@ -95,6 +151,42 @@ Ajustes mais comuns, acrescentados ao comando:
 | `--set ric.e2termAddress=<endereço>` | E2Term fora do endereço padrão |
 
 Para trocar ou acrescentar um patch, mude o arquivo em `files/patches-v3` e repita o comando. Só o que mudou é recompilado.
+
+### Imagem pronta (sem compilar no cluster)
+
+Desde 2026-12-25, o NORI v3.00 com os patches também sai compilado, em imagem e chart no GitHub Packages:
+
+| Item | Endereço |
+| :-- | :-- |
+| Imagem | `ghcr.io/georgebarbosa3090/nori-rdl:v3.00-rdl.1` |
+| Chart | `oci://ghcr.io/georgebarbosa3090/charts/nori-ns3`, versão 0.2.0 |
+
+```bash
+helm upgrade --install nori3 deploy/helm/nori-ns3 -n ricsim --create-namespace \
+  -f deploy/helm/nori-ns3/values-v3.yaml -f deploy/helm/nori-ns3/values-imagem.yaml
+```
+
+- **O que traz:** os patches 0002, 0003, 0005, 0006, 0007, 0008 e 0009, e a correção dos limites do e2sim.
+- **O que fica no volume:** só as execuções e os logs. O programa vem sempre da imagem.
+- **Conferência:** o pod só fica pronto se os patches do chart forem os da imagem. O manifesto de cada execução grava a versão em `nori_imagem`.
+- **Atualização automática:** o workflow `imagem-nori.yml` compila, confere e publica quando os patches mudam na `main`. Um patch só entra na pasta `patches-v3` da `main` depois de validado. Uma versão publicada nunca é trocada: patch novo pede versão nova em `values-imagem.yaml` e em `Chart.yaml`.
+- **Perfil de compilação:** `release`, e não `optimized`. As otimizações são as mesmas, sem a opção que prende o programa ao processador de quem compilou. Por isso, uma campanha usa uma forma só, do começo ao fim: imagem ou compilação no cluster.
+- **Conflito de campo no `helm upgrade`:** se o ConfigMap `nori3-scripts` já foi aplicado com `kubectl`, acrescente `--force-conflicts`.
+
+**Validação com o RIC real (2026-12-25):** braço `B3`, semente 19100, fora de qualquer comparação. As três execuções foram válidas, com 149 janelas decididas e todos os comandos confirmados.
+
+| Cenário | Código da RDL | Comandos confirmados | O que mostrou |
+| :-- | :-- | --: | :-- |
+| `S6Ex12` | `3cb827fe` | 28 | satisfação de 0,751, contra 0,744 no NORI compilado no cluster, com a mesma semente |
+| S9 | `0ca3338d` | 0 | o canal de satélite entrega tráfego até o fim, mas nenhuma xApp fez pedido: não houve conflito |
+| S15 | `0ca3338d` | 23 | houve disputa e recusa por segurança, e a rede parou aos 8 s |
+
+Descrição: uma execução por cenário. Elas mostram que a imagem funciona com o RIC, e não que as duas formas de compilar dão o mesmo resultado.
+
+- **Tentativa perdida:** a primeira `S6Ex12` caiu por falta de assinaturas. O Subscription Manager do RIC tinha esgotado os 1.024 arquivos que pode abrir e reiniciou no meio da execução. Uma execução com 12 xApps o levou de 29 para 102 arquivos abertos.
+- **S15, corrigido na RDL no mesmo dia:** o Safety Guard aceitou da `rogue` 5 dBm num satélite de 77 dBm, e a rede parou. Com a faixa de 57 a 77 dBm, a repetição entregou tráfego até o fim e recusou os 15 pedidos dela ([achado 116](07_certificacao_e_achados.md)).
+- **Limite do S9 e do S15:** com a rede funcionando, o Traffic Steering e o Energy Saving não fizeram pedidos. Sem disputa entre xApps legítimas, eles ainda não servem para comparar braços.
+
 
 ### Opção 2 — Manual pelo Kubernetes, sem Helm
 
@@ -350,6 +442,8 @@ Além disso, a cota de PRB (`--scheduler=rl`) e o peso do escalonador (`--schedu
 - **`nori-rdl-multicell` (patch 0003):** porte do `scenario_rdl_multicell` do ns-3.48 para o ns-3.42 com os mesmos argumentos do catálogo (`--gnbs`, `--ueGroups` com mobilidade, `--channel`, `--bandwidth`, `--txPowerDbm`, `--scheduler`, `--handoverAlgo`). Cada gNB vira um nó E2. **Compilado, nunca executado pelo RIC.**
 
 ## 3. Cenários S0–S15 × NORI
+
+> Tabela de 2026-12-03, do NORI anterior. Para S9 a S15, vale a [situação atual](#o-que-sustenta-s9-a-s15-no-ric-real).
 
 Legenda: **pronto** = roda hoje pelo RIC com a cadeia validada; **multicélula** = os controles existem no `nori-rdl-multicell`, falta portar e validar; **bloqueado** = falta medida no KPM ou recurso no NORI para o cenário ter sentido em malha fechada.
 

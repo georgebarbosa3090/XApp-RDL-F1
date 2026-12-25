@@ -1,0 +1,9 @@
+{
+  "nome": "S14", "descricao": "Radar e comunicação disputam PRB numa célula de 50 MHz.",
+  "_origem": "simulations/ns3/scenario_rdl_multicell.cc com os argumentos do S14 no catalog.json",
+  "simTime": 25, "janelaDecisao": 0.2,
+  "radio": {"frequenciaHz": 3500000000, "larguraHz": 50000000, "canal": "UMi", "srs": false, "potenciaDbm": 43, "antenaGnb": [1, 1], "antenaUe": [1, 1]},
+  "gnbs": [{"posicao": [0, 0, 10]}],
+  "ues": [{"quantidade": 30, "posicao": {"tipo": "disco", "centro": [0, 0], "raio": [10, 100], "z": 1.5},
+           "perfis": [{"sst": 1, "trafego": [{"bytes": 1024, "intervaloUs": 5000}]}]}]
+}
