@@ -95,6 +95,8 @@ Descrição: só validade, tempo e quem decidiu. A satisfação e as reversões 
 
 **Família D.** Fechou com 23 conflitos, acima do mínimo de 20, mas ficou sem política por decisão do autor.
 
+**Adendo, durante a referência (2026-12-26).** O autor pediu depois o treino da família D. Ela tem 22 conflitos de treino e 1 de validação, e a política virou regra fixa nas 10 sementes: libera a potência e segura o handover ou o estado de célula. Refazendo as decisões gravadas, a D muda 1 janela em 3 das 20 execuções da parte 1 do pré-registro 19, e nenhuma nas 3 de referência já válidas (sementes 9901, 9902 e 9904 do `S6Ex06`). A campanha segue com B, C e E, salvo nova decisão do autor. Nenhum resultado de satisfação ou reversões foi olhado.
+
 **Políticas (2026-12-26).** O treino selecionou políticas para B (semente 201, `72f6f117…`), C (201, `155a2560…`) e E (209, `229954fc…`). D e M ficam com a RDL-N1. Em B e C, o MAPPO repete sempre a mesma ação: um ganho ali não é mérito do aprendizado. Só a E escolhe conforme a situação (docs/07 §13 da Fase 2).
 
 **Ensaio com as políticas novas (2026-12-26).** As decisões das 20 execuções antigas foram refeitas com elas (`reports/avaliacao/recontagem_mappo_politicas_novas_20261226.json`). Janelas com outra decisão:
