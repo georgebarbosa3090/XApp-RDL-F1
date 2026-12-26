@@ -147,7 +147,7 @@ Saída:   C  controles enviados;  R  propostas recusadas, com motivo
 - **Admissível:** está nos limites, e o intervalo mínimo do alvo já passou.
 - **Antes da janela:** xApp não autorizada ou em quarentena (`UNAUTHORIZED`), proposta vencida (`STALE`) e fila cheia (`OVERFLOW`).
 - **Determinismo:** as mesmas propostas, na mesma ordem, com o mesmo estado, as mesmas medidas e a mesma política A1, produzem a mesma decisão.
-- **Linhas 3, 8 e 10:** corrigidas em 2026-12-26 (achados 117 e 118). As campanhas até o pré-registro 26 usam a versão anterior.
+- **Linhas 3, 8 e 10:** corrigidas em 2026-12-26 (achados 117 e 118), na `main` desde `70986bc4`. As campanhas até o pré-registro 26, inclusive, usam a versão anterior; a correção vai ao cluster depois dele.
 
 ### 4.0 Safety Guard por proposta
 
