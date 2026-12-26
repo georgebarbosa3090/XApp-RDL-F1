@@ -96,6 +96,20 @@ Nenhum resultado muda a tabela, a MRO ou o braço em uso sem nova aprovação.
 - **Todas as células mudam juntas.** O resultado não separa o efeito de uma célula sobre a vizinha.
 - **Os sorteios não se repetem com a semente:** vêm do relógio do pod. Os instantes ficam no registro da xApp e da RDL.
 
+## Andamento
+
+**Validação (2026-12-25, semente 21100):** S5 e S6E válidos, com 10 e 11 mudanças da margem confirmadas por todas as células e 5 descidas utilizáveis em cada um.
+
+**Bloco 1 (2026-12-25):** 10 de 10 execuções válidas. O S5 21104 precisou da segunda tentativa: na primeira, simulou os 30 s e o ns-3 quebrou ao encerrar (achado 110).
+
+| Nível | Medida | Descidas | Grupos | Basta? |
+| :-- | :-- | --: | --: | :-- |
+| rede | vazão, uso de PRB e SINR | 50 | 10 | sim |
+| rede | atraso | 47 | 10 | sim |
+| borda | vazão, uso de PRB, SINR e atraso | 22 | 9 | não: exige 30 descidas |
+
+Descrição: contagem do `analisar_a3.py --contar`, sem nenhum efeito calculado. Como as quatro medidas da borda não bastam, a regra de parada manda rodar o bloco 2 inteiro antes da análise.
+
 ## Resultado
 
 A ser anexado depois da análise.
