@@ -110,6 +110,35 @@ Nenhum resultado muda a tabela, a MRO ou o braço em uso sem nova aprovação.
 
 Descrição: contagem do `analisar_a3.py --contar`, sem nenhum efeito calculado. Como as quatro medidas da borda não bastam, a regra de parada manda rodar o bloco 2 inteiro antes da análise.
 
+**Bloco 2 (2026-12-25 e 26):** 10 de 10 execuções válidas, todas na primeira tentativa. Antes dele, o WSL reiniciou e o RIC foi recriado duas vezes até o RtMgr confirmar as rotas; nenhuma simulação foi afetada. Com os dois blocos, as oito medidas bastam: 95 a 99 descidas em 20 grupos na rede, 41 a 42 em 16 grupos na borda.
+
 ## Resultado
 
-A ser anexado depois da análise.
+Análise única em 2026-12-26, com as 20 execuções válidas. Números em [`rdl_n1_pr21_margem_a3_20261226.json`](../../reports/avaliacao/rdl_n1_pr21_margem_a3_20261226.json).
+
+**Controle do método: passou.** Baixar a margem aumentou as trocas de célula no segundo seguinte nas 20 execuções, em média 0,91 troca a mais (p = 0,0001). O comando chega à rede e age.
+
+| Nível | KPI | Descidas | Grupos | Efeito (z) | Mesmo sinal | p com Holm | 1 s antes | Passa? |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | :-: |
+| rede | vazão | 99 | 20 | +0,06 | 55 % | 1,00 | −0,04 | não |
+| rede | uso de PRB | 99 | 20 | −0,01 | 50 % | 1,00 | +0,11 | não |
+| rede | SINR | 99 | 20 | +0,28 | 60 % | 0,16 | −0,16 | não |
+| rede | atraso | 95 | 20 | −0,19 | 70 % | 0,16 | −0,02 | não |
+| borda | vazão | 42 | 16 | +0,12 | 50 % | 1,00 | −0,38 | não |
+| borda | uso de PRB | 42 | 16 | +0,12 | 63 % | 1,00 | +0,28 | não |
+| borda | SINR | 42 | 16 | −0,00 | 50 % | 1,00 | −0,66 | não |
+| borda | atraso | 41 | 16 | −0,39 | 69 % | 0,16 | +0,46 | não |
+
+Descrição: efeito é a mediana dos grupos, em desvios padrão da comparação; positivo quer dizer que o KPI sobe quando a margem baixa. O maior tem 0,39, e o critério pede 1.
+
+- **H21.1: refutada.** Vazão e uso de PRB não mudam de forma consistente em até 1 s.
+- **H21.2: refutada.** SINR e atraso também não. O atraso cai um pouco nos dois níveis, mas não passa em tamanho, sinal nem acaso.
+
+**Decisão, como registrada:** a tabela fixa fica como está, com a nota de que o efeito não aparece em 1 s. A MRO e o braço em uso não mudam.
+
+**O que isto não diz:**
+
+- Refutada quer dizer que nenhuma medida passou no critério, e não que o efeito é zero.
+- Na borda, os grupos discordam muito entre si: a vazão vai de −2,3 a +14,2 desvios. A troca pode ajudar uns usuários e prejudicar outros, o que esta conta não separa.
+- Um grupo da borda (S6E 21101) tem z de −385 no atraso, por ter variação quase nula na comparação. A mediana não depende dele, mas o valor não deve ser lido como tamanho de efeito.
+- Efeitos depois de 1 s, da subida da margem ou de um passo menor não foram medidos.
