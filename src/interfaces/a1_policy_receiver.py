@@ -1,6 +1,6 @@
 """
 ========================================================================================
-Projeto: xApp RDL (Resource and Decision Layer) - Fase 1 (RDL-N1)
+Projeto: xApp RDL (Resource Decision Layer) - Fase 1 (RDL-N1)
 Módulo: Receptor REST de Políticas A1-P (O-RAN.WG2.A1AP-v03.01 / A1-PMS)
 Arquivo: src/interfaces/a1_policy_receiver.py
 Descrição: Implementa o servidor de gerenciamento de políticas A1-P do Non-RT RIC (SMO)

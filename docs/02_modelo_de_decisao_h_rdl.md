@@ -103,6 +103,52 @@ Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 02 §A.2.4). Toda propost
 
 Implementado em `RDLxApp._process_action_group`. A cada fechamento de janela (200 ms após a primeira proposta, ou antes, se chegar proposta com prioridade ≥ 80):
 
+**Algoritmo de uma janela** (`_decide_group`, em [`src/rdl_xapp.py`](../src/rdl_xapp.py)):
+
+```text
+Entrada: P  propostas autorizadas e no prazo, em ordem de chegada
+         I  última ação confirmada pela RAN em cada alvo (incumbente)
+         L  limites físicos, limites da A1 e intervalo mínimo por alvo
+         W  pesos, ajustáveis pela A1;  M  medidas do KPM
+         N  vizinhança das células e tabela parâmetro -> KPI
+Saída:   C  controles enviados;  R  propostas recusadas, com motivo
+
+ 1  C, R, rep, bloqueado <- vazios
+ 2  para cada p em P fora dos limites: recusa com SAFETY
+ 3  da mesma xApp para o mesmo alvo, fica a proposta mais recente; as outras: LOST_ARBITRATION
+ 4  (K_D, K_I, K_C) <- conflitos diretos, indiretos e entre células em P e I, com N
+
+ 5  para cada conflito direto c em K_D, no alvo t:
+ 6      w <- maior U_TVS(a; W, M) em c      # empate: prioridade, menor |valor|, identificador
+ 7      se w é incumbente ou admissível: rep[t] <- w
+ 8      senão: guarda o motivo; rep[t] <- incumbente de t ou, sem ela, bloqueia t
+
+ 9  para cada c em K_I e, depois, cada c em K_C:
+10      A <- ações de c que representam o seu alvo, sem os alvos bloqueados,
+             e a incumbente que representa um alvo de c, se ela também se opõe às outras
+11      se c é pingue-pongue: mantém o handover confirmado e recusa a volta sem prioridade suficiente
+12      se A não opõe duas xApps em dois alvos, ou só tem incumbentes: próximo c
+13      S <- maior U_EEVS(S'; W) entre os subconjuntos compatíveis e não vazios de A
+14      se alguma ação nova de S não é admissível: S <- vazio
+15      para cada alvo t de A: rep[t] <- ação de S ou, sem ela, a incumbente; sem as duas, bloqueia t
+
+16  para cada alvo t com propostas:
+17      se t está bloqueado, ou a vencedora do TVS foi barrada: recusa todas com o motivo guardado
+18      a <- rep[t] ou, sem conflito, a proposta de maior prioridade (empate: a mais recente)
+19      se a é incumbente: recusa todas com LOST_ARBITRATION
+20      se a não é admissível: recusa todas com HYSTERESIS ou SAFETY
+21      C <- C + {a}; recusa as demais com LOST_ARBITRATION
+
+22  inicia o intervalo mínimo dos alvos de C; registra a decisão
+23  envia cada a de C por E2SM-RC; se o envio falha, a vai para R com DISPATCH_FAILED
+24  devolve R às xApps
+```
+
+- **Admissível:** está nos limites, e o intervalo mínimo do alvo já passou.
+- **Antes da janela:** xApp não autorizada ou em quarentena (`UNAUTHORIZED`), proposta vencida (`STALE`) e fila cheia (`OVERFLOW`).
+- **Determinismo:** as mesmas propostas, na mesma ordem, com o mesmo estado, as mesmas medidas e a mesma política A1, produzem a mesma decisão.
+- **Linhas 3, 8 e 10:** corrigidas em 2026-12-26 (achados 117 e 118). As campanhas até o pré-registro 26 usam a versão anterior.
+
 ### 4.0 Safety Guard por proposta
 
 Cada proposta passa por `Refinement.check_bounds` antes de qualquer arbitragem: parâmetro conhecido, valor finito, prioridade válida, formato (inteiro para `PRB_QUOTA`, `SCHEDULER_WEIGHT` e `HANDOVER`; no máximo uma casa decimal para `TX_POWER`) e limites (seção 5). Propostas reprovadas são descartadas individualmente.
@@ -113,7 +159,7 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 
 `Perception.detect_action_group` não compara proposta a proposta; agrupa por alvo, o que mantém o número de eventos limitado por O(P²) por nó (P = parâmetros), independentemente do volume de propostas.
 
-- Propostas repetidas da mesma xApp para o mesmo (nó, parâmetro) são deduplicadas (vale a mais recente).
+- Propostas repetidas da mesma xApp para o mesmo (nó, parâmetro) são deduplicadas: vale a mais recente, também na seleção final (achado 117).
 - **Conflito direto:** um evento por (nó, parâmetro) quando há candidatos de xApps diferentes com valores diferentes. A última ação confirmada pela RAN para aquele alvo (a *incumbente*) entra como candidata, salvo se a própria dona fez nova proposta.
 - **Conflito indireto:** um evento por par de parâmetros do mesmo nó que compartilham KPIs no grafo de dependências abaixo, com pelo menos um parâmetro com proposta nova e xApps diferentes envolvidas.
 
@@ -363,6 +409,43 @@ O `CausalTracker` (`src/observability/causal_tracker.py`) registra propostas, co
 
 ### 7.1 Políticas A1
 
+#### 7.1.1 O que uma política A1 faz
+
+A A1 é a interface pela qual o Non-RT RIC orienta o Near-RT RIC. **A política diz o que priorizar; não escolhe a xApp vencedora nem envia comando à RAN.** A xApp propõe, a rApp ajusta os pesos e as regras, e a RDL decide.
+
+A rApp RO ([`rapps/ro.py`](../rapps/ro.py)) publica a política 20001 com um destes perfis:
+
+| Perfil | Quando | Peso do SLA | Peso da energia | Desligar vizinha |
+| :-- | :-- | --: | --: | :-: |
+| sem política | padrão da RDL | 0,40 | 0,15 | regra ativa |
+| dia | 6h às 22h, sem risco | 0,60 | 0,10 | não |
+| noite | 22h às 6h, sem risco | 0,35 | 0,45 | sim |
+| SLA em risco | vazão ou atraso da eMBB fora do alvo | 0,75 | 0,10 | não |
+
+A rApp GO ([`rapps/go.py`](../rapps/go.py)) publica a política 20000, de governança: quarentena e teto de prioridade por xApp.
+
+**Exemplo: a mesma disputa em cada perfil.** No S8, a eMBB pede teto de 79 %, e outra xApp, de 40 %. O teto baixo só vence se a nota de SLA dele passar a do alto por esta diferença:
+
+| Perfil | Diferença mínima | O que significa |
+| :-- | --: | :-- |
+| sem política | 0,16 | vazão e prioridade favorecem o teto alto |
+| dia | 0,13 | o SLA pesa mais, e a medida decide com menos |
+| SLA em risco | 0,10 | a medida decide com a menor vantagem |
+| noite | −0,04 | a energia já favorece o teto baixo |
+
+Descrição: cálculo com os pesos do TVS sobre a disputa da semente 18501, aos 11 s. Dados: [JSON](../reports/avaliacao/rdl_n1_pr22_disputas_20261226.json), gerado por [`disputas_pr22.py`](../scripts/closed_loop/disputas_pr22.py).
+
+**O sentido da nota importa mais que o peso.** Com a regra fixa, a nota favorece o teto alto (0,98 contra 0,82), e dar mais peso ao SLA reforça o erro. Com a regra ajustada, a nota aponta quem perde vazão, e o mesmo peso corrige a cota ([doc 06 §4.9](06_metodologia_e_resultados.md#49-medir-o-atendimento-de-cada-fatia-corrige-o-s8)).
+
+**Nas campanhas com o NORI:**
+
+- **Hora fixa em 2h** ([`values-window.yaml`](../deploy/helm/rapps/values-window.yaml)): toda execução começa no perfil da noite, a qualquer hora do dia.
+- **Risco de SLA:** a rApp confere a cada 10 s de relógio se a eMBB recebe menos de 90 % da oferta. No pré-registro 22, o perfil passou a "SLA em risco" entre 5 e 8 s de simulação e ficou assim, menos na S8C.
+- **Na S8C, a política reage ao resultado.** Quando a eMBB é bem atendida, volta o perfil da noite: 145 de 195 janelas com a regra ajustada e 93 de 195 com a fixa. É efeito da malha fechada e faz parte da comparação.
+- **A prioridade fixa (B2) não usa A1.**
+
+#### 7.1.2 Como a RDL recebe e aplica
+
 O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e, desde 2026-11-10, está ligado à decisão: a cada criação, atualização ou remoção, a `RDLxApp` aplica a **política efetiva** sobre a configuração de base. A política efetiva é a união das políticas ativas: em cada campo vence o dono de maior precedência do mapa `RDL_A1_FIELD_OWNERS`, e, entre iguais ou em campo sem dono, a escrita mais recente. Escritas concorrentes com valores diferentes são reportadas como conflito entre rApps ([doc 02 §B.5.1](02_modelo_de_decisao_h_rdl.md)). Remover todas as políticas restaura a base. O servidor HTTP só sobe com `A1_RECEIVER_PORT` e só aceita *loopback* (não tem autenticação); serve para testes locais.
 
 **Caminho O-RAN** (`src/interfaces/a1_rmr.py`, doc 01, Parte A): o A1-PMS do Non-RT RIC cria a instância no A1 Mediator, que a entrega à xApp por RMR `A1_POLICY_REQUEST` (20010); a xApp aplica e responde `A1_POLICY_RESPONSE` (20011). Na partida, pede as instâncias existentes com `A1_POLICY_QUERY` (20012). Os tipos são registrados no mediador por `scripts/a1/register_policy_types.py`.
@@ -383,7 +466,7 @@ O receptor A1-P (`src/interfaces/a1_policy_receiver.py`) valida as políticas e,
 | | `low_power_threshold_dbm` (−10 a 43) | limiar de potência reduzida das regras entre células |
 | 20002 `CARDL_Model_Policy` | `marl_enabled` (bool), `min_confidence` (0–1) | só a RDL-N2 (Fase 2) usa: liga o MAPPO e define a confiança mínima; a RDL-N1 armazena e ignora |
 
-O tipo 20001 é o ponto de contato previsto com o rApp RO (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
+O tipo 20001 é o ponto de contato com o rApp RO (ver [`compliance/GREENRAN_UFPA_TESTBED_PROFILE.md`](compliance/GREENRAN_UFPA_TESTBED_PROFILE.md)); os campos são uma proposta a combinar com a equipe do rApp.
 
 ## 8. Limitações conhecidas
 

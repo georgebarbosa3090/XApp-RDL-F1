@@ -69,6 +69,7 @@ CLASSES = {
     "cco": ("src.xapps.proprias", "CoverageCapacityOptimizer"),
     "ue_scheduler": ("src.xapps.proprias", "UeFairnessScheduler"),
     "mro": ("src.xapps.proprias", "MobilityRobustnessOptimizer"),
+    "a3_probe": ("src.xapps.proprias", "A3Probe"),
     "load_balancer": ("src.xapps.proprias", "LoadBalancer"),
     "beamformer": ("src.xapps.proprias", "Beamformer"),
     "isac_radar": ("src.xapps.proprias", "IsacRadar"),

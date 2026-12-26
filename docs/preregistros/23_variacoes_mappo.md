@@ -149,3 +149,15 @@ Descrição: só validade, tempo e quem decidiu; a satisfação e as reversões 
 
 - **Degrau em que a variação não rodou:** aparece como "não rodou", e não como confirmação.
 - **H23.3:** só fica confirmada com a referência completa nos quatro degraus e cada variação completa nos degraus em que rodou.
+
+## Emenda 2: tentativa extra para a falha de partida (2026-12-26, com o `S6Ex06` da referência simulado e nenhum resultado calculado)
+
+**O que muda.** A regra permite repetir cada semente uma vez. O autor autorizou uma tentativa extra, a terceira, só quando as duas anteriores forem recusadas pelo mesmo motivo: janelas decididas sem o aviso de todas as xApps **na partida**, isto é, só nos primeiros 2 s simulados. Outra falha segue a regra antiga.
+
+**Por que não favorece nenhum lado.** A recusa sai da conferência automática e não olha satisfação, reversões nem quem decidiu. Vale igual para a referência e para todas as variações. Toda tentativa recusada fica guardada e é informada.
+
+**A falha.** O EnergySaver assina as quatro células e o RIC aceita, mas as medidas de uma ou duas delas só chegam a ele cerca de 42 s depois, em tempo real. A RDL decide seis janelas (até 1,2 s simulado) sem o aviso dele. Aconteceu com a 9901, antes da emenda 1, e com a 9903, depois, sempre na fila 1; as repetições foram válidas. A causa provável é uma rota de mensagens que demora a chegar dentro do RIC, e não está provada.
+
+**Como roda.** O código não muda: executar o roteiro de novo retoma só o que falta.
+
+**Versão da RDL.** A `main` recebeu em 2026-12-26 a correção dos achados 117 e 118, que muda a arbitragem da RDL-N1. Esta campanha segue até o fim em `e09b8840`, sem ela, como registrado em [docs/02](../02_modelo_de_decisao_h_rdl.md) para as campanhas até o pré-registro 26. Referência e variações usam o mesmo código, então a comparação entre elas continua válida. O resultado vale para a RDL anterior à correção.

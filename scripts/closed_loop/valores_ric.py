@@ -13,6 +13,7 @@ As xApps são as da malha nativa: os papéis do catálogo mais os ``extra_roles`
 
 Cenário com ``_xapps`` no próprio arquivo (S6E) tem a lista de papéis em ordem e os degraus de escala: ``S6Ex04`` é o
 S6E com as 4 primeiras xApps. A rede e o tráfego são os mesmos em todos os degraus.
+O degrau 00 (``S5x00``, ``S6Ex00``) troca as xApps do cenário pela de teste da margem do A3 (docs/preregistros/24).
 
 A saída é JSON, que o Helm aceita como YAML.
 """
@@ -42,6 +43,8 @@ PODS = {
     "TrafficSteeringDerivada": ("ts-gr", "traffic_steering_derivada", 12, []),
     "RogueDerivada": ("rogue", "rogue_xapp", 13, []),
 }
+# xApp de teste, sozinha no degrau 00 de qualquer cenário (pré-registro 24): S5x00, S6Ex00
+A3_PROBE, A3_PROBE_POD = ("a3_probe", "src.xapps.proprias", "A3Probe"), ("a3-probe", "a3_probe", 14, [])
 
 
 def _load(*parts: str) -> Dict[str, Any]:
@@ -52,6 +55,8 @@ def scale(scenario: str) -> Tuple[str, Dict[str, Any], int]:
     """``S6Ex04`` -> (``S6E``, ``_xapps`` do arquivo, 4); cenário sem escala -> (cenário, {}, 0)."""
     m = re.fullmatch(r"(\w+)x(\d\d)", scenario)
     base = m[1] if m else scenario
+    if m and m[2] == "00":
+        return base, {}, 0
     path = ROOT / "simulations/nori/cenarios" / f"{base}.json"
     spec = (json.loads(path.read_text(encoding="utf-8")).get("_xapps") or {}) if path.exists() else {}
     if not spec:
@@ -65,6 +70,8 @@ def scale(scenario: str) -> Tuple[str, Dict[str, Any], int]:
 
 def scenario_xapps(scenario: str) -> List[Tuple[str, str, str]]:
     """(papel, módulo, classe) das xApps do cenário, sem repetição."""
+    if scenario.endswith("x00"):
+        return [A3_PROBE]
     catalog, cfg = _load("ns3", "conflicts", "catalog.json"), _load("ns3", "conflicts", "closed_loop.json")
     _, spec, n = scale(scenario)
     if spec:
@@ -115,7 +122,7 @@ def values(scenario: str, chart: str) -> Any:
     if chart == "xapps":
         sc = {**cfg.get("defaults", {}), "topology": {"neighbors": catalog_neighbors(scenario)},
               **(cfg["scenarios"].get(scenario) or {}), **spec}
-        pods = [PODS[c] for _, _, c in xapps]
+        pods = [A3_PROBE_POD if x == A3_PROBE else PODS[x[2]] for x in xapps]
         return {"kpm": kpm, "windowMarks": True,
                 "window": {"hour": str(sc.get("hour", 2)), "neighbors": (sc.get("topology") or {}).get("neighbors", {})},
                 "xapps": [{"name": n, "kind": k, "measPerm": p, "a1Types": a, "enabled": True} for n, k, p, a in pods]}

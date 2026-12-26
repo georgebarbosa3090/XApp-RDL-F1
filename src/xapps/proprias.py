@@ -23,11 +23,13 @@ xApps próprias para os papéis do catálogo sem original público (docs/08, dec
   do limite e volta em direção à nominal com cobertura folgada; contraparte da EnergySaver em ``TX_POWER``.
 - ``UeFairnessScheduler``: ajusta ``SCHEDULER_WEIGHT`` (índice de justiça do PF) pelo índice de Jain da vazão eMBB.
 - ``MobilityRobustnessOptimizer`` (MRO): ajusta ``A3_OFFSET`` por ping-pong, handover prematuro e tardio.
+- ``A3Probe``: xApp de teste; baixa a margem do A3 em instantes sorteados, para medir o efeito dela (pré-registro 24).
 - ``QSlice`` (qSlice; até 2026-11-22, ``UrllcSliceGuard``, ``xapp_id`` ``urllc_slice_guard``): protege a fatia URLLC limitando a fatia eMBB da célula quando o
   atraso da URLLC passa do limite; faz o papel do xSlice no catálogo (até 2026-11-21, ``XSliceDerivada``).
 """
 
 import math
+import random
 from typing import Any, Dict, List, Optional, Tuple
 
 from src.xapps.derivadas import _Kpm, _index
@@ -484,3 +486,38 @@ class MobilityRobustnessOptimizer(_Kpm):
             self.events = [e for e in self.events if e[1] != cell]    # recomeça a contagem depois de agir
             out.append(self._proposal(cell, "A3_OFFSET", round(new, 1), pol["mro_priority"]))
         return out
+
+
+class A3Probe(_Kpm):
+    """xApp de teste da margem do A3 (docs/preregistros/24). Não otimiza nada e não entra em nenhum cenário de disputa.
+
+    Mantém a margem alta em todas as células, para que se acumulem UEs com a vizinha melhor que a servidora, e a baixa
+    em instantes sorteados, por ``a3p_low_s``. Só o relógio decide: nenhum KPI influi, e por isso a mudança depois de cada
+    queda não se confunde com o motivo dela. O tempo de espera é sorteado em passos de uma janela; cada proposta fica no
+    registro da xApp e no da RDL."""
+
+    XAPP_ID = "a3_probe"
+    A1_TYPE = ""
+    DEFAULTS: Dict[str, Any] = {"a3p_start_s": 1.0, "a3p_high_db": 6.0, "a3p_low_db": 1.0, "a3p_low_s": 1.6,
+                                "a3p_hold_min_s": 3.0, "a3p_hold_max_s": 5.0, "a3p_step_s": 0.2, "a3p_priority": 50}
+
+    def __init__(self, *a, rng: Optional[random.Random] = None, **k):
+        super().__init__(*a, **k)
+        self.rng = rng or random.Random()
+        self.next_t: Optional[float] = None
+        self.high = False
+
+    def decide(self, now: float) -> List[Dict[str, Any]]:
+        pol = self.policy()
+        due = float(pol["a3p_start_s"]) if self.next_t is None else self.next_t
+        if not self.samples or now < due - 1e-6:
+            return []
+        self.high = not self.high
+        step = float(pol["a3p_step_s"])
+        wait = float(pol["a3p_low_s"])
+        if self.high:
+            low, high = (round(float(pol[k]) / step) for k in ("a3p_hold_min_s", "a3p_hold_max_s"))
+            wait = self.rng.randint(low, high) * step
+        self.next_t = round(now + wait, 3)
+        value = pol["a3p_high_db"] if self.high else pol["a3p_low_db"]
+        return [self._proposal(cell, "A3_OFFSET", value, pol["a3p_priority"]) for cell in sorted(self.samples)]

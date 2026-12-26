@@ -1,0 +1,377 @@
+{
+ "execucoes": [
+  "pr21_S5x00_B3_seed21101",
+  "pr21_S5x00_B3_seed21102",
+  "pr21_S5x00_B3_seed21103",
+  "pr21_S5x00_B3_seed21104",
+  "pr21_S5x00_B3_seed21105",
+  "pr21_S5x00_B3_seed21106",
+  "pr21_S5x00_B3_seed21107",
+  "pr21_S5x00_B3_seed21108",
+  "pr21_S5x00_B3_seed21109",
+  "pr21_S5x00_B3_seed21110",
+  "pr21_S6Ex00_B3_seed21101",
+  "pr21_S6Ex00_B3_seed21102",
+  "pr21_S6Ex00_B3_seed21103",
+  "pr21_S6Ex00_B3_seed21104",
+  "pr21_S6Ex00_B3_seed21105",
+  "pr21_S6Ex00_B3_seed21106",
+  "pr21_S6Ex00_B3_seed21107",
+  "pr21_S6Ex00_B3_seed21108",
+  "pr21_S6Ex00_B3_seed21109",
+  "pr21_S6Ex00_B3_seed21110"
+ ],
+ "decisao": {
+  "controle_do_metodo": {
+   "grupos": 20,
+   "trocas_a_mais_em_1s": 0.909,
+   "p": 9.999000099990002e-05,
+   "grupos_com_aumento": 1.0,
+   "passa": true
+  },
+  "H21.1 (a margem move vazão ou PRB, como diz a tabela)": "refutada",
+  "H21.2 (a margem move SINR ou atraso, que a tabela não tem)": "refutada",
+  "passam": []
+ },
+ "combinacoes": [
+  {
+   "nivel": "rede",
+   "kpi": "DRB.UEThpDl",
+   "controles": 99,
+   "grupos": 20,
+   "efeito": 0.058,
+   "p": 0.41955804419558046,
+   "antes": -0.042,
+   "controles_antes": 99,
+   "mesmo_sinal": 0.55,
+   "cenarios_com_o_sinal": [
+    "S5"
+   ],
+   "por_grupo": {
+    "S5/21101": 0.514,
+    "S5/21102": 0.042,
+    "S5/21103": -0.07,
+    "S5/21104": 0.257,
+    "S5/21105": -0.205,
+    "S5/21106": 0.242,
+    "S5/21107": 0.608,
+    "S5/21108": 0.669,
+    "S5/21109": -0.2,
+    "S5/21110": 0.296,
+    "S6E/21101": -0.171,
+    "S6E/21102": -0.855,
+    "S6E/21103": 0.073,
+    "S6E/21104": -0.558,
+    "S6E/21105": 0.464,
+    "S6E/21106": -0.235,
+    "S6E/21107": -0.834,
+    "S6E/21108": 0.366,
+    "S6E/21109": 0.979,
+    "S6E/21110": -0.549
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "nivel": "rede",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 99,
+   "grupos": 20,
+   "efeito": -0.012,
+   "p": 0.9304069593040696,
+   "antes": 0.109,
+   "controles_antes": 99,
+   "mesmo_sinal": 0.5,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S5/21101": -0.143,
+    "S5/21102": 0.456,
+    "S5/21103": -0.644,
+    "S5/21104": 0.058,
+    "S5/21105": 0.565,
+    "S5/21106": 1.063,
+    "S5/21107": 0.146,
+    "S5/21108": 0.893,
+    "S5/21109": -0.351,
+    "S5/21110": 0.864,
+    "S6E/21101": 0.263,
+    "S6E/21102": -0.315,
+    "S6E/21103": -0.183,
+    "S6E/21104": -0.096,
+    "S6E/21105": -0.168,
+    "S6E/21106": -1.488,
+    "S6E/21107": -0.082,
+    "S6E/21108": -1.758,
+    "S6E/21109": 0.234,
+    "S6E/21110": 0.139
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "nivel": "rede",
+   "kpi": "L1M.DL-sinr",
+   "controles": 99,
+   "grupos": 20,
+   "efeito": 0.283,
+   "p": 0.0201979802019798,
+   "antes": -0.158,
+   "controles_antes": 99,
+   "mesmo_sinal": 0.6,
+   "cenarios_com_o_sinal": [
+    "S6E"
+   ],
+   "por_grupo": {
+    "S5/21101": 0.197,
+    "S5/21102": -0.809,
+    "S5/21103": 0.733,
+    "S5/21104": 0.051,
+    "S5/21105": -0.223,
+    "S5/21106": 0.532,
+    "S5/21107": -0.526,
+    "S5/21108": 0.421,
+    "S5/21109": -0.072,
+    "S5/21110": -0.67,
+    "S6E/21101": 0.932,
+    "S6E/21102": 0.368,
+    "S6E/21103": 0.516,
+    "S6E/21104": 1.458,
+    "S6E/21105": 0.494,
+    "S6E/21106": 0.733,
+    "S6E/21107": 0.506,
+    "S6E/21108": -0.385,
+    "S6E/21109": -0.162,
+    "S6E/21110": -0.025
+   },
+   "situacao": "não passa",
+   "p_holm": 0.16158,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "nivel": "rede",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 95,
+   "grupos": 20,
+   "efeito": -0.187,
+   "p": 0.021497850214978503,
+   "antes": -0.021,
+   "controles_antes": 95,
+   "mesmo_sinal": 0.7,
+   "cenarios_com_o_sinal": [
+    "S5",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S5/21101": -0.007,
+    "S5/21102": -0.545,
+    "S5/21103": -0.02,
+    "S5/21104": -0.482,
+    "S5/21105": -0.398,
+    "S5/21106": -0.407,
+    "S5/21107": 0.054,
+    "S5/21108": 0.008,
+    "S5/21109": 0.149,
+    "S5/21110": -0.415,
+    "S6E/21101": -0.27,
+    "S6E/21102": -0.079,
+    "S6E/21103": -0.145,
+    "S6E/21104": -0.255,
+    "S6E/21105": -0.229,
+    "S6E/21106": 0.061,
+    "S6E/21107": 0.267,
+    "S6E/21108": 0.4,
+    "S6E/21109": -0.34,
+    "S6E/21110": -0.525
+   },
+   "situacao": "não passa",
+   "p_holm": 0.16158,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": true
+   }
+  },
+  {
+   "nivel": "borda",
+   "kpi": "DRB.UEThpDl",
+   "controles": 42,
+   "grupos": 16,
+   "efeito": 0.117,
+   "p": 0.34656534346565343,
+   "antes": -0.378,
+   "controles_antes": 42,
+   "mesmo_sinal": 0.5,
+   "cenarios_com_o_sinal": [
+    "S5"
+   ],
+   "por_grupo": {
+    "S5/21101": -0.267,
+    "S5/21102": 4.343,
+    "S5/21103": -1.544,
+    "S5/21104": -1.268,
+    "S5/21105": 3.048,
+    "S5/21106": 2.077,
+    "S5/21107": 1.207,
+    "S5/21108": 1.294,
+    "S5/21109": -0.389,
+    "S5/21110": 3.825,
+    "S6E/21101": 14.195,
+    "S6E/21103": -0.001,
+    "S6E/21104": -2.271,
+    "S6E/21105": 0.236,
+    "S6E/21107": -0.274,
+    "S6E/21108": -0.222
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "nivel": "borda",
+   "kpi": "RRU.PrbUsedDl",
+   "controles": 42,
+   "grupos": 16,
+   "efeito": 0.122,
+   "p": 0.2896710328967103,
+   "antes": 0.28,
+   "controles_antes": 42,
+   "mesmo_sinal": 0.625,
+   "cenarios_com_o_sinal": [
+    "S5"
+   ],
+   "por_grupo": {
+    "S5/21101": -0.453,
+    "S5/21102": 1.449,
+    "S5/21103": -3.507,
+    "S5/21104": -3.938,
+    "S5/21105": 1.03,
+    "S5/21106": 1.74,
+    "S5/21107": 0.167,
+    "S5/21108": 5.719,
+    "S5/21109": 2.802,
+    "S5/21110": 0.958,
+    "S6E/21101": 15.337,
+    "S6E/21103": 0.056,
+    "S6E/21104": -7.619,
+    "S6E/21105": 0.076,
+    "S6E/21107": -0.066,
+    "S6E/21108": -0.338
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "nivel": "borda",
+   "kpi": "L1M.DL-sinr",
+   "controles": 42,
+   "grupos": 16,
+   "efeito": -0.003,
+   "p": 0.9866013398660134,
+   "antes": -0.662,
+   "controles_antes": 42,
+   "mesmo_sinal": 0.5,
+   "cenarios_com_o_sinal": [
+    "S5",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S5/21101": 0.414,
+    "S5/21102": -0.264,
+    "S5/21103": 0.995,
+    "S5/21104": -1.393,
+    "S5/21105": 0.318,
+    "S5/21106": -0.266,
+    "S5/21107": -2.514,
+    "S5/21108": 0.116,
+    "S5/21109": -0.236,
+    "S5/21110": 1.567,
+    "S6E/21101": 0.058,
+    "S6E/21103": -1.043,
+    "S6E/21104": 1.965,
+    "S6E/21105": -0.037,
+    "S6E/21107": 0.031,
+    "S6E/21108": -0.524
+   },
+   "situacao": "não passa",
+   "p_holm": 1.0,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  },
+  {
+   "nivel": "borda",
+   "kpi": "DRB.RlcSduDelayDl",
+   "controles": 41,
+   "grupos": 16,
+   "efeito": -0.391,
+   "p": 0.026797320267973202,
+   "antes": 0.462,
+   "controles_antes": 41,
+   "mesmo_sinal": 0.688,
+   "cenarios_com_o_sinal": [
+    "S5",
+    "S6E"
+   ],
+   "por_grupo": {
+    "S5/21101": -1.434,
+    "S5/21102": -2.798,
+    "S5/21103": -0.331,
+    "S5/21104": 0.026,
+    "S5/21105": -0.783,
+    "S5/21106": -1.394,
+    "S5/21107": -0.384,
+    "S5/21108": 0.473,
+    "S5/21109": 0.492,
+    "S5/21110": -2.252,
+    "S6E/21101": -384.813,
+    "S6E/21103": -0.399,
+    "S6E/21104": -0.495,
+    "S6E/21105": 0.153,
+    "S6E/21107": -0.253,
+    "S6E/21108": 0.576
+   },
+   "situacao": "não passa",
+   "p_holm": 0.16158,
+   "condicoes": {
+    "tamanho": false,
+    "sentido": false,
+    "acaso": false,
+    "antes": false
+   }
+  }
+ ]
+}
