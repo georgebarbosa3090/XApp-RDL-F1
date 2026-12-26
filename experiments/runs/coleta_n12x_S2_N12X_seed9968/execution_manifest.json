@@ -1,0 +1,71 @@
+{
+  "run_id": "coleta_n12x_S2_N12X_seed9968",
+  "source": [
+    "NS3_FLOWMONITOR",
+    "NORI_E2",
+    "E2_PCAP"
+  ],
+  "backend": "NORI_NS3",
+  "scenario": "nori-nli",
+  "conflict_scenario": "S2",
+  "baseline": "N12X",
+  "repo_git_sha": "4411a53",
+  "repo_git_sha_full": "4411a538470d0fada9edcd889505d8b651733902",
+  "xapp_src_commit": "4411a538470d0fada9edcd889505d8b651733902",
+  "seed": 9968,
+  "command": "cd '/workspace/ns-3-dev' && ./ns3 run --no-build 'nori-nli --execucao=9968 --ricIp=10.96.60.233 --ricPorta=36422 --arquivo=/workspace/cenarios/S2.json --assinaturas=3' --cwd '/workspace/runs/coleta_n12x_S2_N12X_seed9968/raw'",
+  "run_status": "SUCCESS",
+  "exit_code": 0,
+  "started_at_utc": "2026-12-26T01:34:18Z",
+  "finished_at_utc": "2026-12-26T02:04:48Z",
+  "ns3_version": "3.48",
+  "ns3_commit": "d2add90b452d600cfb4859baed8e9ea633519447",
+  "fiveg_lena_version": "v5.1",
+  "nr_commit": "cedceadda17392c90587fb9400eb9b1f8c236713",
+  "nori_commit": "736914c3d40384016a68203815fda318e017af6c",
+  "e2sim_commit": "da6f82f286cdbb38af1178f82f85877b12c2f85b",
+  "e2ap": "v03.01",
+  "e2sm_kpm": "v03.00",
+  "e2sm_rc": "v03.01",
+  "nori_patches": [
+    {
+      "file": "0002-rdl-controles-e2.patch",
+      "sha256": "43c1353561d933290711e0c68691c21a6b56064220db990568c9cb00fba61049"
+    },
+    {
+      "file": "0003-network-layout-interface.patch",
+      "sha256": "d7a4d199b86faca73718e565680a0da72466d9b5fe798041de4b6d532fe7f32b"
+    },
+    {
+      "file": "0005-rdl-medidas-kpm.patch",
+      "sha256": "bd08f22a045c3eb011ae126313e603ed93b143387f767ac52e304356ec0262ae"
+    },
+    {
+      "file": "0006-rdl-cota-com-peso-e-medicoes.patch",
+      "sha256": "a7532f7a2330fd9d9b035248d2ff403f137f2ebd7ee4bf20e15174779f013252"
+    },
+    {
+      "file": "0007-rdl-simulacao-espera-a-rdl.patch",
+      "sha256": "4e5f0da031574673a0fce31193408d5e12f6e8b928f993d558154e4bb01ceccd"
+    },
+    {
+      "file": "0008-rdl-espera-as-rotas-rmr.patch",
+      "sha256": "6044a2837f0b94b6a3ddb60343dab075c208e8f5975c93c8a6928afd55ad2537"
+    },
+    {
+      "file": "0009-rdl-nli-coordenadas-geograficas.patch",
+      "sha256": "b5906ec0f17189e2e492c7ca09b1004d757470d0560ca20de26729a881bfb515"
+    }
+  ],
+  "nori_imagem": "ghcr.io/georgebarbosa3090/nori-rdl:v3.00-rdl.1",
+  "e2term": "service-ricplt-e2term-sctp-alpha.ricplt2:36422",
+  "e2term_ip": "10.96.60.233",
+  "pcap_has_packets": true,
+  "scenario_source": null,
+  "environment": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "compiler": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+    "runtime": "kubernetes pod, kubelet v1.36.7"
+  },
+  "publication_eligible": true
+}

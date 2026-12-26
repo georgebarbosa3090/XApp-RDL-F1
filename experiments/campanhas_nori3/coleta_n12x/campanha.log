@@ -1,0 +1,84 @@
+[25/12 20:22:50] validar: commit 4411a538, Fase 2 a9498f50, NORI sha256:8bb84949359d
+[25/12 20:22:50] S2: implantando nas duas filas
+[25/12 20:32:40] fila 2: val_n12x_p3_S2_N12X_seed9960
+[25/12 20:32:41] fila 1: val_n12x_p3_S2_N12X_seed9959
+[25/12 21:03:20] fila 2: val_n12x_p3_S2_N12X_seed9960 válida
+[25/12 21:04:39] fila 1: val_n12x_p3_S2_N12X_seed9959 válida
+[25/12 21:04:44] validação: 2 execuções válidas, 5 decisões da família C com probabilidade
+[25/12 21:04:44] FIM validar
+[25/12 21:04:45] coletar: commit 4411a538, Fase 2 a9498f50, NORI sha256:8bb84949359d
+[25/12 21:04:45] S2: implantando nas duas filas
+[25/12 21:05:22] fila 2: coleta_n12x_S2_N12X_seed9962
+[25/12 21:07:43] fila 1: coleta_n12x_S2_N12X_seed9961
+[25/12 21:33:22] fila 2: coleta_n12x_S2_N12X_seed9962 válida
+[25/12 21:33:32] fila 2: coleta_n12x_S2_N12X_seed9964
+[25/12 21:37:47] fila 1: coleta_n12x_S2_N12X_seed9961 válida
+[25/12 21:37:58] fila 1: coleta_n12x_S2_N12X_seed9963
+[25/12 22:05:22] fila 2: coleta_n12x_S2_N12X_seed9964 válida
+[25/12 22:05:32] fila 2: coleta_n12x_S2_N12X_seed9966
+[25/12 22:11:19] fila 1: coleta_n12x_S2_N12X_seed9963 válida
+[25/12 22:11:30] fila 1: coleta_n12x_S2_N12X_seed9965
+[25/12 22:33:07] fila 2: coleta_n12x_S2_N12X_seed9966 válida
+[25/12 22:33:21] fila 2: coleta_n12x_S2_N12X_seed9968
+[25/12 22:40:53] fila 1: coleta_n12x_S2_N12X_seed9965 válida
+[25/12 22:41:07] fila 1: coleta_n12x_S2_N12X_seed9967
+[25/12 23:05:35] fila 2: coleta_n12x_S2_N12X_seed9968 válida
+[25/12 23:05:46] fila 2: coleta_n12x_S2_N12X_seed9970
+[25/12 23:12:41] fila 1: coleta_n12x_S2_N12X_seed9967 válida
+[25/12 23:12:52] fila 1: coleta_n12x_S2_N12X_seed9969
+[25/12 23:33:49] fila 2: coleta_n12x_S2_N12X_seed9970 válida
+[25/12 23:34:01] fila 2: coleta_n12x_S2_N12X_seed9972
+[25/12 23:45:07] fila 1: coleta_n12x_S2_N12X_seed9969 válida
+[25/12 23:45:20] fila 1: coleta_n12x_S2_N12X_seed9971
+[26/12 00:01:53] fila 2: coleta_n12x_S2_N12X_seed9972 válida
+[26/12 00:11:48] fila 1: coleta_n12x_S2_N12X_seed9971 válida
+[26/12 00:11:55] família C: 29 decisões com probabilidade no S2
+[26/12 00:11:55] S6Ex04: implantando nas duas filas
+[26/12 00:13:34] fila 2: coleta_n12x_S6Ex04_N12X_seed9962
+[26/12 00:13:34] fila 1: coleta_n12x_S6Ex04_N12X_seed9961
+[26/12 00:58:49] fila 1: coleta_n12x_S6Ex04_N12X_seed9961 sem valor (código 1, tentativa 1)
+[26/12 00:59:06] fila 1: coleta_n12x_S6Ex04_N12X_seed9961
+[26/12 01:00:14] fila 2: coleta_n12x_S6Ex04_N12X_seed9962 válida
+[26/12 01:02:50] fila 2: coleta_n12x_S6Ex04_N12X_seed9964
+[26/12 01:42:04] fila 1: coleta_n12x_S6Ex04_N12X_seed9961 válida
+[26/12 01:42:17] fila 1: coleta_n12x_S6Ex04_N12X_seed9963
+[26/12 01:48:21] fila 2: coleta_n12x_S6Ex04_N12X_seed9964 válida
+[26/12 01:48:32] fila 2: coleta_n12x_S6Ex04_N12X_seed9966
+[26/12 02:29:14] fila 1: coleta_n12x_S6Ex04_N12X_seed9963 válida
+[26/12 02:29:26] fila 1: coleta_n12x_S6Ex04_N12X_seed9965
+[26/12 02:37:09] fila 2: coleta_n12x_S6Ex04_N12X_seed9966 válida
+[26/12 02:37:22] fila 2: coleta_n12x_S6Ex04_N12X_seed9968
+[26/12 03:10:39] fila 1: coleta_n12x_S6Ex04_N12X_seed9965 válida
+[26/12 03:10:52] fila 1: coleta_n12x_S6Ex04_N12X_seed9967
+[26/12 03:22:03] fila 2: coleta_n12x_S6Ex04_N12X_seed9968 válida
+[26/12 03:22:16] fila 2: coleta_n12x_S6Ex04_N12X_seed9970
+[26/12 03:55:39] fila 1: coleta_n12x_S6Ex04_N12X_seed9967 válida
+[26/12 03:55:58] fila 1: coleta_n12x_S6Ex04_N12X_seed9969
+[26/12 04:08:56] fila 2: coleta_n12x_S6Ex04_N12X_seed9970 válida
+[26/12 04:09:11] fila 2: coleta_n12x_S6Ex04_N12X_seed9972
+[26/12 04:39:45] fila 1: coleta_n12x_S6Ex04_N12X_seed9969 válida
+[26/12 04:39:59] fila 1: coleta_n12x_S6Ex04_N12X_seed9971
+[26/12 04:57:18] fila 2: coleta_n12x_S6Ex04_N12X_seed9972 válida
+[26/12 04:57:30] fila 2: coleta_n12x_S6Ex04_N12X_seed9974
+[26/12 05:22:24] fila 1: coleta_n12x_S6Ex04_N12X_seed9971 válida
+[26/12 05:22:38] fila 1: coleta_n12x_S6Ex04_N12X_seed9973
+[26/12 05:49:22] fila 2: coleta_n12x_S6Ex04_N12X_seed9974 válida
+[26/12 05:49:35] fila 2: coleta_n12x_S6Ex04_N12X_seed9976
+[26/12 06:06:49] fila 1: coleta_n12x_S6Ex04_N12X_seed9973 válida
+[26/12 06:07:05] fila 1: coleta_n12x_S6Ex04_N12X_seed9975
+[26/12 06:29:02] fila 2: coleta_n12x_S6Ex04_N12X_seed9976 válida
+[26/12 06:29:13] fila 2: coleta_n12x_S6Ex04_N12X_seed9978
+[26/12 06:49:10] fila 1: coleta_n12x_S6Ex04_N12X_seed9975 válida
+[26/12 06:49:23] fila 1: coleta_n12x_S6Ex04_N12X_seed9977
+[26/12 07:11:52] fila 2: coleta_n12x_S6Ex04_N12X_seed9978 válida
+[26/12 07:14:31] fila 2: coleta_n12x_S6Ex04_N12X_seed9980
+[26/12 07:30:23] fila 1: coleta_n12x_S6Ex04_N12X_seed9977 válida
+[26/12 07:32:59] fila 1: coleta_n12x_S6Ex04_N12X_seed9979
+[26/12 07:56:47] fila 2: coleta_n12x_S6Ex04_N12X_seed9980 válida
+[26/12 07:56:58] fila 2: coleta_n12x_S6Ex04_N12X_seed9982
+[26/12 08:16:19] fila 1: coleta_n12x_S6Ex04_N12X_seed9979 válida
+[26/12 08:16:30] fila 1: coleta_n12x_S6Ex04_N12X_seed9981
+[26/12 08:16:38] parada pedida pelo autor: treinar só B, C e E
+[26/12 08:17:17] fila 2: coleta_n12x_S6Ex04_N12X_seed9982 sem valor (código 1, tentativa 1)
+[26/12 08:18:31] fila 1: coleta_n12x_S6Ex04_N12X_seed9981 sem valor (código 1, tentativa 1)
+[26/12 08:18:32] ROTEIRO ENCERRADO código 0

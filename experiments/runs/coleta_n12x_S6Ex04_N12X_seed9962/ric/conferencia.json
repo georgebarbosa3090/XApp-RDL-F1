@@ -1,0 +1,45 @@
+{
+  "run_id": "coleta_n12x_S6Ex04_N12X_seed9962",
+  "valida": true,
+  "problemas": [],
+  "janelas": 149,
+  "rdl_n2": {
+    "f2_git_sha": "a9498f5064e0838f963f18156093339478722c25",
+    "checkpoint": "experiments/training_20261214/mappo_seed101/actor_critic.pt",
+    "checkpoint_sha256": "bbbef58d8b6337279663c45d6e70395aeae2ce1a6a78555354df841114fdd6cd",
+    "complexity_threshold": 1.8,
+    "kg_recent_threshold": 1,
+    "kg_lookback_s": 5.0,
+    "min_confidence": 0.5,
+    "time_budget_ms": 20.0,
+    "policy_loaded_sha256": "bbbef58d8b6337279663c45d6e70395aeae2ce1a6a78555354df841114fdd6cd",
+    "families": null,
+    "explore_epsilon": 0.5,
+    "family_a": "modelo"
+  },
+  "conflitos": {
+    "INDIRECT:B:EXPLORACAO_N1": 1,
+    "INDIRECT:B:EXPLORACAO": 1
+  },
+  "propostas": {
+    "cco": 10,
+    "qslice": 1
+  },
+  "janelas_com_acao": 5,
+  "controles": {
+    "TX_POWER": 10,
+    "PRB_QUOTA": 1
+  },
+  "respostas": {
+    "TX_POWER:ACK": 10,
+    "PRB_QUOTA:ACK": 1
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54257,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 1.837,
+    "maximo": 3165.817
+  }
+}
