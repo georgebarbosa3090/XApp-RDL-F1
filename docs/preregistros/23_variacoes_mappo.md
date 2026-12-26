@@ -109,3 +109,29 @@ Descrição: só validade, tempo e quem decidiu. A satisfação e as reversões 
 | 12 xApps | 7 | 0 | 0 | 225 |
 
 O que roda continua a sair da recontagem nas 20 execuções da referência.
+
+## Emenda 1: recomeço com a família D (2026-12-26, antes das novas execuções)
+
+O autor decidiu incluir a família D. A campanha foi interrompida às 11h50 e recomeça do início, com a validação refeita. O desenho, as hipóteses, as sementes e os critérios não mudam. O que muda são as políticas:
+
+| | Antes | Agora |
+| :-- | :-- | :-- |
+| Famílias com política treinada | A, B, C e E | A, B, C, **D** e E; só a M fica com a RDL-N1 |
+| Fase 2, políticas treinadas | `fe208d0a` | `6f5708e` |
+| Fase 2, não treinadas | `9404a255` | `924bb3b`, com a D também sem treino |
+| Fase 1 e imagem do NORI | `e09b8840`, `sha256:8bb84949359d…` | as mesmas |
+
+**O que sai da comparação.** Já tinham terminado 3 execuções válidas de referência (`S6Ex06`, sementes 9901, 9902 e 9904), além das 2 de validação. Uma tentativa da 9901 fora recusada, porque 6 janelas foram decididas sem o aviso do EnergySaver, e a 9903 foi interrompida aos cerca de 15 s simulados. Todas ficam guardadas à parte (`runs_sem_d`) e serão informadas no resultado. As mesmas sementes rodam de novo.
+
+**O que se sabia ao decidir.** Só a validade das execuções, quem decidiu cada conflito e a recontagem de decisões. Nenhuma satisfação nem reversão foi calculada, então a escolha não seguiu o resultado.
+
+**Ensaio com a D**, nas mesmas 20 execuções antigas (`reports/avaliacao/recontagem_mappo_com_d_20261226.json`). Muda uma janela da não treinada, com 10 xApps:
+
+| Degrau | Limiar 1,2 | Limiar 2,4 | Confiança 0 | Não treinada |
+| :-- | --: | --: | --: | --: |
+| 6 xApps | 0 | 0 | 0 | 128 |
+| 8 xApps | 0 | 0 | 0 | 141 |
+| 10 xApps | 0 | 0 | 0 | 117 |
+| 12 xApps | 7 | 0 | 0 | 225 |
+
+**Limite da D.** A política dela tem um só conflito de validação e virou regra fixa. Um ganho nessa família não é mérito do aprendizado.
