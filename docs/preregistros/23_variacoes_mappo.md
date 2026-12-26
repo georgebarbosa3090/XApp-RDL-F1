@@ -82,7 +82,18 @@ Se a H23.1 for refutada num degrau, a conclusão é que o treino não mostrou ga
 
 ## Registro antes da comparação
 
-A completar depois da validação, antes da semente 9901: commits da Fase 1 e da Fase 2 e situação da validação.
+**Código e validação (2026-12-26, antes da semente 9901).** Fase 1 em `e09b8840`. Fase 2 em `fe208d0a` (políticas treinadas) e `9404a255` (não treinadas), ramos `campanha/pr23-*`. NORI pela imagem `sha256:8bb84949359d…`, a mesma nas duas filas.
+
+| Validação (`S6Ex06`, semente 9900) | Situação | Tempo | Janelas | Conflitos decididos pelo MAPPO |
+| :-- | :-- | --: | --: | :-- |
+| referência | válida, configuração conferida | 38 min | 149 | 32 da família B, 46 da E, 4 da A |
+| não treinada | válida, configuração conferida | 36 min | 149 | 23 da família E, 13 da A |
+
+Descrição: só validade, tempo e quem decidiu. A satisfação e as reversões da semente 9900 não foram calculadas.
+
+**O que a não treinada mede, visto na validação.** Sem treino, a confiança na família B ficou perto de 0,35, abaixo do mínimo de 0,5. Por isso, 30 dos 33 conflitos dela voltaram à RDL-N1; os outros 3 voltaram por terem mais de duas candidatas. Nas famílias A e E, a rede não treinada decidiu. Então a variação compara o treino com uma mistura de RDL-N1 e escolha sem treino, como o sistema faria de fato. Nada no desenho mudou por isso.
+
+**Família D.** Fechou com 23 conflitos, acima do mínimo de 20, mas ficou sem política por decisão do autor.
 
 **Políticas (2026-12-26).** O treino selecionou políticas para B (semente 201, `72f6f117…`), C (201, `155a2560…`) e E (209, `229954fc…`). D e M ficam com a RDL-N1. Em B e C, o MAPPO repete sempre a mesma ação: um ganho ali não é mérito do aprendizado. Só a E escolhe conforme a situação (docs/07 §13 da Fase 2).
 
