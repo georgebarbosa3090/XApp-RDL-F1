@@ -1,6 +1,6 @@
-# 23. Dependências entre parâmetro e KPI: a média da célula esconde alguma?
+# 25. Dependências entre parâmetro e KPI: a média da célula esconde alguma?
 
-> Renumerado de 20 para 23 em 2026-12-26, ao juntar o ramo na `main`, onde o 20 já era a [repetição do S11](20_repeticao_s11_ric_real.md). As hipóteses H20.x passaram a H23.x. Critérios, dados e resultados não mudaram; o JSON mantém os rótulos originais (`pr20`, H20.x).
+> Renumerado em 2026-12-26 de 20 para 23 e depois para 25: o 20 da `main` já era a [repetição do S11](20_repeticao_s11_ric_real.md), e o 23 é o das variações do MAPPO, registrado em 2026-12-25 em outro ramo. As hipóteses H20.x passaram a H25.x. Critérios, dados e resultados não mudaram; o JSON mantém os rótulos originais (`pr20`, H20.x).
 
 Registrado em 2026-12-25, antes da análise. É uma análise de execuções que já existem: nenhuma simulação nova.
 
@@ -75,8 +75,8 @@ As cinco condições, todas:
 
 | | Hipótese | Confirmada se |
 | :-: | :-- | :-- |
-| H23.1 | a média da célula esconde dependências | algum par parâmetro e KPI passa por fatia ou por usuário e não passa na célula |
-| H23.2 | os registros mostram algo que a tabela fixa não diz | passa um par fora da tabela, ou um efeito na vizinha |
+| H25.1 | a média da célula esconde dependências | algum par parâmetro e KPI passa por fatia ou por usuário e não passa na célula |
+| H25.2 | os registros mostram algo que a tabela fixa não diz | passa um par fora da tabela, ou um efeito na vizinha |
 
 **Controle do método:** potência → SINR tem de passar com sinal positivo na própria célula, em algum nível. É um efeito físico conhecido. Se não passar, o método não enxerga nem o que se sabe existir, e as duas hipóteses ficam **sem resposta**, em vez de refutadas.
 
@@ -84,7 +84,7 @@ As cinco condições, todas:
 
 | Resultado | Decisão |
 | :-- | :-- |
-| H23.2 confirmada | propor a campanha do B3L, com pré-registro e sementes próprios |
+| H25.2 confirmada | propor a campanha do B3L, com pré-registro e sementes próprios |
 | só a cota → vazão por fatia, com sentidos opostos em eMBB e URLLC | sem campanha: a correção do [pré-registro 18](18_correcoes_rdl_n1.md) já usa a vazão medida por fatia |
 | passam só pares que a tabela já tem | sem campanha: a tabela fica como está, com a evidência anexada |
 | nada passa, e o controle do método passa | sem campanha: o B3L seria igual ao B3 |
@@ -124,13 +124,13 @@ Pedida pelo autor antes da análise, sem nenhum resultado visto. As 180 execuç�
 
 Analisado em 2026-12-25, numa rodada só, com o programa do commit `ac2edd47`, enviado antes. Todas as 108 combinações, com o efeito de cada grupo, estão em [rdl_n1_pr20_dependencias_20261225.json](../../reports/avaliacao/rdl_n1_pr20_dependencias_20261225.json).
 
-**O controle do método falhou.** Potência → SINR não passou em nenhum nível. Pelo critério, H23.1 e H23.2 ficam **sem resposta**, e **não se propõe a campanha do B3L**.
+**O controle do método falhou.** Potência → SINR não passou em nenhum nível. Pelo critério, H25.1 e H25.2 ficam **sem resposta**, e **não se propõe a campanha do B3L**.
 
 | Hipótese | Resultado |
 | :-- | :-- |
 | Controle do método: potência → SINR positivo | **falhou**: na célula, efeito +0,67 (exigido 1) e mesmo sinal em 58 % dos grupos (exigido 80 %) |
-| H23.1: a média da célula esconde dependências | **sem resposta** |
-| H23.2: os registros mostram algo que a tabela não diz | **sem resposta** |
+| H25.1: a média da célula esconde dependências | **sem resposta** |
+| H25.2: os registros mostram algo que a tabela não diz | **sem resposta** |
 
 ### O que faltou nos dados
 
@@ -155,7 +155,7 @@ Seis das 28 combinações testadas cumpriram as cinco condições; as outras 80 
 
 Descrição: efeito em unidades da variação normal; positivo quer dizer que o KPI sobe quando o parâmetro sobe. Todas têm p corrigido de 0,0028.
 
-- **Cota de PRB e atraso:** mais cota para a eMBB reduz o atraso dela e aumenta o da URLLC. Na célula inteira os dois se anulam (+0,03). É o padrão que H23.1 procurava, mas o efeito oposto era esperado por construção, porque a URLLC fica com o resto.
+- **Cota de PRB e atraso:** mais cota para a eMBB reduz o atraso dela e aumenta o da URLLC. Na célula inteira os dois se anulam (+0,03). É o padrão que H25.1 procurava, mas o efeito oposto era esperado por construção, porque a URLLC fica com o resto.
 - **O tamanho não é comparável entre cenários.** No S8 a variação fora dos controles é quase nula em parte das execuções, e o efeito chega a centenas ou milhares de vezes ela. No S6E, a mediana por fatia é −0,27 na eMBB e +0,74 na URLLC, abaixo de 1.
 - **Potência e vizinha:** aparece no S6 (+1,42) e no S7 (+2,09), e não no S6E (+0,11 na célula).
 
