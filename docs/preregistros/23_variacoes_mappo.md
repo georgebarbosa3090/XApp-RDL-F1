@@ -135,3 +135,12 @@ O autor decidiu incluir a família D. A campanha foi interrompida às 11h50 e re
 | 12 xApps | 7 | 0 | 0 | 225 |
 
 **Limite da D.** A política dela tem um só conflito de validação e virou regra fixa. Um ganho nessa família não é mérito do aprendizado.
+
+**Validação refeita com a D (2026-12-26, antes das novas execuções da semente 9901).** `S6Ex06`, semente 9900:
+
+| Validação | Situação | Tempo | Janelas | Conflitos decididos pelo MAPPO |
+| :-- | :-- | --: | --: | :-- |
+| referência | válida, configuração conferida | 38 min | 149 | 32 da família B, 53 da E |
+| não treinada | válida, configuração conferida | 38 min | 149 | 23 da família E, 13 da A |
+
+Descrição: só validade, tempo e quem decidiu; a satisfação e as reversões não foram calculadas. O pod carregou as políticas de A, B, C, D e E. Nenhum conflito das famílias C e D apareceu nesta semente. Como antes, 30 dos 33 conflitos da B na não treinada voltaram à RDL-N1 por confiança abaixo de 0,5, e 3 por terem mais de duas candidatas.
