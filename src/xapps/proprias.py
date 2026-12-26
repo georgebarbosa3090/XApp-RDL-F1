@@ -23,7 +23,7 @@ xApps próprias para os papéis do catálogo sem original público (docs/08, dec
   do limite e volta em direção à nominal com cobertura folgada; contraparte da EnergySaver em ``TX_POWER``.
 - ``UeFairnessScheduler``: ajusta ``SCHEDULER_WEIGHT`` (índice de justiça do PF) pelo índice de Jain da vazão eMBB.
 - ``MobilityRobustnessOptimizer`` (MRO): ajusta ``A3_OFFSET`` por ping-pong, handover prematuro e tardio.
-- ``A3Probe``: xApp de teste; baixa a margem do A3 em instantes sorteados, para medir o efeito dela (pré-registro 21).
+- ``A3Probe``: xApp de teste; baixa a margem do A3 em instantes sorteados, para medir o efeito dela (pré-registro 24).
 - ``QSlice`` (qSlice; até 2026-11-22, ``UrllcSliceGuard``, ``xapp_id`` ``urllc_slice_guard``): protege a fatia URLLC limitando a fatia eMBB da célula quando o
   atraso da URLLC passa do limite; faz o papel do xSlice no catálogo (até 2026-11-21, ``XSliceDerivada``).
 """
@@ -489,7 +489,7 @@ class MobilityRobustnessOptimizer(_Kpm):
 
 
 class A3Probe(_Kpm):
-    """xApp de teste da margem do A3 (docs/preregistros/21). Não otimiza nada e não entra em nenhum cenário de disputa.
+    """xApp de teste da margem do A3 (docs/preregistros/24). Não otimiza nada e não entra em nenhum cenário de disputa.
 
     Mantém a margem alta em todas as células, para que se acumulem UEs com a vizinha melhor que a servidora, e a baixa
     em instantes sorteados, por ``a3p_low_s``. Só o relógio decide: nenhum KPI influi, e por isso a mudança depois de cada

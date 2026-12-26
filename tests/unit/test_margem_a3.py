@@ -1,4 +1,4 @@
-"""xApp de teste da margem do A3 e a análise dela (docs/preregistros/21), com séries fabricadas de efeito conhecido."""
+"""xApp de teste da margem do A3 e a análise dela (docs/preregistros/24), com séries fabricadas de efeito conhecido."""
 
 import gzip
 import importlib.util
@@ -106,8 +106,8 @@ def campaign(**kw):
 def test_known_effect_on_the_border_is_found():
     res, d = an.compara(campaign(gain=8.0))
     assert d["controle_do_metodo"]["passa"] and res["borda", "L1M.DL-sinr"]["situacao"] == "passa"
-    assert d["H21.1 (a margem move vazão ou PRB, como diz a tabela)"] == "refutada"
-    assert d["H21.2 (a margem move SINR ou atraso, que a tabela não tem)"] == "confirmada"
+    assert d["H24.1 (a margem move vazão ou PRB, como diz a tabela)"] == "refutada"
+    assert d["H24.2 (a margem move SINR ou atraso, que a tabela não tem)"] == "confirmada"
 
 
 def test_no_handover_means_no_answer():

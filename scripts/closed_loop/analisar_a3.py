@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
-"""O que muda em até 1 s quando a margem do A3 baixa (docs/preregistros/21), nas execuções da xApp de teste A3Probe.
+"""O que muda em até 1 s quando a margem do A3 baixa (docs/preregistros/24), nas execuções da xApp de teste A3Probe.
 
     python scripts/closed_loop/analisar_a3.py --contar <execução> ...          # só quantas quedas há, sem nenhum efeito
     python scripts/closed_loop/analisar_a3.py --json saida.json <execução> ...
@@ -192,8 +192,8 @@ def compara(execucoes):
             return "confirmada"
         return "sem resposta" if any(res[k]["situacao"] == "sem dados" for k in meus) else "refutada"
 
-    return res, {"controle_do_metodo": metodo, "H21.1 (a margem move vazão ou PRB, como diz a tabela)": veredito(True),
-                 "H21.2 (a margem move SINR ou atraso, que a tabela não tem)": veredito(False), "passam": passa}
+    return res, {"controle_do_metodo": metodo, "H24.1 (a margem move vazão ou PRB, como diz a tabela)": veredito(True),
+                 "H24.2 (a margem move SINR ou atraso, que a tabela não tem)": veredito(False), "passam": passa}
 
 
 def main() -> None:

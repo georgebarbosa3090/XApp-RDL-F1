@@ -1,4 +1,4 @@
-"""Critério do pré-registro 20 (scripts/closed_loop/aprender_dependencias.py), com séries fabricadas de efeito conhecido."""
+"""Critério do pré-registro 23 (scripts/closed_loop/aprender_dependencias.py), com séries fabricadas de efeito conhecido."""
 
 import gzip
 import json
@@ -45,16 +45,16 @@ def test_opposite_effects_in_slices_are_hidden_by_the_cell():
     own = ("PRB_QUOTA", "propria")
     assert res[(*own, "fatia", "embb", "DRB.UEThpDl")]["efeito"] > 1 > -1 > res[(*own, "usuario", "urllc", "DRB.UEThpDl")]["efeito"]
     assert res[(*own, "celula", "todas", "DRB.UEThpDl")]["situacao"] == "não passa"
-    assert d["controle_do_metodo"] and d["H20.1 (a média da célula esconde dependências)"] == "confirmada"
-    assert d["H20.2 (algo que a tabela fixa não diz)"] == "refutada" and "pré-registro 18" in d["decisao"]
+    assert d["controle_do_metodo"] and d["H23.1 (a média da célula esconde dependências)"] == "confirmada"
+    assert d["H23.2 (algo que a tabela fixa não diz)"] == "refutada" and "pré-registro 18" in d["decisao"]
 
 
 def test_no_effect_finds_nothing_and_without_the_control_there_is_no_answer():
     res, d = a.compara(campaign(), TABELA)
     assert not [k for k, r in res.items() if r["situacao"] == "passa"]
-    assert d["H20.1 (a média da célula esconde dependências)"] == "sem resposta" and "controle do método" in d["decisao"]
+    assert d["H23.1 (a média da célula esconde dependências)"] == "sem resposta" and "controle do método" in d["decisao"]
     _, d = a.compara(campaign() + POWER, TABELA)
-    assert d["H20.1 (a média da célula esconde dependências)"] == d["H20.2 (algo que a tabela fixa não diz)"] == "refutada"
+    assert d["H23.1 (a média da célula esconde dependências)"] == d["H23.2 (algo que a tabela fixa não diz)"] == "refutada"
 
 
 def test_change_that_starts_before_the_control_does_not_pass():
@@ -66,7 +66,7 @@ def test_change_that_starts_before_the_control_does_not_pass():
 def test_pair_outside_the_table_and_neighbor_effect_propose_the_campaign():
     for kw in ({"effect": [(0, 2, DELAY, -5)]}, {"effect": [(1, 1, THP, -5), (1, 2, THP, -5)], "cells": 2}):
         _, d = a.compara(campaign(**kw) + POWER, TABELA)
-        assert d["H20.2 (algo que a tabela fixa não diz)"] == "confirmada" and d["decisao"] == "propor a campanha do B3L"
+        assert d["H23.2 (algo que a tabela fixa não diz)"] == "confirmada" and d["decisao"] == "propor a campanha do B3L"
         assert bool(d["na_vizinha"]) == ("cells" in kw)
 
 

@@ -13,7 +13,7 @@ As xApps são as da malha nativa: os papéis do catálogo mais os ``extra_roles`
 
 Cenário com ``_xapps`` no próprio arquivo (S6E) tem a lista de papéis em ordem e os degraus de escala: ``S6Ex04`` é o
 S6E com as 4 primeiras xApps. A rede e o tráfego são os mesmos em todos os degraus.
-O degrau 00 (``S5x00``, ``S6Ex00``) troca as xApps do cenário pela de teste da margem do A3 (docs/preregistros/21).
+O degrau 00 (``S5x00``, ``S6Ex00``) troca as xApps do cenário pela de teste da margem do A3 (docs/preregistros/24).
 
 A saída é JSON, que o Helm aceita como YAML.
 """
@@ -43,7 +43,7 @@ PODS = {
     "TrafficSteeringDerivada": ("ts-gr", "traffic_steering_derivada", 12, []),
     "RogueDerivada": ("rogue", "rogue_xapp", 13, []),
 }
-# xApp de teste, sozinha no degrau 00 de qualquer cenário (pré-registro 21): S5x00, S6Ex00
+# xApp de teste, sozinha no degrau 00 de qualquer cenário (pré-registro 24): S5x00, S6Ex00
 A3_PROBE, A3_PROBE_POD = ("a3_probe", "src.xapps.proprias", "A3Probe"), ("a3-probe", "a3_probe", 14, [])
 
 

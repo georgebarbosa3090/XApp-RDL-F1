@@ -1,8 +1,10 @@
-# 21. Margem do A3: o que muda na rede quando ela baixa?
+# 24. Margem do A3: o que muda na rede quando ela baixa?
 
-Registrado em 2026-12-25, antes de qualquer execução. Substitui a emenda 1 do [pré-registro 20](20_dependencias_aprendidas_b3l.md).
+> Renumerado de 21 para 24 em 2026-12-26, ao juntar o ramo na `main`, onde o 21 já eram as [dependências medidas para o B3L](21_dependencias_medidas_b3l.md). As hipóteses H21.x passaram a H24.x. Critérios, dados e resultados não mudaram; o JSON e as execuções mantêm os nomes originais (`pr21`, H21.x).
 
-**Por que esta coleta.** A tabela fixa da RDL-N1 diz que `A3_OFFSET` move vazão e uso de PRB. As 180 execuções do pré-registro 20 só tinham 5 controles utilizáveis dela, porque a xApp MRO muda a margem de 0 a 4 vezes por execução. O autor pediu dados até bastar.
+Registrado em 2026-12-25, antes de qualquer execução. Substitui a emenda 1 do [pré-registro 23](23_dependencias_aprendidas_b3l.md).
+
+**Por que esta coleta.** A tabela fixa da RDL-N1 diz que `A3_OFFSET` move vazão e uso de PRB. As 180 execuções do pré-registro 23 só tinham 5 controles utilizáveis dela, porque a xApp MRO muda a margem de 0 a 4 vezes por execução. O autor pediu dados até bastar.
 
 **Pergunta.** Baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s?
 
@@ -11,7 +13,7 @@ Registrado em 2026-12-25, antes de qualquer execução. Substitui a emenda 1 do 
 ## O que se sabia ao escrever
 
 - **Poucos usuários dependem da margem.** Em 5 execuções do S5 e 5 do S6E, com margem inicial de 3 dB, há em média de 0 a 1,2 usuário por vez, na rede inteira, em cada uma das faixas de 1 a 3 dB e de 3 a 6 dB de vantagem da vizinha. Por isso a margem muda em todas as células ao mesmo tempo, e não numa só.
-- **O método do pré-registro 20 tinha dois defeitos**, corrigidos aqui: excluía o KPI que não varia fora dos controles e só exigia isolamento na própria célula.
+- **O método do pré-registro 23 tinha dois defeitos**, corrigidos aqui: excluía o KPI que não varia fora dos controles e só exigia isolamento na própria célula.
 - **Nenhum efeito da margem foi calculado.** Das execuções antigas saíram só as contagens acima.
 
 ## Coleta
@@ -47,7 +49,7 @@ Nenhum KPI influi nos instantes. Cabem cerca de 5 descidas por execução, ou 50
 - **rede:** vazão e PRB somados, SINR e atraso médios, de todos os usuários;
 - **borda:** média da mudança de cada usuário que, na hora da descida, via a vizinha de 1 dB a menos de 6 dB melhor. São os únicos que a descida pode mandar trocar. Cada um é seguido também na célula nova.
 
-**Antes e depois:** média das 4 janelas até t contra a média das janelas de t + 0,4 s a t + 1,0 s, como no pré-registro 20.
+**Antes e depois:** média das 4 janelas até t contra a média das janelas de t + 0,4 s a t + 1,0 s, como no pré-registro 23.
 
 **Comparação:** instantes da mesma execução com a margem em 6 dB e sem mudança dela a até 1 s.
 
@@ -57,7 +59,7 @@ Nenhum KPI influi nos instantes. Cabem cerca de 5 descidas por execução, ou 50
 
 ## Quando um efeito passa
 
-As cinco condições do pré-registro 20, com os mesmos limiares: mediana dos grupos de pelo menos 1 em valor absoluto; mesmo sinal em 80 % dos grupos e nos dois cenários; p ≤ 0,05 com Holm sobre as oito medidas e 10.000 sorteios; a mesma conta 1 s antes com menos da metade do efeito; e 30 descidas em 8 grupos.
+As cinco condições do pré-registro 23, com os mesmos limiares: mediana dos grupos de pelo menos 1 em valor absoluto; mesmo sinal em 80 % dos grupos e nos dois cenários; p ≤ 0,05 com Holm sobre as oito medidas e 10.000 sorteios; a mesma conta 1 s antes com menos da metade do efeito; e 30 descidas em 8 grupos.
 
 **Controle do método:** baixar a margem tem de aumentar as trocas de célula no segundo seguinte. Exige diferença média positiva, p ≤ 0,05 e aumento em 80 % das execuções. Se falhar, as hipóteses ficam **sem resposta**.
 
@@ -65,8 +67,8 @@ As cinco condições do pré-registro 20, com os mesmos limiares: mediana dos gr
 
 | | Hipótese | Confirmada se |
 | :-: | :-- | :-- |
-| H21.1 | a margem move vazão ou uso de PRB, como diz a tabela | alguma das 4 medidas de vazão e PRB passa |
-| H21.2 | a margem move SINR ou atraso, que a tabela não tem | alguma das 4 medidas de SINR e atraso passa |
+| H24.1 | a margem move vazão ou uso de PRB, como diz a tabela | alguma das 4 medidas de vazão e PRB passa |
+| H24.2 | a margem move SINR ou atraso, que a tabela não tem | alguma das 4 medidas de SINR e atraso passa |
 
 Sem nenhuma aprovada, a hipótese é refutada se as 4 medidas dela tiverem dados, e fica sem resposta se faltar alguma.
 
@@ -74,9 +76,9 @@ Sem nenhuma aprovada, a hipótese é refutada se as 4 medidas dela tiverem dados
 
 | Resultado | Decisão |
 | :-- | :-- |
-| H21.1 confirmada | a tabela fica como está, com a evidência anexada |
-| H21.1 refutada | a tabela fica como está; registra-se que o efeito não aparece em 1 s |
-| H21.2 confirmada | propor ao autor incluir o KPI na tabela, em pré-registro próprio |
+| H24.1 confirmada | a tabela fica como está, com a evidência anexada |
+| H24.1 refutada | a tabela fica como está; registra-se que o efeito não aparece em 1 s |
+| H24.2 confirmada | propor ao autor incluir o KPI na tabela, em pré-registro próprio |
 | controle do método falha | nenhuma mudança; o relato diz o que faltou |
 
 Nenhum resultado muda a tabela, a MRO ou o braço em uso sem nova aprovação.
@@ -131,8 +133,8 @@ Análise única em 2026-12-26, com as 20 execuções válidas. Números em [`rdl
 
 Descrição: efeito é a mediana dos grupos, em desvios padrão da comparação; positivo quer dizer que o KPI sobe quando a margem baixa. O maior tem 0,39, e o critério pede 1.
 
-- **H21.1: refutada.** Vazão e uso de PRB não mudam de forma consistente em até 1 s.
-- **H21.2: refutada.** SINR e atraso também não. O atraso cai um pouco nos dois níveis, mas não passa em tamanho, sinal nem acaso.
+- **H24.1: refutada.** Vazão e uso de PRB não mudam de forma consistente em até 1 s.
+- **H24.2: refutada.** SINR e atraso também não. O atraso cai um pouco nos dois níveis, mas não passa em tamanho, sinal nem acaso.
 
 **Decisão, como registrada:** a tabela fixa fica como está, com a nota de que o efeito não aparece em 1 s. A MRO e o braço em uso não mudam.
 

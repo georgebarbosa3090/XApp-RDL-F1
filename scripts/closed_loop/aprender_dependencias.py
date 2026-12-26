@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
-"""Quais KPIs cada parâmetro move, e em que sentido, segundo os registros do RIC real (docs/preregistros/20).
+"""Quais KPIs cada parâmetro move, e em que sentido, segundo os registros do RIC real (docs/preregistros/23).
 
     python scripts/closed_loop/aprender_dependencias.py --json saida.json <execução> ...
 
@@ -256,8 +256,8 @@ def decide(res, tabela):
             d = "sem campanha: passam só pares que a tabela já tem"
         else:
             d = "sem campanha: nada passa"
-    return {"controle_do_metodo": controle, "H20.1 (a média da célula esconde dependências)": h1,
-            "H20.2 (algo que a tabela fixa não diz)": h2, "escondidas_pela_celula": escondidas, "fora_da_tabela": novas,
+    return {"controle_do_metodo": controle, "H23.1 (a média da célula esconde dependências)": h1,
+            "H23.2 (algo que a tabela fixa não diz)": h2, "escondidas_pela_celula": escondidas, "fora_da_tabela": novas,
             "na_vizinha": vizinhas, "decisao": d}
 
 
