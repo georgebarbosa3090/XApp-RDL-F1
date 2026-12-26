@@ -372,6 +372,8 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 A parte 3 da coleta busca as famílias que o S6E quase não traz: C (S2), D (S6Ex04) e M (S5), com até 25 decisões com probabilidade em cada uma e sementes de 9961 a 9984. Roda em duas filas, com a imagem pronta do NORI e a mesma Fase 2 das partes 1 e 2 (`a9498f50`, por isso `rdl.familiaA=modelo`). As partes 1 e 2 rodaram com o NORI compilado no cluster.
 
+**Resultado da parte 3 (2026-12-26).** 32 execuções válidas: 12 do S2 e 20 do S6E com 4 xApps. A família C fechou com 37 decisões e a D com 23, somadas as partes 1 e 2. O autor encerrou a coleta antes do S5, então a M não foi coletada. Uma execução foi repetida porque o EnergySaver chegou atrasado na partida, e duas foram interrompidas no encerramento; nenhuma das três entra no treino. As 43 execuções das três partes estão no ramo `feat/coleta-n12x-parte3`, e o treino está em docs/07 §13 da Fase 2, ramo `feat/n2-melhorias`.
+
 ```bash
 bash scripts/fila_nori3.sh nori 2          # a fila 2 com o mesmo NORI da fila 1
 bash scripts/coleta_n12x.sh validar       # S2, uma execução por fila, fora do treino

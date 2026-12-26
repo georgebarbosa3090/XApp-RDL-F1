@@ -82,4 +82,17 @@ Se a H23.1 for refutada num degrau, a conclusão é que o treino não mostrou ga
 
 ## Registro antes da comparação
 
-A preencher depois do treino e da validação, antes da semente 9901: commits da Fase 1 e da Fase 2, políticas selecionadas com o sha256 e situação da validação.
+A completar depois da validação, antes da semente 9901: commits da Fase 1 e da Fase 2 e situação da validação.
+
+**Políticas (2026-12-26).** O treino selecionou políticas para B (semente 201, `72f6f117…`), C (201, `155a2560…`) e E (209, `229954fc…`). D e M ficam com a RDL-N1. Em B e C, o MAPPO repete sempre a mesma ação: um ganho ali não é mérito do aprendizado. Só a E escolhe conforme a situação (docs/07 §13 da Fase 2).
+
+**Ensaio com as políticas novas (2026-12-26).** As decisões das 20 execuções antigas foram refeitas com elas (`reports/avaliacao/recontagem_mappo_politicas_novas_20261226.json`). Janelas com outra decisão:
+
+| Degrau | Limiar 1,2 | Limiar 2,4 | Confiança 0 | Não treinada |
+| :-- | --: | --: | --: | --: |
+| 6 xApps | 0 | 0 | 0 | 128 |
+| 8 xApps | 0 | 0 | 0 | 141 |
+| 10 xApps | 0 | 0 | 0 | 116 |
+| 12 xApps | 7 | 0 | 0 | 225 |
+
+O que roda continua a sair da recontagem nas 20 execuções da referência.
