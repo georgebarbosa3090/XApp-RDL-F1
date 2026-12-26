@@ -1,6 +1,6 @@
 # xApp RDL — Fase 1 (RDL-N1)
 
-A RDL é uma camada de governança para o Near-RT RIC (O-RAN). Ela recebe as propostas de controle de várias xApps, detecta os conflitos entre elas e decide quais ações chegam à RAN.
+A RDL (*Resource Decision Layer*) é uma camada de governança para o Near-RT RIC (O-RAN). Ela recebe as propostas de controle de várias xApps, detecta os conflitos entre elas e decide quais ações chegam à RAN.
 
 | Nível | Como decide | Repositório |
 | :-- | :-- | :-- |

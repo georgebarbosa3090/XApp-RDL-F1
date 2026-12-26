@@ -103,6 +103,52 @@ Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 02 §A.2.4). Toda propost
 
 Implementado em `RDLxApp._process_action_group`. A cada fechamento de janela (200 ms após a primeira proposta, ou antes, se chegar proposta com prioridade ≥ 80):
 
+**Algoritmo de uma janela** (`_decide_group`, em [`src/rdl_xapp.py`](../src/rdl_xapp.py)):
+
+```text
+Entrada: P  propostas autorizadas e no prazo, em ordem de chegada
+         I  última ação confirmada pela RAN em cada alvo (incumbente)
+         L  limites físicos, limites da A1 e intervalo mínimo por alvo
+         W  pesos, ajustáveis pela A1;  M  medidas do KPM
+         N  vizinhança das células e tabela parâmetro -> KPI
+Saída:   C  controles enviados;  R  propostas recusadas, com motivo
+
+ 1  C, R, rep, bloqueado <- vazios
+ 2  para cada p em P fora dos limites: recusa com SAFETY
+ 3  da mesma xApp para o mesmo alvo, fica a proposta mais recente; as outras: LOST_ARBITRATION
+ 4  (K_D, K_I, K_C) <- conflitos diretos, indiretos e entre células em P e I, com N
+
+ 5  para cada conflito direto c em K_D, no alvo t:
+ 6      w <- maior U_TVS(a; W, M) em c      # empate: prioridade, menor |valor|, identificador
+ 7      se w é incumbente ou admissível: rep[t] <- w
+ 8      senão: guarda o motivo; rep[t] <- incumbente de t ou, sem ela, bloqueia t
+
+ 9  para cada c em K_I e, depois, cada c em K_C:
+10      A <- ações de c que representam o seu alvo, sem os alvos bloqueados,
+             e a incumbente que representa um alvo de c, se ela também se opõe às outras
+11      se c é pingue-pongue: mantém o handover confirmado e recusa a volta sem prioridade suficiente
+12      se A não opõe duas xApps em dois alvos, ou só tem incumbentes: próximo c
+13      S <- maior U_EEVS(S'; W) entre os subconjuntos compatíveis e não vazios de A
+14      se alguma ação nova de S não é admissível: S <- vazio
+15      para cada alvo t de A: rep[t] <- ação de S ou, sem ela, a incumbente; sem as duas, bloqueia t
+
+16  para cada alvo t com propostas:
+17      se t está bloqueado, ou a vencedora do TVS foi barrada: recusa todas com o motivo guardado
+18      a <- rep[t] ou, sem conflito, a proposta de maior prioridade (empate: a mais recente)
+19      se a é incumbente: recusa todas com LOST_ARBITRATION
+20      se a não é admissível: recusa todas com HYSTERESIS ou SAFETY
+21      C <- C + {a}; recusa as demais com LOST_ARBITRATION
+
+22  inicia o intervalo mínimo dos alvos de C; registra a decisão
+23  envia cada a de C por E2SM-RC; se o envio falha, a vai para R com DISPATCH_FAILED
+24  devolve R às xApps
+```
+
+- **Admissível:** está nos limites, e o intervalo mínimo do alvo já passou.
+- **Antes da janela:** xApp não autorizada ou em quarentena (`UNAUTHORIZED`), proposta vencida (`STALE`) e fila cheia (`OVERFLOW`).
+- **Determinismo:** as mesmas propostas, na mesma ordem, com o mesmo estado, as mesmas medidas e a mesma política A1, produzem a mesma decisão.
+- **Linhas 3, 8 e 10:** corrigidas em 2026-12-26 (achados 117 e 118). As campanhas até o pré-registro 26 usam a versão anterior.
+
 ### 4.0 Safety Guard por proposta
 
 Cada proposta passa por `Refinement.check_bounds` antes de qualquer arbitragem: parâmetro conhecido, valor finito, prioridade válida, formato (inteiro para `PRB_QUOTA`, `SCHEDULER_WEIGHT` e `HANDOVER`; no máximo uma casa decimal para `TX_POWER`) e limites (seção 5). Propostas reprovadas são descartadas individualmente.
@@ -113,7 +159,7 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 
 `Perception.detect_action_group` não compara proposta a proposta; agrupa por alvo, o que mantém o número de eventos limitado por O(P²) por nó (P = parâmetros), independentemente do volume de propostas.
 
-- Propostas repetidas da mesma xApp para o mesmo (nó, parâmetro) são deduplicadas (vale a mais recente).
+- Propostas repetidas da mesma xApp para o mesmo (nó, parâmetro) são deduplicadas: vale a mais recente, também na seleção final (achado 117).
 - **Conflito direto:** um evento por (nó, parâmetro) quando há candidatos de xApps diferentes com valores diferentes. A última ação confirmada pela RAN para aquele alvo (a *incumbente*) entra como candidata, salvo se a própria dona fez nova proposta.
 - **Conflito indireto:** um evento por par de parâmetros do mesmo nó que compartilham KPIs no grafo de dependências abaixo, com pelo menos um parâmetro com proposta nova e xApps diferentes envolvidas.
 

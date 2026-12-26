@@ -1120,6 +1120,17 @@ class RDLxApp:
                 not_served[act.action_id] = (act, preg.SAFETY, reason, None)
         actions = safe_actions
 
+        # Uma proposta por xApp e alvo: vale a mais recente, como na percepção. Sem isso, a repetida saía da
+        # detecção, mas voltava na seleção final e vencia se tivesse prioridade maior (achado 117).
+        newest: Dict[Tuple[str, str, str], XAppAction] = {}
+        for act in actions:
+            newest[(act.node_id, target_parameter(act), act.xapp_id)] = act
+        for act in actions:
+            last = newest[(act.node_id, target_parameter(act), act.xapp_id)]
+            if last is not act:
+                not_served[act.action_id] = (act, preg.LOST_ARBITRATION, "superseded by newer proposal of the same xApp", last)
+        actions = [act for act in actions if newest[(act.node_id, target_parameter(act), act.xapp_id)] is act]
+
         conflicts = self.perception.detect_action_group(actions)
         self.metrics.update_active_xapps(len(self.perception.get_active_xapps()))
         for conflict in conflicts:
@@ -1171,6 +1182,7 @@ class RDLxApp:
         representative: Dict[Tuple[str, str], XAppAction] = {}
         blocked_targets: set = set()
         block_reason: Dict[Tuple[str, str], Tuple[str, str, Optional[XAppAction]]] = {}
+        held: Dict[Tuple[str, str], XAppAction] = {}   # vencedora do TVS barrada: a incumbente segue na disputa
         validated_ids: set = set()
         strategy_names: List[str] = []
         action_conflicts: Dict[str, List[str]] = {}
@@ -1194,8 +1206,14 @@ class RDLxApp:
                 strategy_names.append(resolution.strategy_used.name)
                 logger.info("Conflito Resolvido", conflict=conflict.conflict_id, strategy=resolution.strategy_used.name, action=winner.parameter)
             else:
-                blocked_targets.add(target)
+                # O valor em vigor continua na rede: a incumbente segue como oposição nos conflitos indiretos e
+                # entre células, como já era no segundo estágio (achados 53 e 118). O motivo da recusa não muda.
                 block_reason.setdefault(target, (preg.classify_guard_reason(reason), reason, None))
+                incumbent = self.perception.get_committed_action(*target)
+                if incumbent is not None:
+                    representative[target] = held[target] = incumbent
+                else:
+                    blocked_targets.add(target)
                 logger.warning("Resolucao Rejeitada ou Lote Vazio", reason=reason, conflict=conflict.conflict_id)
                 for _ in conflict.involved_xapps:
                     causal_tracker.record_safety_validation(intervention=True)
@@ -1207,8 +1225,22 @@ class RDLxApp:
             for c in conflicts if c.conflict_type == kind
         ):
             register(conflict)
+            members = list(conflict.involved_xapps)
+            for target in dict.fromkeys(target_of(act) for act in conflict.involved_xapps):
+                # Ação em vigor que a percepção deixou fora do evento, porque o alvo tem proposta. Entre células, só
+                # entra se ela própria violar a regra; handover confirmado é evento passado, não conflito indireto
+                act = representative.get(target)
+                if act is None or not is_incumbent(act) or any(m is act for m in members):
+                    continue
+                if conflict.conflict_type == ConflictType.INDIRECT:
+                    opposes = act.parameter != "HANDOVER"
+                else:
+                    opposes = any(self.perception.inter_cell_rules.pair_conflict(act, m, check_time=True) == conflict.rule
+                                  for m in conflict.involved_xapps if target_of(m) != target)
+                if opposes:
+                    members.append(act)
             reduced = [
-                act for act in conflict.involved_xapps
+                act for act in members
                 if target_of(act) not in blocked_targets
                 and representative.get(target_of(act), act) is act
             ]
@@ -1300,7 +1332,7 @@ class RDLxApp:
 
         all_selected: List[XAppAction] = []
         for target, proposals in proposals_by_target.items():
-            if target in blocked_targets:
+            if target in blocked_targets or target in held:
                 serve_none(proposals, *block_reason.get(target, (preg.SAFETY, "target blocked", None)))
                 continue
             act = representative.get(target)
