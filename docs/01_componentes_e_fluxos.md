@@ -632,6 +632,8 @@ sequenceDiagram
     P-->>R: 200 / estado
 ```
 
+O que cada política muda na decisão, com os perfis da rApp RO e um exemplo: [doc 02 §7.1](02_modelo_de_decisao_h_rdl.md#71-políticas-a1).
+
 - **Tipos de política:** a xApp declara os tipos no descritor (`configs/xapp_descriptor.json`). `scripts/a1/register_policy_types.py` os registra no A1 Mediator (`PUT /A1-P/v2/policytypes/{id}`), com os esquemas de `src/interfaces/a1_policy_receiver.py`.
 - **Recepção:** a `RDLxApp` trata o RMR 20010 e responde 20011 (`src/interfaces/a1_rmr.py`). O servidor HTTP próprio (`A1_RECEIVER_PORT`) continua só para testes locais; não é o caminho O-RAN.
 
