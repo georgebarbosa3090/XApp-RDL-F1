@@ -1,0 +1,1373 @@
+[NLI] S8D: 1 gNB(s), 4 UE(s), 40 s, semente 1, execução 18504
+[NLI] gNB 0: célula 1 em 0:0:10, 4 dBm
+[NLI] UE 0: IMSI 1, SST 1, em 20:0:1.5
+[NLI] UE 1: IMSI 2, SST 1, em 0:20:1.5
+[NLI] UE 2: IMSI 3, SST 1, em 0:-20:1.5
+[NLI] UE 3: IMSI 4, SST 2, em 40:0:1.5
+[e2sim.cpp:65] [INFO] About to register E2SM RAN function description with ID 200
+[e2sim.cpp:65] [INFO] About to register E2SM RAN function description with ID 300
+[e2sim.cpp:65] [INFO] About to register E2SM RAN function description with ID 4
+[e2sim-mod.h:352] [INFO] [E2SimMod-gNB1] Start E2 Agent (E2 Simulator)
+[e2sim-mod.h:356] [INFO] [E2SimMod-gNB1] After reading input options: RIC IP=10.108.55.125, Port=36422, LocalPort=38471
+[e2sim-mod.h:469] [INFO] [E2SimMod-gNB1] Bound SCTP specifically to routed local IP 10.244.0.138 to avoid multi-homing unreachable addresses
+[e2sim-mod.h:484] [INFO] [E2SimMod-gNB1] Bound SCTP socket to local port 38471
+[e2sim-mod.h:493] [INFO] [E2SimMod-gNB1] Connecting to RIC at 10.108.55.125:36422 ...
+[e2sim-mod.h:502] [INFO] [E2SimMod-gNB1] SCTP Connection established (fd=7)
+[e2sim-mod.h:517] [INFO] [E2SimMod-gNB1] Constructing list of RAN functions
+[e2sim-mod.h:529] [INFO] [E2SimMod-gNB1] Encoding E2-SETUP-REQUEST
+[e2sim-mod.h:544] [INFO] [E2SimMod-gNB1] Sent E2-SETUP-REQUEST as E2AP message
+[e2sim-mod.h:566] [INFO] [E2SimMod-gNB1] Waiting for SCTP data from RIC
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 78
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 2, procedureCode = 1
+[e2sim-mod.h:256] [INFO] [E2SimMod-gNB1] Received SETUP-RESPONSE-SUCCESS from Near-RT RIC (E2 association #1)
+E2TermHelper: PLMN ID 268413, Cell ID 1, Cell id int 1, Local Port 38471
+[RDL-SYNC] gNB 0: E2 Setup concluído
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:318] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:323] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:706] [INFO] [E2SimMod-gNB1] Subscription response created
+<E2AP-PDU>
+    <successfulOutcome>
+        <procedureCode>8</procedureCode>
+        <criticality><reject/></criticality>
+        <value>
+            <RICsubscriptionResponse>
+                <protocolIEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>29</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICrequestID>
+                                <ricRequestorID>123</ricRequestorID>
+                                <ricInstanceID>751</ricInstanceID>
+                            </RICrequestID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>5</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RANfunctionID>200</RANfunctionID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>17</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICaction-Admitted-List>
+                                <ProtocolIE-SingleContainer>
+                                    <id>14</id>
+                                    <criticality><reject/></criticality>
+                                    <value>
+                                        <RICaction-Admitted-Item>
+                                            <ricActionID>1</ricActionID>
+                                        </RICaction-Admitted-Item>
+                                    </value>
+                                </ProtocolIE-SingleContainer>
+                            </RICaction-Admitted-List>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                </protocolIEs>
+            </RICsubscriptionResponse>
+        </value>
+    </successfulOutcome>
+</E2AP-PDU>
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 33
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:318] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:323] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:706] [INFO] [E2SimMod-gNB1] Subscription response created
+<E2AP-PDU>
+    <successfulOutcome>
+        <procedureCode>8</procedureCode>
+        <criticality><reject/></criticality>
+        <value>
+            <RICsubscriptionResponse>
+                <protocolIEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>29</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICrequestID>
+                                <ricRequestorID>123</ricRequestorID>
+                                <ricInstanceID>752</ricInstanceID>
+                            </RICrequestID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>5</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RANfunctionID>200</RANfunctionID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>17</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICaction-Admitted-List>
+                                <ProtocolIE-SingleContainer>
+                                    <id>14</id>
+                                    <criticality><reject/></criticality>
+                                    <value>
+                                        <RICaction-Admitted-Item>
+                                            <ricActionID>1</ricActionID>
+                                        </RICaction-Admitted-Item>
+                                    </value>
+                                </ProtocolIE-SingleContainer>
+                            </RICaction-Admitted-List>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                </protocolIEs>
+            </RICsubscriptionResponse>
+        </value>
+    </successfulOutcome>
+</E2AP-PDU>
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 33
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:318] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:323] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:706] [INFO] [E2SimMod-gNB1] Subscription response created
+<E2AP-PDU>
+    <successfulOutcome>
+        <procedureCode>8</procedureCode>
+        <criticality><reject/></criticality>
+        <value>
+            <RICsubscriptionResponse>
+                <protocolIEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>29</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICrequestID>
+                                <ricRequestorID>123</ricRequestorID>
+                                <ricInstanceID>753</ricInstanceID>
+                            </RICrequestID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>5</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RANfunctionID>200</RANfunctionID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>17</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICaction-Admitted-List>
+                                <ProtocolIE-SingleContainer>
+                                    <id>14</id>
+                                    <criticality><reject/></criticality>
+                                    <value>
+                                        <RICaction-Admitted-Item>
+                                            <ricActionID>1</ricActionID>
+                                        </RICaction-Admitted-Item>
+                                    </value>
+                                </ProtocolIE-SingleContainer>
+                            </RICaction-Admitted-List>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                </protocolIEs>
+            </RICsubscriptionResponse>
+        </value>
+    </successfulOutcome>
+</E2AP-PDU>
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 33
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:318] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:323] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:706] [INFO] [E2SimMod-gNB1] Subscription response created
+<E2AP-PDU>
+    <successfulOutcome>
+        <procedureCode>8</procedureCode>
+        <criticality><reject/></criticality>
+        <value>
+            <RICsubscriptionResponse>
+                <protocolIEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>29</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICrequestID>
+                                <ricRequestorID>123</ricRequestorID>
+                                <ricInstanceID>754</ricInstanceID>
+                            </RICrequestID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>5</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RANfunctionID>200</RANfunctionID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>17</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICaction-Admitted-List>
+                                <ProtocolIE-SingleContainer>
+                                    <id>14</id>
+                                    <criticality><reject/></criticality>
+                                    <value>
+                                        <RICaction-Admitted-Item>
+                                            <ricActionID>1</ricActionID>
+                                        </RICaction-Admitted-Item>
+                                    </value>
+                                </ProtocolIE-SingleContainer>
+                            </RICaction-Admitted-List>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                </protocolIEs>
+            </RICsubscriptionResponse>
+        </value>
+    </successfulOutcome>
+</E2AP-PDU>
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 33
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 151
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 8
+[e2sim-mod.h:318] [INFO] [E2SimMod-gNB1] Received RICsubscriptionRequest for RANfunctionID=200
+[e2sim-mod.h:323] [INFO] [E2SimMod-gNB1] Invoking instance callback for subscription request (func_id=200)
+[e2sim-mod.h:706] [INFO] [E2SimMod-gNB1] Subscription response created
+<E2AP-PDU>
+    <successfulOutcome>
+        <procedureCode>8</procedureCode>
+        <criticality><reject/></criticality>
+        <value>
+            <RICsubscriptionResponse>
+                <protocolIEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>29</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICrequestID>
+                                <ricRequestorID>123</ricRequestorID>
+                                <ricInstanceID>755</ricInstanceID>
+                            </RICrequestID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>5</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RANfunctionID>200</RANfunctionID>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                    <RICsubscriptionResponse-IEs>
+                        <id>17</id>
+                        <criticality><reject/></criticality>
+                        <value>
+                            <RICaction-Admitted-List>
+                                <ProtocolIE-SingleContainer>
+                                    <id>14</id>
+                                    <criticality><reject/></criticality>
+                                    <value>
+                                        <RICaction-Admitted-Item>
+                                            <ricActionID>1</ricActionID>
+                                        </RICaction-Admitted-Item>
+                                    </value>
+                                </ProtocolIE-SingleContainer>
+                            </RICaction-Admitted-List>
+                        </value>
+                    </RICsubscriptionResponse-IEs>
+                </protocolIEs>
+            </RICsubscriptionResponse>
+        </value>
+    </successfulOutcome>
+</E2AP-PDU>
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 33
+[RDL-SYNC] assinaturas KPM prontas; janela de 1 s
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 883
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3500
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 883
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3500
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 883
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3500
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 883
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3500
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 883
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3500
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=1s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 35 %; SST 2: garantido 0 %, min 0 %, max 65 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=1s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 1000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=2s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 2000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=3s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 77 %; SST 2: garantido 0 %, min 0 %, max 23 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=3s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 3000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=4s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 4000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=5s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 80 %; SST 2: garantido 0 %, min 0 %, max 20 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=5s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 5000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=6s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=6s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 6000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=7s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 89 %; SST 2: garantido 0 %, min 0 %, max 11 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=7s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 7000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=8s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 8000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=9s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 90 %; SST 2: garantido 0 %, min 0 %, max 10 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=9s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 9000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=10s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 10000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3909
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=11s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=11s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 11000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=12s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 12000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=13s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 13000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=14s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 14000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=15s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 15000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=16s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=16s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 16000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=17s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 17000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=18s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 18000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=19s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 19000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=20s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 20000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=21s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=21s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 21000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=22s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 22000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3903
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=23s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 23000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=24s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 24000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=25s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 25000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=26s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=26s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 26000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=27s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 27000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=28s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 28000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=29s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 29000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=30s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 30000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3908
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=31s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=31s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 31000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 64
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=32s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 32000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=33s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 33000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=34s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 34000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3906
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=35s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 35000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 169
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=36s célula 1 PRB_QUOTA requestor=1003 instance=755 ranFunction=300 -> ACK (SST 1: garantido 0 %, min 0 %, max 40 %; SST 2: garantido 0 %, min 0 %, max 60 %; )
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=36s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 36000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3907
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=37s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 37000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3904
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=38s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 38000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 902
+[encode_e2apv1.cpp:902] [INFO] Initializing E2AP request
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 3905
+[e2sim-mod.h:577] [INFO] [E2SimMod-gNB1] Received new data of size 65
+[e2sim-mod.h:246] [INFO] [E2SimMod-gNB1] Unpacked E2AP-PDU: index = 1, procedureCode = 4
+[e2sim-mod.h:280] [INFO] [E2SimMod-gNB1] Received RICcontrolRequest for RANfunctionID=300
+[e2sim-mod.h:285] [INFO] [E2SimMod-gNB1] Invoking instance callback for control request (func_id=300)
+[RDL-E2-CTRL] t=39s célula 1 FIM_DE_DECISAO requestor=1009 instance=755 ranFunction=300 -> ACK (janela 39000 ms)
+[e2ap_asn1c_codec.c:175] [DEBUG] [E2AP ASN] Encoded succesfully, encoded size = 22
+[NLI] fim: 40 s simulados
+[RDL-SYNC] 39 janela(s), 0 sem fim de decisão

@@ -1,0 +1,27 @@
+{
+  "run_id": "pr20r2_S11_B3_seed18003",
+  "valida": true,
+  "problemas": [],
+  "janelas": 149,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "traffic_steering": 2,
+    "load_balancer": 4
+  },
+  "janelas_com_acao": 3,
+  "controles": {
+    "HANDOVER": 32
+  },
+  "respostas": {
+    "HANDOVER:ACK": 32
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 56288,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 1.225,
+    "maximo": 16.134
+  }
+}

@@ -27,16 +27,20 @@ cenários). O nó de destino é obtido trocando o índice final do ``node_id`` d
 """
 
 import json
+import math
 import os
 import re
 from dataclasses import dataclass, field
-from typing import Callable, Dict, Iterable, List, Optional, Set
+from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 
 from src.conflict_types import XAppAction
 
 HANDOVER_INTO_REDUCED_CELL = "HANDOVER_INTO_REDUCED_CELL"
 HANDOVER_PING_PONG = "HANDOVER_PING_PONG"
 NEIGHBOR_SLEEP = "NEIGHBOR_SLEEP"
+# Braço B3L (src/core/learned_knowledge.py): o controle de uma célula muda, pela medição registrada, um indicador da
+# vizinha que o parâmetro proposto nela também move. Só existe com efeitos aprendidos carregados.
+LEARNED_NEIGHBOR_EFFECT = "LEARNED_NEIGHBOR_EFFECT"
 
 _TRAILING_INDEX = re.compile(r"^(.*?)(\d+)$")
 
@@ -74,7 +78,7 @@ def load_inter_cell_config(path: Optional[str] = None) -> dict:
     """Lê a topologia e os parâmetros das regras de um JSON (``RDL_TOPOLOGY_FILE``).
 
     Formato: ``{"neighbors": {"gnb_0": ["gnb_1"]}, "low_power_threshold_dbm": 10,
-    "pingpong_window_s": 5, "allow_neighbor_sleep": false}``. Sem arquivo, as regras
+    "pingpong_window_s": 5, "allow_neighbor_sleep": false, "tx_power_limits_dbm": [57, 77]}``. Sem arquivo, as regras
     de handover continuam ativas e a de vizinhas dormindo fica inativa (sem topologia).
     """
     path = path or os.getenv("RDL_TOPOLOGY_FILE")
@@ -101,6 +105,12 @@ class InterCellRules:
     # Potência por célula: a inicial (informada por quem conhece a RAN) e a última ação confirmada (Perception)
     initial_power_dbm: Dict[str, float] = field(default_factory=dict)
     committed_power: Dict[str, XAppAction] = field(default_factory=dict)
+    # Faixa de potência das células do cenário (mínimo, máximo), quando não é a da célula terrestre (−10 a 43 dBm):
+    # no satélite, 5 dBm está dentro da faixa terrestre e derruba o feixe (docs/09, S15 no RIC em 2026-12-25)
+    tx_power_limits_dbm: Optional[Tuple[float, float]] = None
+    # Efeitos aprendidos dos registros (braço B3L): {"local": {parâmetro: [KPIs]}, "vizinha": {parâmetro: [KPIs]}}.
+    # None (padrão): só as regras fixas acima.
+    learned_effects: Optional[Dict[str, Dict[str, List[str]]]] = None
 
     @classmethod
     def from_config(cls, config: Optional[dict]) -> "InterCellRules":
@@ -110,7 +120,14 @@ class InterCellRules:
             for other in adjacent:
                 neighbors.setdefault(str(node), set()).add(str(other))
                 neighbors.setdefault(str(other), set()).add(str(node))
+        limits = config.get("tx_power_limits_dbm")
+        if limits is not None:
+            low, high = (float(v) for v in limits)
+            if not (math.isfinite(low) and math.isfinite(high) and low < high):
+                raise ValueError(f"tx_power_limits_dbm inválido: {limits} (use [mínimo, máximo], em dBm)")
+            limits = (low, high)
         return cls(
+            tx_power_limits_dbm=limits,
             neighbors=neighbors,
             low_power_threshold_dbm=float(config.get("low_power_threshold_dbm", 10.0)),
             pingpong_window_s=float(config.get("pingpong_window_s", 5.0)),
@@ -168,6 +185,11 @@ class InterCellRules:
             and self.are_neighbors(a.node_id, b.node_id)
         ):
             return NEIGHBOR_SLEEP
+        learned = self.learned_effects
+        if learned and self.are_neighbors(a.node_id, b.node_id):
+            for first, second in ((a, b), (b, a)):
+                if set(learned.get("vizinha", {}).get(first.parameter, ())) & set(learned.get("local", {}).get(second.parameter, ())):
+                    return LEARNED_NEIGHBOR_EFFECT
         return None
 
     def subset_is_compatible(self, subset: Iterable[XAppAction]) -> bool:

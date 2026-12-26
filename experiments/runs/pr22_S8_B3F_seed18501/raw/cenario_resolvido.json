@@ -1,0 +1,75 @@
+{
+  "_origem": "contrib/nori/examples/nori-rc-slicing-demo.cc com 300 Mb/s por UE (1024 B a cada 27,307 us)",
+  "descricao": "Disputa de cota entre as fatias eMBB e URLLC numa célula saturada.",
+  "escalonador": {
+    "tipo": "ns3::NoriRdlSchedulerOfdma"
+  },
+  "fatiamento": true,
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        10
+      ]
+    }
+  ],
+  "janelaDecisao": 1.0,
+  "nome": "S8",
+  "radio": {
+    "antenaGnb": [
+      4,
+      8
+    ],
+    "antenaUe": [
+      2,
+      4
+    ],
+    "canal": "UMi",
+    "condicao": "LOS",
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0,
+    "numerologia": 1
+  },
+  "simTime": 40,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 27.307
+            }
+          ]
+        },
+        {
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 27.307
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "pontos": [
+          [
+            20,
+            0,
+            1.5
+          ],
+          [
+            40,
+            0,
+            1.5
+          ]
+        ],
+        "tipo": "lista"
+      },
+      "quantidade": 2
+    }
+  ]
+}

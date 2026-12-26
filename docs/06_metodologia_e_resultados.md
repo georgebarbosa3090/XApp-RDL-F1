@@ -10,13 +10,130 @@ Em 2026-12-23, por decisão do autor, saíram do GitHub as execuções sem o RIC
 | :-- | :-- |
 | `aq_*` em `experiments/runs/` e `experiments/training/` | dados de treino da RDL-N2; não são resultado |
 | `nori_S8_*_xapps_*` | xApps reais no RIC real |
-| pré-registros 13 a 19 e os resultados deles no RIC real | §5.10 e §5.11 |
+| pré-registros 13 a 22 e os resultados deles no RIC real | §4 e §5 |
 
 Descrição: o que ficou e por quê. A cópia completa está com o autor, fora do GitHub, com a lista dos arquivos. O histórico do git também os conserva, até o commit `3cb827fe`.
 
 - **Onde outro documento cita um número dessas execuções,** ele vale como registro do que motivou uma correção, não como evidência conferível aqui.
 - **Gates:** G0, G1, G3, G4 e G5 voltaram a pendentes ([07 §3](07_certificacao_e_achados.md#3-gates-de-evidência)).
 - **Testes que refazem essas execuções** só rodam com a cópia, indicada em `RDL_ARQUIVO_LOCAL`; sem ela, são pulados com o motivo.
+
+## 4. RDL-N1 no RIC real: o que cada parte da decisão muda
+
+As seções 4.1 a 4.5 eram de malha aberta e saíram do repositório.
+
+### 4.6 Conhecer a célula vizinha piora a rede, com o RIC real?
+
+**O critério de não piorar a rede não foi atendido, por causa de um cenário em que as regras não agiram.** São 30 execuções no RIC real, com xApps em execução ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte B).
+
+**Resultado.** Médias de 15 a 25 s, a janela de conflito do catálogo:
+
+![Vazão e atraso com e sem a regra, no RIC real](figures/04_grafo_conhecimento/ablacao_ric_real_resultados.png)
+
+O limite era perder até 5 % de vazão e aumentar até 10 % o atraso. O S11 passou do limite no atraso (+10,7 %), e a H14.4 está **refutada**.
+
+**S11: a diferença não vem das regras.** Nenhuma regra agiu e nenhum pedido foi recusado, nos dois braços. A rede já era diferente antes de a RDL decidir diferente:
+
+![Quando a rede e a decisão passam a diferir, por semente](figures/04_grafo_conhecimento/ablacao_ric_real_divergencia_s11.png)
+
+**Repetimos o S11 sem mudar nada** ([pré-registro 20](preregistros/20_repeticao_s11_ric_real.md#resultados-2026-12-24)): só a RDL-N1, duas vezes por semente, 10 execuções.
+
+![Atraso do S11 por semente, com e sem as regras e nas duas repetições](figures/04_grafo_conhecimento/pr20_atraso_repeticao.png)
+
+- A rede mudou entre as duas repetições em 3 das 5 sementes.
+- A variação foi de 5,7 % do atraso, em média. **Ela não chega aos 10 % e não explica os 10,7 %**, pelo critério fixado antes.
+- Visto depois dos dados: em 4 das 5 sementes, a repetição 2, com as regras, gerou uma rede idêntica à da execução sem as regras. Nelas, as regras não mudam a rede.
+- A causa continua aberta (achado 114 de [07](07_certificacao_e_achados.md)). A H14.4 segue refutada.
+
+![Pedidos, conflitos e decisões do S11 nas dez repetições](figures/04_grafo_conhecimento/pr20_conflitos_s11.png)
+
+Para refazer: [`figuras_pr20.py`](../scripts/figuras_pr20.py).
+
+**G2: aqui houve conflito, e a regra evitou uma queda.** Média das três sementes com conflito, de cinco:
+
+![Os dois pedidos, as decisões e a vazão depois do conflito](figures/04_grafo_conhecimento/ablacao_ric_real_conflito_g2.png)
+
+- Sem a regra, a vazão média de 5,4 a 10 s foi de 1,0 Mb/s, contra 1,8. A rede se recuperou sozinha em cerca de 2,5 s.
+- A queda acontece antes da janela medida, e por isso não aparece no gráfico de resultados. É uma observação feita depois, e não uma hipótese confirmada.
+- O custo: a célula A não foi desligada, e não houve economia de energia.
+
+**S13: nada a medir.** As xApps não entraram em conflito entre células, e as execuções com e sem a regra são idênticas.
+
+**Conhecimento usado.** Contado no grafo que cada execução deixou no SDL:
+
+![O que a RDL sabe, a regra, a decisão e onde agiu, no RIC real](figures/04_grafo_conhecimento/ablacao_ric_real_conhecimento_usado.png)
+
+Para refazer: [`figuras_ablacao_ric_real.py`](../scripts/figuras_ablacao_ric_real.py).
+
+### 4.7 As duas correções da RDL-N1 funcionam?
+
+**Não o bastante para virar padrão.** São 135 execuções no RIC real, com a prioridade fixa (B2), a RDL-N1 em uso (B3) e a RDL-N1 com as duas correções (B3TR) ([pré-registro 18](preregistros/18_correcoes_rdl_n1.md#resultados-2026-12-24)).
+
+**Resultado.** "Pior" e "melhor" seguem as margens fixadas antes da campanha:
+
+![Satisfação e reversões dos três braços nos oito cenários](figures/04_grafo_conhecimento/pr18_resultados.png)
+
+- **Trava de 1 s:** soltar o retorno recupera o serviço no S1, nas três sementes em que a trava agia. No S6, as reversões dobraram.
+- **Termo de vazão:** o S8 não mudou, e o S8B ganhou duas reversões por execução.
+- **Segurança:** nenhum comando inseguro com as correções.
+
+**Conflito do S8: a medida apontava o teto certo, e outro peso decidiu.** O teto baixo dava mais vazão total em todas as disputas. O termo de SLA favorece o teto alto, e a política A1 da rApp de energia aumenta o peso dele:
+
+![O conflito do S8, o que entra na nota e quanto cada termo pesa](figures/04_grafo_conhecimento/pr18_conflito_s8.png)
+
+A conta com os pesos de fábrica foi feita depois, disputa por disputa. Ela indica uma causa, mas não mostra o que aconteceria numa execução.
+
+**Conhecimento usado.** O que cada correção acrescenta à decisão, e quantas vezes agiu:
+
+![O que a RDL sabe, a regra, a decisão e onde agiu, no pré-registro 18](figures/04_grafo_conhecimento/pr18_conhecimento_usado.png)
+
+Para refazer: [`figuras_pr18.py`](../scripts/figuras_pr18.py).
+
+### 4.8 Medir o que cada controle move muda a decisão?
+
+**Não.** A medida por fatia e por usuário mostra efeitos que a média da célula esconde, mas a RDL-N1 decide igual ([pré-registro 21](preregistros/21_dependencias_medidas_b3l.md#resultados-2026-12-24)). São 175 execuções que já existiam, sem simulação nova.
+
+**O que cada controle move:**
+
+![Grafo dos controles e dos indicadores que eles movem, comparado com a tabela fixa](figures/04_grafo_conhecimento/pr21_dependencias.png)
+
+**O efeito da cota depende da carga.** Por isso a vazão não passou no critério, que exige o mesmo sentido em 80 % dos casos:
+
+![Mudança na vazão de cada fatia quando o teto da eMBB sobe, em quatro cargas](figures/04_grafo_conhecimento/pr21_cota_por_carga.png)
+
+**Conflitos e decisões.** Refizemos as decisões de 70 execuções com as duas tabelas:
+
+![Conflitos detectados com cada tabela e decisões iguais](figures/04_grafo_conhecimento/pr21_decisoes.png)
+
+- A tabela serve para detectar o conflito, e não para dar nota aos pedidos. Trocá-la muda a contagem, e não o vencedor.
+- **Não há campanha do B3L:** a rede teria os mesmos comandos do B3.
+- Faltam dados do peso do escalonador e da margem A3: nenhum controle deles está isolado.
+
+Para refazer: [`medir_dependencias.py`](../scripts/closed_loop/medir_dependencias.py), [`refazer_b3l.py`](../scripts/closed_loop/refazer_b3l.py) e [`figuras_pr21.py`](../scripts/figuras_pr21.py).
+
+### 4.9 Medir o atendimento de cada fatia corrige o S8?
+
+**Sim, e sem piorar nenhuma das cinco cargas testadas.** São 75 execuções no RIC real, com a prioridade fixa (B2), a RDL-N1 em uso (B3) e a RDL-N1 com o termo de SLA da cota medido por fatia (B3F) ([pré-registro 22](preregistros/22_termo_sla_medido.md#resultados-2026-12-24)). Por decisão do autor, o termo medido é o padrão da RDL-N1 desde 2026-12-24. Neste documento, os resultados da RDL-N1 são do B3, a versão em uso quando as campanhas rodaram.
+
+![Satisfação e reversões dos três braços nas cinco cargas](figures/04_grafo_conhecimento/pr22_resultados.png)
+
+- **Contra a RDL-N1 em uso:** melhor nas cinco. Na S8E, o ganho vem de duas das cinco sementes; na S8D, de três.
+- **Contra a prioridade fixa:** empata em três, ganha na S8C e perde na S8E.
+- **Segurança:** nenhum comando inseguro.
+
+**Quem ganha e quem paga.** O ganho é da URLLC. Na S8E e na S8D, a eMBB cai e a vazão total também:
+
+![Demanda atendida de cada fatia, da RDL-N1 em uso para a RDL-N1 com o termo medido](figures/04_grafo_conhecimento/pr22_fatias.png)
+
+**O conflito, e quando a medida não basta.** Na S8E, a diferença medida entre os tetos era pequena, e os outros termos seguraram o teto alto:
+
+![O mesmo conflito no S8, onde a medida decide, e na S8E, onde ela perde para os outros termos](figures/04_grafo_conhecimento/pr22_conflito.png)
+
+**Conhecimento usado.** O que a RDL sabe em cada disputa, e quantas vezes isso agiu:
+
+![O que a RDL sabe, a regra, a decisão e quantas vezes, no pré-registro 22](figures/04_grafo_conhecimento/pr22_conhecimento_usado.png)
+
+Para refazer: [`comparar_pr22.py`](../scripts/closed_loop/comparar_pr22.py) e [`figuras_pr22.py`](../scripts/figuras_pr22.py).
 
 ## 5. Resultados com E2 real (bancada NORI)
 
@@ -58,15 +175,18 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | Ordem | Campanha | Pergunta | Situação |
 | --: | :-- | :-- | :-- |
 | 1 | [Pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), parte A: B3 contra B3C, 70 execuções no ns-3 | conhecer a vizinhança melhora a rede, e a que custo em atraso? (H14.2 e H14.3) | concluída em 2026-12-23; malha aberta, sem o RIC real: dados e resultado fora do repositório |
-| 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | registrado, com o código pronto; a validação roda depois da 1, e a comparação, depois da 3 |
-| 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | antecipada em 2026-12-23, a pedido do autor; pilha fixada na emenda 2; o S15 ficou fora |
-| 4 | [Pré-registro 23](preregistros/23_dependencias_aprendidas_b3l.md), B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | analisado em 2026-12-25 nas 180 execuções: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta. Sem campanha do B3L; a margem do A3 tem coleta própria no [pré-registro 24](preregistros/24_margem_a3.md), concluída em 2026-12-26: baixar a margem aumenta as trocas de célula, mas nenhum dos quatro KPIs muda de forma consistente em 1 s, e a tabela fixa fica como está |
-| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | parte do notebook (8 e 10 xApps) concluída em 2026-12-24: H19.1 refutada nos dois ([§5.12](#512-s6e-com-8-e-10-xapps-rdl-n1-contra-a-prioridade-fixa-2026-12-24)); 6 e 12 ficam para o servidor remoto, depois da 2 |
+| 2 | [Pré-registro 18](preregistros/18_correcoes_rdl_n1.md): correção do termo de vazão e da trava de 1 s, 135 execuções no RIC real | as causas das perdas no S8 e no S1 são essas? (H18.1 a H18.3) | concluída em 2026-12-24: o S1 melhora sem a trava, o S8 não muda, e as reversões sobem no S6 e no S8B; o B3 continua em uso (§4.7) |
+| 3 | Pré-registro 13, parte B: malha fechada no RIC real, 30 execuções em G2, S13 e S11 | com xApps em execução, as regras entre células não pioram a rede? (H14.4) | concluída em 2026-12-23: H14.4 refutada pelo atraso no S11, onde nenhuma regra agiu; no G2, a regra evitou uma queda curta (§4.6) |
+| 4 | B3L: dependências entre parâmetro e KPI aprendidas dos registros | medir por fatia e por usuário, com o sentido do efeito, revela dependências que a média da célula esconde? | concluída em 2026-12-24, sem simulação ([pré-registro 21](preregistros/21_dependencias_medidas_b3l.md)): revela, mas nenhuma decisão muda; sem campanha (§4.8) |
+| 5 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md): S6E com 6 a 12 xApps, B2 contra B3, 40 execuções no RIC real | a perda sob muitos conflitos cresce com a escala? (H19.1 a H19.3) | parte do notebook (8 e 10 xApps) concluída em 2026-12-24: H19.1 refutada nos dois ([§5.12](#512-s6e-com-8-e-10-xapps-rdl-n1-contra-a-prioridade-fixa-2026-12-24)); 6 e 12 concluídos em 2026-12-25: com 12 xApps a RDL-N1 é melhor (+0,089), H19.3 confirmada e H19.2 sem resposta |
 | 6 | Coleta N12X, treino e variações da RDL-N2 | Fase 2 | depois das anteriores |
 | 7 | Certificação dos gates G0, G1, G3 e G4 no NORI v3.00, com xApps reais | a cadeia KPM, decisão, RIC Control, ACK e efeito na RAN se confirma na pilha em uso? | agendada em 2026-12-23; falta escrever o pré-registro e portar a regra de efeito do G4 |
 | 8 | Certificação do gate G5: B0 a B3 com pelo menos 30 sementes pareadas, no RIC real | há réplicas bastantes para comparar os braços? | agendada em 2026-12-23, depois da 7; falta o pré-registro (cenário e sementes) |
+| 9 | [Pré-registro 22](preregistros/22_termo_sla_medido.md): termo de SLA da cota medido por fatia, 75 execuções no RIC real | medir o atendimento de cada fatia corrige a perda no S8, sem piorar outra carga? (H22.1 a H22.4) | concluída em 2026-12-24: corrige, e nenhuma das cinco cargas piora; na S8E ainda perde da prioridade fixa; o termo medido virou padrão em 2026-12-24 (§4.9) |
+| 10 | [Pré-registro 23](preregistros/23_dependencias_aprendidas_b3l.md), B3L: outra medida das dependências, nas 180 execuções dos pré-registros 17 e 19 | a média da célula esconde dependências? (H23.1 e H23.2) | analisado em 2026-12-25, sem simulação: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta |
+| 11 | [Pré-registro 24](preregistros/24_margem_a3.md): margem do A3 baixada em instantes sorteados, 20 execuções no RIC real | baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s? (H24.1 e H24.2) | concluído em 2026-12-26: as trocas de célula aumentam, mas nenhum dos quatro KPIs muda de forma consistente em 1 s; a tabela fixa fica como está |
 
-Descrição: ordem de execução no servidor remoto. O notebook segue a ordem 5, 4 e 6, definida pelo autor em 2026-12-23. O resultado publicado do pré-registro 17 não muda com nenhuma delas. As campanhas 7 e 8 rodam no servidor remoto.
+Descrição: ordem planejada; a 9 entrou depois e rodou logo após a 4; a 10 e a 11 também entraram depois. O pré-registro 21 deixou a margem do A3 sem resposta, e a 11 mede esse controle em execuções próprias. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
@@ -105,6 +225,23 @@ Descrição: médias de cinco sementes. A diferença é `B3` menos `B2`; a marge
 - **Não cresceu de 8 para 10 xApps.** Se cresce de 6 para 12 (H19.2) depende do servidor remoto.
 - **As reversões caíram, mas a medida é instável:** com a mesma semente, o `B2` variou até 15 entre tentativas.
 - **Nenhum comando inseguro** nos dois braços: estes degraus não têm xApp que peça fora dos limites.
+
+**Com 6 e 12 xApps (2026-12-25, servidor remoto, 20 execuções válidas):**
+
+| xApps | Satisfação `B2` | Satisfação `B3` | Veredito | Reversões `B2` | Reversões `B3` | Veredito |
+| --: | --: | --: | :-- | --: | --: | :-- |
+| 6 | 0,697 | 0,695 | igual (−0,002) | 5,2 | 1,2 | melhor (−4,0) |
+| 12 | 0,654 | 0,743 | melhor (+0,089) | 42,4 | 0,4 | melhor (−42,0) |
+
+Descrição: médias de cinco sementes, com as mesmas margens.
+
+![Satisfação e reversões do S6E por degrau](figures/04_grafo_conhecimento/pr19_resultados.png)
+
+Descrição: médias de cinco sementes, de 6 a 12 xApps. A marca é o veredito da RDL-N1 contra a prioridade fixa.
+
+- **A perda não cresce com a escala.** De 6 a 10 xApps, os dois empatam em satisfação. Com 12, a RDL-N1 é melhor nas cinco sementes.
+- **Segurança (H19.3 confirmada):** a RDL-N1 recusou os 75 pedidos da xApp invasora, que só existe com 12. A prioridade fixa aceitou todos, e 26 comandos inseguros chegaram à rede.
+- **Limite:** com 12 xApps entram a invasora e a RANSlicer juntas; o ganho não foi separado entre as duas. A H19.2 fica sem resposta até a execução comum do notebook ser publicada.
 
 ## 6. Malha fechada
 

@@ -64,6 +64,10 @@ class Reasoning:
         # Termo de vazão medido por fatia (pré-registro 18). Desligado por padrão: vale o termo original
         self.slice_throughput: Optional[SliceThroughput] = None
         self._throughput_trace: Dict[str, Any] = {}
+        # Termo de SLA medido por fatia (pré-registro 22). Ligado por padrão desde 2026-12-24; RDL_SLICE_SERVICE=false
+        # volta ao original, que também vale enquanto não há KPM por fatia (só o modo por janela o entrega)
+        service = str(self.config.get("slice_service", os.getenv("RDL_SLICE_SERVICE", "true"))).lower()
+        self.slice_service: Optional[SliceThroughput] = SliceThroughput() if service in ("1", "true") else None
         if str(self.config.get("slice_throughput") or os.getenv("RDL_SLICE_THROUGHPUT", "false")).lower() in ("1", "true"):
             self.slice_throughput = SliceThroughput()
 
@@ -72,13 +76,14 @@ class Reasoning:
         self.kpm_by_node[report.node_id] = report
 
     def observe_kpm(self, kpm: Dict[str, Any], offered: Optional[Dict[Any, float]] = None) -> None:
-        """KPM da janela, antes da decisão. Só o termo de vazão medido o usa; ``offered`` (oferta do cenário) é ignorada:
+        """KPM da janela, antes da decisão. Só os termos medidos o usam; ``offered`` (oferta do cenário) é ignorada:
         um RIC real não a conhece."""
-        if self.slice_throughput is not None:
-            self.slice_throughput.observe(kpm)
+        for term in (self.slice_throughput, self.slice_service):
+            if term is not None:
+                term.observe(kpm)
 
     def trace_last(self) -> Dict[str, Any]:
-        """O que o termo de vazão medido fez na última resolução, para o registro da janela; vazio quando desligado."""
+        """O que os termos medidos (vazão e SLA) fizeram na última resolução, para o registro da janela; vazio quando desligado."""
         return dict(self._throughput_trace)
 
     def compute_complexity(self, conflict: ConflictEvent) -> float:
@@ -117,10 +122,18 @@ class Reasoning:
             if measured:
                 self._throughput_trace["throughput_scores"] = {k: round(v, 4) for k, v in measured.items()}
 
+        service = self.slice_service.service_scores(actions) if self.slice_service is not None else None
+        if self.slice_service is not None:
+            self._throughput_trace["sla_term"] = "measured" if service else "original"
+            if service:
+                self._throughput_trace["sla_scores"] = {k: round(v, 4) for k, v in service.items()}
+
         for act in actions:
             scores = self._calculate_action_scores(act)
             if measured:
                 scores["throughput"] = measured[act.action_id]
+            if service:
+                scores["sla"] = service[act.action_id]
 
             # Função de Utilidade Global TVS
             u_a = (self.w_sla * scores["sla"] +
@@ -276,8 +289,8 @@ class Reasoning:
             fraction_prb = max(0.05, min(1.0, val / 100.0))
             tput_score = fraction_prb
         elif param == "TX_POWER":
-            max_pwr = self._get_max_tx_power(act.node_id)
-            min_pwr = -10.0
+            limits = getattr(self.inter_cell_rules, "tx_power_limits_dbm", None)
+            min_pwr, max_pwr = limits or (-10.0, self._get_max_tx_power(act.node_id))
             norm_power = (val - min_pwr) / max(1.0, max_pwr - min_pwr)
             tput_score = max(0.1, min(1.0, 0.4 + 0.6 * norm_power))
         elif param == "CELL_STATE":

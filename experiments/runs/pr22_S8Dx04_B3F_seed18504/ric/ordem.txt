@@ -1,0 +1,33 @@
+[18:42:40] 1. Plataforma do RIC pronta
+  OK    dbaas-server
+  OK    appmgr
+  OK    rtmgr
+  OK    e2mgr
+  OK    e2term-alpha
+  OK    submgr
+  OK    a1mediator
+[18:42:42] 2. E2Term subiu depois do RtMgr (registro do E2T no RtMgr)
+  OK    E2Term 16:40:39 >= RtMgr 09:38:20
+[18:42:42] 2b. Instância do E2Term registrada no E2Mgr (achado 49)
+  OK    E2Mgr conhece o E2Term: [{"e2tAddress":"10.109.97.25:38000","ranNames":[]},{"e2tAddress":"10.109.97.25:38000","ranNames":[]}]
+[18:42:42] 2c. E2Term subiu depois do E2Mgr (achado 99)
+  OK    E2Mgr não reiniciou depois do E2Term
+[18:42:43] 3. Rota do E2 Setup (12001 -> E2Mgr) numa tabela completa empurrada depois do início do E2Term
+  OK    tabela de 18:42:36 com 12001 -> E2Mgr
+[18:42:43] 3b. E2Term com RMR pronto (recebeu do E2Mgr e não perdeu a rota do E2 Setup depois)
+  OK    E2Term parou o E2_TERM_INIT e não registrou falha de RMR depois
+[18:42:43] 3c. Tabela de rotas aceita pelo E2Term (achado 105)
+  OK    E2Term com as rotas 12001 e 1102 para o E2Mgr
+[18:42:43] 4. xApps: subiram depois do RtMgr; AppMgr só com xApps que têm pod
+  OK    registradas = com pod: kpm-probe xapp-embb-throughput xapp-isac-radar xapp-qslice xapp-ranslicer
+[18:42:45] 4b. Rotas confirmadas por todos os destinos RMR (achados 109 e 112)
+  OK    RtMgr com a confirmação de todos os destinos
+[18:42:45] 5. NORI pronto e sem simulação em andamento
+  OK    NORI pronto
+  OK    limites de mensagem do e2sim corrigidos e envio do NORI com controle de fluxo
+  OK    nenhuma simulação rodando
+[18:42:46] 6. Laço Non-RT: tipos A1 no A1 Mediator, ric1 no A1-PMS e rApps
+  OK    A1 Mediator com os tipos 20000 20001 20002 21000 21001 20008
+  OK    A1-PMS: ric1=AVAILABLE
+  OK    rApps prontos
+[18:42:47] bancada em ordem

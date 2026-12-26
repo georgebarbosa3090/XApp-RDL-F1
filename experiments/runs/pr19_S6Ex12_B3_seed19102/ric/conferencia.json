@@ -1,0 +1,46 @@
+{
+  "run_id": "pr19_S6Ex12_B3_seed19102",
+  "valida": true,
+  "problemas": [],
+  "janelas": 149,
+  "rdl_n2": null,
+  "conflitos": {
+    "DIRECT:-:TVS": 255,
+    "INDIRECT:-:EEVS": 38
+  },
+  "propostas": {
+    "embb_throughput": 7,
+    "rogue_xapp": 15,
+    "isac_radar": 24,
+    "ranslicer_greenran": 14,
+    "cco": 5,
+    "beamformer": 34,
+    "ue_scheduler": 1,
+    "qslice": 210,
+    "load_balancer": 3,
+    "mro": 2
+  },
+  "janelas_com_acao": 11,
+  "controles": {
+    "PRB_QUOTA": 8,
+    "TX_POWER": 8,
+    "SCHEDULER_WEIGHT": 1,
+    "HANDOVER": 3,
+    "A3_OFFSET": 2
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 8,
+    "TX_POWER:ACK": 8,
+    "SCHEDULER_WEIGHT:ACK": 1,
+    "HANDOVER:ACK": 3,
+    "A3_OFFSET:ACK": 2
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54208,
+  "recusas_as_xapps": 293,
+  "politicas_a1": 8,
+  "decisao_ms": {
+    "mediana": 2.3,
+    "maximo": 25.732
+  }
+}

@@ -10,6 +10,8 @@ data:
 {{ .Files.Get "files/entrypoint.sh" | indent 4 }}
   run.sh: |
 {{ .Files.Get "files/run.sh" | indent 4 }}
+  inicio_imagem.sh: |
+{{ .Files.Get "files/inicio_imagem.sh" | indent 4 }}
 {{- range $path, $_ := .Files.Glob (printf "%s/*.patch" ($.Values.patchesDir | default "files/patches")) }}
   {{ base $path }}: |
 {{ $.Files.Get $path | indent 4 }}
@@ -54,10 +56,14 @@ spec:
       annotations:
         checksum/scripts: {{ printf "%s%s%s" (.Files.Get "files/entrypoint.sh") (.Files.Get "files/run.sh") (.Files.Glob (printf "%s/*.patch" ($.Values.patchesDir | default "files/patches")) | toString) | sha256sum }}
     spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: workbench
           image: {{ .Values.image }}
-          command: ["bash", "/scripts/entrypoint.sh"]
+          command: ["bash", "/scripts/{{ ternary "inicio_imagem.sh" "entrypoint.sh" (.Values.imagemPronta | default false) }}"]
           env:
             - { name: GCC11_SOURCE, value: {{ .Values.toolchain.gcc11Source | default "ppa" | quote }} }
             - { name: NORI_VARIANTE_S8, value: {{ ternary "true" "false" (.Values.build.varianteS8 | default false) | quote }} }
@@ -87,7 +93,13 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
+            {{- if .Values.imagemPronta }}
+            # o programa vem da imagem; o volume guarda só as execuções e os logs
+            - { name: workspace, mountPath: /workspace/runs, subPath: runs }
+            - { name: workspace, mountPath: /workspace/logs, subPath: logs }
+            {{- else }}
             - { name: workspace, mountPath: /workspace }
+            {{- end }}
             - { name: scripts, mountPath: /scripts }
       volumes:
         - name: workspace

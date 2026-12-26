@@ -14,7 +14,8 @@ PRE="${PRE:-pr18}"; D="experiments/campanhas_nori3/$PRE"; BRACOS=(B2 B3 B3TR)
 read -ra CENARIOS <<<"${2:-${CENARIOS_COMPARAR:-S8 S1 S7 S6 S3 S8Cx04 S8Dx04 S8Bx04}}"
 [ "$MODO" = validar ] && read -ra CENARIOS <<<"${2:-${CENARIOS_VALIDAR:-S8 S1 S6}}"
 
-# plano <cenário>: "<braço> <semente>" por linha, na ordem de execução. Outra campanha define a sua (campanha_pr13b.sh)
+# plano <cenário>: "<braço> <semente> [repetição]" por linha, na ordem de execução; a repetição vai no nome, depois do
+# prefixo. Outra campanha define o seu plano (campanha_pr13b.sh e campanha_pr20.sh)
 declare -F plano > /dev/null || plano() {
   [ "$MODO" = validar ] && { echo "B3TR 18400"; return; }
   local ultima=18405 s i; [ "$1" = S1 ] && ultima=18410
@@ -68,14 +69,14 @@ guarda() {  # guarda <execução>: a tentativa sem valor sai do caminho, aqui e 
 }
 pendente() { ! valida "$1" && [ "$(falhas "$1")" -lt 2 ]; }
 
-executa() {  # executa <cenário> <braço> <semente>
-  local run="${PRE}_$1_$2_seed$3" ini rc
+executa() {  # executa <cenário> <braço> <semente> [repetição]
+  local pre="$PRE${4:-}" ini rc; local run="${pre}_$1_$2_seed$3"
   while pendente "$run"; do
     em_ordem || { say "a bancada não ficou em ordem (ordem.txt); campanha parada antes de $run"; exit 4; }
     # resto de uma tentativa interrompida (aqui ou só no pod)
     if [ -e "experiments/runs/$run" ] || no_pod test -e "/workspace/runs/$run"; then guarda "$run"; continue; fi
     ini="$(date -u +%Y-%m-%dT%H:%M:%SZ)"; say "$run"
-    bash scripts/run_nori3.sh "$1" "$2" "$3" "$PRE" > "$D/$run.$(($(falhas "$run") + 1)).log" 2>&1 < /dev/null; rc=$?
+    bash scripts/run_nori3.sh "$1" "$2" "$3" "$pre" > "$D/$run.$(($(falhas "$run") + 1)).log" 2>&1 < /dev/null; rc=$?
     printf '%s\t%s\t%s\t%s\t%s\n' "$ini" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$run" "$rc" "$COMMIT" >> "$EST"
     if valida "$run"; then say "$run válida"
     elif [ -e "experiments/runs/$run" ] || no_pod test -e "/workspace/runs/$run"; then guarda "$run"
@@ -87,12 +88,12 @@ executa() {  # executa <cenário> <braço> <semente>
 say "$MODO: ${CENARIOS[*]}, commit ${COMMIT:0:8}"
 for sc in "${CENARIOS[@]}"; do
   falta=0
-  while read -r braco semente; do pendente "${PRE}_${sc}_${braco}_seed$semente" && falta=1; done < <(plano "$sc")
+  while read -r braco semente rep; do pendente "$PRE${rep}_${sc}_${braco}_seed$semente" && falta=1; done < <(plano "$sc")
   [ "$falta" = 1 ] || { say "$sc completo"; continue; }
   say "$sc: implantando"
   prepara "$sc" > "$D/prepara_$sc.log" 2>&1 || { say "$sc: a implantação falhou (prepara_$sc.log); campanha parada"; exit 6; }
   em_ordem || { say "$sc: a bancada não ficou em ordem (ordem.txt); campanha parada"; exit 4; }
   filas_isoladas || { say "$sc: endereços ou rotas de uma fila na outra (isolamento.txt); campanha parada"; exit 7; }
-  while read -r braco semente <&3; do executa "$sc" "$braco" "$semente"; done 3< <(plano "$sc")
+  while read -r braco semente rep <&3; do executa "$sc" "$braco" "$semente" "$rep"; done 3< <(plano "$sc")
 done
 say "FIM $MODO"

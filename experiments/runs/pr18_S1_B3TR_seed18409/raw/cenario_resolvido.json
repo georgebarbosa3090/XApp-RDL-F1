@@ -1,0 +1,67 @@
+{
+  "_origem": "simulations/ns3/scenario_rdl_direct_prb_conflict.cc com closed_loop.json (UMa, urllcUes=6, scheduler=pf)",
+  "descricao": "Disputa direta de PRB: uma célula, 6 UEs URLLC e 14 eMBB.",
+  "escalonador": {
+    "tipo": "ns3::NoriRdlSchedulerOfdma"
+  },
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        25
+      ]
+    }
+  ],
+  "janelaDecisao": 0.2,
+  "nome": "S1",
+  "radio": {
+    "antenaGnb": [
+      1,
+      1
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "canal": "UMa",
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0
+  },
+  "simTime": 20,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "quantidade": 6,
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 128,
+              "intervaloUs": 1000
+            }
+          ]
+        },
+        {
+          "quantidade": 14,
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 200
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "raio": [
+          10,
+          150
+        ],
+        "tipo": "disco",
+        "z": 0
+      },
+      "quantidade": 20
+    }
+  ]
+}

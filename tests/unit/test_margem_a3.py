@@ -113,7 +113,7 @@ def test_known_effect_on_the_border_is_found():
 def test_no_handover_means_no_answer():
     _, d = an.compara(campaign(handover=False, gain=8.0))
     assert not d["controle_do_metodo"]["passa"]
-    assert {v for k, v in d.items() if k.startswith("H21")} == {"sem resposta"}
+    assert {v for k, v in d.items() if k.startswith("H24")} == {"sem resposta"}
 
 
 def test_no_effect_is_refuted_and_constant_kpi_is_kept():

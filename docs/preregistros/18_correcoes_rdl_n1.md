@@ -147,3 +147,60 @@ bash scripts/campanha_pr18.sh validar       # semente 18400
 bash scripts/campanha_pr18.sh comparar      # as 135, na ordem acima; rodar de novo retoma de onde parou
 python scripts/closed_loop/comparar_pr18.py --json resultado.json experiments/runs/pr18_*_seed184[01][0-9]
 ```
+
+## Resultados (2026-12-24)
+
+135 de 135 execuções válidas, no commit `d0997552`. A análise rodou uma vez, no fim, com `comparar_pr18.py`. Uma execução foi repetida, como prevê a regra: na `S6 B3TR 18405`, o ns-3 abortou antes da primeira janela.
+
+**Nenhuma das duas correções vira padrão.** O `B3` continua em uso.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H18.1 | o termo medido melhora o S8 | **refutada**: satisfação de 0,36 nos dois braços |
+| H18.2 | soltar o retorno melhora o S1 | **confirmada**, com o mínimo de sementes: a trava agiu em 3 das 10, e a satisfação subiu nas três (+0,02, +0,03 e +0,05) |
+| H18.3 | nada piora | **refutada**: mais reversões no S6 e no S8B; nenhum comando inseguro |
+
+| Correção | Decisão pelo critério | Motivo |
+| :-- | :-- | :-- |
+| Termo de vazão medido | manter o `B3` | não melhorou o S8, e o S8B ganhou 2 reversões por execução (tolerava-se 1) |
+| Retorno na trava | manter o `B3` | melhorou o S1, mas as reversões do S6 dobraram, de 9,2 para 19,0 por execução, nas cinco sementes |
+
+Médias por cenário. O veredito compara o `B3TR` com cada um dos outros:
+
+| Cenário | Satisfação B2 / B3 / B3TR | contra B3 | contra B2 | Reversões B2 / B3 / B3TR | contra B3 | contra B2 |
+| :-- | :-: | :-: | :-: | :-: | :-: | :-: |
+| S8 | 0,46 / 0,36 / 0,36 | igual | pior | 0,0 / 0,0 / 0,0 | igual | igual |
+| S1 | 0,32 / 0,31 / 0,32 | igual | igual | 2,8 / 3,0 / 2,8 | igual | igual |
+| S7 | 0,99 / 0,99 / 0,99 | igual | igual | 0,0 / 0,0 / 0,0 | igual | igual |
+| S6 | 0,73 / 0,71 / 0,73 | igual | misto | 14,2 / 9,2 / 19,0 | **pior** | misto |
+| S3 | 0,88 / 0,87 / 0,87 | igual | igual | 1,0 / 0,6 / 0,6 | igual | igual |
+| S8C | 0,86 / 0,94 / 0,94 | igual | melhor | 1,0 / 0,0 / 0,0 | igual | melhor |
+| S8D | 0,59 / 0,48 / 0,48 | igual | misto | 2,6 / 0,0 / 0,0 | igual | melhor |
+| S8B | 0,78 / 0,67 / 0,68 | igual | pior | 3,0 / 0,0 / 2,0 | **pior** | melhor |
+
+Descrição: no S1, a linha mostra as dez sementes; a H18.2 usa só as três em que a trava agiu. Valores por semente e intervalos: [JSON da análise](../../reports/avaliacao/rdl_n1_pr18_resultado_20261224.json).
+
+### Por que não funcionou (descritivo, visto depois dos dados)
+
+**S8: a medida estava certa, e outro peso decidiu.** O termo medido agiu em 28 disputas. Em todas, a vazão total medida era maior com o teto baixo, de 40 %. Em todas, a RDL ficou com o teto alto.
+
+- O termo de SLA dá 0,98 a um pedido da RANSlicer com teto de 70 % ou mais, e 0,82 ao da ISAC Radar. Ele supõe que um teto maior atende melhor, o mesmo defeito do termo de vazão, já citado nos limites deste registro.
+- A política A1 da rApp de energia (GREENRAN) sobe o peso desse termo de 0,40 para 0,75 durante a execução.
+- A nota refeita com os pesos em vigor dá o vencedor registrado nas 125 disputas medidas das quatro cargas. Com os pesos de fábrica, o teto baixo venceria em 27 das 28 do S8. Isso é só a conta de cada disputa, e não uma execução.
+
+**S6: o retorno solto virou oscilação.** Foram 60 retornos aceitos antes de 1 s. Quase toda a mudança de potência ali é da Beamformer, que sobe e desce entre 4, 7 e 10 dBm. A trava segurava parte desse vaivém. A satisfação não mudou (+0,02 em média, com uma semente pior).
+
+**S1: a correção iguala a prioridade fixa, e não a supera.** Nas dez sementes, a satisfação do `B3TR` é a mesma do `B2`. A perda vinha só da trava.
+
+**S6, `B3` contra `B2`:** aqui o `B3` teve menos reversões que o `B2` (9,2 contra 14,2). No pré-registro 17 foi o contrário (8,4 contra 6,4). As sementes, o commit e as xApps são outros, e o número de reversões varia muito entre sementes (no `B2`, de 4 a 20). Nenhuma das duas campanhas basta para dizer qual oscila mais.
+
+**Previsões que falharam:** a melhora no S8 e, com ganho menor, no S8B. O S8C, o S8D, o S7 e o S3 saíram como previsto.
+
+### O que se pode afirmar
+
+- A trava de 1 s é a causa da perda da RDL-N1 no S1.
+- A causa da perda no S8 não é só o termo de vazão. Corrigir um termo não basta quando outro, com peso maior, tem o mesmo defeito.
+- A RDL-N1 continua pior que a prioridade fixa no S8 e no S8B, e melhor no S8C.
+- Uma correção nova precisa de outro pré-registro, com sementes novas.
+
+Grafos e gráficos: [06 §4.7](../06_metodologia_e_resultados.md#47-as-duas-correções-da-rdl-n1-funcionam).

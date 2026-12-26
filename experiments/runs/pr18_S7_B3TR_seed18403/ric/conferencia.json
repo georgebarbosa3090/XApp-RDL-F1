@@ -1,0 +1,26 @@
+{
+  "run_id": "pr18_S7_B3TR_seed18403",
+  "valida": true,
+  "problemas": [],
+  "janelas": 124,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "rogue_xapp": 13
+  },
+  "janelas_com_acao": 2,
+  "controles": {
+    "TX_POWER": 2
+  },
+  "respostas": {
+    "TX_POWER:ACK": 2
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 71146,
+  "recusas_as_xapps": 11,
+  "politicas_a1": 4,
+  "decisao_ms": {
+    "mediana": 0.784,
+    "maximo": 13.296
+  }
+}
