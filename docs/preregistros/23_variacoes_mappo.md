@@ -161,3 +161,5 @@ Descrição: só validade, tempo e quem decidiu; a satisfação e as reversões 
 **Como roda.** O código não muda: executar o roteiro de novo retoma só o que falta.
 
 **Versão da RDL.** A `main` recebeu em 2026-12-26 a correção dos achados 117 e 118, que muda a arbitragem da RDL-N1. Esta campanha segue até o fim em `e09b8840`, sem ela, como registrado em [docs/02](../02_modelo_de_decisao_h_rdl.md) para as campanhas até o pré-registro 26. Referência e variações usam o mesmo código, então a comparação entre elas continua válida. O resultado vale para a RDL anterior à correção.
+
+**Quanto a correção mudaria aqui.** Refazendo as decisões gravadas com as duas versões da RDL e as mesmas políticas, só decisões: nenhuma das 421 janelas com proposta das 5 execuções de referência do `S6Ex06`, e 1 das 1.676 das 20 execuções antigas (uma do `S6Ex12`). A versão antiga repete o gravado em todas as janelas das 5.
