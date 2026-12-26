@@ -144,3 +144,8 @@ O autor decidiu incluir a família D. A campanha foi interrompida às 11h50 e re
 | não treinada | válida, configuração conferida | 38 min | 149 | 23 da família E, 13 da A |
 
 Descrição: só validade, tempo e quem decidiu; a satisfação e as reversões não foram calculadas. O pod carregou as políticas de A, B, C, D e E. Nenhum conflito das famílias C e D apareceu nesta semente. Como antes, 30 dos 33 conflitos da B na não treinada voltaram à RDL-N1 por confiança abaixo de 0,5, e 3 por terem mais de duas candidatas.
+
+**Análise fixada antes do resultado (2026-12-26).** A conta está em `scripts/closed_loop/comparar_pr23.py`, com testes sobre as medidas reais do pré-registro 19. Foi escrita com as duas primeiras execuções de referência em andamento e nenhuma terminada.
+
+- **Degrau em que a variação não rodou:** aparece como "não rodou", e não como confirmação.
+- **H23.3:** só fica confirmada com a referência completa nos quatro degraus e cada variação completa nos degraus em que rodou.
