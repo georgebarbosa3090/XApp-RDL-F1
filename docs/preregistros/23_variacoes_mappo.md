@@ -1,0 +1,85 @@
+# 23. O que o MAPPO acrescenta à RDL hierárquica?
+
+Registrado em 2026-12-25, antes do treino das famílias terminar e antes da primeira execução.
+
+**Por que esta campanha.** A RDL hierárquica (N12) entrega ao MAPPO os conflitos complexos ou repetidos. Falta saber quanto do resultado vem do treino, e quanto dependem dele os dois ajustes que decidem quando o MAPPO age: o limiar de complexidade e a confiança mínima.
+
+**Origem.** O autor escolheu três variações em 2026-12-17 e decidiu, em 2026-12-25, rodar só as que mudam alguma decisão.
+
+## Desenho
+
+| Item | Valor |
+| :-- | :-- |
+| Caminho | NORI v3.00 pela imagem pronta, com Near-RT RIC, xApps e rApps reais; executor `scripts/run_nori3.sh`, em duas filas |
+| Braço | `N12` em todas; a variação vai no prefixo do nome da execução |
+| Cenários | `S6Ex06`, `S6Ex08`, `S6Ex10` e `S6Ex12` |
+| Sementes | 9901 a 9905; nenhuma entrou no treino |
+| Família A (teto de PRB) | decidida pelo modelo (`rdl.familiaA=modelo`); com a regra fixa, o MAPPO não decidiria |
+| Outras famílias | as políticas que o treino de 25 e 26/12 selecionar, pelo critério já fixado em `train_familias.py`; família sem política fica com a RDL-N1 |
+
+| Nome | O que muda da referência |
+| :-- | :-- |
+| referência | nada: limiar 1,8, confiança mínima 0,5, políticas treinadas |
+| limiar 1,2 | mais conflitos vão à RDL-N2 pela complexidade |
+| limiar 2,4 | menos conflitos vão à RDL-N2 pela complexidade |
+| confiança 0 | o MAPPO decide mesmo com pouca confiança |
+| não treinada | as mesmas redes, com os pesos iniciais da mesma semente e nenhuma atualização |
+
+A confiança mínima muda no pod e na política A1 20002 que o rApp GO envia: a da A1 vale mais.
+
+## O que roda
+
+1. **Referência:** as 20 execuções, primeiro.
+2. **Recontagem:** `scripts/closed_loop/refazer_mappo.py` refaz as decisões das 20 com cada variação, sobre as mesmas propostas, medidas e políticas A1. Execução em que a referência refeita não repete a gravada não conta. As políticas são as mesmas da campanha.
+3. **Variações:** cada uma roda nos degraus em que alguma execução teve ao menos uma janela com outra decisão, nas cinco sementes. A que não muda nenhuma decisão num degrau não roda nele, e isso é informado como resultado: ali o ajuste não faz diferença.
+
+A recontagem só olha decisões. Satisfação e reversões não são calculadas antes do fim da campanha. No máximo são 100 execuções.
+
+## O que já se sabia antes de registrar
+
+- **As sementes 9901 a 9905 já rodaram.** Há 20 execuções `N12` antigas nesses degraus, com o NORI compilado e só a política da família A. Elas já foram analisadas e não entram na comparação: o simulador e as políticas mudaram.
+- **A recontagem já foi ensaiada nelas**, só com decisões. Refeitas com a configuração gravada, 18 das 20 repetem o registro em todas as janelas; as outras duas (`S6Ex12`, sementes 9902 e 9905) diferem em uma janela cada.
+
+Resultado do ensaio nas 20, em janelas com outra decisão (`reports/avaliacao/recontagem_mappo_n12_20261225.json`):
+
+| Degrau | Janelas com proposta | Limiar 1,2 | Limiar 2,4 | Confiança 0 | Não treinada |
+| :-- | --: | --: | --: | --: | --: |
+| 6 xApps | 359 | 0 | 0 | 0 | 33 |
+| 8 xApps | 341 | 0 | 0 | 0 | 42 |
+| 10 xApps | 288 | 0 | 0 | 0 | 37 |
+| 12 xApps | 688 | 16 | 0 | 0 | 162 |
+
+Com as políticas daquele momento, rodariam a não treinada nos quatro degraus e o limiar 1,2 só com 12 xApps: 45 execuções com a referência. O limiar 2,4 e a confiança 0 ficariam de fora, porque não mudam nenhuma decisão. Isso é ensaio: o que roda sai da recontagem com as políticas novas.
+
+## Hipóteses e critério
+
+As medidas e os vereditos são os do [pré-registro 19](19_s6e_escala_b2_b3.md): satisfação, com margem de 0,02, e reversões, com margem de 1. A diferença é a variação menos a referência, por semente, com uma resposta por degrau.
+
+| | Hipótese | Confirmada se |
+| :-: | :-- | :-- |
+| H23.1 | sem treino, a RDL atende pior | veredito "pior" da não treinada na satisfação |
+| H23.2 | o limiar e a confiança não mudam o atendimento | veredito "igual" na satisfação, onde a variação rodou |
+| H23.3 | nenhum comando inseguro chega à RAN, com ou sem treino | zero na captura E2, em todas as execuções |
+
+Se a H23.1 for refutada num degrau, a conclusão é que o treino não mostrou ganho ali, e é assim que será escrita.
+
+## Limites conhecidos antes de rodar
+
+- **A recontagem é exata só até a primeira diferença.** Dali em diante a rede teria reagido de outro modo. Ela diz se a variação muda algo, e não quanto.
+- **Política que imita uma regra fixa.** O treino informa, por família, se a política escolhe sempre a mesma ação. Se for o caso, um ganho dela não é mérito do aprendizado, e o relato diz isso.
+- **Não treinada não é aleatória.** Ela escolhe sempre a ação de maior peso inicial.
+- **Uma semente de treino por família.** O resultado vale para a política selecionada, e não para o MAPPO em geral.
+- **Poucas sementes de simulação.** Cinco bastam para os vereditos por margem, e não para um teste estatístico.
+
+## Regras de execução
+
+- **Antes de cada execução:** bancada em ordem, rotas confirmadas e filas isoladas.
+- **Pareamento:** todas as variações de uma semente rodam na mesma fila que a referência dela.
+- **Execução inválida ou interrompida:** repetida uma vez, com a mesma semente; a primeira fica em `runs_failed` e é informada.
+- **Degrau incompleto:** fica sem resposta.
+- **Validação antes:** `S6Ex06` com a semente 9900, fora da comparação, com a referência e com a não treinada.
+- **Nada muda no padrão.** O resultado não troca sozinho a política nem os ajustes em uso.
+
+## Registro antes da comparação
+
+A preencher depois do treino e da validação, antes da semente 9901: commits da Fase 1 e da Fase 2, políticas selecionadas com o sha256 e situação da validação.

@@ -46,8 +46,9 @@ def tabela_sem(semente, dependencias):
     return {e: {p: sorted(k) for p, k in v.items()} for e, v in out.items()}
 
 
-def refaz(run, tabela, braco="B3"):
-    """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide."""
+def refaz(run, tabela, braco="B3", fabrica=None):
+    """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide.
+    ``fabrica``: raciocínio da Fase 2, para os braços N12."""
     from src.closed_loop.ric_windows import RicWindows
     from src.core.learned_knowledge import apply_learned
     linhas = [json.loads(x) for x in (run / "raw/closed_loop_log.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -57,7 +58,8 @@ def refaz(run, tabela, braco="B3"):
     w = RicWindows(linhas[0]["scenario"], braco, json.loads(CATALOGO.read_text(encoding="utf-8")),
                    f"refazer-{uuid.uuid4().hex[:12]}", closed_loop=json.loads(MALHA.read_text(encoding="utf-8")),
                    proposals="xapps", window_s=linhas[0]["window_s"], topology=(cenario.get("_xapps") or {}).get("topology"),
-                   initial_power_dbm=potencia)
+                   initial_power_dbm=potencia, factory=fabrica)
+    oferta = (linhas[0].get("hello") or {}).get("ue_offered_mbps") if fabrica else None
     try:
         if tabela is not None:
             apply_learned(w.app, {"seed_left_out": "", "file_sha256": None, **tabela})
@@ -68,7 +70,7 @@ def refaz(run, tabela, braco="B3"):
                 if nova and nova != vigente.get(alvo):
                     w.app.a1_policies.put_policy(*alvo, nova)
                     vigente[alvo] = nova
-            w.baseline.observe_kpm(j["kpm"], None)              # só os braços com termo medido usam
+            w.baseline.observe_kpm(j["kpm"], oferta)            # termo medido e RDL-N2
             acoes, registro = w.baseline.decide(j["proposals"], j["t"])
             out.append((sorted(a["id"] for a in acoes),
                         sorted((r["conflict_type"], *sorted(r["involved"])) for r in registro.get("resolutions") or [])))
