@@ -1,0 +1,92 @@
+{
+ "S8": {
+  "alto": {
+   "xapp": "ranslicer_greenran",
+   "teto": 79.0,
+   "prioridade": 90,
+   "nota": 0.5234,
+   "vence": false
+  },
+  "baixo": {
+   "xapp": "isac_radar",
+   "teto": 40.0,
+   "prioridade": 85,
+   "nota": 0.9019,
+   "vence": true
+  },
+  "pesos": {
+   "sla": 0.75,
+   "vaz": 0.25,
+   "ene": 0.1,
+   "prio": 0.1
+  },
+  "vantagem_dos_outros_termos": 0.0765,
+  "diferenca_minima_da_nota": 0.102,
+  "diferenca_minima_por_perfil": {
+   "sem politica": 0.1588,
+   "dia": 0.1275,
+   "noite": -0.0414,
+   "sla em risco": 0.102
+  }
+ },
+ "S8C": {
+  "alto": {
+   "xapp": "ranslicer_greenran",
+   "teto": 64.0,
+   "prioridade": 90,
+   "nota": 1.0,
+   "vence": true
+  },
+  "baixo": {
+   "xapp": "isac_radar",
+   "teto": 40.0,
+   "prioridade": 85,
+   "nota": 0.6236,
+   "vence": false
+  },
+  "pesos": {
+   "sla": 0.75,
+   "vaz": 0.25,
+   "ene": 0.1,
+   "prio": 0.1
+  },
+  "vantagem_dos_outros_termos": 0.049,
+  "diferenca_minima_da_nota": 0.0653,
+  "diferenca_minima_por_perfil": {
+   "sem politica": 0.1025,
+   "dia": 0.0817,
+   "noite": -0.02,
+   "sla em risco": 0.0653
+  }
+ },
+ "S8E": {
+  "alto": {
+   "xapp": "ranslicer_greenran",
+   "teto": 90.0,
+   "prioridade": 90,
+   "nota": 0.3836,
+   "vence": true
+  },
+  "baixo": {
+   "xapp": "isac_radar",
+   "teto": 40.0,
+   "prioridade": 85,
+   "nota": 0.4449,
+   "vence": false
+  },
+  "pesos": {
+   "sla": 0.75,
+   "vaz": 0.25,
+   "ene": 0.1,
+   "prio": 0.1
+  },
+  "vantagem_dos_outros_termos": 0.0967,
+  "diferenca_minima_da_nota": 0.1289,
+  "diferenca_minima_por_perfil": {
+   "sem politica": 0.2,
+   "dia": 0.1611,
+   "noite": -0.0571,
+   "sla em risco": 0.1289
+  }
+ }
+}

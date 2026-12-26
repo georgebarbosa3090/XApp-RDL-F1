@@ -121,13 +121,31 @@ Para refazer: [`medir_dependencias.py`](../scripts/closed_loop/medir_dependencia
 - **Contra a prioridade fixa:** empata em três, ganha na S8C e perde na S8E.
 - **Segurança:** nenhum comando inseguro.
 
-**Quem ganha e quem paga.** O ganho é da URLLC. Na S8E e na S8D, a eMBB cai e a vazão total também:
+**Quem ganha e quem paga.** O ganho é da URLLC, menos na S8C, onde é da eMBB. Na S8E e na S8D, a eMBB cai e a vazão total também:
 
 ![Demanda atendida de cada fatia, da RDL-N1 em uso para a RDL-N1 com o termo medido](figures/04_grafo_conhecimento/pr22_fatias.png)
 
 **O conflito, e quando a medida não basta.** Na S8E, a diferença medida entre os tetos era pequena, e os outros termos seguraram o teto alto:
 
 ![O mesmo conflito no S8, onde a medida decide, e na S8E, onde ela perde para os outros termos](figures/04_grafo_conhecimento/pr22_conflito.png)
+
+**Por que a regra ajustada à rede ganha.** A ajustada (B3F) não tem treino: usa a vazão que cada fatia já teve com cada teto. A fixa (B3) usa a prioridade e o valor que a xApp declara.
+
+1. **O melhor teto depende da carga.** No S8, o teto alto não dá nada à eMBB, atendida em 49 % nos dois casos, e tira da URLLC, que cai de 45 para 27 %. Na S8C, a eMBB aproveita o teto alto, e a URLLC continua em 100 %. A regra fixa dá a mesma nota ao mesmo pedido em qualquer carga e não vê essa diferença.
+2. **A nota mede o custo de oportunidade.** Com a célula saturada, o que uma fatia recebe sai da outra. A nota é o atendimento da fatia pior atendida, um critério *max-min*: um teto que sacrifica uma fatia sem ajudar a outra perde pontos.
+3. **A medida precisa superar os outros termos.** Vazão, energia e prioridade favorecem o teto alto. O baixo só vence se a nota dele passar a do alto pela diferença mínima:
+
+| Carga | Tetos em disputa | Nota do alto | Nota do baixo | Diferença mínima | Vence |
+| :-- | :-: | --: | --: | --: | :-- |
+| S8 | 79 % ou 40 % | 0,52 | 0,90 | 0,10 | baixo |
+| S8C | 64 % ou 40 % | 1,00 | 0,62 | 0,07 | alto |
+| S8E | 90 % ou 40 % | 0,38 | 0,44 | 0,13 | alto |
+
+Descrição: disputa aos 11 s, semente 18501. As notas são as gravadas. A diferença mínima vem dos pesos que a [política A1](02_modelo_de_decisao_h_rdl.md#71-políticas-a1) tinha no instante (SLA 0,75, vazão 0,25, energia 0,10 e prioridade 0,10). Na regra fixa, o S8 daria 0,98 ao teto alto e 0,82 ao baixo. Dados: [JSON](../reports/avaliacao/rdl_n1_pr22_disputas_20261226.json), gerado por [`disputas_pr22.py`](../scripts/closed_loop/disputas_pr22.py).
+
+**Quando o ganho é incerto.** Na S8D e na S8E, os usuários da eMBB estão em direções diferentes, e o teto baixo também tira vazão deles. Na S8E, as notas ficam próximas, e o termo de vazão, ainda fixo, segura o teto alto em duas sementes. Na S8D, a medida aponta ora um teto, ora o outro, conforme a semente e o momento.
+
+**Fora do fatiamento, nada muda.** Refeitas com o B3F, as decisões do B3 em S1, S2, S3, S5, S6 e S7 foram as mesmas: 55 execuções e 1.110 janelas com proposta, nenhuma com dois pedidos de cota diferentes. O [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md) testa as duas conclusões com até 30 sementes.
 
 **Conhecimento usado.** O que a RDL sabe em cada disputa, e quantas vezes isso agiu:
 
@@ -185,8 +203,9 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 9 | [Pré-registro 22](preregistros/22_termo_sla_medido.md): termo de SLA da cota medido por fatia, 75 execuções no RIC real | medir o atendimento de cada fatia corrige a perda no S8, sem piorar outra carga? (H22.1 a H22.4) | concluída em 2026-12-24: corrige, e nenhuma das cinco cargas piora; na S8E ainda perde da prioridade fixa; o termo medido virou padrão em 2026-12-24 (§4.9) |
 | 10 | [Pré-registro 25](preregistros/25_dependencias_aprendidas_b3l.md), B3L: outra medida das dependências, nas 180 execuções dos pré-registros 17 e 19 | a média da célula esconde dependências? (H25.1 e H25.2) | analisado em 2026-12-25, sem simulação: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta |
 | 11 | [Pré-registro 24](preregistros/24_margem_a3.md): margem do A3 baixada em instantes sorteados, 20 execuções no RIC real | baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s? (H24.1 e H24.2) | concluído em 2026-12-26: as trocas de célula aumentam, mas nenhum dos quatro KPIs muda de forma consistente em 1 s; a tabela fixa fica como está |
+| 12 | [Pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): regra de SLA ajustada à rede até 30 sementes, 525 execuções no notebook (S1, S3, S6, S7 e S8 com quatro cargas) e 160 no servidor remoto (S2, S4 e S5) | as regras decidem melhor quando a RDL sabe como está a rede? (H26.1 a H26.4) | registrado em 2026-12-26, antes de qualquer execução |
 
-Descrição: ordem planejada; a 9 entrou depois e rodou logo após a 4; a 10 e a 11 também entraram depois. O pré-registro 21 deixou a margem do A3 sem resposta, e a 11 mede esse controle em execuções próprias. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
+Descrição: ordem planejada; a 9 entrou depois e rodou logo após a 4; a 10, a 11 e a 12 também entraram depois. O pré-registro 21 deixou a margem do A3 sem resposta, e a 11 mede esse controle em execuções próprias. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 
