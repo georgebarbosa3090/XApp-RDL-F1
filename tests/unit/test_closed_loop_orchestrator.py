@@ -118,13 +118,16 @@ def test_b3_handover_target_includes_the_ue():
 
 
 def test_b3_handover_without_ue_keeps_the_cell_target():
-    """Sem UE (catálogo, ue = -1), o alvo continua (gNB, HANDOVER): as campanhas em malha aberta não mudam."""
-    d = WindowBaseline("B3")
-    try:
-        got = [w["id"] for w in d.decide([_ho(1, -1), _ho(2, -1, prio=70)], 0.2)[0]]
-    finally:
-        d.close()
-    assert got == ["h1"]
+    """Sem UE (catálogo, ue = -1), o alvo continua (gNB, HANDOVER): sai um só. Entre xApps, vale a prioridade; da mesma
+    xApp, a proposta mais recente (achado 117)."""
+    def selected(second):
+        d = WindowBaseline("B3")
+        try:
+            return [w["id"] for w in d.decide([_ho(1, -1), second], 0.2)[0]]
+        finally:
+            d.close()
+    assert selected(_ho(2, -1, prio=70, xapp="load_balancer")) == ["h1"]
+    assert selected(_ho(2, -1, prio=70)) == ["h2"]
 
 
 def test_b3_ping_pong_needs_the_same_ue_when_both_handovers_name_one():
