@@ -247,7 +247,7 @@ class RicWindows:
             sdl.clear()
             sdl.close()
         # alcance de cada conflito na rede, refeito a cada janela: só o N12A o consulta
-        self.network_state = NetworkStateGraph(gnb_of_cell=gnb_index_of_cell) if arm in FOOTPRINT_ROUTING else None
+        self.network_state = NetworkStateGraph() if arm in FOOTPRINT_ROUTING else None
         self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None, self.network_state)
         self.windows = 0
         # grafo de estado da rede (core/state_graph.py): só registra o que a RDL via; nenhuma decisão o consulta
@@ -345,7 +345,9 @@ class RicWindows:
                 self.app.a1_policies.put_policy(type_id, instance_id, body)
             effective = self.app.a1_policies.effective_policy()
         if self.network_state is not None:
-            self.network_state.update(t_s, kpm, _gnb_of_meid)
+            if native is None:
+                raise RuntimeError("N12A sem o KPM da janela")
+            self.network_state.update(t_s, native)
         actions, entry = self.baseline.decide(group, t_s)
         if group and self.app is not None and self.app.observed_state is not None:
             self.state_graph.keep()

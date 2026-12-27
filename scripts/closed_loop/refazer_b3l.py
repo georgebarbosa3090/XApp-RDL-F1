@@ -46,16 +46,6 @@ def tabela_sem(semente, dependencias):
     return {e: {p: sorted(k) for p, k in v.items()} for e, v in out.items()}
 
 
-def kpm_nativo(kpm):
-    """KPM gravado de uma janela nos nomes que a RAN envia: {célula: {"node": {}, "ues": [...]}}, com o RSRP por célula."""
-    out = {str(c["gnb"]): {"node": {}, "ues": []} for c in kpm["cells"]}
-    for u in kpm["ues"]:
-        if u.get("connected", True) and str(u.get("gnb")) in out:
-            out[str(u["gnb"])]["ues"].append({"ue_id": u["ue"], "DRB.NetworkSlicing.SST": u.get("sst"),
-                                              **{f"RF.RSRP.cell.{c}": v for c, v in (u.get("rsrp_dbm") or {}).items()}})
-    return out
-
-
 def refaz(run, tabela, braco="B3", fabrica=None):
     """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide.
     ``fabrica``: raciocínio da Fase 2, para os braços N12."""
@@ -82,7 +72,7 @@ def refaz(run, tabela, braco="B3", fabrica=None):
                     vigente[alvo] = nova
             w.baseline.observe_kpm(j["kpm"], oferta)            # termo medido e RDL-N2
             if w.network_state is not None:                     # N12A: alcance dos conflitos na rede
-                w.network_state.update(j["t"], kpm_nativo(j["kpm"]), int)
+                w.network_state.update(j["t"], j["kpm"])
             acoes, registro = w.baseline.decide(j["proposals"], j["t"])
             out.append((sorted(a["id"] for a in acoes),
                         sorted((r["conflict_type"], *sorted(r["involved"])) for r in registro.get("resolutions") or [])))

@@ -6,7 +6,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from scripts.closed_loop.refazer_b3l import kpm_nativo
 from src.closed_loop.window_decision import FOOTPRINT_CELLS, FOOTPRINT_UES_FRAC, route_by_footprint
 from src.core.network_state import NetworkStateGraph
 
@@ -23,7 +22,7 @@ def janela():
 
 def retrato(j):
     g = NetworkStateGraph()
-    g.update(j["t"], kpm_nativo(j["kpm"]), int)
+    g.update(j["t"], j["kpm"])
     return g
 
 
@@ -66,24 +65,27 @@ def test_n12a_exige_a_rdl_hierarquica_e_o_retrato_da_rede():
 
 @gravada
 @pytest.mark.skipif(not (F2 / "cardl/hierarchy.py").exists(), reason="exige o código da Fase 2")
-def test_o_alcance_so_acrescenta_conflitos_a_rdl_n2():
+def test_o_alcance_so_acrescenta_conflitos_a_rdl_n2(monkeypatch):
     pytest.importorskip("torch")
     from scripts.closed_loop.orchestrator import hierarchical_factory
-    from src.closed_loop.ric_windows import RicWindows
+    from src.closed_loop import ric_windows
     j, niveis = janela(), {}
     catalogo = json.loads((ROOT / "simulations/ns3/conflicts/catalog.json").read_text(encoding="utf-8"))
     malha = json.loads((ROOT / "simulations/ns3/conflicts/closed_loop.json").read_text(encoding="utf-8"))
     cenario = json.loads((RUN / "raw/cenario_resolvido.json").read_text(encoding="utf-8"))
     for braco in ("N12", "N12A"):
-        w = RicWindows("S6E", braco, catalogo, f"teste-alcance-{braco.lower()}", closed_loop=malha, proposals="xapps",
+        w = ric_windows.RicWindows("S6E", braco, catalogo, f"teste-alcance-{braco.lower()}", closed_loop=malha, proposals="xapps",
                        window_s=0.2, topology=cenario["_xapps"]["topology"], factory=hierarchical_factory)
         try:
             assert bool(w.info()["footprint_routing"]) == (braco == "N12A")
-            if w.network_state is not None:
-                w.network_state.update(j["t"], kpm_nativo(j["kpm"]), int)
-            w.baseline.observe_kpm(j["kpm"], None)
-            _, registro = w.baseline.decide(j["proposals"], j["t"])
-            niveis[braco] = {tuple(sorted(r["involved"])): r for r in registro["resolutions"]}
+            # o caminho do pod: as propostas gravadas entram na janela como as da sonda, com o KPM dela
+            monkeypatch.setattr(ric_windows, "events_from_messages", lambda m, t: (list(j["proposals"]), []))
+            nos = {f"gnb_001_001_{c['cell_id']:08x}": {} for c in j["kpm"]["cells"]}
+            if braco == "N12A":
+                with pytest.raises(RuntimeError, match="KPM"):
+                    w.decide(round(j["t"] * 1000), nos)
+            out = w.decide(round(j["t"] * 1000), nos, native=j["kpm"])
+            niveis[braco] = {tuple(sorted(r["involved"])): r for r in out["decision"]["resolutions"]}
         finally:
             w.close()
     n12, n12a = niveis["N12"], niveis["N12A"]
