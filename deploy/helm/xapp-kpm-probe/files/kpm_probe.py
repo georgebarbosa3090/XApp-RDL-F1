@@ -866,7 +866,7 @@ def window_tick(rmr, ctx) -> None:
 
 def notify_window_refusals(rmr, ctx, decision) -> None:
     """RDL_ACTION_RESULT (30001) às xApps cujas propostas não foram selecionadas nesta janela, com o motivo que a RDL
-    registrou (docs/07, achado 111). ``B1`` e ``B2`` não registram motivo: vai ``NOT_SELECTED``."""
+    registrou (docs/07, achado 111). ``B1`` e ``B2`` não registram motivo: vai ``NOT_SELECTED``. O ``B2V`` registra."""
     chosen = set(decision["decision"].get("selected") or [])
     reasons = {r["action_id"]: r["reason"] for r in decision["decision"].get("rejections") or []}
     for p in decision["proposals"]:

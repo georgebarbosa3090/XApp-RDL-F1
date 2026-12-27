@@ -45,6 +45,13 @@ def e2term_free_bytes(pcap: Path) -> Optional[int]:
     return low
 
 
+def without_destination(decision: Dict[str, Any]) -> int:
+    """Propostas da janela sem destino registrado: nem aceitas, nem recusadas com motivo."""
+    d = decision["decision"]
+    known = set(d.get("selected") or []) | {r["action_id"] for r in d.get("rejections") or [] if r.get("reason")}
+    return sum(p["id"] not in known for p in decision["proposals"])
+
+
 def check(run: Path) -> Dict[str, Any]:
     with gzip.open(run / "ric/kpm-probe_events.jsonl.gz", "rt", encoding="utf-8") as fh:
         ev = [json.loads(x) for x in fh if x.strip()]
@@ -99,6 +106,8 @@ def check(run: Path) -> Dict[str, Any]:
     fixed = {"N12R": "regra", "N12RM": "regra_medida", "N12M": "modelo"}.get(starts[0]["arm"]) if starts else None
     if n2 and fixed and n2.get("family_a", "modelo") != fixed:
         problems.append(f"braço {starts[0]['arm']} com a família A decidida por: {n2.get('family_a')}")
+    if starts and starts[0]["arm"] == "B2V" and (n := sum(map(without_destination, dec))):
+        problems.append(f"{n} proposta(s) do B2V sem destino registrado")
     resolved = [r for d in dec for r in d["decision"].get("resolutions") or []]
     ms = sorted(d["decision_ms"] for d in dec)
     return {"run_id": run.name, "valida": not problems, "problemas": problems, "janelas": len(t),

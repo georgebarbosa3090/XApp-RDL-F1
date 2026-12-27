@@ -10,6 +10,7 @@ propostas e para onde vão as ações.
 
 - ``WindowBaseline``: decide as propostas de uma janela em qualquer braço (B0–B3, ablações, N12 e variantes);
 - ``HrdlStream``: o pipeline real da xApp RDL, uma janela por vez, no relógio simulado;
+- ``BoundsCheck``: só a checagem de limites da RDL, para o B2V;
 - ``expand_proposals``: propostas periódicas do catálogo como eventos no tempo.
 """
 
@@ -237,12 +238,51 @@ class HrdlStream:
         self.app.stop()
 
 
+NOT_SELECTED = "NOT_SELECTED"       # o mesmo motivo que a sonda manda à xApp quando o braço não registra outro
+
+
+class BoundsCheck:
+    """A checagem de limites da RDL (``Refinement.check_bounds``) sem o resto dela, para o B2V (pré-registro 30).
+
+    É a função que a RDL chama antes da arbitragem, com os mesmos limites: os físicos, a faixa de potência do cenário e o
+    destino do handover na topologia (``RDL_TOPOLOGY_FILE``). Não há SDL, trava de tempo, grafo nem política A1."""
+
+    def __init__(self) -> None:
+        from src.conflict_types import XAppAction
+        from src.core.inter_cell import InterCellRules, load_inter_cell_config
+        from src.core.refinement import Refinement
+
+        self._XAppAction = XAppAction
+        rules = InterCellRules.from_config(load_inter_cell_config())
+        known = set(rules.neighbors)
+        self._guard = Refinement(memory=None)
+        self._guard.tx_power_limits_lookup = lambda: rules.tx_power_limits_dbm
+        self._guard.handover_target_check = lambda action: not known or rules.handover_target(action) in known
+
+    def split(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """(propostas dentro dos limites, recusas no formato de ``rejections`` da RDL)."""
+        from src.core.proposal_registry import SAFETY
+        safe, refused = [], []
+        for e in group:
+            ok, why = self._guard.check_bounds(self._XAppAction(
+                xapp_id=e["xapp_id"], node_id=f"gnb_{e['gnb']}", parameter=e["parameter"], value=e["value"],
+                priority=e["priority"], action_id=e["id"], timestamp=t_close,
+                ue_id=int(e["ue"]) if int(e.get("ue", -1)) >= 0 else None))
+            if ok:
+                safe.append(e)
+            else:
+                refused.append({"action_id": e["id"], "reason": SAFETY, "detail": why, "winner": None})
+        return safe, refused
+
+
 class WindowBaseline:
-    """Decide as propostas de uma janela. B0/B1/B2 como no executor; B3* pelo pipeline real."""
+    """Decide as propostas de uma janela. B0/B1/B2 como no executor; B2V, o B2 depois de ``BoundsCheck``; B3* pelo
+    pipeline real."""
 
     def __init__(self, baseline: str):
         self.baseline = baseline
         self.stream = None
+        self.bounds = BoundsCheck() if baseline in bl.VALIDATED else None
         self.n2_info = None
         self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
         self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
@@ -298,10 +338,17 @@ class WindowBaseline:
             ids, entry = self.stream.decide(group, t_close)
             by_id = {e["id"]: e for e in group}
             return [by_id[i] for i in ids if i in by_id], entry
-        winners = bl.select(group, self.baseline, _target, _arrival, lambda e: e["priority"])
         rule = bl.B0_AT_WINDOW_CLOSE if self.baseline == "B0" else bl.RULES[self.baseline]
-        return winners, {"t_close": round(t_close, 6), "proposal_ids": [e["id"] for e in group],
-                         "selected": [w["id"] for w in winners], "rule": rule}
+        entry: Dict[str, Any] = {"t_close": round(t_close, 6), "proposal_ids": [e["id"] for e in group]}
+        if self.bounds is not None:
+            group, entry["rejections"] = self.bounds.split(group, t_close)
+        winners = bl.select(group, bl.VALIDATED.get(self.baseline, self.baseline), _target, _arrival,
+                            lambda e: e["priority"])
+        if self.bounds is not None:                # todo pedido do B2V fica com destino registrado
+            won = {_target(w): w["id"] for w in winners}
+            entry["rejections"] += [{"action_id": e["id"], "reason": NOT_SELECTED, "detail": "prioridade menor no mesmo alvo",
+                                     "winner": won[_target(e)]} for e in group if e["id"] != won[_target(e)]]
+        return winners, {**entry, "selected": [w["id"] for w in winners], "rule": rule}
 
     def close(self) -> None:
         if self.stream is not None:

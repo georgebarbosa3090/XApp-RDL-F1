@@ -105,7 +105,7 @@ Descrição: a H30.1 e a H30.2, se confirmadas, dizem que no S7 a arbitragem da 
 
 ## Preparação, antes da validação
 
-Nada disto existe ainda. Tudo precisa estar no ramo, com testes, antes da semente 30000.
+Tudo precisa estar no ramo, com testes, antes da semente 30000. **Situação em 2026-12-27:** os itens 1 a 5 estão prontos. O 6 espera o fim das campanhas anteriores. Nenhuma execução foi feita. Perguntas, hipóteses e critérios não mudaram.
 
 1. **Braço `B2V`** em `src/closed_loop/window_decision.py` e `src/core/baselines.py`: chama a checagem da RDL, sem copiar os limites, e registra cada recusa com o motivo `SAFETY`. O `B2` não muda.
 2. **Teste sobre registros:** refeitas com o `B2V`, as dez execuções publicadas do `B2` dão 4 pedidos aceitos e 9 recusados em cada uma.
@@ -113,6 +113,22 @@ Nada disto existe ainda. Tudo precisa estar no ramo, com testes, antes da sement
 4. **Conferência:** `conferir_nori3.py` aceita o braço novo e exige destino registrado para todo pedido dele.
 5. **Roteiro** da campanha, ensaiado fora do cluster.
 6. **Sonda reimplantada** com o ramo, porque o braço é código do pod. Só depois das campanhas anteriores.
+
+**O que ficou decidido ao implementar:**
+
+- **Pedido que perde a disputa:** o `B2V` o registra com o motivo `NOT_SELECTED`, o mesmo que a sonda já manda à xApp. No S7 isso não ocorre, porque não há disputa.
+- **Item 2, medido:** nas dez execuções, o `B2` refeito repete o registro em todas as 124 janelas. O `B2V` aceita os 4 pedidos de 5 dBm e recusa os 5 de 45 dBm e os 4 de cota de 150 %. As cinco do pré-registro 18 estão no repositório e viraram teste automático ([`test_b2v.py`](../../tests/unit/test_b2v.py)); as cinco do 17 foram refeitas na cópia local.
+- **Contagem dos comandos de 5 dBm:** a execução só é válida se os comandos registrados pela sonda forem exatamente os da captura, byte a byte. Por isso a contagem por valor usa o registro.
+- **Sem quarentena:** se o `B3F` não recusar nenhum pedido por `UNAUTHORIZED`, a H30.2 compara todas as janelas.
+
+## Como rodar
+
+```bash
+python scripts/closed_loop/comparar_pr30.py --plano                          # as 15 execuções, na ordem
+python scripts/closed_loop/comparar_pr30.py --json saida.json <execuções>    # a análise, uma vez, com as 15 válidas
+```
+
+No notebook, o roteiro local `cluster-leve/campanha_validacao.sh` espera as campanhas 26, 28, 27 e 29, valida com a semente 30000, roda as 15 e analisa. Ele começa por ordem do autor. Foi ensaiado fora do cluster, com execuções fictícias: espera, validação, falha, causa externa, retomada e prazo. O comando `conferir` só lê, e acusa qualquer diferença de código para a campanha 26 além do braço novo.
 
 ## Regras de execução
 

@@ -287,6 +287,7 @@ O codec é [`src/e2/v3/codec.py`](../src/e2/v3/codec.py).
 | B0 | sem coordenação: cada proposta é aplicada na chegada | ação aplicada na chegada | um Control por proposta atuável, em sequência; cada ACK correlacionado pelo `RICInstanceID` |
 | B1 | FIFO por janela e alvo | aplicada no fechamento da janela de 200 ms | um Control com a primeira proposta |
 | B2 | prioridade estática por janela e alvo | idem | um Control com a de maior prioridade |
+| B2V | o B2 com a checagem de limites da RDL antes da escolha (`check_bounds`); sem trava, arbitragem nem A1 ([pré-registro 30](preregistros/30_prioridade_com_validacao_s7.md)) | só no RIC real, na decisão por janela | um Control com a de maior prioridade entre as que passam |
 | B3 | RDL-N1 (Safety Guard, TVS, EEVS, Refinement) | idem | um Control com a ação selecionada pela RDL-N1 |
 
 A decisão de cada cenário (S0–S8) na bancada está em [03 §4](03_cenarios_e_conflitos.md#4-cenários-na-bancada-nori-porte-de-s0s8-com-e2-real).
