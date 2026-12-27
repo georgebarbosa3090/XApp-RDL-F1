@@ -15,9 +15,9 @@ participant "E2Term, SubMgr,\nA1 Mediator, SDL" as P
 participant "gNB\n(NORI/ns-3)" as G
 
 == I. Preparação ==
-G -> P: E2 Setup (SCTP 36422; KPM v3, função 200; RC v3, função 300)
-R -> G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
 A -> R: políticas A1 (tipos 20000 e 20001), pelo A1 Mediator
+G -> P: E2 Setup (SCTP 36422; funções CCC 4, KPM 200 e RC 300)
+R -> G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
 
 == II. Percepção ==
 G -> X: RIC Indication: KPM em t0, para as xApps e a RDL (RMR 12050)
@@ -35,7 +35,7 @@ deactivate R
 
 == IV. Controle ==
 R --> X: recusas, com motivo (RMR 30001)
-R -> G: RIC Control, E2SM-RC (RMR 12040)
+R -> G: RIC Control, E2SM-RC ou E2SM-CCC (RMR 12040)
 R -> G: fim de decisão: libera a simulação
 R -> P: grafos e registros da decisão no SDL
 G --> R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)

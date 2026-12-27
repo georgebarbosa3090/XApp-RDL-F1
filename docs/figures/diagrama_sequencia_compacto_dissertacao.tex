@@ -19,9 +19,9 @@
   \foreach \x/\n in {\A/{rApps\\(Non-RT RIC)}, \X/{xApps}, \R/{xApp RDL}, \P/{E2Term, SubMgr,\\A1 Mediator, SDL}, \G/{gNB\\(NORI/ns-3)}}
     { \draw[life] (\x,-0.35) -- (\x,-8.15); \node[ent] at (\x,0) {\n}; }
   \node[fase] at (-0.9,-0.68) {I. Preparação};
-  \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}] (\G,-0.95) -- node[t]{1. E2 Setup} (\P,-0.95);
-  \draw[m] (\R,-1.30) -- node[t, pos=0.32]{2. assinatura KPM (RDL e xApps)} (\G,-1.30);
-  \draw[m] (\A,-1.68) -- node[t, pos=0.25]{3. políticas A1} (\R,-1.68);
+  \draw[{Latex[length=1.8mm]}-{Latex[length=1.8mm]}] (\G,-1.30) -- node[t]{2. E2 Setup} (\P,-1.30);
+  \draw[m] (\R,-1.68) -- node[t, pos=0.32]{3. assinatura KPM (RDL e xApps)} (\G,-1.68);
+  \draw[m] (\A,-0.95) -- node[t, pos=0.25]{1. políticas A1} (\R,-0.95);
   \node[fase] at (-0.9,-2.16) {II. Percepção};
   \draw[m] (\G,-2.40) -- node[t, pos=0.35]{4. RIC Indication: KPM em $t_0$} (\X,-2.40);
   \fill (\R,-2.40) circle (1.3pt);
@@ -32,7 +32,7 @@
     {6. monta o grafo de estado da rede\\7. Safety Guard e quarentena, proposta a proposta\\8. conflitos diretos, indiretos e entre células\\9. TVS: um vencedor por alvo; EEVS: subconjunto compatível\\10. refinamento: trava de 1 s por alvo\\11. liga a decisão ao estado e à política A1};
   \node[fase] at (-0.9,-5.32) {IV. Controle};
   \draw[r] (\R,-5.52) -- node[t]{12. recusas, com motivo} (\X,-5.52);
-  \draw[m] (\R,-5.85) -- node[t, pos=0.4]{13. RIC Control (E2SM-RC)} (\G,-5.85);
+  \draw[m] (\R,-5.85) -- node[t, pos=0.4]{13. RIC Control (E2SM-RC ou CCC)} (\G,-5.85);
     \draw[m] (\R,-6.25) -- node[t, pos=0.4]{14. fim de decisão: libera a simulação} (\G,-6.25);
   \draw[m] (\R,-6.65) -- node[t]{15. grafos e registros no SDL} (\P,-6.65);
   \draw[r] (\G,-7.05) -- node[t, pos=0.6]{16. ACK (5,3 ms) ou Failure} (\R,-7.05);
