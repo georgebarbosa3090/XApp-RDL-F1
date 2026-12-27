@@ -41,13 +41,13 @@ def selecoes(familia_a, familias):
             "CARDL_FAMILIES_SELECTION": str(Path(familias).resolve()) if familias else "off"}
 
 
-def refaz_com(run, ambiente):
+def refaz_com(run, ambiente, braco="N12"):
     from scripts.closed_loop.orchestrator import hierarchical_factory
     antes = dict(os.environ)
     # o tempo de relógio não pode decidir: numa máquina ocupada, o orçamento de 20 ms mudaria a decisão
     os.environ.update({**REFERENCIA, "CARDL_TIME_BUDGET_MS": "1000000", **ambiente})
     try:
-        return refaz(run, None, "N12", hierarchical_factory)
+        return refaz(run, None, braco, hierarchical_factory)
     finally:
         os.environ.clear()
         os.environ.update(antes)

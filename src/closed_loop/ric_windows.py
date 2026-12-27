@@ -31,8 +31,9 @@ from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
 from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_actions, gnb_index_of_cell, nodes_by_gnb
 from src.closed_loop.ric_xapps import samples_from_nori, ue_delay_ms
-from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline, _arrival,
-                                             expand_proposals)
+from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, FOOTPRINT_ROUTING, HIERARCHICAL, WindowBaseline,
+                                             _arrival, expand_proposals)
+from src.core.network_state import NetworkStateGraph
 
 ARMS = ("B0", "B1", "B2", *EEVS)
 STATE_GRAPH_OFF = ("0", "false", "no")
@@ -183,9 +184,9 @@ def events_from_messages(messages: Sequence[Dict[str, Any]],
 
 
 class _PodBaseline(WindowBaseline):
-    def __init__(self, baseline: str, factory: Optional[Callable[[], Any]]) -> None:
+    def __init__(self, baseline: str, factory: Optional[Callable[[], Any]], network_state=None) -> None:
         self._factory = factory
-        super().__init__(baseline)
+        super().__init__(baseline, network_state=network_state)
 
     def hierarchical_factory(self):
         if self._factory is None:
@@ -245,7 +246,9 @@ class RicWindows:
             sdl = SdlRepository(namespace=self.sdl_namespace)
             sdl.clear()
             sdl.close()
-        self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None)
+        # alcance de cada conflito na rede, refeito a cada janela: só o N12A o consulta
+        self.network_state = NetworkStateGraph(gnb_of_cell=gnb_index_of_cell) if arm in FOOTPRINT_ROUTING else None
+        self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None, self.network_state)
         self.windows = 0
         # grafo de estado da rede (core/state_graph.py): só registra o que a RDL via; nenhuma decisão o consulta
         self.state_graph = None
@@ -272,7 +275,8 @@ class RicWindows:
     def info(self) -> Dict[str, Any]:
         return {"scenario": self.scenario, "arm": self.arm, "run_id": self.run_id, "window_s": self.window_s,
                 "proposals": self.proposals, "sdl_namespace": self.sdl_namespace if self.app is not None else None,
-                "rdl_n2": self.baseline.n2_info, "engine": "src/closed_loop/window_decision.py WindowBaseline"}
+                "rdl_n2": self.baseline.n2_info, "footprint_routing": self.baseline.footprint_info,
+                "engine": "src/closed_loop/window_decision.py WindowBaseline"}
 
     def observe_state(self, t_ms: int, kpm: Dict[str, Dict[str, Any]],
                       cells: Optional[Dict[str, Dict[str, Any]]] = None) -> None:
@@ -340,6 +344,8 @@ class RicWindows:
                 type_id, _, instance_id = key.partition(":")
                 self.app.a1_policies.put_policy(type_id, instance_id, body)
             effective = self.app.a1_policies.effective_policy()
+        if self.network_state is not None:
+            self.network_state.update(t_s, kpm, _gnb_of_meid)
         actions, entry = self.baseline.decide(group, t_s)
         if group and self.app is not None and self.app.observed_state is not None:
             self.state_graph.keep()

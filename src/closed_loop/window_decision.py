@@ -26,7 +26,7 @@ from src.core.slice_throughput import SliceThroughput
 # O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
 KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
-        "N12G": "additive", "N12R": "additive", "N12M": "additive", "N12RM": "additive",
+        "N12G": "additive", "N12A": "additive", "N12R": "additive", "N12M": "additive", "N12RM": "additive",
         "B3T": "additive", "B3R": "additive", "B3TR": "additive", "B3F": "additive",
         **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 # Correções da RDL-N1 em avaliação (pré-registro 18). B3T: termo de vazão medido por fatia; B3R: a xApp pode desfazer a
@@ -42,7 +42,7 @@ DEFAULT_ARM = "B3F"
 # trocado pelo roteador da Fase 2 (XApp-RDL-F2, cardl/hierarchy.py): baixa complexidade na RDL-N1 (TVS/EEVS), alta
 # na RDL-N2 (MAPPO com restrições; fora do escopo do modelo, reserva na RDL-N1). A Fase 1 não importa a Fase 2:
 # o caminho vem de RDL_F2_ROOT (padrão: repositório irmão XApp-RDL-F2).
-HIERARCHICAL = {"N12", "N12X", "N12G", "N12R", "N12RM", "N12M"}
+HIERARCHICAL = {"N12", "N12X", "N12G", "N12A", "N12R", "N12RM", "N12M"}
 # N12X: coleta para o treino (docs/07 §8 e §10 da Fase 2). Igual ao N12, mas a RDL-N2 sorteia, nas famílias B, C, D, E
 # e M, uma ação admissível com probabilidade EXPLORE_EPSILON (senão, a da RDL-N1) e registra a probabilidade. Nunca
 # entra em comparação de braços.
@@ -52,6 +52,13 @@ EXPLORE_EPSILON = 0.5
 # RDL-N2. O grafo continua registrando conflitos e decisões; só deixa de pesar no roteamento.
 KG_ABLATION = {"N12G"}
 KG_DISABLED_THRESHOLD = 10 ** 9
+# N12A: o N12 com mais um critério de encaminhamento à RDL-N2, o alcance do conflito na rede (src/core/network_state.py):
+# vai ao MAPPO o conflito que atinge pelo menos FOOTPRINT_CELLS células ou FOOTPRINT_UES_FRAC dos UEs, mesmo com
+# complexidade baixa e sem recorrência. Limiares fixados em 2026-12-17, antes de qualquer execução; não se ajustam pelo
+# resultado.
+FOOTPRINT_ROUTING = {"N12A"}
+FOOTPRINT_CELLS = 2
+FOOTPRINT_UES_FRAC = 0.25
 # Quem decide a disputa de teto de PRB (família A) na RDL-N2: o valor da implantação (CARDL_FAMILIA_A; no Helm,
 # rdl.familiaA, "regra_medida" desde 2026-12-17, pelo pré-registro 16; antes dela, "regra"). Três braços fixam a
 # escolha, para comparação: N12R, a regra fixa sobre o KPM por fatia; N12RM, a mesma regra com as vazões já medidas em
@@ -113,6 +120,31 @@ def ablate_knowledge(app, parts) -> None:
         app.perception.kpi_dependency_graph = {}
     if "inter_cell" in parts:
         app.inter_cell_rules.pair_conflict = lambda a, b, check_time=False: None
+
+
+def route_by_footprint(reasoning, network_state) -> Dict[str, Any]:
+    """Braço N12A: acrescenta ao roteador da RDL hierárquica o critério do alcance. Ele só pode levar à RDL-N2 um
+    conflito que iria à RDL-N1, nunca o contrário."""
+    if network_state is None or not hasattr(reasoning, "route"):
+        raise RuntimeError("N12A exige a RDL hierárquica e o alcance dos conflitos na rede")
+    original = reasoning.route
+
+    def route(conflict):
+        level, info = original(conflict)
+        if network_state.t_s is None:
+            raise RuntimeError("N12A sem o KPM da janela")
+        fp = network_state.footprint(conflict.involved_xapps)
+        info["footprint_cells"], info["footprint_ues"] = len(fp["cells"]), fp["ues"]
+        wide = len(fp["cells"]) >= FOOTPRINT_CELLS or (
+            fp["ues_total"] > 0 and fp["ues"] >= FOOTPRINT_UES_FRAC * fp["ues_total"])
+        if wide and level != "N2":
+            level = info["level"] = "N2"
+            info["route_reason"] = f"alcance: {len(fp['cells'])} célula(s), {fp['ues']} de {fp['ues_total']} UEs"
+            reasoning.knowledge_graph.add_node(f"conflict:{conflict.conflict_id}", "conflict", level=level)
+        return level, info
+
+    reasoning.route = route
+    return {"cells": FOOTPRINT_CELLS, "ues_frac": FOOTPRINT_UES_FRAC}
 
 
 class _SimClock:
@@ -240,10 +272,11 @@ class HrdlStream:
 class WindowBaseline:
     """Decide as propostas de uma janela. B0/B1/B2 como no executor; B3* pelo pipeline real."""
 
-    def __init__(self, baseline: str):
+    def __init__(self, baseline: str, network_state=None):
         self.baseline = baseline
         self.stream = None
         self.n2_info = None
+        self.footprint_info = None
         self._previous_eevs = os.environ.get("RDL_EEVS_AGGREGATION")
         self._previous_kg = os.environ.get("RDL_KG_RECENT_THRESHOLD")
         self._previous_family_a = os.environ.get("CARDL_FAMILIA_A")
@@ -273,6 +306,8 @@ class WindowBaseline:
                                        f"{self.n2_info['family_a']!r}")
             # o braço fixa as correções, qualquer que seja o ambiente
             app = self.stream.app
+            if baseline in FOOTPRINT_ROUTING:
+                self.footprint_info = route_by_footprint(app.reasoning, network_state)
             app.refinement.config["release_service_return"] = baseline in SERVICE_RETURN
             app.reasoning.slice_throughput = SliceThroughput() if baseline in MEASURED_THROUGHPUT else None
             app.reasoning.slice_service = SliceThroughput() if baseline in MEASURED_SERVICE else None

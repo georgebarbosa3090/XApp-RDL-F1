@@ -99,6 +99,8 @@ def check(run: Path) -> Dict[str, Any]:
     fixed = {"N12R": "regra", "N12RM": "regra_medida", "N12M": "modelo"}.get(starts[0]["arm"]) if starts else None
     if n2 and fixed and n2.get("family_a", "modelo") != fixed:
         problems.append(f"braço {starts[0]['arm']} com a família A decidida por: {n2.get('family_a')}")
+    if starts and (starts[0]["arm"] == "N12A") != bool(starts[0].get("footprint_routing")):
+        problems.append(f"braço {starts[0]['arm']} com encaminhamento por alcance: {starts[0].get('footprint_routing')}")
     resolved = [r for d in dec for r in d["decision"].get("resolutions") or []]
     ms = sorted(d["decision_ms"] for d in dec)
     return {"run_id": run.name, "valida": not problems, "problemas": problems, "janelas": len(t),
