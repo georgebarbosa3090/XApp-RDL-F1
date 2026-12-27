@@ -499,17 +499,19 @@ sequenceDiagram
     X->>R: propostas e aviso de fim da janela (RMR 30000)
 
     Note over R: III. Decisão (2,3 ms)
+    R->>R: monta o grafo de estado da rede
     R->>R: Safety Guard e quarentena, proposta a proposta
     R->>R: conflitos diretos, indiretos e entre células
     R->>R: TVS: um vencedor por alvo; EEVS: subconjunto compatível
     R->>R: refinamento: trava de 1 s por alvo
+    R->>R: liga a decisão ao estado e à política A1, no grafo de conhecimento
 
     Note over A,G: IV. Controle
-    R-->>X: recusas (RMR 30001)
+    R-->>X: recusas, com motivo (RMR 30001)
     R->>G: RIC Control, E2SM-RC (RMR 12040)
-    G-->>R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
     R->>G: fim de decisão: libera a simulação
-    R->>P: grafo de conhecimento e registro no SDL
+    R->>P: grafos e registros da decisão no SDL
+    G-->>R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
 
     Note over A,G: V. Efeito
     G->>X: RIC Indication: KPM em t1, que abre a janela seguinte
@@ -519,9 +521,9 @@ sequenceDiagram
 
 - **I. Preparação (1 a 3).** O gNB se registra no RIC com as funções E2SM-KPM e E2SM-RC. A RDL e cada xApp assinam o KPM. As rApps publicam políticas A1, que ajustam os pesos da arbitragem e podem pôr uma xApp em quarentena.
 - **II. Percepção (4 e 5).** Ao fim de cada janela, o KPM de t0 chega à RDL e às xApps. Cada xApp envia suas propostas à RDL, e não à RAN, e avisa que terminou a janela. A RDL só decide quando tem o KPM de todas as células e todos os avisos.
-- **III. Decisão (6 a 9).** A RDL valida cada proposta sozinha, antes de qualquer disputa. Depois, classifica os conflitos com o conhecimento declarado, escolhe um vencedor por alvo (TVS) e o subconjunto compatível entre os vencedores (EEVS). Por fim, a trava recusa novo controle no mesmo alvo antes de 1 s. A mediana foi de 2,3 ms.
-- **IV. Controle (10 a 14).** As propostas não escolhidas voltam às xApps como recusa. As escolhidas viram RIC Control, e o gNB responde com ACK ou Failure; a mediana do ACK foi de 5,3 ms. O fim de decisão libera a simulação, e só depois o grafo de conhecimento vai para o SDL, para não atrasar o controle.
-- **V. Efeito (15).** O KPM de t1 mostra o resultado e abre a janela seguinte. O ACK confirma o recebimento, e não o efeito: o efeito é medido no KPM.
+- **III. Decisão (6 a 11).** A RDL monta o [grafo de estado](02_modelo_de_decisao_h_rdl.md#45-grafo-de-conhecimento) da janela e valida cada proposta sozinha, antes de qualquer disputa. Depois, classifica os conflitos com o conhecimento declarado, escolhe um vencedor por alvo (TVS) e o subconjunto compatível entre os vencedores (EEVS). Depois, a trava recusa novo controle no mesmo alvo antes de 1 s. Por fim, a decisão entra no grafo de conhecimento, ligada ao estado e à política A1. A mediana foi de 2,3 ms.
+- **IV. Controle (12 a 16).** As propostas não escolhidas voltam às xApps como recusa. As escolhidas viram RIC Control, seguido do fim de decisão, que libera a simulação. Só então os grafos e os registros vão para o SDL, para não atrasar o controle. O gNB responde a cada controle com ACK ou Failure; a mediana do ACK foi de 5,3 ms. A RDL não espera o ACK para encerrar a janela: nos 459 controles medidos, ela o tratou depois do fim de decisão e da gravação no SDL ([`medir_grafos.py`](../scripts/closed_loop/medir_grafos.py)).
+- **V. Efeito (17).** O KPM de t1 mostra o resultado e abre a janela seguinte. O ACK confirma o recebimento, e não o efeito: o efeito é medido no KPM.
 
 | Ponto | Valor | Observação |
 | :-- | :-- | :-- |
@@ -531,9 +533,13 @@ sequenceDiagram
 | Control até o ACK | 5,3 ms | B3, mesmas execuções; nos outros braços, 3,1 a 3,2 ms |
 | Sem fim de decisão | a simulação para em 30 s | a execução é inválida |
 
-Descrição: valores do diagrama. O fim de decisão (13) existe só na bancada, para sincronizar a simulação; numa RAN real, esse passo não existe.
+Descrição: valores do diagrama. O fim de decisão (14) existe só na bancada, para sincronizar a simulação; numa RAN real, esse passo não existe.
 
-Fontes da figura: [`.tex`](figures/diagrama_sequencia_compacto_dissertacao.tex) (a do artigo), [`.mermaid`](figures/diagrama_sequencia_compacto_dissertacao.mermaid) e [`.puml`](figures/diagrama_sequencia_compacto_dissertacao.puml).
+**Versão do artigo**, com uma janela e sem portas nem tempos:
+
+![Sequência de uma janela da RDL-N1, versão do artigo](figures/sequencia_rdl_n1_artigo.png)
+
+Fontes: a do artigo em [`.tex`](figures/sequencia_rdl_n1_artigo.tex); a completa em [`.tex`](figures/diagrama_sequencia_compacto_dissertacao.tex), [`.mermaid`](figures/diagrama_sequencia_compacto_dissertacao.mermaid) e [`.puml`](figures/diagrama_sequencia_compacto_dissertacao.puml).
 
 ## 9. Onde está cada coisa
 

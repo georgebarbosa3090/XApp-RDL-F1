@@ -1,14 +1,15 @@
 # Figuras
 
-## Diagrama de sequência do artigo e da dissertação (revisado em 2026-12-23)
+## Diagrama de sequência da RDL-N1 (revisado em 2026-12-27)
 
-O mesmo fluxo em três formatos, conferido com o código da `kpm-probe` e com os tempos do pré-registro 17. Descrição em [01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito).
+Versão completa em três formatos e versão curta, do artigo. Conferido com o código da `kpm-probe` e com os tempos do pré-registro 17. Descrição em [01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito).
 
 | Arquivo | Formato | Uso |
 | :-- | :-- | :-- |
 | [`diagrama_sequencia_compacto_dissertacao.mermaid`](diagrama_sequencia_compacto_dissertacao.mermaid) | Mermaid | Markdown/GitHub |
 | [`diagrama_sequencia_compacto_dissertacao.puml`](diagrama_sequencia_compacto_dissertacao.puml) | PlantUML | `plantuml -tpdf` |
 | [`diagrama_sequencia_compacto_dissertacao.tex`](diagrama_sequencia_compacto_dissertacao.tex) | TikZ (standalone) | LaTeX/Overleaf |
+| [`sequencia_rdl_n1_artigo.tex`](sequencia_rdl_n1_artigo.tex) e [`.png`](sequencia_rdl_n1_artigo.png) | TikZ (standalone) | figura do artigo da RDL-N1 |
 
 ## Grafo de conhecimento
 
