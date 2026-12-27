@@ -165,3 +165,22 @@ Descrição: só validade, tempo e quem decidiu; a satisfação e as reversões 
 **Quanto a correção mudaria aqui.** Refazendo as decisões gravadas com as duas versões da RDL e as mesmas políticas, só decisões: nenhuma das 421 janelas com proposta das 5 execuções de referência do `S6Ex06`, e 1 das 1.676 das 20 execuções antigas (uma do `S6Ex12`). A versão antiga repete o gravado em todas as janelas das 5.
 
 **Correção da descrição da falha (2026-12-26, 22h40).** Ela não é só do EnergySaver nem só da fila 1. A primeira tentativa da 9904 no `S6Ex12` foi recusada na fila 2: a CCO e o Traffic Steering não avisaram nas cinco primeiras janelas (até 1 s simulado). O motivo da recusa é o mesmo, então a regra desta emenda vale igual.
+
+## Referência e recontagem (2026-12-26, 23h50, sem satisfação nem reversões calculadas)
+
+**Referência:** 19 de 20 execuções válidas. `S6Ex06`, `S6Ex08` e `S6Ex10` estão completos. No `S6Ex12` falta a semente 9904, recusada duas vezes:
+
+- **Primeira:** falha de partida, a da emenda 2.
+- **Segunda:** outra falha. Uma única janela, aos 10,8 s simulados, foi decidida sem o aviso de várias xApps, que responderam com até 2 s de atraso em tempo real. Coincide com uma consulta de andamento feita na mesma máquina. Pode ter sido a causa, e não está provado.
+
+A emenda 2 exige duas falhas de partida, então não autoriza a terceira tentativa aqui. O `S6Ex12` fica sem resposta, salvo nova decisão do autor.
+
+**Recontagem nos três degraus completos** (`reports/avaliacao/recontagem_pr23_referencia_6_8_10_20261226.json`). Das 15, 14 repetem o gravado em todas as janelas; a `S6Ex10` 9904 difere em uma janela e não conta. Janelas com outra decisão:
+
+| Degrau | Execuções que contam | Limiar 1,2 | Limiar 2,4 | Confiança 0 | Não treinada |
+| :-- | --: | --: | --: | --: | --: |
+| 6 xApps | 5 | 0 | 0 | 0 | 163 |
+| 8 xApps | 5 | 0 | 0 | 0 | 153 |
+| 10 xApps | 4 | 0 | 0 | 0 | 135 |
+
+**O que roda:** a não treinada em `S6Ex06`, `S6Ex08` e `S6Ex10`, 15 execuções. Os limiares 1,2 e 2,4 e a confiança 0 não rodam neles, porque não mudam nenhuma decisão. O desenho previa recontar as 20 de uma vez; a conta é separada por degrau, então a ordem não muda o que roda nestes três.
