@@ -17,6 +17,8 @@ Registrado em 2026-12-27, antes de qualquer execução.
 
 Do S6 do pré-registro 26 foram vistos só validade, duração, mensagens de erro e contagem de controles. **Satisfação e reversões não foram abertas.**
 
+**Emenda de 2026-12-27, antes de qualquer execução.** Depois deste texto, foram abertas a vazão, o atraso, a potência e as trocas de célula do S6 daquela campanha. A maior parte das trocas chamadas aqui de handover é queda do enlace: a célula fica 2 s com potência baixa, por causa da trava de 1 s da RDL (achado 119, no documento 07). A vazão da RDL é igual à do `B2` antes da primeira troca e menor depois (10,1 contra 17,6 Mb/s). A resposta provável da pergunta 2 já é conhecida, e as hipóteses não mudam.
+
 | Semente (`B3F`) | Handovers antes da quebra | Instante | Erro |
 | :-: | :-: | --: | :-- |
 | 26001 | 23 | 15,08 s | `Not allowed state for starting SRS reception` |
