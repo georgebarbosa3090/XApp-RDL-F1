@@ -23,7 +23,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from scripts.closed_loop import comparar_n1_bracos as n1
-from scripts.closed_loop import comparar_pr27 as p27
 from scripts.closed_loop import perdas_celula as pc
 
 NOVO, ATUAL, REGRA, CENARIO = "B3FR", "B3F", "B2", "S6"
@@ -47,10 +46,12 @@ def analisa(run: Path):
     r = n1.analisa(run)
     if not r["valida"]:
         return r
-    if p27.srs_ligado(run):
+    cen = json.loads((run / "raw/cenario_resolvido.json").read_text(encoding="utf-8"))
+    if cen["radio"].get("srs", True):
         return {**r, "valida": False, "problemas": ["SRS ligado: não é o cenário deste pré-registro"]}
-    perdas, quedas, _ = pc.analisa(pc.le(run))
-    livres = sum(len(e.get("service_returns") or []) for e in n1.eventos(run))
+    janelas = pc.le(run)
+    perdas, quedas, _ = pc.analisa(janelas)
+    livres = sum(len(w["decision"].get("service_returns") or []) for w in janelas)
     if r["braco"] != NOVO and livres:
         return {**r, "valida": False, "problemas": ["volta livre da trava num braço que não a tem"]}
     return {**r, "perdas_de_celula": [[t, g, n] for t, g, n in perdas], "voltas_s": [v for v, _ in quedas],
