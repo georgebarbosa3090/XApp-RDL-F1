@@ -355,7 +355,8 @@ class RicWindows:
             self.implicit.decided(group, actions, t_s)
         nodes = nodes_by_gnb(list(kpm))
         out = expand_actions([{"gnb": a["gnb"], "parameter": a["parameter"], "value": a["value"],
-                               "xapp_id": a["xapp_id"], "action_id": a["id"], "ues": "all", "ue_id": a["ue"]}
+                               "xapp_id": a["xapp_id"], "action_id": a["id"], "ues": "all", "ue_id": a["ue"],
+                               "skip_ues": [u["ue"] for u in (entry.get("uncovered_ues") or {}).get(a["id"], [])]}
                               for a in actions], nodes, kpm)
         self.windows += 1
         return {"decision_source": "H_RDL" if self.app is not None else self.arm, "mode": "window",

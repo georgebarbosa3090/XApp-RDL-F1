@@ -192,7 +192,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 116 | No S15 com o RIC real (`img_S15_B3_seed19100`, 2026-12-25), a RDL aceitou da `rogue` 5 dBm num satélite de 77 dBm, porque a faixa era a da célula terrestre. Aos 8,2 s o segundo feixe caiu, e nenhum pacote chegou dos 10 s até o fim | **corrigido:** faixa própria do satélite, de 57 a 77 dBm ([02](02_modelo_de_decisao_h_rdl.md)). Repetido no RIC com a mesma semente (`sat_S15_B3_seed19100`): 15 de 15 pedidos da `rogue` recusados, nenhum comando enviado e tráfego até o fim. **Limite:** o NORI recusa potência acima de 60 dBm, e por isso uma xApp não consegue voltar o satélite a 77 dBm |
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
-| 120 | O detector de conflito implícito não rodava no modo por janela, o das campanhas. Ligado só para registro e aplicado a 598 execuções válidas do RIC real (pré-registros 13, 17, 18, 19, 22 e 26), achou um caso: em `pr19_S6Ex10_B3_seed19100`, um UE voltou para uma célula que a EnergySaver tinha desligado e ficou sem vazão até o fim. Encontrado em 2026-12-27 | **causa identificada em 2026-12-27 (§4.2); sem correção.** O Traffic Steering moveu todos os UEs da célula pelo voto de metade deles, e um foi para um destino 42,8 dB pior. O handover automático da rede o devolveu à célula já desligada. A RDL-N1 não compara o sinal do destino com o da origem. Detecção ligada só no registro ([02 §B.4](02_modelo_de_decisao_h_rdl.md)) |
+| 120 | O detector de conflito implícito não rodava no modo por janela, o das campanhas. Ligado só para registro e aplicado a 598 execuções válidas do RIC real (pré-registros 13, 17, 18, 19, 22 e 26), achou um caso: em `pr19_S6Ex10_B3_seed19100`, um UE voltou para uma célula que a EnergySaver tinha desligado e ficou sem vazão até o fim. Encontrado em 2026-12-27 | **causa identificada em 2026-12-27 (§4.2); correção escrita e desligada (braço `B3FS`, §4.2.1), sem campanha.** O Traffic Steering moveu todos os UEs da célula pelo voto de metade deles, e um foi para um destino 42,8 dB pior. O handover automático da rede o devolveu à célula já desligada. A RDL-N1 não compara o sinal do destino com o da origem. Detecção ligada só no registro ([02 §B.4](02_modelo_de_decisao_h_rdl.md)) |
 
 ### 4.2 Achado 120: o UE que voltou para a célula desligada
 
@@ -231,13 +231,45 @@ Descrição: 45 execuções válidas do S6E guardadas no notebook, de 6 a 12 xAp
 
 **A lista de suspeitas do detector.** Ela inclui o Traffic Steering, que participou da causa, e cinco xApps, das quais só a CCO teve parte. Não inclui a EnergySaver, dona do valor confirmado. Serve como pista, não para quarentena.
 
-**Correções possíveis, nenhuma feita:**
+**Quarentena.** Na RDL autônoma, o rApp GO poria em quarentena as suspeitas registradas. O Traffic Steering e a CCO participaram da causa; `beamformer`, `embb_throughput`, `isac_radar` e `mro`, não. Por isso o achado fica fora do `/governance`.
 
-- **na RDL-N1:** recusar a troca do UE cujo destino é pior que a origem por uma margem, ou fica abaixo de um piso de RSRP. Vale para qualquer xApp;
-- **no Traffic Steering:** pedir a troca só dos UEs que ganham com ela;
-- **no NORI:** tirar a célula desligada das candidatas do A3. Sozinha, não resolve: o UE 29 ficaria preso na célula 2, a −146,6 dBm.
+**Correções possíveis:**
 
-As três mudam decisões ou a rede, e pedem pré-registro. Números: [`rdl_trocas_desfeitas_20261227.json`](../reports/avaliacao/rdl_trocas_desfeitas_20261227.json), script `trocas_desfeitas.py`.
+- **na RDL-N1:** não mover o UE para uma célula que não o cobre. Vale para qualquer xApp. Escrita e desligada (braço `B3FS`, abaixo);
+- **no Traffic Steering:** pedir a troca só dos UEs que ganham com ela. Não feita;
+- **no NORI:** tirar a célula desligada das candidatas do A3. Não feita. Sozinha, não resolve: o UE 29 ficaria preso na célula 2, a −146,6 dBm.
+
+As três mudam decisões ou a rede, e pedem pré-registro antes de campanha. Números da investigação: [`rdl_trocas_desfeitas_20261227.json`](../reports/avaliacao/rdl_trocas_desfeitas_20261227.json), script `trocas_desfeitas.py`.
+
+#### 4.2.1 Regra de cobertura do destino (braço `B3FS`)
+
+Código em `src/core/handover_coverage.py`; descrição em [02 §4.4](02_modelo_de_decisao_h_rdl.md). A troca de um UE é recusada quando o destino, ao mesmo tempo, fica abaixo de −110 dBm e é pior que a origem por 3 dB ou mais. Os dois valores já existiam no projeto: o piso da EnergySaver e a margem do A3.
+
+**Por que duas condições.** No G2, 42 dos 48 UEs que a EnergySaver tira de uma célula perdem 3 dB ou mais, mas todos esses destinos os cobrem. Comparar só com a origem impediria o desligamento de células.
+
+**No caso do achado:** o UE 22 vai e o UE 29 fica. Com um UE na célula, a EnergySaver volta a conferir a cobertura. Nenhuma vizinha chega a −110 dBm para ele, e a regra dela mantém a célula ligada.
+
+**Decisões refeitas, sem simular.** 66 execuções da RDL-N1 no RIC real, com a regra ligada no braço que gravou. Todas repetiram o registro sem ela.
+
+| Cenário | Execuções | UEs movidos | Barrados | Ganharam vazão | Perderam vazão | Erro do sinal (dB) |
+| :-- | --: | --: | --: | --: | --: | --: |
+| S6E | 25 | 18 | 6 | 0 | 1 | 0,0 |
+| S5 | 5 | 14 | 0 | – | – | 0,1 |
+| G2 | 10 | 155 | 8 | 0 | 4 | 0,0 |
+| S11 | 10 | 387 | 44 | 0 | 22 | 3,9 |
+| S13 | 10 | 244 | 0 | – | – | 13,0 |
+| S2 | 6 | 77 | 20 | 8 | 1 | 12,7 |
+
+Descrição: ganho e perda são dos UEs barrados, na execução gravada, em que a troca foi feita; o resto empatou ou não tem medida. O erro é a mediana da diferença entre a RSRP do destino antes da troca e a medida depois, já nele.
+
+- **S6E:** os 6 barrados são os 6 que a rede devolveu à origem. Só 2 tinham tráfego: os outros 4 são da primeira janela.
+- **G2 e S11:** nenhum barrado tinha ganhado vazão com a troca.
+- **S2: a regra não tem base.** O sinal medido não prevê o destino, com erro mediano de 12,7 dB, e 8 dos 20 barrados ganharam vazão. É o único destes cenários com antenas em feixe (4x8). A causa provável é a RSRP da vizinha ser medida com o feixe apontado para outro UE; falta conferir no NORI.
+- **Sem efeito onde não há troca de célula:** `B3FS` e `B3F` decidem igual em 10 execuções de S1, S3, S6 e S8B.
+
+**O que isto não mostra.** Só a primeira diferença de cada execução é exata, porque depois dela a rede teria sido outra. O ganho na rede não foi medido. No S6E ele tende a ser pequeno na média: a regra age em 4 das 25 execuções.
+
+Números: [`rdl_cobertura_refeita_20261227.json`](../reports/avaliacao/rdl_cobertura_refeita_20261227.json), script `refazer_cobertura.py`.
 
 ## 5. Pendências para interoperabilidade
 

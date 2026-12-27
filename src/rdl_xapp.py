@@ -173,6 +173,8 @@ class RDLxApp:
         self.perception = Perception(inter_cell_rules=self.inter_cell_rules, knowledge_graph=self.knowledge_graph)
         # Referência ao estado da rede desta janela, para ligar a decisão a ele (core/state_graph.py); None: sem grafo de estado
         self.observed_state: Optional[Dict[str, Any]] = None
+        # Cobertura do destino no HANDOVER (braço B3FS); quem a liga é a decisão por janela
+        self.handover_coverage: Any = None
         self.reasoning = Reasoning(self.memory, config={}, inter_cell_rules=self.inter_cell_rules)
         self.refinement = Refinement(
             self.memory,
@@ -1130,6 +1132,12 @@ class RDLxApp:
             if last is not act:
                 not_served[act.action_id] = (act, preg.LOST_ARBITRATION, "superseded by newer proposal of the same xApp", last)
         actions = [act for act in actions if newest[(act.node_id, target_parameter(act), act.xapp_id)] is act]
+
+        # Braço B3FS: nenhum UE vai para uma célula que não o cobre (core/handover_coverage.py); None nos demais
+        if self.handover_coverage is not None:
+            for act, reason in self.handover_coverage.review(actions):
+                not_served[act.action_id] = (act, preg.COVERAGE, reason, None)
+            actions = [act for act in actions if act.action_id not in not_served]
 
         conflicts = self.perception.detect_action_group(actions)
         self.metrics.update_active_xapps(len(self.perception.get_active_xapps()))

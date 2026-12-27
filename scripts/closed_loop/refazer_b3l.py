@@ -46,8 +46,9 @@ def tabela_sem(semente, dependencias):
     return {e: {p: sorted(k) for p, k in v.items()} for e, v in out.items()}
 
 
-def refaz(run, tabela, braco="B3"):
-    """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide."""
+def refaz(run, tabela, braco="B3", ajuste=None):
+    """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide;
+    ``ajuste(app)``: liga na RDL uma parte que o braço não tem."""
     from src.closed_loop.ric_windows import RicWindows
     from src.core.learned_knowledge import apply_learned
     linhas = [json.loads(x) for x in (run / "raw/closed_loop_log.jsonl").read_text(encoding="utf-8").splitlines()]
@@ -61,6 +62,8 @@ def refaz(run, tabela, braco="B3"):
     try:
         if tabela is not None:
             apply_learned(w.app, {"seed_left_out": "", "file_sha256": None, **tabela})
+        if ajuste is not None:
+            ajuste(w.app)
         vigente, out = {}, []
         for j in janelas:
             for alvo, campos in POLITICAS.items():

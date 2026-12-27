@@ -21,20 +21,23 @@ import time as _time
 from typing import Any, Dict, List, Tuple, cast
 
 from src.core import baselines as bl
+from src.core.handover_coverage import HandoverCoverage
 from src.core.slice_throughput import SliceThroughput
 
 # O que cada ablação desliga: as dependências parâmetro -> KPIs (conflito indireto) e as regras entre células
 KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
         "N12G": "additive", "N12R": "additive", "N12M": "additive", "N12RM": "additive",
-        "B3T": "additive", "B3R": "additive", "B3TR": "additive", "B3F": "additive",
+        "B3T": "additive", "B3R": "additive", "B3TR": "additive", "B3F": "additive", "B3FS": "additive",
         **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 # Correções da RDL-N1 em avaliação (pré-registro 18). B3T: termo de vazão medido por fatia; B3R: a xApp pode desfazer a
 # própria redução de potência ou religar a célula antes de 1 s; B3TR: as duas. O B3 continua sem nenhuma.
 MEASURED_THROUGHPUT = {"B3T", "B3TR"}
 SERVICE_RETURN = {"B3R", "B3TR"}
 # B3F: termo de SLA da cota de PRB medido por fatia, o atendimento da pior atendida (pré-registro 22). Só isso muda do B3
-MEASURED_SERVICE = {"B3F"}
+MEASURED_SERVICE = {"B3F", "B3FS"}
+# B3FS: o B3F que não move UE para célula que não o cobre (core/handover_coverage.py, achado 120). Em avaliação
+COVERED_HANDOVER = {"B3FS"}
 # Braço usado quando nenhum é pedido: a RDL-N1 em uso. É o B3F desde 2026-12-24 (decisão do autor, pré-registro 22). Os
 # nomes não mudam de sentido: o B3 segue com o termo de SLA original, para repetir as campanhas publicadas.
 DEFAULT_ARM = "B3F"
@@ -215,6 +218,9 @@ class HrdlStream:
         released_before = len(self.app.refinement.released)
         kg = getattr(self.app, "knowledge_graph", None)
         kg_before = kg.op_totals() if kg is not None and hasattr(kg, "op_totals") else None
+        coverage = getattr(self.app, "handover_coverage", None)
+        if coverage is not None:
+            coverage.exempt = {e["id"] for e in group if e.get("scenario_event")}
         started = _time.perf_counter()
         self.app.process_actions(actions)
         latency_ms = (_time.perf_counter() - started) * 1000.0
@@ -226,6 +232,8 @@ class HrdlStream:
         released = self.app.refinement.released[released_before:]
         if released:                              # retornos aceitos dentro da trava (B3R e B3TR)
             entry["service_returns"] = released
+        if coverage is not None and coverage.blocked:   # UEs que ficaram na origem, por proposta (B3FS)
+            entry["uncovered_ues"] = dict(coverage.blocked)
         if kg_before is not None:                 # consultas e escritas no grafo nesta decisão (docs/08 §10.4)
             after = kg.op_totals()
             entry["kg_queries"] = after["queries"] - kg_before["queries"]
@@ -276,6 +284,7 @@ class WindowBaseline:
             app.refinement.config["release_service_return"] = baseline in SERVICE_RETURN
             app.reasoning.slice_throughput = SliceThroughput() if baseline in MEASURED_THROUGHPUT else None
             app.reasoning.slice_service = SliceThroughput() if baseline in MEASURED_SERVICE else None
+            app.handover_coverage = HandoverCoverage(app.inter_cell_rules) if baseline in COVERED_HANDOVER else None
             if baseline in SLEW_RATE:
                 self.stream.app.refinement.config["enforce_slew_rate"] = True
 
@@ -290,6 +299,9 @@ class WindowBaseline:
         fn = getattr(reasoning, "observe_kpm", None)
         if callable(fn):
             fn(kpm, offered)
+        coverage = getattr(getattr(self.stream, "app", None), "handover_coverage", None)
+        if coverage is not None:
+            coverage.observe(kpm)
 
     def decide(self, group: List[Dict[str, Any]], t_close: float) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
         if not group:

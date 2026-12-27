@@ -13,6 +13,8 @@ Motivos:
 - ``STALE``: ficou mais tempo que a validade (``RDL_PROPOSAL_MAX_AGE_MS`` ou ``ttl_ms``) antes de ser decidida.
 - ``OVERFLOW``: fila cheia na chegada.
 - ``DISPATCH_FAILED``: admitida, mas o envio do RIC Control falhou.
+- ``COVERAGE``: ``HANDOVER`` em que nenhum UE teria cobertura no destino (só no braço B3FS). Separado de ``SAFETY`` porque
+  o rApp GO põe em quarentena quem acumula recusas ``SAFETY``, e pedir uma troca ruim não é abuso.
 - ``UNAUTHORIZED``: xApp não registrada (modo estrito), origem RMR que não confere ou em quarentena.
 
 O registro é limitado (``max_entries``) e, se a memória da RDL souber guardar recusas
@@ -31,7 +33,8 @@ STALE = "STALE"
 OVERFLOW = "OVERFLOW"
 DISPATCH_FAILED = "DISPATCH_FAILED"
 UNAUTHORIZED = "UNAUTHORIZED"
-REASONS = (SAFETY, HYSTERESIS, LOST_ARBITRATION, STALE, OVERFLOW, DISPATCH_FAILED, UNAUTHORIZED)
+COVERAGE = "COVERAGE"
+REASONS = (SAFETY, HYSTERESIS, LOST_ARBITRATION, STALE, OVERFLOW, DISPATCH_FAILED, UNAUTHORIZED, COVERAGE)
 
 _HYSTERESIS_MARK = "Control frequency exceeded"
 

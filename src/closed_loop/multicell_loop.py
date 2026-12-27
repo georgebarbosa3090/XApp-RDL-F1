@@ -93,6 +93,8 @@ def expand_actions(actions: Sequence[Dict[str, Any]], nodes: Dict[int, str],
             ue_ids = [int(a["ue_id"])]
         elif wanted != "all":
             ue_ids = ue_ids[:int(wanted)]
+        skip = set(a.get("skip_ues") or ())        # sem cobertura no destino (B3FS): ficam na origem
+        ue_ids = [u for u in ue_ids if int(u) not in skip]
         if not ue_ids:
             not_actuated.append({**base, "reason": "nenhum UE no último KPM por UE do nó de origem"})
             continue
