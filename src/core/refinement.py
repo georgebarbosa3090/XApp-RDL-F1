@@ -39,6 +39,8 @@ class Refinement:
             # Retorno antes de 1 s (pré-registro 18), desligado por padrão: ver is_service_return
             "release_service_return": os.getenv("RDL_RELEASE_SERVICE_RETURN", "false").lower() in ("1", "true"),
             "service_return_interval_ms": 100,
+            # Volta completa (achado 119), desligada por padrão: ver is_full_return
+            "release_full_return": os.getenv("RDL_RELEASE_FULL_RETURN", "false").lower() in ("1", "true"),
         }
         if config:
             self.config.update(config)
@@ -79,7 +81,7 @@ class Refinement:
     def min_interval_ms(self, action: XAppAction) -> float:
         """Intervalo mínimo entre controles no alvo da ação; menor para a classe CRITICAL."""
         normal = float(self.config.get("minimum_control_interval_ms", 1000))
-        if self.is_service_return(action):
+        if self.is_service_return(action) or self.is_full_return(action):
             return min(normal, float(self.config.get("service_return_interval_ms", normal)))
         if getattr(action, "urgency", "NORMAL") == "CRITICAL":
             return min(normal, float(self.config.get("critical_control_interval_ms", normal)))
@@ -98,6 +100,32 @@ class Refinement:
         current = self.committed_action_lookup(action.node_id, target_parameter(action))
         return (before is not None and current is not None and current.action_id == action_id
                 and current.xapp_id == action.xapp_id and float(current.value) < float(action.value) <= before)
+
+    def is_full_return(self, action: XAppAction) -> bool:
+        """Devolve potência, ou religa a célula, até o valor de antes do corte, em quantos passos for preciso.
+
+        Com a volta em passos de 3 dB e 1 s de trava em cada um, a célula passa 2 s mais fraca que a vizinha, e o rádio
+        declara queda do enlace em 2,2 s (docs/07 §4.1). Diferente de ``is_service_return``, vale para qualquer xApp e não
+        para no primeiro passo. A volta ainda precisa vencer a arbitragem, e um novo corte segue esperando 1 s."""
+        if not self.config.get("release_full_return") or action.parameter not in ("TX_POWER", "CELL_STATE") \
+                or self.committed_action_lookup is None:
+            return False
+        action_id, before = self.value_before.get(f"{action.node_id}_{target_parameter(action)}", ("", None))
+        current = self.committed_action_lookup(action.node_id, target_parameter(action))
+        return (before is not None and current is not None and current.action_id == action_id
+                and float(current.value) < float(action.value) <= before)
+
+    def _value_to_return(self, action: XAppAction, key: str) -> Optional[float]:
+        """Até onde a volta vale depois desta ação. Na volta completa, o valor de antes do corte segue valendo enquanto
+        não for alcançado; nos demais casos, é o valor em vigor antes da ação."""
+        force = self._value_in_force(action)
+        if not self.config.get("release_full_return") or force is None or self.committed_action_lookup is None:
+            return force
+        action_id, before = self.value_before.get(key, ("", None))
+        current = self.committed_action_lookup(action.node_id, target_parameter(action))
+        if before is None or current is None or current.action_id != action_id:
+            return force
+        return max(force, before) if float(action.value) < max(force, before) else force
 
     def remaining_lockout_ms(self, action: XAppAction, now_ms: Optional[float] = None) -> float:
         """Quanto falta para o alvo aceitar novo controle desta ação (0 = já aceita)."""
@@ -234,12 +262,12 @@ class Refinement:
         for action in actions:
             if action and action.node_id and action.parameter:
                 key = f"{action.node_id}_{target_parameter(action)}"
-                if self.config.get("release_service_return"):
+                if self.config.get("release_service_return") or self.config.get("release_full_return"):
                     last = self.last_control_time.get(key)
                     if last is not None and now - last < float(self.config["minimum_control_interval_ms"]) \
-                            and self.is_service_return(action):
+                            and (self.is_service_return(action) or self.is_full_return(action)):
                         self.released.append({"action_id": action.action_id, "after_ms": round(now - last, 3)})
-                    self.value_before[key] = (action.action_id, self._value_in_force(action))
+                    self.value_before[key] = (action.action_id, self._value_to_return(action, key))
                 self.last_control_time[key] = now
 
     def validate_single_action(self, action: XAppAction, record_timestamp: bool = True) -> Tuple[bool, int, str]:

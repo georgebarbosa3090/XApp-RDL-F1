@@ -28,16 +28,18 @@ from src.core.state_advisor import StateAdvisor
 KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("indirect", "inter_cell")}
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
         "N12G": "additive", "N12R": "additive", "N12M": "additive", "N12RM": "additive",
-        "B3T": "additive", "B3R": "additive", "B3TR": "additive", "B3F": "additive", "B3FG": "additive",
+        "B3T": "additive", "B3R": "additive", "B3TR": "additive", "B3F": "additive", "B3FG": "additive", "B3FR": "additive",
         **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 # Correções da RDL-N1 em avaliação (pré-registro 18). B3T: termo de vazão medido por fatia; B3R: a xApp pode desfazer a
 # própria redução de potência ou religar a célula antes de 1 s; B3TR: as duas. O B3 continua sem nenhuma.
 MEASURED_THROUGHPUT = {"B3T", "B3TR"}
 SERVICE_RETURN = {"B3R", "B3TR"}
 # B3F: termo de SLA da cota de PRB medido por fatia, o atendimento da pior atendida (pré-registro 22). Só isso muda do B3
-MEASURED_SERVICE = {"B3F", "B3FG"}
+MEASURED_SERVICE = {"B3F", "B3FG", "B3FR"}
 # B3FG: o B3F que consulta o grafo de estado antes da disputa (core/state_advisor.py, docs/02 §4.5.3). Em avaliação
 STATE_QUERY = {"B3FG"}
+# B3FR: o B3F em que a trava de 1 s não segura a volta da potência até o valor de antes do corte (pré-registro 28)
+FULL_RETURN = {"B3FR"}
 # Braço usado quando nenhum é pedido: a RDL-N1 em uso. É o B3F desde 2026-12-24 (decisão do autor, pré-registro 22). Os
 # nomes não mudam de sentido: o B3 segue com o termo de SLA original, para repetir as campanhas publicadas.
 DEFAULT_ARM = "B3F"
@@ -230,7 +232,7 @@ class HrdlStream:
                  "rejections": self._rejections[rej_before:],
                  "decision_wall_ms": round(latency_ms, 3), "rule": "hrdl-pipeline"}
         released = self.app.refinement.released[released_before:]
-        if released:                              # retornos aceitos dentro da trava (B3R e B3TR)
+        if released:                              # retornos aceitos dentro da trava (B3R, B3TR e B3FR)
             entry["service_returns"] = released
         if advisor is not None and advisor.last:  # o que o grafo de estado respondeu (B3FG)
             entry["state_queries"] = list(advisor.last)
@@ -282,6 +284,7 @@ class WindowBaseline:
             # o braço fixa as correções, qualquer que seja o ambiente
             app = self.stream.app
             app.refinement.config["release_service_return"] = baseline in SERVICE_RETURN
+            app.refinement.config["release_full_return"] = baseline in FULL_RETURN
             app.reasoning.slice_throughput = SliceThroughput() if baseline in MEASURED_THROUGHPUT else None
             app.reasoning.slice_service = SliceThroughput() if baseline in MEASURED_SERVICE else None
             app.state_advisor = StateAdvisor(app.inter_cell_rules) if baseline in STATE_QUERY else None

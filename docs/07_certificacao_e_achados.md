@@ -192,7 +192,68 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 116 | No S15 com o RIC real (`img_S15_B3_seed19100`, 2026-12-25), a RDL aceitou da `rogue` 5 dBm num satélite de 77 dBm, porque a faixa era a da célula terrestre. Aos 8,2 s o segundo feixe caiu, e nenhum pacote chegou dos 10 s até o fim | **corrigido:** faixa própria do satélite, de 57 a 77 dBm ([02](02_modelo_de_decisao_h_rdl.md)). Repetido no RIC com a mesma semente (`sat_S15_B3_seed19100`): 15 de 15 pedidos da `rogue` recusados, nenhum comando enviado e tráfego até o fim. **Limite:** o NORI recusa potência acima de 60 dBm, e por isso uma xApp não consegue voltar o satélite a 77 dBm |
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
-| 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`, e eles aparecem noutra célula. Acontece em 31 de 32 execuções da RDL-N1 (pré-registros 17, 18 e 26) e em 2 de 29 do `B2`. **Causa:** a Beamformer baixa a potência de 10 para 4 dBm de uma vez e só pede a volta em passos de 3 dB; a trava de 1 s da RDL segura cada passo, e a célula fica 2 s mais fraca que a vizinha. Nesse tempo o 5G-LENA declara queda do enlace: 6 avisos de 200 ms abaixo de −5 dB (`N310`) e mais 1 s (`T310`), 2,2 s ao todo. **Evidência:** com a potência de volta em até 1,0 s, nenhuma perda em 285 quedas de 6 dB; de 1,2 a 1,8 s, 9 em 44; com 2,0 s ou mais, 51 em 149. **Efeito:** antes da primeira troca de célula, a RDL e o `B2` entregam a mesma vazão (17,0 Mb/s); depois, 10,1 contra 17,6 (30 pares). Encontrado em 2026-12-27 | **causa identificada nos registros (2026-12-27), sem correção:** a queda de enlace é deduzida dos tempos e do código, porque o NORI não a grava. Soltar só o primeiro passo da volta (`B3TR`, pré-registro 18) não basta: 12 perdas em 5 execuções. A correção tem de devolver a potência em menos de 1,2 s ou limitar o tamanho da queda, e precisa de pré-registro. As duas perdas do `B2` e a escolha da nova célula, que nem sempre é a mais próxima, seguem sem explicação. Script: `perdas_celula.py`; números: [JSON](../reports/avaliacao/rdl_n1_s6_perdas_celula_20261227.json) |
+| 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; correção escrita e desligada por padrão (`B3FR`), sem teste no RIC real.** Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
+
+### 4.1 Achado 119: a trava de 1 s e a queda das células no S6
+
+**Em resumo.** No S6, a RDL-N1 atende pior que a prioridade estática (`B2`). A causa mais provável não é a escolha entre propostas, e sim a trava que limita cada controle a um por segundo: ela mantém a potência baixa por 2 s, e a célula perde todos os UEs.
+
+**Como acontece.** Exemplo da `pr26_S6_B3F_seed26002`, célula 2, com as vizinhas em 10 dBm:
+
+| Instante | Potência | O que houve |
+| --: | --: | :-- |
+| 3,6 s | 10 → 4 dBm | a Beamformer pede 4 dBm, e a RDL aceita |
+| 3,8 a 4,4 s | 4 dBm | a Beamformer pede 7 dBm em quatro janelas (o CCO também, em uma); a trava recusa |
+| 4,6 s | 4 → 7 dBm | passou 1 s: a RDL aceita |
+| 4,8 a 5,4 s | 7 dBm | a Beamformer pede 10 dBm em quatro janelas; a trava recusa |
+| 5,8 s | 7 dBm | os 8 UEs da célula estão sem conexão |
+| 6,0 s | 7 dBm | os 8 UEs aparecem na célula 0 |
+
+Descrição: a queda da potência é de 6 dB de uma vez, e a volta, em passos de 3 dB. Da queda à perda passam 2,2 s.
+
+**Por que 2,2 s.** É o tempo do 5G-LENA v5.1 para declarar queda do enlace: 6 avisos seguidos (`N310`), cada um com 200 ms de SINR abaixo de −5 dB, e mais 1 s de espera (`T310`). A contagem de 1 s começa aos 1,2 s.
+
+**Quanto mais tempo a potência demora a voltar, mais perdas:**
+
+| Tempo até a potência voltar | Quedas de 6 dB | Com perda de todos os UEs |
+| :-- | --: | --: |
+| até 1,0 s | 285 | 0 |
+| 1,2 a 1,8 s | 44 | 9 |
+| 2,0 s ou mais | 149 | 51 |
+
+Descrição: quedas de todos os braços, nas 72 execuções do S6 dos pré-registros 17, 18 e 26. No `B2`, 222 das 231 voltam em até 1,0 s; no `B3` e no `B3F`, todas levam 2,0 s ou mais.
+
+| Braço | Execuções | Com perda | Perdas |
+| :-- | --: | --: | --: |
+| `B0` e `B1` | 11 | 0 | 0 |
+| `B2` | 29 | 2 | 2 |
+| `B3` | 11 | 11 | 26 |
+| `B3TR` | 5 | 5 | 12 |
+| `B3F` | 16 | 15 | 32 |
+
+Descrição: execuções em que alguma célula perdeu todos os UEs sem `HANDOVER` no segundo anterior.
+
+**Quanto pesa.** Vazão da RDL e do `B2` com a mesma semente, em 30 pares:
+
+| | RDL-N1 | `B2` |
+| :-- | --: | --: |
+| antes da primeira troca de célula | 17,0 Mb/s | 17,0 Mb/s |
+| depois | 10,1 Mb/s | 17,6 Mb/s |
+
+Descrição: a primeira troca é a primeira perda ou o primeiro `HANDOVER` da execução da RDL; os mesmos instantes valem para o `B2`.
+
+**Por que o `B3TR` não resolveu.** Ele solta só o primeiro passo da volta, de 4 para 7 dBm; o segundo espera 1 s. Além disso, só vale para a xApp que fez o corte: quando o CCO pede o mesmo valor com prioridade maior, a janela inteira é recusada.
+
+**A correção (`B3FR`, desligada por padrão).** A trava deixa de segurar a volta da potência até o valor de antes do corte, em quantos passos for preciso e para qualquer xApp ([02 §4.4](02_modelo_de_decisao_h_rdl.md)). Um novo corte continua esperando 1 s.
+
+**O que não está provado:**
+
+- **A queda do enlace é deduzida** dos tempos e do código do 5G-LENA; o NORI não a grava.
+- **As duas perdas do `B2`** não têm explicação completa.
+- **A nova célula nem sempre é a mais próxima** do UE, e não se sabe por quê.
+- **A vazão menor depois da troca** é uma associação: a correção ainda não rodou no RIC real.
+
+**Provas:** script [`perdas_celula.py`](../scripts/closed_loop/perdas_celula.py) e números em [`rdl_n1_s6_perdas_celula_20261227.json`](../reports/avaliacao/rdl_n1_s6_perdas_celula_20261227.json).
 
 ## 5. Pendências para interoperabilidade
 
