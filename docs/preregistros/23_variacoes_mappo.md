@@ -257,7 +257,7 @@ Descrição: três das cinco sementes com limiar 1,2, na primeira janela. Os ped
 - **Quanto isso vale na referência:** com as xApps na ordem inversa, 3 das 1.742 janelas teriam outra decisão. Na RDL-N1, nenhuma. Medido por [`ordem_chegada_mappo.py`](../../scripts/closed_loop/ordem_chegada_mappo.py), com os dados em [JSON](../../reports/avaliacao/mappo_ordem_chegada_20261227.json).
 - **Efeito na recontagem:** ela usa a ordem gravada, e por isso não previu a mudança da 9901. As exclusões continuam valendo: com 6, 8 e 10 xApps, nenhum conflito cai na faixa que só o limiar 1,2 alcança, e nenhuma decisão treinada teve confiança abaixo de 0,5.
 
-É o achado 119 em [docs/07](../07_certificacao_e_achados.md).
+A causa já era conhecida na Fase 2 (docs/05 §6): o modelo da família A em uso, `bbbef58d…`, aprendeu a posição do pedido, e não o conteúdo. Por isso, uma decisão de cota dele não deve ser lida como aprendizado. Os modelos com ordem fixa existem, mas não foram postos em uso. É o achado 119 em [docs/07](../07_certificacao_e_achados.md).
 
 ### Tentativas sem valor
 
