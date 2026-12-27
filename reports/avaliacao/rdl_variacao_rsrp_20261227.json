@@ -1,0 +1,106 @@
+{
+ "G2": {
+  "execucoes": 5,
+  "ues_moveis": false,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 20648,
+  "saltos_pct": 0.0,
+  "desvio_mediano_db": 0.0,
+  "erro_db": {
+   "ultima_janela": 0.0,
+   "media_1s": 0.0,
+   "media_2s": 0.0
+  }
+ },
+ "S1": {
+  "execucoes": 5,
+  "ues_moveis": false,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 7481,
+  "saltos_pct": 0.0,
+  "desvio_mediano_db": 0.0,
+  "erro_db": {
+   "ultima_janela": 0.0,
+   "media_1s": 0.0,
+   "media_2s": 0.0
+  }
+ },
+ "S11": {
+  "execucoes": 5,
+  "ues_moveis": true,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 66567,
+  "saltos_pct": 55.9,
+  "desvio_mediano_db": 7.5,
+  "erro_db": {
+   "ultima_janela": 1.3,
+   "media_1s": 1.5,
+   "media_2s": 1.7
+  }
+ },
+ "S13": {
+  "execucoes": 5,
+  "ues_moveis": false,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 110754,
+  "saltos_pct": 0.0,
+  "desvio_mediano_db": 0.0,
+  "erro_db": {
+   "ultima_janela": 0.0,
+   "media_1s": 0.0,
+   "media_2s": 0.0
+  }
+ },
+ "S2": {
+  "execucoes": 5,
+  "ues_moveis": false,
+  "sorteio_do_canal": "100ms",
+  "pares_de_janelas": 28628,
+  "saltos_pct": 50.6,
+  "desvio_mediano_db": 11.0,
+  "erro_db": {
+   "ultima_janela": 6.9,
+   "media_1s": 4.5,
+   "media_2s": 3.9
+  }
+ },
+ "S5": {
+  "execucoes": 5,
+  "ues_moveis": true,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 35436,
+  "saltos_pct": 37.0,
+  "desvio_mediano_db": 1.5,
+  "erro_db": {
+   "ultima_janela": 0.0,
+   "media_1s": 0.0,
+   "media_2s": 0.0
+  }
+ },
+ "S6E": {
+  "execucoes": 5,
+  "ues_moveis": true,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 88740,
+  "saltos_pct": 14.6,
+  "desvio_mediano_db": 0.0,
+  "erro_db": {
+   "ultima_janela": 0.0,
+   "media_1s": 0.0,
+   "media_2s": 0.0
+  }
+ },
+ "S8": {
+  "execucoes": 5,
+  "ues_moveis": false,
+  "sorteio_do_canal": null,
+  "pares_de_janelas": 380,
+  "saltos_pct": 0.0,
+  "desvio_mediano_db": 0.0,
+  "erro_db": {
+   "ultima_janela": 0.0,
+   "media_1s": 0.0,
+   "media_2s": 0.0
+  }
+ }
+}

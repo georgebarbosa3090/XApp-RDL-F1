@@ -193,6 +193,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
 | 120 | O detector de conflito implícito não rodava no modo por janela, o das campanhas. Ligado só para registro e aplicado a 598 execuções válidas do RIC real (pré-registros 13, 17, 18, 19, 22 e 26), achou um caso: em `pr19_S6Ex10_B3_seed19100`, um UE voltou para uma célula que a EnergySaver tinha desligado e ficou sem vazão até o fim. Encontrado em 2026-12-27 | **causa identificada em 2026-12-27 (§4.2); correção escrita e desligada (braço `B3FS`, §4.2.1), sem campanha.** O Traffic Steering moveu todos os UEs da célula pelo voto de metade deles, e um foi para um destino 42,8 dB pior. O handover automático da rede o devolveu à célula já desligada. A RDL-N1 não compara o sinal do destino com o da origem. Detecção ligada só no registro ([02 §B.4](02_modelo_de_decisao_h_rdl.md)) |
+| 121 | No S2, com todos os UEs parados, a RSRP muda em 50,6 % das janelas, com desvio mediano de 11 dB por UE. O cenário manda o ns-3 sortear a condição do canal a cada 100 ms, e o S3 tem o mesmo ajuste. Encontrado em 2026-12-27, ao testar a regra do achado 120 | **aberto (§4.2.2).** Afeta todos os braços por igual. Corrigir muda a rede dos cenários e pede pré-registro, depois do 26 |
 
 ### 4.2 Achado 120: o UE que voltou para a célula desligada
 
@@ -264,12 +265,37 @@ Descrição: ganho e perda são dos UEs barrados, na execução gravada, em que 
 
 - **S6E:** os 6 barrados são os 6 que a rede devolveu à origem. Só 2 tinham tráfego: os outros 4 são da primeira janela.
 - **G2 e S11:** nenhum barrado tinha ganhado vazão com a troca.
-- **S2: a regra não tem base.** O sinal medido não prevê o destino, com erro mediano de 12,7 dB, e 8 dos 20 barrados ganharam vazão. É o único destes cenários com antenas em feixe (4x8). A causa provável é a RSRP da vizinha ser medida com o feixe apontado para outro UE; falta conferir no NORI.
+- **S2: a regra não tem base.** O sinal medido não prevê o destino, com erro mediano de 12,7 dB, e 8 dos 20 barrados ganharam vazão. A causa é o canal do cenário, sorteado de novo a cada 100 ms ([§4.2.2](#422-achado-121-o-canal-do-s2-muda-com-os-ues-parados)).
+- **S13:** o erro de 13,0 dB é a mudança de potência da célula na mesma janela. Descontada a potência, é zero.
 - **Sem efeito onde não há troca de célula:** `B3FS` e `B3F` decidem igual em 10 execuções de S1, S3, S6 e S8B.
 
 **O que isto não mostra.** Só a primeira diferença de cada execução é exata, porque depois dela a rede teria sido outra. O ganho na rede não foi medido. No S6E ele tende a ser pequeno na média: a regra age em 4 das 25 execuções.
 
 Números: [`rdl_cobertura_refeita_20261227.json`](../reports/avaliacao/rdl_cobertura_refeita_20261227.json), script `refazer_cobertura.py`.
+
+#### 4.2.2 Achado 121: o canal do S2 muda com os UEs parados
+
+O arquivo do S2 fixa `ThreeGppChannelConditionModel::UpdatePeriod` em 100 ms; o padrão do ns-3 é 0, que nunca atualiza. Com 100 ms, o ns-3 sorteia de novo se cada par célula e UE tem visada. Quando a condição muda, o sombreamento também é sorteado. A janela da RDL é de 200 ms, então cada decisão vê um canal novo. O ajuste vem do cenário antigo (`simulations/ns3/scenario_rdl_tvs_conflict.cc`).
+
+| Cenário | UEs | Janelas em que a RSRP muda | Desvio por UE (dB) | Erro da última medida (dB) |
+| :-- | :-- | --: | --: | --: |
+| **S2** | parados | 50,6 % | 11,0 | 6,9 |
+| S1, S8, S13 e G2 | parados | 0 % | 0,0 | 0,0 |
+| S6E | parte móvel | 14,6 % | 0,0 | 0,0 |
+| S5 | parte móvel | 37,0 % | 1,5 | 0,0 |
+| S11 | satélite, móvel | 55,9 % | 7,5 | 1,3 |
+
+Descrição: cinco execuções por cenário, por par célula e UE, já descontada a potência. Muda quando difere mais de 0,5 dB da janela anterior. O erro é a mediana da distância entre a última medida e a média dos 2 s seguintes.
+
+- **Não é o feixe.** A RSRP do KPM vem do patch 0005: potência da célula menos a perda do canal, sem ganho de feixe. A direção do feixe não entra na conta.
+- **A média ajuda pouco:** com os últimos 2 s, o erro do S2 cai de 6,9 para 3,9 dB, ainda acima da margem de 3 dB da regra.
+- **O piso não se compara entre cenários.** Sem o ganho de feixe, a RSRP do KPM fica abaixo do nível que os dados recebem num cenário com antenas 4x8 e 2x4. O limite de −110 dBm só foi conferido com antena simples.
+- **Quem é afetado:** todos os braços por igual, então a comparação entre eles continua válida. Mas o Traffic Steering do S2 escolhe a célula por um sinal que já mudou, e o cenário não serve para avaliar regras de cobertura.
+- **S3:** tem o mesmo ajuste. As execuções gravadas não trazem RSRP, e o efeito nas medidas não foi avaliado.
+
+**Correção possível, não feita:** tirar os dois ajustes de 100 ms do S2 e do S3. Muda a rede dos dois cenários e pede pré-registro. Nada muda durante o pré-registro 26, que usa ambos.
+
+Números: [`rdl_variacao_rsrp_20261227.json`](../reports/avaliacao/rdl_variacao_rsrp_20261227.json), script `variacao_rsrp.py`.
 
 ## 5. Pendências para interoperabilidade
 
