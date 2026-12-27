@@ -247,12 +247,18 @@ class RicWindows:
             sdl.close()
         self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None)
         self.windows = 0
-        # grafo de estado da rede (core/state_graph.py): só registra o que a RDL via; nenhuma decisão o consulta
+        # grafo de estado da rede (core/state_graph.py): registra o que a RDL via; só o B3FG o consulta para decidir
         self.state_graph = None
         self._state_info: Dict[str, Any] = {}
         if self.app is not None and os.getenv("RDL_STATE_GRAPH", "true").strip().lower() not in STATE_GRAPH_OFF:
             from src.core.state_graph import StateGraph
             self.state_graph = StateGraph(run_id, int(os.getenv("RDL_STATE_MAX_SNAPSHOTS", "500")))
+        if self.app is not None and self.app.state_advisor is not None:
+            if self.state_graph is None:
+                self.close()
+                raise ValueError(f"{arm} consulta o grafo de estado: RDL_STATE_GRAPH não pode estar desligado")
+            # só o estado desta janela: se a montagem falhou, observed_state é None e não há consulta
+            self.app.state_advisor.source = lambda: self.state_graph.current() if self.app.observed_state else None
         if self.app is not None:             # grafo guardado no SDL da execução; nada é recarregado de outra
             self.app.persist_knowledge_graph(restore=False)
             self.app.memory.deferred = True   # nada vai ao SDL dentro da decisão: quem chama usa save_window

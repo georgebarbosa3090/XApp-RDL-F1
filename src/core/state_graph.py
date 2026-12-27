@@ -4,8 +4,8 @@
 Grafo de estado da rede: como a RAN estava no fim de cada janela (docs/02 §4.5.1).
 
 O grafo de conhecimento (``knowledge_graph.py``) guarda o que a RDL decidiu; este guarda o que ela via ao decidir.
-Fica na memória da RDL, no Near-RT RIC. Depois dos controles, vai para o SDL (Redis). Só registra: nenhuma decisão o
-consulta.
+Fica na memória da RDL, no Near-RT RIC. Depois dos controles, vai para o SDL (Redis). Só o braço B3FG o
+consulta para decidir (``state_advisor.py``); nos demais, só registra.
 
 Nós (``kind``)                                Arestas (``relation``)
 - ``state``: a janela (execução e instante)   - ``HAS_CELL``: state -> cell_state

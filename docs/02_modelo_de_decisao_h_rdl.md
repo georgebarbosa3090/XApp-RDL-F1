@@ -285,7 +285,7 @@ Se o SDL falhar, a decisão segue, o erro vai para o log e as mudanças entram n
 
 #### 4.5.1 Grafo de estado da rede
 
-`src/core/state_graph.py`: como a RAN estava no fim de cada janela. O grafo de conhecimento guarda o que a RDL decidiu; este guarda o que ela via ao decidir. **Só registra: nenhuma decisão o consulta**, e um teste confere que as decisões são as mesmas com ele ligado e desligado.
+`src/core/state_graph.py`: como a RAN estava no fim de cada janela. O grafo de conhecimento guarda o que a RDL decidiu; este guarda o que ela via ao decidir. **Na RDL em uso, só registra: nenhuma decisão o consulta** (o braço `B3FG`, em avaliação, consulta: §4.5.3), e um teste confere que as decisões são as mesmas com ele ligado e desligado.
 
 | Nó | Conteúdo | Ligações |
 | :-- | :-- | :-- |
@@ -363,6 +363,38 @@ A cota de 5,6 s entra no conflito dos 6 s porque é o último valor confirmado d
 Descrição: evidência de cada uso. As duas primeiras linhas vêm das execuções válidas da campanha do pré-registro 14 da bancada local (sementes 9901 a 9905), interrompida em 2026-12-21; servem para auditoria, não para comparar braços. A terceira vem do [pré-registro 13, §3](preregistros/13_ablacao_conhecimento_rdl_n1.md#3-o-que-já-se-sabe-decisões-sem-ns-3).
 
 **Hipótese que o grafo pode responder.** Conhecer a vizinhança evita ações incompatíveis entre células, como mandar usuários para uma célula que outra xApp está desligando. É a **H14.2** do [pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md); a **H14.3** mede o custo em atraso. As duas são relatadas juntas.
+
+#### 4.5.3 Consulta ao grafo de estado antes da decisão (braço B3FG, em avaliação)
+
+`src/core/state_advisor.py`: o `B3FG` é o `B3F` com uma consulta a mais. Depois dos limites físicos e antes da disputa, a RDL faz ao grafo da janela uma pergunta que cruza célula, vizinha e UE. **Desligada por padrão: a RDL em uso (`B3F`) não consulta o grafo de estado para decidir.**
+
+| Proposta | Pergunta | Recusa quando |
+| :-- | :-- | :-- |
+| `HANDOVER` | o destino tem folga? | a carga projetada do destino passa de 90 % e fica acima da carga atual da origem |
+| `CELL_STATE = 0`, ou potência abaixo do limiar das regras entre células | as vizinhas aguentam os UEs desta célula? | alguma vizinha acordada passaria de 90 %, com cada UE indo para a de maior RSRP |
+
+- **Carga de um UE:** a parte dele na carga da célula, pela vazão. É uma estimativa, que supõe a mesma eficiência espectral no destino.
+- **Várias propostas na janela:** são vistas por prioridade, e cada mudança aceita entra na conta da seguinte.
+- **Sem o estado da janela ou sem uma medida:** não há recusa, e vale a regra atual.
+- **Registro:** a recusa sai como `SAFETY`, com detalhe `state graph: ...`. Todas as respostas ficam em `state_queries`, na decisão da janela.
+- **Evento do cenário** (falha de célula do S13): não é pedido de xApp e não passa pela consulta.
+
+**Decisões refeitas (2026-12-27).** O `refazer_grafo.py` refez, sem simular, 279 execuções da RDL-N1 no RIC real (5.073 janelas com proposta). O limite de 90 % e o critério foram fixados antes da contagem: propor campanha se a decisão mudasse em 80 % das sementes de algum cenário.
+
+| Cenários | Consultas | Com resposta | Recusas | Decisões que mudaram |
+| :-- | --: | --: | --: | --: |
+| S2, S5, S6E, S11, S13 e G2 | 360 | 360 | 1 | 0 |
+| S1, S3 e S6 | 1.263 | 8 | 0 | 0 |
+| S0, S7 e S8 a S8E | 0 | 0 | 0 | 0 |
+
+Descrição: respostas do grafo por grupo de cenários. A única recusa, no S5, já era recusada pela regra de pingue-pongue. **Nenhuma decisão mudou, e o critério não propõe campanha.**
+
+Por que não mudou:
+
+- **Sobra capacidade.** A carga mediana das células fica entre 2 e 26 % nesses cenários, menos no S5. Nos cenários da primeira linha, alguma decisão só mudaria com limite de 70 % ou menos (S13, em 2 de 5 sementes); com 50 %, também no S11 e no S6E, nunca em 80 % das sementes.
+- **Falta medida no S3 e no S6.** O KPM deles não traz a RSRP das vizinhas. Isso não esconde recusa: a soma das duas células mais carregadas chega a 75 %, abaixo do limite. No S1 só há uma célula.
+
+A consulta só pode ser avaliada num cenário com vizinhas perto do limite, que ainda não existe. O resultado por execução está em [`rdl_n1_b3fg_refeitas_20261227.json`](../reports/avaliacao/rdl_n1_b3fg_refeitas_20261227.json).
 
 ### 4.6 Seleção e despacho
 

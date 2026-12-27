@@ -46,6 +46,25 @@ def tabela_sem(semente, dependencias):
     return {e: {p: sorted(k) for p, k in v.items()} for e, v in out.items()}
 
 
+def observa_estado(w, janela):
+    """Monta o grafo de estado da janela a partir do KPM gravado, como ``RicWindows.observe_state`` faz com o da E2."""
+    from src.greenran.common import CellSample, SliceKpi, UeKpi
+    kpm, t_ms = janela["kpm"], round(janela["t"] * 1000)
+    nome = {str(c["cell_id"]): f"gnb_{c['gnb']}" for c in kpm["cells"]}
+    amostras = {f"gnb_{c['gnb']}": CellSample(f"gnb_{c['gnb']}", janela["t"], load_pct=None if c.get("prb_util") is None
+                                             else 100.0 * c["prb_util"]) for c in kpm["cells"]}
+    for u in kpm["ues"]:
+        if not u.get("connected"):
+            continue
+        s, sst = amostras[f"gnb_{u['gnb']}"], int(u.get("sst") or 1)
+        s.ues.append(UeKpi(str(u["ue"]), s.cell_id, u.get("sinr_db"),
+                           {nome[k]: v for k, v in (u.get("rsrp_dbm") or {}).items() if k in nome}, u["thp_mbps"], sst))
+        fatia = s.slices.setdefault(sst, SliceKpi())
+        fatia.ues, fatia.thp_mbps = fatia.ues + 1, fatia.thp_mbps + u["thp_mbps"]
+    sid = w.state_graph.observe(t_ms, amostras, {f"gnb_{c['gnb']}": c for c in kpm["cells"]}, w.app.inter_cell_rules.neighbors)
+    w.app.observed_state = {"id": sid, "run_id": w.run_id, "t_ms": t_ms}
+
+
 def refaz(run, tabela, braco="B3"):
     """Ids escolhidos e conflitos por janela; ``tabela``: None ou a tabela medida (B3L); ``braco``: quem decide."""
     from src.closed_loop.ric_windows import RicWindows
@@ -69,9 +88,12 @@ def refaz(run, tabela, braco="B3"):
                     w.app.a1_policies.put_policy(*alvo, nova)
                     vigente[alvo] = nova
             w.baseline.observe_kpm(j["kpm"], None)              # só os braços com termo medido usam
+            if w.app.state_advisor is not None:
+                observa_estado(w, j)
             acoes, registro = w.baseline.decide(j["proposals"], j["t"])
             out.append((sorted(a["id"] for a in acoes),
-                        sorted((r["conflict_type"], *sorted(r["involved"])) for r in registro.get("resolutions") or [])))
+                        sorted((r["conflict_type"], *sorted(r["involved"])) for r in registro.get("resolutions") or []),
+                        registro.get("state_queries") or []))
         return janelas, out
     finally:
         w.app.memory.deferred = False
