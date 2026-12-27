@@ -5,15 +5,16 @@
 # probabilidade registrada nas execuções válidas, ou quando as sementes acabam; o que já começou termina.
 # Execução inválida vai para experiments/runs_failed e é repetida uma vez. Cinco falhas param a coleta.
 # Uso (Ubuntu do WSL): bash scripts/coleta_n12x.sh <validar|coletar|contar>
-#   validar: S2, sementes 9959 (fila 1) e 9960 (fila 2), fora do treino; coletar: a coleta; contar: decisões por família
+#   validar: primeiro cenário, sementes 9959 (fila 1) e 9960 (fila 2), fora do treino; coletar: a coleta; contar: decisões por família
+# Parte 4, só a família M: PARES="S5:M" NOME=coleta_n12x_m VAL=val_n12x_p4 F2_COMMIT=<commit da Fase 2>
 # Registro: experiments/campanhas_nori3/coleta_n12x/ (rodar de novo retoma de onde parou)
 set -uo pipefail
 MODO="${1:-}"; [[ "$MODO" =~ ^(validar|coletar|contar)$ ]] || { grep -m1 '^# Uso' "$0" >&2; exit 64; }
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; cd "$REPO"
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}" NORI=nori3 RDL_LEVEL=N12 PYTHON="${PYTHON:-python3}"
 export F2_REPO="${F2_REPO:-$REPO/../XApp-RDL-F2}"
-F2_COMMIT=a9498f5064e0838f963f18156093339478722c25   # o mesmo das partes 1 e 2
-ALVO=25; PRE=coleta_n12x; D="experiments/campanhas_nori3/$PRE"; PARES="S2:C S6Ex04:D S5:M"
+F2_COMMIT="${F2_COMMIT:-a9498f5064e0838f963f18156093339478722c25}"   # padrão: o mesmo das partes 1 e 2
+ALVO=25; PRE=coleta_n12x; D="experiments/campanhas_nori3/${NOME:-$PRE}"; PARES="${PARES:-S2:C S6Ex04:D S5:M}"; VAL="${VAL:-val_n12x_p3}"
 mkdir -p "$D/valores" experiments/runs experiments/runs_failed
 
 contar() {  # contar <cenário> <família> [prefixo]
@@ -29,7 +30,7 @@ for d in glob.glob(f"experiments/runs/{prefixo}_{cenario}_N12X_seed99*"):
             for linha in f:
                 if '"window_decision"' in linha:
                     for r in (json.loads(linha).get("decision") or {}).get("resolutions") or []:
-                        n += r.get("family") == familia and r.get("propensity") is not None
+                        n += familia in ("*", r.get("family")) and r.get("propensity") is not None
     except (OSError, KeyError, ValueError):
         continue
 print(n)
@@ -108,14 +109,14 @@ executa() {  # executa <fila> <cenário> <semente> <prefixo>
 
 say "$MODO: commit ${COMMIT:0:8}, Fase 2 ${F2_COMMIT:0:8}, NORI $(imagem 1 | grep -o 'sha256:.\{12\}')"
 if [ "$MODO" = validar ]; then
-  say "S2: implantando nas duas filas"; prepara S2 > "$D/prepara_S2.log" 2>&1 || para "implantação do S2 (prepara_S2.log)"
+  sc="${PARES%%:*}"; say "$sc: implantando nas duas filas"; prepara "$sc" > "$D/prepara_$sc.log" 2>&1 || para "implantação do $sc (prepara_$sc.log)"
   em_ordem 1 || para "fila 1 fora de ordem"; em_ordem 2 || para "fila 2 fora de ordem"
   isoladas || para "as filas não estão isoladas (isolamento.txt)"
-  executa 1 S2 9959 val_n12x_p3 & a=$!; executa 2 S2 9960 val_n12x_p3 & b=$!
+  executa 1 "$sc" 9959 "$VAL" & a=$!; executa 2 "$sc" 9960 "$VAL" & b=$!
   wait "$a"; ra=$?; wait "$b"; rb=$?
   [ "$ra$rb" = 00 ] || para "validação sem as duas execuções válidas"
   isoladas || para "as filas se misturaram durante a validação (isolamento.txt)"
-  n="$(contar S2 C val_n12x_p3)"; say "validação: 2 execuções válidas, $n decisões da família C com probabilidade"
+  n="$(contar "$sc" "*" "$VAL")"; say "validação: 2 execuções válidas, $n decisões com probabilidade, $(contar "$sc" "${PARES#*:}" "$VAL") da família procurada"
   [ "$n" -gt 0 ] || para "nenhuma decisão com probabilidade registrada"
   say "FIM validar"; exit 0
 fi
