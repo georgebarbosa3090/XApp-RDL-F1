@@ -192,3 +192,15 @@ O autor autorizou uma tentativa a mais, a terceira e última, só para a referê
 - **Quando:** depois das 15 execuções da não treinada, com o mesmo código e as mesmas políticas da referência.
 - **Se for válida:** o `S6Ex12` é recontado, e rodam nele as variações que mudarem alguma decisão.
 - **Se for recusada:** o `S6Ex12` fica sem resposta, sem nova tentativa.
+
+## Recontagem com 12 xApps (2026-12-27, 7h40, sem satisfação nem reversões calculadas)
+
+A terceira tentativa da 9904 foi válida, e a referência fechou com 20 de 20. As 15 execuções da não treinada com 6, 8 e 10 xApps também terminaram válidas; a `S6Ex08` 9903 precisou de repetição, porque o NORI simulou os 30 s e abortou ao encerrar (erro de memória).
+
+As cinco execuções do `S6Ex12` repetem o gravado em todas as janelas (`reports/avaliacao/recontagem_pr23_referencia_12_20261227.json`):
+
+| Degrau | Limiar 1,2 | Limiar 2,4 | Confiança 0 | Não treinada |
+| :-- | --: | --: | --: | --: |
+| 12 xApps | 3 (uma janela em 3 das 5 execuções) | 0 | 0 | 205 |
+
+**O que roda:** a não treinada e o limiar 1,2 no `S6Ex12`, nas cinco sementes, 10 execuções. A campanha fecha com 45. O limiar 2,4 e a confiança 0 não rodam em nenhum degrau.
