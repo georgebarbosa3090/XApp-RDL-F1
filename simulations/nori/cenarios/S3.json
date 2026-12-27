@@ -4,7 +4,6 @@
   "simTime": 20, "janelaDecisao": 0.2,
   "radio": {"frequenciaHz": 3.5e9, "larguraHz": 50e6, "elementoIsotropico": false},
   "atributos": {"ns3::ThreeGppChannelModel::UpdatePeriod": "100ms",
-                "ns3::ThreeGppChannelConditionModel::UpdatePeriod": "100ms",
                 "ns3::ThreeGppPropagationLossModel::ShadowingEnabled": "true"},
   "gnbs": [{"posicao": [0, 0, 15]}, {"posicao": [50, 0, 15]}],
   "ues": [{"quantidade": 20,

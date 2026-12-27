@@ -4,7 +4,6 @@
   "simTime": 20, "janelaDecisao": 0.2,
   "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMa", "srs": false, "antenaGnb": [4, 8], "antenaUe": [2, 4]},
   "atributos": {"ns3::ThreeGppChannelModel::UpdatePeriod": "100ms",
-                "ns3::ThreeGppChannelConditionModel::UpdatePeriod": "100ms",
                 "ns3::ThreeGppPropagationLossModel::ShadowingEnabled": "true"},
   "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [80, 0, 25]}],
   "ues": [{"quantidade": 30,
