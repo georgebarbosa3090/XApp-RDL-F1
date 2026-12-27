@@ -101,6 +101,20 @@ São as do [pré-registro 26](26_regra_ajustada_30_sementes.md#regras-de-execuç
 
 ## Execução
 
+O roteiro do notebook é o `cluster-leve/campanha_srs.sh`. Foi ensaiado fora do cluster, com execuções fictícias: espera, falha, causa externa, retomada, prazo e análise.
+
+```bash
+bash cluster-leve/campanha_srs.sh conferir     # só lê: commit, cenário, plano, sementes e campanhas anteriores
+bash cluster-leve/campanha_srs.sh tudo         # espera os pré-registros 26 e 28, valida, roda as 60 e analisa
+bash cluster-leve/campanha_srs.sh situacao     # válidas por braço e causa de cada tentativa sem valor
+```
+
+- **Se a campanha parar antes das 60:** a análise só roda por ordem do autor. O que falta fica "sem resposta"; um aborto já visto refuta a H27.1.
+- **Tentativa anulada por causa externa:** se nela o simulador abortou por erro próprio, ela não gasta tentativa, mas conta na H27.1. O roteiro avisa.
+- **Prazo de segurança:** 17/01/2027, às 23:59, o mesmo do pré-registro 28.
+
+As etapas, uma a uma:
+
 ```bash
 python scripts/closed_loop/comparar_pr27.py --plano      # as 60, na ordem: <cenário> <braço> <semente>
 bash scripts/run_nori3.sh S6 <braço> <semente> pr27      # uma execução
