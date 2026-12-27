@@ -83,15 +83,37 @@ A janela adaptativa está **ligada por padrão desde 2026-11-11** (`RDL_ADAPTIVE
 
 Desde 2026-11-11 (`src/core/proposal_registry.py`; doc 02 §A.2.4). Toda proposta que não vira RIC Control é registrada com o motivo:
 
-| Motivo | Quando |
+| Motivo | Quando | Exemplo |
+| :-- | :-- | :-- |
+| `SAFETY` | Safety Guard: limites físicos, parâmetro desconhecido, política A1, destino de handover fora da topologia | potência de 60 dBm ou cota de PRB de 150 % (S7) |
+| `HYSTERESIS` | o alvo recebeu controle há menos que o intervalo mínimo, de 1000 ms por padrão; vem com `retry_after_ms` | subir a potência 0,4 s depois de baixá-la |
+| `LOST_ARBITRATION` | perdeu para outra proposta ou para a ação já confirmada; vem com a vencedora | cota de 80 % contra 30 % na mesma célula |
+| `STALE` | esperou mais que a validade antes de ser decidida (`RDL_PROPOSAL_MAX_AGE_MS`, 1000 ms) | decisão atrasada por fila longa |
+| `OVERFLOW` | fila cheia na chegada | mais de 4096 propostas pendentes |
+| `DISPATCH_FAILED` | admitida, mas o RIC Control não foi enviado | falha no envio pelo RMR |
+| `UNAUTHORIZED` | xApp fora do registro no modo estrito, origem RMR que não confere ou xApp em quarentena ([Parte B](#parte-b--governança-hierárquica-das-xapps-sob-a-rdl)) | xApp em quarentena depois de 5 recusas `SAFETY` |
+
+A mensagem malformada (JSON inválido, sem `xapp_id` ou com valor não numérico) é descartada na entrada, só com registro no log: não chega a ser proposta e não recebe motivo.
+
+**Como uma proposta perde na arbitragem (`LOST_ARBITRATION`):**
+
+| Caso | O que acontece |
 | :-- | :-- |
-| `SAFETY` | Safety Guard: limites físicos, política A1, destino de handover fora da topologia |
-| `HYSTERESIS` | o alvo recebeu controle há menos que o intervalo mínimo; vem com `retry_after_ms` |
-| `LOST_ARBITRATION` | perdeu no TVS/EEVS ou para a ação já confirmada; vem com a vencedora |
-| `STALE` | esperou mais que a validade antes de ser decidida (`RDL_PROPOSAL_MAX_AGE_MS`, 1000 ms) |
-| `OVERFLOW` | fila cheia na chegada |
-| `DISPATCH_FAILED` | admitida, mas o RIC Control não foi enviado |
-| `UNAUTHORIZED` | xApp fora do registro no modo estrito, origem RMR que não confere ou xApp em quarentena ([doc 02, Parte B](02_modelo_de_decisao_h_rdl.md#parte-b--governança-hierárquica-das-xapps-sob-a-rdl)) |
+| conflito direto | duas xApps pedem valores diferentes para o mesmo alvo; fica a de maior TVS (§4.2) |
+| conflito indireto | parâmetros diferentes afetam o mesmo KPI, como potência e cota de PRB; fica o subconjunto compatível de maior EEVS (§4.3) |
+| conflito entre células | handover para célula que reduz potência ou desliga, handover que desfaz outro recente (pingue-pongue) ou duas vizinhas desligadas na mesma decisão |
+| proposta repetida | a mesma xApp mandou outra, mais nova, para o mesmo alvo |
+| pedido igual | outra xApp pediu o mesmo valor, e um só controle basta |
+
+**Quando várias são recusadas juntas.** A decisão é por alvo (nó e parâmetro):
+
+- **Uma vence:** as outras do alvo recebem `LOST_ARBITRATION`.
+- **O valor em vigor vence:** todas as novas do alvo recebem `LOST_ARBITRATION`.
+- **A vencedora é barrada** pelo intervalo mínimo ou pelo Safety Guard: todas as do alvo recebem esse motivo. Nenhuma perdedora assume o lugar dela.
+
+Uma proposta fora dos limites é recusada sozinha, antes da disputa, e não derruba as legítimas (§4.0).
+
+**O que é feito com a recusa:**
 
 - **Consulta:** `GET /rejections?xapp_id=&node_id=&reason=&since=&limit=` (porta 8080) devolve as entradas mais recentes e o resumo por motivo e por xApp; `GET /decisions?node=&since=` é o atalho por nó. O registro guarda `RDL_REJECTION_LOG_SIZE` (5000) entradas; cada uma também vai para a memória da RDL (`save_rejection`, no SDL do RIC).
 - **Aviso à xApp:** RMR `RDL_ACTION_RESULT` (mtype 30001), JSON com `status = REJECTED`, motivo, `retry_after_ms`, `deferred` e a xApp vencedora. Cada xApp filtra pelo próprio `xapp_id`; a rota do 30001 tem de chegar a todas as xApps que propõem. Desligável com `RDL_NOTIFY_XAPPS=false`.
