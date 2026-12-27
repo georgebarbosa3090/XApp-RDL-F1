@@ -204,3 +204,76 @@ As cinco execuções do `S6Ex12` repetem o gravado em todas as janelas (`reports
 | 12 xApps | 3 (uma janela em 3 das 5 execuções) | 0 | 0 | 205 |
 
 **O que roda:** a não treinada e o limiar 1,2 no `S6Ex12`, nas cinco sementes, 10 execuções. A campanha fecha com 45. O limiar 2,4 e a confiança 0 não rodam em nenhum degrau.
+
+## Resultados (2026-12-27)
+
+**45 de 45 execuções válidas:** 20 da referência, 20 da não treinada e 5 do limiar 1,2. A análise é a que foi fixada antes, `comparar_pr23.py`. Dados: [resultado por execução](../../reports/avaliacao/rdl_n2_pr23_resultado_20261227.json).
+
+| | Resultado | Em números |
+| :-: | :-- | :-- |
+| H23.1, 6 a 12 xApps | **refutada nos quatro degraus** | sem treino, a satisfação é "igual": +0,004, −0,001, +0,006 e +0,014 |
+| H23.2, limiar 1,2 | **confirmada com 12 xApps, por pouco** | "igual": +0,019, com margem de 0,02; nos outros degraus não muda nenhuma decisão |
+| H23.2, limiar 2,4 e confiança 0 | **não rodaram** | não mudam nenhuma decisão em nenhum degrau |
+| H23.3 | **confirmada** | zero comando inseguro nas 45 execuções |
+
+Descrição: hipóteses do pré-registro. As diferenças são a variação menos a referência treinada.
+
+**Conclusão: o treino não mostrou ganho de atendimento em nenhum degrau.** O que ele mudou foi a estabilidade: menos da metade dos comandos e, com 12 xApps, menos reversões.
+
+![Satisfação, reversões e comandos com e sem treino](../figures/04_grafo_conhecimento/pr23_resultados.png)
+
+Descrição: médias de cinco sementes. A marca é o veredito do MAPPO treinado contra o sem treino. Os comandos não têm veredito no pré-registro.
+
+| Medida | Com treino: 6 / 8 / 10 / 12 xApps | Sem treino: 6 / 8 / 10 / 12 xApps |
+| :-- | :-: | :-: |
+| Satisfação | 0,677 / 0,678 / 0,675 / 0,669 | 0,681 / 0,677 / 0,680 / 0,682 |
+| Reversões por execução | 1,0 / 2,0 / 0,8 / 1,2 | 3,8 / 2,2 / 3,8 / 10,0 |
+| Comandos por execução | 18 / 17 / 16 / 17 | 38 / 38 / 42 / 46 |
+
+Descrição: médias de cinco sementes. Reversões: "misto" com 6, 8 e 10 xApps e "pior" sem treino com 12 (+8,8).
+
+- **Com 12 xApps, a não treinada fica um pouco acima em satisfação nas cinco sementes** (IC de 95 %: +0,003 a +0,025). A diferença cabe na margem, então o veredito é "igual".
+- **Reversões com 6 e 10 xApps:** a diferença vem quase toda da semente 9905 (+12 e +15).
+
+### O que o treino mudou (exploratório)
+
+![O que a RDL sabe, a regra e quantos conflitos, com e sem treino](../figures/04_grafo_conhecimento/pr23_conhecimento_usado.png)
+
+Descrição: conflitos nas 20 execuções de cada braço, 3.335 com treino e 2.041 sem. As linhas não somam o total: um conflito enviado à RDL-N2 aparece de novo no destino que teve.
+
+- **Sem treino, quase metade volta à RDL-N1:** 912 dos 2.041 conflitos ficaram abaixo da confiança mínima, quase todos da família B (cota contra potência ou escalonador). O resultado sem treino é, em boa parte, o da RDL-N1.
+- **Com treino, o MAPPO segura mais mudanças.** Nos 695 conflitos da família B que decidiu, ele fez sempre a mesma escolha: segurar a primeira ação. Uma regra fixa faria o mesmo, então menos comandos e menos reversões não provam aprendizado.
+- **Entre B, C, D e E, só a E variou a escolha:** ação 1 em 1.161 conflitos e ação 2 em 297.
+- **O que manda conflito ao MAPPO é a repetição**, e não a complexidade: 3.254 contra 28.
+
+### A ordem de chegada muda a escolha do MAPPO (exploratório)
+
+![Mesmos pedidos, ordens diferentes, escolhas diferentes](../figures/04_grafo_conhecimento/pr23_conflito.png)
+
+Descrição: três das cinco sementes com limiar 1,2, na primeira janela. Os pedidos são os mesmos; só a ordem de chegada muda, porque as xApps respondem em tempo real.
+
+- **O que acontece:** com três pedidos de cota, o MAPPO tende a escolher o que chegou primeiro. Foi assim em quatro das cinco sementes; na 9905, venceu a RANSlicer, que chegou em terceiro, com confiança de 0,51.
+- **Por que pesa:** a primeira cota aceita fica em vigor. Na semente 9901, a cota de 80 % levou a satisfação de 0,683 a 0,757. Sozinha, ela responde por quase toda a diferença do limiar 1,2; sem ela, a média é +0,006.
+- **Quanto isso vale na referência:** com as xApps na ordem inversa, 3 das 1.742 janelas teriam outra decisão. Na RDL-N1, nenhuma. Medido por [`ordem_chegada_mappo.py`](../../scripts/closed_loop/ordem_chegada_mappo.py), com os dados em [JSON](../../reports/avaliacao/mappo_ordem_chegada_20261227.json).
+- **Efeito na recontagem:** ela usa a ordem gravada, e por isso não previu a mudança da 9901. As exclusões continuam valendo: com 6, 8 e 10 xApps, nenhum conflito cai na faixa que só o limiar 1,2 alcança, e nenhuma decisão treinada teve confiança abaixo de 0,5.
+
+É o achado 119 em [docs/07](../07_certificacao_e_achados.md).
+
+### Tentativas sem valor
+
+| Execução | Motivo |
+| :-- | :-- |
+| referência, `S6Ex06` 9903, 1ª | falha de partida |
+| referência, `S6Ex12` 9904, 1ª | falha de partida |
+| referência, `S6Ex12` 9904, 2ª | uma janela decidida sem o aviso de várias xApps, aos 10,8 s |
+| não treinada, `S6Ex08` 9903, 1ª | o NORI simulou os 30 s e abortou ao encerrar |
+
+Descrição: as quatro foram repetidas com sucesso. Antes da emenda 1 houve ainda 3 execuções de referência e 2 de validação válidas, sem a família D, e 2 tentativas recusadas. Nenhuma entra no resultado.
+
+### Limites
+
+- **Não compara com a RDL-N1 sozinha.** A referência é a RDL hierárquica treinada. Os números do pré-registro 19 têm outras sementes e outra versão, e não servem de comparação.
+- **Uma semente de treino por família e cinco de simulação.**
+- **Vale para o commit `e09b8840`**, anterior à correção dos achados 117 e 118.
+
+Para refazer: [`comparar_pr23.py`](../../scripts/closed_loop/comparar_pr23.py) e [`figuras_pr23.py`](../../scripts/figuras_pr23.py).

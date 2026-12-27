@@ -262,6 +262,30 @@ Descrição: médias de cinco sementes, de 6 a 12 xApps. A marca é o veredito d
 - **Segurança (H19.3 confirmada):** a RDL-N1 recusou os 75 pedidos da xApp invasora, que só existe com 12. A prioridade fixa aceitou todos, e 26 comandos inseguros chegaram à rede.
 - **Limite:** com 12 xApps entram a invasora e a RANSlicer juntas; o ganho não foi separado entre as duas. A H19.2 fica sem resposta até a execução comum do notebook ser publicada.
 
+### 5.13 O treino do MAPPO melhora a RDL hierárquica? (2026-12-27)
+
+**Não no atendimento; sim na estabilidade.** São 45 execuções válidas no RIC real, com a RDL hierárquica (RDL-N1 com o MAPPO da RDL-N2) no S6E de 6 a 12 xApps ([pré-registro 23](preregistros/23_variacoes_mappo.md#resultados-2026-12-27)). A comparação é com as mesmas redes sem nenhuma atualização de treino.
+
+![Satisfação, reversões e comandos com e sem treino](figures/04_grafo_conhecimento/pr23_resultados.png)
+
+Descrição: médias de cinco sementes. A marca é o veredito do MAPPO treinado contra o sem treino.
+
+- **Satisfação:** igual nos quatro degraus.
+- **Estabilidade:** com treino, menos da metade dos comandos. As reversões caem com 12 xApps, de 10,0 para 1,2 por execução.
+- **Isso não prova aprendizado:** na família de conflitos que mais pesou, o MAPPO treinado faz sempre a mesma escolha, como uma regra fixa.
+- **Ajustes:** o limiar 2,4 e a confiança mínima 0 não mudam nenhuma decisão. O limiar 1,2 só muda com 12 xApps, e a satisfação fica igual (+0,019, perto da margem de 0,02).
+- **Segurança:** nenhum comando inseguro.
+
+**Conhecimento usado.** O histórico de conflitos do grafo é o que mais manda decisões ao MAPPO:
+
+![O que a RDL sabe, a regra e quantos conflitos, com e sem treino](figures/04_grafo_conhecimento/pr23_conhecimento_usado.png)
+
+**A escolha do MAPPO depende da ordem de chegada (achado 119).** Os mesmos três pedidos, em outra ordem, dão outro vencedor. Na RDL-N1 isso não acontece:
+
+![Mesmos pedidos, ordens diferentes, escolhas diferentes](figures/04_grafo_conhecimento/pr23_conflito.png)
+
+**Limite:** esta campanha não compara a RDL hierárquica com a RDL-N1 sozinha.
+
 ## 6. Malha fechada
 
 As propostas vêm das xApps em execução, que leem o KPM a cada janela, e não do catálogo. O desenho está em [08](08_malha_fechada.md). Só entram como resultado as execuções no RIC real (§5.10 e seguintes).
