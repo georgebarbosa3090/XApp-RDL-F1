@@ -278,4 +278,12 @@ Descrição: as quatro foram repetidas com sucesso. Antes da emenda 1 houve aind
 - **A RDL-N1 de dentro da hierárquica usa a nota de SLA original.** A nota medida, padrão da RDL-N1 desde 2026-12-24, só liga no braço `B3F`. Vale para as três variações, então a comparação entre elas não é afetada.
 - **Vale para o commit `e09b8840`**, anterior à correção dos achados 117 e 118.
 
+### Hashes completados depois da publicação
+
+Descoberto em 2026-12-27, quando a auditoria da `main` reprovou as 45 execuções: 960 arquivos (os da pasta `ric/` e o `raw/closed_loop_log.jsonl`) estavam fora do `hashes.sha256`. Eles são gravados depois que o executor do ns-3 fecha a lista, e o passo que os acrescenta não foi feito nesta campanha.
+
+- **Correção:** os hashes foram calculados dos arquivos originais da bancada e acrescentados à lista. Nenhuma linha nem arquivo anterior mudou.
+- **Conferência:** todos os arquivos publicados batem com os originais, nas 45 execuções.
+- **O que não prova:** estes 960 hashes atestam o conteúdo a partir desta data, e não desde o fim de cada execução.
+
 Para refazer: [`comparar_pr23.py`](../../scripts/closed_loop/comparar_pr23.py) e [`figuras_pr23.py`](../../scripts/figuras_pr23.py).
