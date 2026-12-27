@@ -95,6 +95,7 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução), com estas 
 
 - **Validação:** as duas execuções precisam ser válidas e sem o ajuste no cenário gravado, e a do S2 precisa passar no controle do método. Se não passar, a campanha não começa. Satisfação e reversões não são abertas.
 - **Parada antecipada:** se uma execução gastar as duas tentativas, para só o cenário dela.
+- **Análise:** se um cenário parar antes do fim, ela só roda por comando, depois de se decidir que a causa não foi externa.
 - **Os arquivos de S2 e S3 só entram na `main` depois do pré-registro 26,** que usa os dois.
 
 ## Registro antes da comparação
@@ -106,6 +107,16 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução), com estas 
 | Interrupções por causa externa | nenhuma |
 
 ## Execução
+
+O roteiro do notebook é o `cluster-leve/campanha_canal.sh`. Foi ensaiado fora do cluster, com execuções fictícias: espera, falha, causa externa, retomada e prazo.
+
+```bash
+bash cluster-leve/campanha_canal.sh conferir     # só lê: commit, cenários, plano, sementes e campanhas anteriores
+bash cluster-leve/campanha_canal.sh tudo         # espera os pré-registros 26, 28 e 27, valida, roda as 20 e analisa
+bash cluster-leve/campanha_canal.sh situacao     # execuções válidas por cenário
+```
+
+Descrição: para o roteiro, os pré-registros 28 e 27 terminam com o `resultado.json` da análise ou, se pararam antes, com um `encerrada.txt` que diz o motivo. As etapas, uma a uma:
 
 ```bash
 python scripts/closed_loop/comparar_pr29.py --plano      # as 20, na ordem: <cenário> <braço> <semente>
