@@ -192,7 +192,52 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 116 | No S15 com o RIC real (`img_S15_B3_seed19100`, 2026-12-25), a RDL aceitou da `rogue` 5 dBm num satélite de 77 dBm, porque a faixa era a da célula terrestre. Aos 8,2 s o segundo feixe caiu, e nenhum pacote chegou dos 10 s até o fim | **corrigido:** faixa própria do satélite, de 57 a 77 dBm ([02](02_modelo_de_decisao_h_rdl.md)). Repetido no RIC com a mesma semente (`sat_S15_B3_seed19100`): 15 de 15 pedidos da `rogue` recusados, nenhum comando enviado e tráfego até o fim. **Limite:** o NORI recusa potência acima de 60 dBm, e por isso uma xApp não consegue voltar o satélite a 77 dBm |
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
-| 120 | O detector de conflito implícito não rodava no modo por janela, o das campanhas. Ligado só para registro e aplicado a 598 execuções válidas do RIC real (pré-registros 13, 17, 18, 19, 22 e 26), achou um caso: em `pr19_S6Ex10_B3_seed19100`, a EnergySaver desligou a célula 3 aos 6,0 s, vazia; o UE 29 voltou para ela aos 6,4 s, sem `HANDOVER` enviado pela RDL, e ficou sem vazão a partir dos 9,0 s. Encontrado em 2026-12-27 | **detecção ligada só no registro ([02 §B.4](02_modelo_de_decisao_h_rdl.md)); caso aberto.** Foi a rede que mudou o UE de célula, por mecanismo não identificado. A lista de suspeitas traz seis xApps que propuseram algo na célula nos 30 s anteriores, e nenhuma pediu essa troca: na RDL autônoma, o rApp GO poria em quarentena as registradas. O mesmo episódio gera nove achados, porque o uso de PRB cai a zero em algumas janelas. [Números](../reports/avaliacao/rdl_implicitos_refeitos_20261227.json), script `refazer_implicito.py` |
+| 120 | O detector de conflito implícito não rodava no modo por janela, o das campanhas. Ligado só para registro e aplicado a 598 execuções válidas do RIC real (pré-registros 13, 17, 18, 19, 22 e 26), achou um caso: em `pr19_S6Ex10_B3_seed19100`, um UE voltou para uma célula que a EnergySaver tinha desligado e ficou sem vazão até o fim. Encontrado em 2026-12-27 | **causa identificada em 2026-12-27 (§4.2); sem correção.** O Traffic Steering moveu todos os UEs da célula pelo voto de metade deles, e um foi para um destino 42,8 dB pior. O handover automático da rede o devolveu à célula já desligada. A RDL-N1 não compara o sinal do destino com o da origem. Detecção ligada só no registro ([02 §B.4](02_modelo_de_decisao_h_rdl.md)) |
+
+### 4.2 Achado 120: o UE que voltou para a célula desligada
+
+Execução `pr19_S6Ex10_B3_seed19100` (S6E com 10 xApps, validação do pré-registro 19). Nenhuma xApp pediu a volta, mas ela é consequência de decisões que a RDL-N1 aceitou.
+
+| Instante | O que houve |
+| --: | :-- |
+| 5,6 s | a CCO baixa a célula 3 de 7 para 4 dBm |
+| 5,8 s | para o UE 22, a célula 2 passa a ser 3,9 dB melhor, acima dos 3 dB do Traffic Steering; ele pede a troca da célula inteira |
+| 5,8 s | a RDL-N1 aceita e move os dois UEs; para o UE 29, a célula 2 é 42,8 dB pior (−146,6 contra −103,7 dBm) |
+| 6,0 s | a EnergySaver vê a célula 3 vazia e a desliga, com aval da RDL-N1 |
+| 6,2 a 6,4 s | a rede devolve o UE 29 à célula 3 |
+
+Descrição: instantes da simulação. A volta aparece no KPM como uma tentativa e um sucesso de handover na célula 2, sem controle da RDL.
+
+**Como a rede fez isso.** O S6E usa o handover A3 dentro da gNB: a vizinha que supera a servidora por 3 dB recebe o UE. O NORI emula o sono com −30 dBm de potência, e a célula continua transmitindo referência e aceitando UEs. Mesmo assim, ela chegava ao UE 29 com −137,7 dBm, 8,8 dB acima da célula 2.
+
+**Efeito.** O UE 29 tinha média de 43,7 Mb/s de 1,8 a 5,6 s. Caiu para 3,9 Mb/s de 6,4 a 8,4 s, e para zero de 8,6 s até o fim.
+
+**Três falhas somadas:**
+
+1. **Traffic Steering derivado** (`TrafficSteeringDerivada`): basta metade dos UEs ganhar com a troca para ele pedir a de todos (`ts_min_fraction` 0,5). Com dois UEs, um decide pelos dois.
+2. **EnergySaver:** só confere se as vizinhas cobrem os UEs (−110 dBm) quando a célula tem UEs. Ela já estava vazia, e a conferência não rodou.
+3. **RDL-N1:** as regras entre células olham se o destino está desligado ou com potência reduzida. Nenhuma olha a RSRP do UE no destino, embora ela esteja no KPM.
+
+**Não é um caso isolado.** Trocas pedidas no S6E e desfeitas pela rede em até 2 s:
+
+| Destino em relação à origem | Trocas | Desfeitas |
+| :-- | --: | --: |
+| 20 dB pior ou mais | 6 | 6 |
+| de 3 a 20 dB pior | 45 | 32 |
+| menos de 3 dB de diferença | 27 | 15 |
+| 3 dB melhor ou mais | 141 | 6 |
+
+Descrição: 45 execuções válidas do S6E guardadas no notebook, de 6 a 12 xApps, braços `B2` e `B3`. Das 219 trocas, 198 são do `B2` com 12 xApps. Em quatro execuções a volta foi para uma célula desligada; nas outras três (`B2`, 12 xApps), o UE saiu dela em 0,4 s.
+
+**A lista de suspeitas do detector.** Ela inclui o Traffic Steering, que participou da causa, e cinco xApps, das quais só a CCO teve parte. Não inclui a EnergySaver, dona do valor confirmado. Serve como pista, não para quarentena.
+
+**Correções possíveis, nenhuma feita:**
+
+- **na RDL-N1:** recusar a troca do UE cujo destino é pior que a origem por uma margem, ou fica abaixo de um piso de RSRP. Vale para qualquer xApp;
+- **no Traffic Steering:** pedir a troca só dos UEs que ganham com ela;
+- **no NORI:** tirar a célula desligada das candidatas do A3. Sozinha, não resolve: o UE 29 ficaria preso na célula 2, a −146,6 dBm.
+
+As três mudam decisões ou a rede, e pedem pré-registro. Números: [`rdl_trocas_desfeitas_20261227.json`](../reports/avaliacao/rdl_trocas_desfeitas_20261227.json), script `trocas_desfeitas.py`.
 
 ## 5. Pendências para interoperabilidade
 
