@@ -99,3 +99,7 @@ bash scripts/campanha_pr26.sh contar            # no servidor: quantas execuçõ
 python scripts/closed_loop/refazer_b3f.py --braco B3 --json refeitas.json experiments/runs/pr26_S[1-7]_B3F_seed260*
 python scripts/closed_loop/comparar_pr26.py --refeitas refeitas.json --json resultado.json <execuções novas e antigas>
 ```
+
+## Consulta antes do fim da campanha (2026-12-27)
+
+Com a campanha em andamento, foram abertas a vazão, o atraso, a potência e as trocas de célula do S6 (16 execuções do `B3F` e 19 do `B2`), para investigar o [achado 119](../07_certificacao_e_achados.md). A satisfação e as reversões não foram calculadas. Hipóteses, critério, sementes e código da campanha não mudam. No S6, a leitura do resultado deve citar esta consulta e o achado.

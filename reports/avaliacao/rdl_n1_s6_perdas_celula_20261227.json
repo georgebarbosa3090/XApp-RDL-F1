@@ -1,0 +1,106 @@
+{
+ "bracos": {
+  "S6 B0": {
+   "execucoes": 6,
+   "com_perda": 0,
+   "perdas": 0,
+   "quedas": {
+    "até 1,0 s": [
+     34,
+     0
+    ]
+   }
+  },
+  "S6 B1": {
+   "execucoes": 5,
+   "com_perda": 0,
+   "perdas": 0,
+   "quedas": {
+    "até 1,0 s": [
+     29,
+     0
+    ]
+   }
+  },
+  "S6 B2": {
+   "execucoes": 29,
+   "com_perda": 2,
+   "perdas": 2,
+   "quedas": {
+    "até 1,0 s": [
+     222,
+     0
+    ],
+    "1,2 a 1,8 s": [
+     7,
+     2
+    ],
+    "2,0 s ou mais": [
+     2,
+     0
+    ]
+   }
+  },
+  "S6 B3": {
+   "execucoes": 11,
+   "com_perda": 11,
+   "perdas": 26,
+   "quedas": {
+    "2,0 s ou mais": [
+     68,
+     23
+    ]
+   }
+  },
+  "S6 B3TR": {
+   "execucoes": 5,
+   "com_perda": 5,
+   "perdas": 12,
+   "quedas": {
+    "1,2 a 1,8 s": [
+     37,
+     7
+    ],
+    "2,0 s ou mais": [
+     7,
+     2
+    ]
+   }
+  },
+  "S6 B3F": {
+   "execucoes": 16,
+   "com_perda": 15,
+   "perdas": 32,
+   "quedas": {
+    "2,0 s ou mais": [
+     72,
+     26
+    ]
+   }
+  }
+ },
+ "quedas_e_perdas": {
+  "até 1,0 s": [
+   285,
+   0
+  ],
+  "1,2 a 1,8 s": [
+   44,
+   9
+  ],
+  "2,0 s ou mais": [
+   149,
+   51
+  ]
+ },
+ "vazao_mbps": {
+  "S6": {
+   "pares": 30,
+   "rdl_antes": 17.04,
+   "b2_antes": 17.04,
+   "rdl_depois": 10.05,
+   "b2_depois": 17.64
+  }
+ },
+ "fora_por_curtas": []
+}
