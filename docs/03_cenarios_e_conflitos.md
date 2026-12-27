@@ -43,7 +43,7 @@ Desde 2026-11-08 estes cenários aplicam, durante a simulação, as ações deci
 
 Observações dos experimentos:
 
-- S2, S4 e S5 rodam com `--disableSrs=true`: o 5G-LENA v5.1 aborta em handover em massa por SRS sobrepostos no gNB de destino.
+- S2, S4 e S5 rodam com `--disableSrs=true`: o 5G-LENA v5.1 aborta em handover em massa por SRS sobrepostos no gNB de destino. No NORI, o S6 também roda sem SRS a partir do [pré-registro 27](preregistros/27_s6_sem_srs.md); nos pré-registros 17, 18 e 26 ele rodou com SRS.
 - **Como o S6 injeta a tempestade (malha aberta):** oito fluxos de proposta, defasados em 20 ms e repetidos a cada 0,5 s de 10 s a 15 s, somam 80 propostas. As oito de cada rodada caem na mesma janela de 200 ms, com quatro conflitos simultâneos:
 
   | Início | xApp | gNB | Parâmetro | Valor | Prioridade | Conflito |

@@ -5,6 +5,7 @@ Cada arquivo JSON descreve uma rede e o tráfego dela. O componente `nori-nli` (
 ## De onde vêm os valores
 
 - **S0 a S7:** são os parâmetros dos programas nativos do projeto (`simulations/ns3/scenario_rdl_*.cc`) com os ajustes usados quando a RDL decide a cada janela (`simulations/ns3/conflicts/catalog.json` e `closed_loop.json`). O campo `_origem` de cada arquivo diz o programa e os ajustes.
+- **S6:** roda sem SRS desde o [pré-registro 27](../../../docs/preregistros/27_s6_sem_srs.md), porque o 5G-LENA aborta depois de vários handovers. Antes, rodava com SRS: não misture as duas séries.
 - **S11, S13 e G2:** são os argumentos do catálogo para o programa `scenario_rdl_multicell.cc` ([pré-registro 13, emenda 2](../../../docs/preregistros/13_ablacao_conhecimento_rdl_n1.md)).
 - **S9, S10, S12, S14 e S15:** também são os argumentos do catálogo para o `scenario_rdl_multicell.cc`. Ainda não foram validados no RIC real. S9 e S15 usam satélite e exigem o patch 0009.
 - **S6E:** escala do S6, só para o RIC. Usa a grade de gNBs do S6, as fatias e o tráfego do S2 e o canal, a mobilidade e o handover ajustável do S5. O campo `_xapps` traz a ordem de entrada das xApps e os degraus (2 a 12).
