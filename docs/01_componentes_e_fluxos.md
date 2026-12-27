@@ -86,6 +86,30 @@ flowchart LR
     INF --> GRA
 ```
 
+### 1.1 Arquitetura e papel de cada componente
+
+![Arquitetura da RDL no Near-RT RIC real](figures/01_arquitetura_e_modelagem/arquitetura_rdl_ric_real.png)
+
+**Descrição:** as xApps pedem, a RDL decide, e só a RDL envia controle aos nós E2. As políticas descem do Non-RT RIC pela A1. As quatro gNBs são as do S6; os outros cenários de S0 a S8 têm uma ou duas. Versão editável: [`.drawio`](figures/01_arquitetura_e_modelagem/arquitetura_rdl_ric_real.drawio).
+
+| Componente | Papel | Na bancada |
+| :-- | :-- | :-- |
+| **RMR** | leva as mensagens entre a plataforma e as xApps. Quem envia informa só o tipo da mensagem; o destino sai da tabela de rotas | sim |
+| **Routing Manager** (RtMgr) | cria as tabelas de rotas do RMR e as distribui | sim |
+| **Application Manager** (AppMgr) | registra as xApps | sim |
+| **Subscription Manager** (SubMgr) | recebe o pedido de assinatura da xApp, por REST, e o leva ao nó E2 | sim |
+| **E2 Manager** (E2Mgr) | mantém o cadastro e o estado dos nós E2 | sim |
+| **E2 Term** | liga o RMR, de dentro do RIC, ao SCTP dos nós E2 | sim |
+| **A1 Mediator** | recebe as políticas do Non-RT RIC e as entrega às xApps, por RMR | sim |
+| **A1-PMS** | no Non-RT RIC, guarda as políticas dos rApps e as publica no A1 Mediator | sim |
+| **Shared Data Layer** (SDL) | API de dados compartilhados sobre o Redis (`dbaas`); guarda os grafos, as decisões e as recusas da RDL | sim |
+| **O1 Mediator** | expõe ao SMO métricas e estado dos componentes | não |
+| **Alarm Manager** | reúne os alarmes e os envia ao Prometheus Alertmanager | não |
+
+- **Séries temporais:** a camada de séries temporais do RIC (STSL) não é usada. O InfluxDB da bancada fica no namespace `monitoring`, fora do RIC, e só alimenta o Grafana.
+- **Neo4j:** guarda o histórico do grafo de conhecimento. Nenhuma decisão depende dele ([02 §B.6](02_modelo_de_decisao_h_rdl.md#b6-onde-ficam-o-estado-e-o-grafo)).
+- **Nós E2:** cada gNB simulada é um nó E2 inteiro, sem divisão em O-CU e O-DU.
+
 ## 2. O que é simulado, emulado ou real
 
 Três termos, usados sempre no mesmo sentido neste repositório:
@@ -204,6 +228,7 @@ sequenceDiagram
 | **E2AP v3.01** sobre **SCTP** (PPID 70), codificação APER | nó E2 ↔ E2Term | E2 Setup, Subscription, Indication, Control, ACK/Failure |
 | **E2SM-KPM v3.00** (dentro do E2AP) | nó → xApp | conteúdo das Indications: métricas do nó (formato 1) e por UE (formato 3) |
 | **E2SM-RC v3.01** (dentro do E2AP) | xApp → nó | conteúdo do Control: cotas de PRB por fatia |
+| **E2SM-CCC** (dentro do E2AP) | xApp → nó | conteúdo do Control de célula: potência e estado |
 | **RMR** (RIC Message Router, TCP) | componentes do RIC ↔ xApps | transporte interno; cada mensagem tem um tipo (`mtype`) e, quando vai para um nó, o MEID |
 | **REST/HTTP** | xApp ↔ AppMgr, E2Mgr, SubMgr; E2Mgr ↔ RtMgr | registro, consulta de nós, pedido e notificação de subscrição |
 | **Redis (SDL)** | E2Mgr, SubMgr, AppMgr ↔ DBaaS | estado persistente da plataforma |
@@ -235,7 +260,9 @@ sequenceDiagram
 | 12050 | `RIC_INDICATION` | E2Term → xApp | KPM do nó, roteado pelo subscription id |
 | 12040 | `RIC_CONTROL_REQ` | xApp → E2Term | Control para o nó (buffer RMR com o MEID) |
 | 12041 / 12042 | `RIC_CONTROL_ACK` / `RIC_CONTROL_FAILURE` | E2Term → xApp | desfecho do Control |
-| 30000 | `RDL_ACTION_PROPOSAL` (do projeto) | xApps → xApp RDL completa | proposta em JSON; só na `RDLxApp`, não na bancada ([seção 10](#10-xapp-rdl-completa-rdlxapp-projeto-sem-e2-real)) |
+| 20010 / 20011 | `A1_POLICY_REQUEST` / `A1_POLICY_RESPONSE` | A1 Mediator ↔ xApp | política A1 e resposta da xApp |
+| 30000 | `RDL_ACTION_PROPOSAL` (do projeto) | xApps → RDL | proposta em JSON; na bancada, quem recebe é a `kpm-probe`, com a RDL dentro |
+| 30001 | `RDL_ACTION_RESULT` (do projeto) | RDL → xApps | recusa, com o motivo |
 
 ### 5.4 Identificadores E2
 
@@ -244,9 +271,9 @@ sequenceDiagram
 | MEID do nó | `gnb_268_341_00000001` | nome que o E2Mgr dá ao nó a partir do Global gNB ID (PLMN e gNB ID) do E2 Setup |
 | RAN function KPM | 200 | anunciada no E2 Setup; usada na subscrição |
 | RAN function RC | 300 | anunciada no E2 Setup; usada no Control |
-| RAN function CCC | 4 | anunciada no E2 Setup; fora da cadeia. O item dela traz o OID do KPM, e o dissecador a classifica como KPM |
+| RAN function CCC | 4 | anunciada no E2 Setup; usada no Control de `TX_POWER` e `CELL_STATE`. O item dela traz o OID do KPM, e o dissecador a classifica como KPM |
 | RICrequestID da subscrição | requestor 123 (SubMgr), instância = subscription id | atribuído pelo SubMgr |
-| RICrequestID do Control | requestor 1003 (xApp), instância 1, 2, … | atribuído pela xApp; no B0 cada Control tem instância própria |
+| RICrequestID do Control | requestor 1003 a 1008, um por parâmetro; instância 1, 2, … | atribuído pela xApp; no B0 cada Control tem instância própria |
 | OID do E2SM-RC anunciado | `1.3.6.1.4.1.53148.1.3.2.3` (NORI) | o tshark 4.2 só conhece `…53148.1.1.2.3` e cai no dissector KPM (aviso "Dissector version mismatch") |
 
 ## 6. Tabela de ações
@@ -499,7 +526,7 @@ sequenceDiagram
     rect rgb(241,245,249)
     Note over A,G: Fase I: políticas A1, conexão E2 e assinatura do KPM (t < 0)
     A->>R: política A1 (tipos 20000 e 20001), pelo A1 Mediator
-    G->>P: E2 Setup Request (SCTP 36422; funções CCC 4, KPM 200, RC 300)
+    G->>P: E2 Setup Request (SCTP 36422, funções CCC 4, KPM 200 e RC 300)
     P-->>G: E2 Setup Response
     R->>P: pedido de assinatura do KPM (REST do SubMgr)
     P->>G: RIC Subscription Request (12010, período de 200 ms)
@@ -550,6 +577,8 @@ sequenceDiagram
     Note over R,G: o ACK confirma o recebimento. O efeito, que pode ser nulo, se mede do KPM em t0 ao KPM em t1
     end
 ```
+
+A mesma figura, com a cor de cada participante, está em [`.png`](figures/01_arquitetura_e_modelagem/sequencia_rdl_n1_janela_real.png) e em [`.drawio`](figures/01_arquitetura_e_modelagem/sequencia_rdl_n1_janela_real.drawio), editável.
 
 **Fase I. Preparação (1 a 6).** *Objetivo: regras definidas, nó conectado e KPM assinado.*
 

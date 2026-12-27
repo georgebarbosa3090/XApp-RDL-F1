@@ -11,6 +11,16 @@ Versão completa em três formatos e versão curta, do artigo. Conferido com o c
 | [`diagrama_sequencia_compacto_dissertacao.tex`](diagrama_sequencia_compacto_dissertacao.tex) | TikZ (standalone) | LaTeX/Overleaf |
 | [`sequencia_rdl_n1_artigo.tex`](sequencia_rdl_n1_artigo.tex) e [`.png`](sequencia_rdl_n1_artigo.png) | TikZ (standalone) | figura do artigo da RDL-N1 |
 
+## Arquitetura e fluxo da RDL-N1 (2026-12-27)
+
+Figuras do autor, corrigidas de acordo com o código e com o cluster, no mesmo estilo.
+
+| Arquivo | Conteúdo |
+| :-- | :-- |
+| [`arquitetura_rdl_ric_real`](01_arquitetura_e_modelagem/arquitetura_rdl_ric_real.png) (`.png` e `.drawio`) | SMO, Near-RT RIC e nós E2, com os componentes implantados na bancada ([01 §1.1](../01_componentes_e_fluxos.md#11-arquitetura-e-papel-de-cada-componente)) |
+| [`fluxo_decisao_rdl_n1`](01_arquitetura_e_modelagem/fluxo_decisao_rdl_n1.png) (`.png` e `.drawio`) | caminho de uma proposta até o controle ou a recusa ([02 §4](../02_modelo_de_decisao_h_rdl.md#4-pipeline-de-decisão)) |
+| [`sequencia_rdl_n1_janela_real`](01_arquitetura_e_modelagem/sequencia_rdl_n1_janela_real.png) (`.png` e `.drawio`) | a sequência de uma janela real, com a cor de cada participante ([01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito)) |
+
 ## Grafo de conhecimento
 
 [`04_grafo_conhecimento/declarado_e_historico`](04_grafo_conhecimento/declarado_e_historico.png) (`.png` e `.svg`; o roteiro também gera o `.pdf`, que fica só local): as duas partes do grafo numa execução real do S2, geradas por [`scripts/figuras_grafo_conhecimento.py`](../../scripts/figuras_grafo_conhecimento.py) ([02 §4.5.2](../02_modelo_de_decisao_h_rdl.md#452-conhecimento-declarado-e-histórico)).

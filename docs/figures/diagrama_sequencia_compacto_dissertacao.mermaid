@@ -19,7 +19,7 @@ sequenceDiagram
     rect rgb(241,245,249)
     Note over A,G: Fase I: políticas A1, conexão E2 e assinatura do KPM (t < 0)
     A->>R: política A1 (tipos 20000 e 20001), pelo A1 Mediator
-    G->>P: E2 Setup Request (SCTP 36422; funções CCC 4, KPM 200, RC 300)
+    G->>P: E2 Setup Request (SCTP 36422, funções CCC 4, KPM 200 e RC 300)
     P-->>G: E2 Setup Response
     R->>P: pedido de assinatura do KPM (REST do SubMgr)
     P->>G: RIC Subscription Request (12010, período de 200 ms)

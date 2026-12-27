@@ -125,6 +125,29 @@ Uma proposta fora dos limites é recusada sozinha, antes da disputa, e não derr
 
 Implementado em `RDLxApp._process_action_group`. A cada fechamento de janela (200 ms após a primeira proposta, ou antes, se chegar proposta com prioridade ≥ 80):
 
+**O caminho de uma proposta:**
+
+![Fluxo da decisão da RDL-N1](figures/01_arquitetura_e_modelagem/fluxo_decisao_rdl_n1.png)
+
+**Descrição:** cada xApp envia uma proposta, e não um comando. A proposta espera as concorrentes, passa pelo Safety Guard, disputa com as outras e vira um controle ou uma recusa com o motivo. Versão editável: [`.drawio`](figures/01_arquitetura_e_modelagem/fluxo_decisao_rdl_n1.drawio).
+
+| Etapa | O que faz | Exemplo ou regra |
+| :-- | :-- | :-- |
+| **1. Propostas** | as xApps pedem pelo RMR 30000, cada uma com o próprio objetivo | RANSlicer: cota de PRB, para o SLA; EnergySaver: potência ou célula desligada; Traffic Steering: handover |
+| **2. Janela de decisão** | junta os pedidos que concorrem | crítica: na chegada; urgente: até 20 ms; normal: de 50 a 500 ms (§3.1) |
+| **3. Safety Guard** | recusa o que está fora dos limites, uma proposta por vez | cota de 150 % ou potência de 60 dBm (§4.0) |
+| **4. Percepção** | encontra os conflitos | direto: 80 % contra 30 % de PRB na mesma célula; indireto: cota e potência, que afetam a vazão; entre células: handover para uma célula que vai desligar (§4.1) |
+| **5. Arbitragem** | TVS escolhe um vencedor por alvo; EEVS, o melhor conjunto compatível | o TVS pondera SLA, vazão, energia, estabilidade e prioridade; o EEVS inclui o índice de Jain (§4.2 e §4.3) |
+| **6. Refinamento** | confere outra vez os limites e o intervalo mínimo | 1 s entre controles do mesmo alvo, ou 100 ms em ação crítica (§4.4) |
+| **7. Despacho ou recusa** | envia o RIC Control e avisa quem perdeu, pelo RMR 30001 | potência e estado da célula por E2SM-CCC; os demais por E2SM-RC (§4.6 e §3.2) |
+
+- **Crítica não é isenta:** ela pula a espera, mas passa pelo Safety Guard e pela arbitragem.
+- **Por que o Safety Guard vem antes:** se viesse depois, um pedido absurdo de uma xApp com defeito poderia derrubar, na mesma disputa, um pedido legítimo.
+- **Quando uma ação do conjunto não é admissível:** o conjunto escolhido pelo EEVS para aquele conflito cai inteiro, e fica o valor em vigor. As decisões dos outros alvos continuam.
+- **Conflito implícito:** é o que nenhuma ação confirmada explica, como tráfego numa célula desligada. A RDL só o percebe no KPM, depois da ação. Por isso ele não entra na arbitragem: vai para o grafo e para o relatório de governança. Essa verificação existe na `RDLxApp`, e não na `kpm-probe` da bancada (§B.4).
+- **Variação máxima por passo (slew-rate):** existe e está desligada por padrão.
+- **Na bancada NORI**, as classes de urgência não se aplicam: a janela fecha com o KPM de todas as células e o aviso de cada xApp ([01 §8.9](01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito)).
+
 **Algoritmo de uma janela** (`_decide_group`, em [`src/rdl_xapp.py`](../src/rdl_xapp.py)):
 
 ```text
@@ -162,7 +185,7 @@ Saída:   C  controles enviados;  R  propostas recusadas, com motivo
 21      C <- C + {a}; recusa as demais com LOST_ARBITRATION
 
 22  inicia o intervalo mínimo dos alvos de C; registra a decisão
-23  envia cada a de C por E2SM-RC; se o envio falha, a vai para R com DISPATCH_FAILED
+23  envia cada a de C por RIC Control; se o envio falha, a vai para R com DISPATCH_FAILED
 24  devolve R às xApps
 ```
 
