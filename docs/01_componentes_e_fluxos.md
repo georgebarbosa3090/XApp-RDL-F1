@@ -86,6 +86,30 @@ flowchart LR
     INF --> GRA
 ```
 
+### 1.1 Arquitetura e papel de cada componente
+
+![Arquitetura da RDL no Near-RT RIC real](figures/01_arquitetura_e_modelagem/arquitetura_rdl_ric_real.png)
+
+**Descrição:** as xApps pedem, a RDL decide, e só a RDL envia controle aos nós E2. As políticas descem do Non-RT RIC pela A1. As quatro gNBs são as do S6; os outros cenários de S0 a S8 têm uma ou duas. Versão editável: [`.drawio`](figures/01_arquitetura_e_modelagem/arquitetura_rdl_ric_real.drawio).
+
+| Componente | Papel | Na bancada |
+| :-- | :-- | :-- |
+| **RMR** | leva as mensagens entre a plataforma e as xApps. Quem envia informa só o tipo da mensagem; o destino sai da tabela de rotas | sim |
+| **Routing Manager** (RtMgr) | cria as tabelas de rotas do RMR e as distribui | sim |
+| **Application Manager** (AppMgr) | registra as xApps | sim |
+| **Subscription Manager** (SubMgr) | recebe o pedido de assinatura da xApp, por REST, e o leva ao nó E2 | sim |
+| **E2 Manager** (E2Mgr) | mantém o cadastro e o estado dos nós E2 | sim |
+| **E2 Term** | liga o RMR, de dentro do RIC, ao SCTP dos nós E2 | sim |
+| **A1 Mediator** | recebe as políticas do Non-RT RIC e as entrega às xApps, por RMR | sim |
+| **A1-PMS** | no Non-RT RIC, guarda as políticas dos rApps e as publica no A1 Mediator | sim |
+| **Shared Data Layer** (SDL) | API de dados compartilhados sobre o Redis (`dbaas`); guarda os grafos, as decisões e as recusas da RDL | sim |
+| **O1 Mediator** | expõe ao SMO métricas e estado dos componentes | não |
+| **Alarm Manager** | reúne os alarmes e os envia ao Prometheus Alertmanager | não |
+
+- **Séries temporais:** a camada de séries temporais do RIC (STSL) não é usada. O InfluxDB da bancada fica no namespace `monitoring`, fora do RIC, e só alimenta o Grafana.
+- **Neo4j:** guarda o histórico do grafo de conhecimento. Nenhuma decisão depende dele ([02 §B.6](02_modelo_de_decisao_h_rdl.md#b6-onde-ficam-o-estado-e-o-grafo)).
+- **Nós E2:** cada gNB simulada é um nó E2 inteiro, sem divisão em O-CU e O-DU.
+
 ## 2. O que é simulado, emulado ou real
 
 Três termos, usados sempre no mesmo sentido neste repositório:
@@ -204,6 +228,7 @@ sequenceDiagram
 | **E2AP v3.01** sobre **SCTP** (PPID 70), codificação APER | nó E2 ↔ E2Term | E2 Setup, Subscription, Indication, Control, ACK/Failure |
 | **E2SM-KPM v3.00** (dentro do E2AP) | nó → xApp | conteúdo das Indications: métricas do nó (formato 1) e por UE (formato 3) |
 | **E2SM-RC v3.01** (dentro do E2AP) | xApp → nó | conteúdo do Control: cotas de PRB por fatia |
+| **E2SM-CCC** (dentro do E2AP) | xApp → nó | conteúdo do Control de célula: potência e estado |
 | **RMR** (RIC Message Router, TCP) | componentes do RIC ↔ xApps | transporte interno; cada mensagem tem um tipo (`mtype`) e, quando vai para um nó, o MEID |
 | **REST/HTTP** | xApp ↔ AppMgr, E2Mgr, SubMgr; E2Mgr ↔ RtMgr | registro, consulta de nós, pedido e notificação de subscrição |
 | **Redis (SDL)** | E2Mgr, SubMgr, AppMgr ↔ DBaaS | estado persistente da plataforma |
@@ -235,7 +260,9 @@ sequenceDiagram
 | 12050 | `RIC_INDICATION` | E2Term → xApp | KPM do nó, roteado pelo subscription id |
 | 12040 | `RIC_CONTROL_REQ` | xApp → E2Term | Control para o nó (buffer RMR com o MEID) |
 | 12041 / 12042 | `RIC_CONTROL_ACK` / `RIC_CONTROL_FAILURE` | E2Term → xApp | desfecho do Control |
-| 30000 | `RDL_ACTION_PROPOSAL` (do projeto) | xApps → xApp RDL completa | proposta em JSON; só na `RDLxApp`, não na bancada ([seção 10](#10-xapp-rdl-completa-rdlxapp-projeto-sem-e2-real)) |
+| 20010 / 20011 | `A1_POLICY_REQUEST` / `A1_POLICY_RESPONSE` | A1 Mediator ↔ xApp | política A1 e resposta da xApp |
+| 30000 | `RDL_ACTION_PROPOSAL` (do projeto) | xApps → RDL | proposta em JSON; na bancada, quem recebe é a `kpm-probe`, com a RDL dentro |
+| 30001 | `RDL_ACTION_RESULT` (do projeto) | RDL → xApps | recusa, com o motivo |
 
 ### 5.4 Identificadores E2
 
@@ -244,9 +271,9 @@ sequenceDiagram
 | MEID do nó | `gnb_268_341_00000001` | nome que o E2Mgr dá ao nó a partir do Global gNB ID (PLMN e gNB ID) do E2 Setup |
 | RAN function KPM | 200 | anunciada no E2 Setup; usada na subscrição |
 | RAN function RC | 300 | anunciada no E2 Setup; usada no Control |
-| RAN function CCC | 4 | anunciada no E2 Setup; fora da cadeia. O item dela traz o OID do KPM, e o dissecador a classifica como KPM |
+| RAN function CCC | 4 | anunciada no E2 Setup; usada no Control de `TX_POWER` e `CELL_STATE`. O item dela traz o OID do KPM, e o dissecador a classifica como KPM |
 | RICrequestID da subscrição | requestor 123 (SubMgr), instância = subscription id | atribuído pelo SubMgr |
-| RICrequestID do Control | requestor 1003 (xApp), instância 1, 2, … | atribuído pela xApp; no B0 cada Control tem instância própria |
+| RICrequestID do Control | requestor 1003 a 1008, um por parâmetro; instância 1, 2, … | atribuído pela xApp; no B0 cada Control tem instância própria |
 | OID do E2SM-RC anunciado | `1.3.6.1.4.1.53148.1.3.2.3` (NORI) | o tshark 4.2 só conhece `…53148.1.1.2.3` e cai no dissector KPM (aviso "Dissector version mismatch") |
 
 ## 6. Tabela de ações
@@ -477,63 +504,130 @@ O relógio do Refinement é trocado pelo relógio simulado. Em malha aberta, o c
 
 ### 8.9 Uma janela da RDL-N1 no RIC real, do KPM ao efeito
 
-É o fluxo da campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): xApps em pods, NORI v3.00 e Near-RT RIC Release J. Conferido com o código da `kpm-probe` (`window_tick`).
+O diagrama mostra **uma janela real**: a dos 15,2 s da execução `n1sbrc_S6_B3_seed18301`, do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md), com xApps em pods, NORI v3.00 e Near-RT RIC Release J. A ordem foi conferida com o código da `kpm-probe` (`window_tick`) e com os horários dos registros.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#fff7ed", "primaryBorderColor": "#f97316", "primaryTextColor": "#1f2937", "actorBkg": "#fff7ed", "actorBorder": "#f97316", "actorTextColor": "#1f2937", "actorLineColor": "#64748b", "signalColor": "#334155", "signalTextColor": "#1f2937", "noteBkgColor": "#fef3c7", "noteBorderColor": "#eab308", "noteTextColor": "#1f2937", "labelBoxBkgColor": "#ffffff", "labelBoxBorderColor": "#64748b", "labelTextColor": "#1f2937", "loopTextColor": "#1f2937", "sequenceNumberColor": "#ffffff"}}}%%
 sequenceDiagram
     autonumber
 
-    participant A as rApps<br/>(Non-RT RIC)
-    participant X as xApps
-    participant R as xApp RDL
-    participant P as E2Term, SubMgr,<br/>A1 Mediator, SDL
-    participant G as gNB<br/>(NORI/ns-3)
+    box rgb(250,245,255) Non-RT RIC
+    participant A as SMO / rApps<br/>(políticas A1)
+    end
+    box rgb(255,251,245) Near-RT RIC
+    participant X as xApps concorrentes<br/>(ISAC Radar, CCO,<br/>Beamformer, Energy Saver)
+    participant R as xApp RDL<br/>(Resource Decision Layer)
+    participant P as Plataforma<br/>(E2Term, SubMgr,<br/>A1 Mediator, SDL)
+    end
+    box rgb(240,253,255) RAN
+    participant G as Nó E2<br/>(gNB no NORI / ns-3)
+    end
 
-    Note over A,G: I. Preparação
-    G->>P: E2 Setup (SCTP 36422; KPM v3, função 200; RC v3, função 300)
-    R->>G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
-    A->>R: políticas A1 (tipos 20000 e 20001), pelo A1 Mediator
+    rect rgb(241,245,249)
+    Note over A,G: Fase I: políticas A1, conexão E2 e assinatura do KPM (t < 0)
+    A->>R: política A1 (tipos 20000 e 20001), pelo A1 Mediator
+    G->>P: E2 Setup Request (SCTP 36422, funções CCC 4, KPM 200 e RC 300)
+    P-->>G: E2 Setup Response
+    R->>P: pedido de assinatura do KPM (REST do SubMgr)
+    P->>G: RIC Subscription Request (12010, período de 200 ms)
+    G-->>P: RIC Subscription Response (12011)
+    end
 
-    Note over A,G: II. Percepção
-    G->>X: RIC Indication: KPM em t0, para as xApps e a RDL (RMR 12050)
-    X->>R: propostas e aviso de fim da janela (RMR 30000)
+    rect rgb(224,242,254)
+    Note over A,G: Fase II: KPM em t0 e propostas concorrentes
+    G->>X: RIC Indication em t0 = 15,2 s, para as xApps e a RDL (12050): vazão, atraso, PRB
+    par propostas pelo RMR 30000
+        X->>R: ISAC Radar: cota de PRB = 40 % nas quatro células, prioridade 85
+    and
+        X->>R: CCO: potência = 7 dBm na gNB 0, prioridade 75
+    and
+        X->>R: Beamformer: potência = 4 dBm na gNB 3, prioridade 70
+    and
+        X->>R: Energy Saver: potência = 7 dBm na gNB 3, prioridade 60
+    end
+    X->>R: aviso de fim da janela, de cada xApp
+    Note over X,R: a RDL só decide com o KPM de todas as células e todos os avisos
+    end
 
-    Note over R: III. Decisão (2,3 ms)
-    R->>R: Safety Guard e quarentena, proposta a proposta
-    R->>R: conflitos diretos, indiretos e entre células
-    R->>R: TVS: um vencedor por alvo; EEVS: subconjunto compatível
-    R->>R: refinamento: trava de 1 s por alvo
+    rect rgb(220,252,231)
+    Note over A,G: Fase III: validação e arbitragem
+    R->>R: monta o grafo de estado da rede
+    R->>R: Safety Guard: limites físicos, proposta a proposta
+    R->>R: percepção: 2 conflitos diretos e 4 indiretos
+    R->>R: TVS: o CCO vence na gNB 0, e na gNB 3 fica a potência em vigor
+    R->>R: EEVS: cota e potência são compatíveis nas quatro células
+    R->>R: refinamento: ao menos 1 s desde o último controle do alvo
+    R->>R: liga a decisão ao estado e à política A1, no grafo
+    end
 
-    Note over A,G: IV. Controle
-    R-->>X: recusas (RMR 30001)
-    R->>G: RIC Control, E2SM-RC (RMR 12040)
-    G-->>R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
-    R->>G: fim de decisão: libera a simulação
-    R->>P: grafo de conhecimento e registro no SDL
+    rect rgb(254,249,195)
+    Note over A,G: Fase IV: recusas, controle e confirmação
+    R-->>X: 2 recusas, ao Beamformer e ao Energy Saver (30001)
+    R->>G: 5 RIC Control (12040): potência por E2SM-CCC e quatro cotas por E2SM-RC
+    R->>G: fim de decisão, que libera a simulação
+    G->>G: aplica a cota no escalonador MAC e a potência no rádio
+    R->>P: grafos e registros da decisão no SDL
+    G-->>R: 5 RIC Control Acknowledge (12041), entre 9,3 e 15,9 ms
+    Note over R,G: pedido e resposta ficam no registro com o SHA-256 da mensagem
+    end
 
-    Note over A,G: V. Efeito
-    G->>X: RIC Indication: KPM em t1, que abre a janela seguinte
+    rect rgb(255,228,230)
+    Note over A,G: Fase V: efeito e fechamento do laço
+    G->>X: RIC Indication em t1 = 15,4 s, que abre a janela seguinte
+    Note over R,G: o ACK confirma o recebimento. O efeito, que pode ser nulo, se mede do KPM em t0 ao KPM em t1
+    end
 ```
 
-**Descrição, para o artigo.**
+A mesma figura, com a cor de cada participante, está em [`.png`](figures/01_arquitetura_e_modelagem/sequencia_rdl_n1_janela_real.png) e em [`.drawio`](figures/01_arquitetura_e_modelagem/sequencia_rdl_n1_janela_real.drawio), editável.
 
-- **I. Preparação (1 a 3).** O gNB se registra no RIC com as funções E2SM-KPM e E2SM-RC. A RDL e cada xApp assinam o KPM. As rApps publicam políticas A1, que ajustam os pesos da arbitragem e podem pôr uma xApp em quarentena.
-- **II. Percepção (4 e 5).** Ao fim de cada janela, o KPM de t0 chega à RDL e às xApps. Cada xApp envia suas propostas à RDL, e não à RAN, e avisa que terminou a janela. A RDL só decide quando tem o KPM de todas as células e todos os avisos.
-- **III. Decisão (6 a 9).** A RDL valida cada proposta sozinha, antes de qualquer disputa. Depois, classifica os conflitos com o conhecimento declarado, escolhe um vencedor por alvo (TVS) e o subconjunto compatível entre os vencedores (EEVS). Por fim, a trava recusa novo controle no mesmo alvo antes de 1 s. A mediana foi de 2,3 ms.
-- **IV. Controle (10 a 14).** As propostas não escolhidas voltam às xApps como recusa. As escolhidas viram RIC Control, e o gNB responde com ACK ou Failure; a mediana do ACK foi de 5,3 ms. O fim de decisão libera a simulação, e só depois o grafo de conhecimento vai para o SDL, para não atrasar o controle.
-- **V. Efeito (15).** O KPM de t1 mostra o resultado e abre a janela seguinte. O ACK confirma o recebimento, e não o efeito: o efeito é medido no KPM.
+**Fase I. Preparação (1 a 6).** *Objetivo: regras definidas, nó conectado e KPM assinado.*
+
+- **1.** Os rApps publicam as políticas A1 antes de a simulação começar. O tipo 20000 é a governança: modo e teto de prioridade por xApp e, se definidos, limite de PRB e intervalo mínimo. O tipo 20001 traz os pesos de SLA e de energia. Uma política nova pode chegar no meio da execução; nesta janela, os pesos eram 0,75 e 0,10.
+- **2 e 3.** O nó E2 abre a conexão com o E2Term e declara três funções: célula (E2SM-CCC), medidas (E2SM-KPM) e controle (E2SM-RC).
+- **4 a 6.** A RDL e cada xApp assinam o KPM pelo SubMgr, que faz a assinatura no nó, com período de 200 ms.
+
+**Fase II. Percepção (7 a 12).** *Objetivo: reunir o estado da rede e todos os pedidos da janela.*
+
+- **7.** O nó envia o KPM, codificado em ASN.1 APER, às xApps e à RDL.
+- **8 a 11.** Cada xApp responde com o que quer. As quatro propostas são concorrentes, e nenhuma vai direto à RAN.
+- **12.** A janela não fecha por tempo de relógio: fecha quando a RDL tem o KPM de todas as células e o aviso de fim de cada xApp.
+
+**Fase III. Decisão (13 a 19).** *Objetivo: recusar o que é inseguro e resolver o que conflita.*
+
+- **13 e 14.** A RDL monta o [grafo de estado](02_modelo_de_decisao_h_rdl.md#45-grafo-de-conhecimento) e confere os limites de cada proposta sozinha. Isso vem **antes** da disputa: um pedido inseguro não pode vencer nem derrubar um legítimo.
+- **15.** Os conflitos são agrupados por alvo, e entram também os controles já em vigor. Os diretos: a potência da gNB 0 e a da gNB 3. Os indiretos: cota e potência afetam a vazão, em cada uma das quatro células.
+- **16.** O TVS escolhe um vencedor por alvo. Na gNB 0, vence o CCO. Na gNB 3, vence o valor em vigor, pedido pelo CCO aos 11,2 s, e nada precisa ser enviado.
+- **17.** O EEVS escolhe o maior conjunto compatível pela utilidade. Aqui, cota e potência podem valer juntas.
+- **18.** Um alvo só aceita novo controle 1 s depois do anterior, ou 100 ms em ação crítica.
+- **19.** A decisão entra no grafo de conhecimento, ligada ao conflito, ao estado e à política A1.
+
+**Fase IV. Controle (20 a 25).** *Objetivo: aplicar a decisão e confirmar o recebimento.*
+
+- **20.** O Beamformer e o Energy Saver recebem a recusa.
+- **21 e 22.** Cinco controles saem, seguidos do fim de decisão. A potência usa o E2SM-CCC, e a cota, o E2SM-RC, os dois em ASN.1 APER.
+- **23.** O nó aplica a cota no escalonador e a potência no rádio.
+- **24.** Só depois do envio os grafos e os registros vão para o SDL, para não atrasar o controle.
+- **25.** O nó confirma cada controle. A RDL não espera o ACK para encerrar a janela: nos 459 controles medidos, ela o tratou depois do fim de decisão e da gravação no SDL ([`medir_grafos.py`](../scripts/closed_loop/medir_grafos.py)).
+
+**Fase V. Efeito (26).** *Objetivo: medir o que mudou e recomeçar.*
+
+- **26.** O KPM seguinte mostra a rede depois do controle e abre outra janela. O benefício não é garantido pela decisão: ele se verifica na medida.
 
 | Ponto | Valor | Observação |
 | :-- | :-- | :-- |
-| E2 | SCTP 36422, E2AP v3.01 | KPM v3.00 na função 200; RC v3.01 na 300 |
+| E2 | SCTP 36422, E2AP v3.01 | CCC na função 4; KPM v3.00 na 200; RC v3.01 na 300 |
 | Janela | 0,2 s; 1 s no S8 | tempo simulado: a simulação espera a decisão |
 | Tempo de decisão | 2,3 ms | B3, mediana das medianas de 34 execuções, só com janelas que têm proposta, sem a primeira |
 | Control até o ACK | 5,3 ms | B3, mesmas execuções; nos outros braços, 3,1 a 3,2 ms |
 | Sem fim de decisão | a simulação para em 30 s | a execução é inválida |
 
-Descrição: valores do diagrama. O fim de decisão (13) existe só na bancada, para sincronizar a simulação; numa RAN real, esse passo não existe.
+Descrição: valores do diagrama. Os tempos são medianas; os da janela do diagrama foram 7,3 ms de decisão e 9,3 a 15,9 ms de ACK. O fim de decisão (22) existe só na bancada, para sincronizar a simulação; numa RAN real, esse passo não existe.
 
-Fontes da figura: [`.tex`](figures/diagrama_sequencia_compacto_dissertacao.tex) (a do artigo), [`.mermaid`](figures/diagrama_sequencia_compacto_dissertacao.mermaid) e [`.puml`](figures/diagrama_sequencia_compacto_dissertacao.puml).
+**Versão do artigo**, da mesma janela, sem portas nem tempos:
+
+![Sequência de uma janela da RDL-N1, versão do artigo](figures/sequencia_rdl_n1_artigo.png)
+
+Fontes: a do artigo em [`.tex`](figures/sequencia_rdl_n1_artigo.tex); a completa em [`.tex`](figures/diagrama_sequencia_compacto_dissertacao.tex), [`.mermaid`](figures/diagrama_sequencia_compacto_dissertacao.mermaid) e [`.puml`](figures/diagrama_sequencia_compacto_dissertacao.puml).
 
 ## 9. Onde está cada coisa
 

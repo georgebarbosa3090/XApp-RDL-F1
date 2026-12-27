@@ -77,6 +77,7 @@ paper_sbrc/
 *Dissertacao*
 *dissertacao*
 !docs/figures/diagrama_sequencia_*
+!docs/figures/sequencia_rdl_n1_artigo.tex
 
 
 # 6. Scripts Locais de Experimentos, Benchmarks, Plotagem, Backup e Sincronização

@@ -125,6 +125,29 @@ Uma proposta fora dos limites é recusada sozinha, antes da disputa, e não derr
 
 Implementado em `RDLxApp._process_action_group`. A cada fechamento de janela (200 ms após a primeira proposta, ou antes, se chegar proposta com prioridade ≥ 80):
 
+**O caminho de uma proposta:**
+
+![Fluxo da decisão da RDL-N1](figures/01_arquitetura_e_modelagem/fluxo_decisao_rdl_n1.png)
+
+**Descrição:** cada xApp envia uma proposta, e não um comando. A proposta espera as concorrentes, passa pelo Safety Guard, disputa com as outras e vira um controle ou uma recusa com o motivo. Versão editável: [`.drawio`](figures/01_arquitetura_e_modelagem/fluxo_decisao_rdl_n1.drawio).
+
+| Etapa | O que faz | Exemplo ou regra |
+| :-- | :-- | :-- |
+| **1. Propostas** | as xApps pedem pelo RMR 30000, cada uma com o próprio objetivo | RANSlicer: cota de PRB, para o SLA; EnergySaver: potência ou célula desligada; Traffic Steering: handover |
+| **2. Janela de decisão** | junta os pedidos que concorrem | crítica: na chegada; urgente: até 20 ms; normal: de 50 a 500 ms (§3.1) |
+| **3. Safety Guard** | recusa o que está fora dos limites, uma proposta por vez | cota de 150 % ou potência de 60 dBm (§4.0) |
+| **4. Percepção** | encontra os conflitos | direto: 80 % contra 30 % de PRB na mesma célula; indireto: cota e potência, que afetam a vazão; entre células: handover para uma célula que vai desligar (§4.1) |
+| **5. Arbitragem** | TVS escolhe um vencedor por alvo; EEVS, o melhor conjunto compatível | o TVS pondera SLA, vazão, energia, estabilidade e prioridade; o EEVS inclui o índice de Jain (§4.2 e §4.3) |
+| **6. Refinamento** | confere outra vez os limites e o intervalo mínimo | 1 s entre controles do mesmo alvo, ou 100 ms em ação crítica (§4.4) |
+| **7. Despacho ou recusa** | envia o RIC Control e avisa quem perdeu, pelo RMR 30001 | potência e estado da célula por E2SM-CCC; os demais por E2SM-RC (§4.6 e §3.2) |
+
+- **Crítica não é isenta:** ela pula a espera, mas passa pelo Safety Guard e pela arbitragem.
+- **Por que o Safety Guard vem antes:** se viesse depois, um pedido absurdo de uma xApp com defeito poderia derrubar, na mesma disputa, um pedido legítimo.
+- **Quando uma ação do conjunto não é admissível:** o conjunto escolhido pelo EEVS para aquele conflito cai inteiro, e fica o valor em vigor. As decisões dos outros alvos continuam.
+- **Conflito implícito:** é o que nenhuma ação confirmada explica, como tráfego numa célula desligada. A RDL só o percebe no KPM, depois da ação. Por isso ele não entra na arbitragem: vai para o grafo e para o relatório de governança. Essa verificação existe na `RDLxApp`, e não na `kpm-probe` da bancada (§B.4).
+- **Variação máxima por passo (slew-rate):** existe e está desligada por padrão.
+- **Na bancada NORI**, as classes de urgência não se aplicam: a janela fecha com o KPM de todas as células e o aviso de cada xApp ([01 §8.9](01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito)).
+
 **Algoritmo de uma janela** (`_decide_group`, em [`src/rdl_xapp.py`](../src/rdl_xapp.py)):
 
 ```text
@@ -162,7 +185,7 @@ Saída:   C  controles enviados;  R  propostas recusadas, com motivo
 21      C <- C + {a}; recusa as demais com LOST_ARBITRATION
 
 22  inicia o intervalo mínimo dos alvos de C; registra a decisão
-23  envia cada a de C por E2SM-RC; se o envio falha, a vai para R com DISPATCH_FAILED
+23  envia cada a de C por RIC Control; se o envio falha, a vai para R com DISPATCH_FAILED
 24  devolve R às xApps
 ```
 
@@ -262,16 +285,103 @@ Os carimbos de tempo da histerese só são gravados depois que o lote inteiro é
 
 ### 4.5 Grafo de conhecimento
 
-`src/core/knowledge_graph.py`: grafo de propriedades em memória, sem dependências externas, compartilhado com a Fase 2. Guarda:
+A RDL organiza o que sabe em **dois grafos**. Nos dois, cada nó tem um tipo e atributos, e cada relação tem nome e direção.
 
-- células e vizinhança (`NEIGHBOR_OF`);
-- parâmetros e os KPIs que afetam (`AFFECTS`);
-- propostas (`PROPOSED`, `TARGETS`);
-- conflitos (`INVOLVES`) e decisões (`RESOLVED_BY`, `SELECTED`), com a política A1 efetiva no momento (`GOVERNS`).
+| | Grafo de conhecimento | Grafo de estado da rede (§4.5.1) |
+| :-- | :-- | :-- |
+| Pergunta que responde | o que afeta o quê, o que foi pedido e o que se decidiu? | como a rede estava quando se decidiu? |
+| De onde vem | configuração e a própria RDL | KPM da janela e controles com ACK |
+| Unidade | a execução: um grafo só, que cresce | a janela: um grafo novo a cada uma |
+| O que fica guardado | até 5.000 eventos | até 500 janelas com decisão |
+| Código | `src/core/knowledge_graph.py` | `src/core/state_graph.py` |
+| Consulta | `GET /kg` | `GET /state` |
 
-A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxApp` registra cada conflito e cada decisão; eventos antigos saem com as arestas depois de `RDL_KG_MAX_EVENTS` (padrão 5000). Consulta: `GET /kg` (contagens) e `GET /kg?full=true` (grafo em JSON) na porta 8080. Na Fase 2, `context_features` dá ao MAPPO o histórico de conflitos e decisões por alvo.
+```mermaid
+flowchart LR
+    subgraph K["Grafo de conhecimento"]
+        direction LR
+        PAR["parameter"] -->|AFFECTS| KPI["kpi"]
+        XA["xapp"] -->|PROPOSED| AC["action"]
+        CO["conflict"] -->|INVOLVES| AC
+        CO -->|RESOLVED_BY| DE["decision"]
+        DE -->|SELECTED| AC
+        PO["policy"] -->|GOVERNS| DE
+        AC -->|TARGETS| CE["cell"]
+        CE <-->|NEIGHBOR_OF| CE
+    end
+    subgraph E["Grafo de estado da rede, um por janela"]
+        direction LR
+        ST["state"] -->|HAS_CELL| CS["cell_state"]
+        CS <-->|NEIGHBOR_OF| CS
+        CS -->|HAS_SLICE| SS["slice_state"]
+        UE["ue_state"] -->|CONNECTED_TO| CS
+        UE -->|IN_SLICE| SS
+        UE -->|MEASURES| CS
+    end
+    DE ==>|OBSERVED| ST
+    CS ==>|STATE_OF| CE
+```
 
-**Cópia no SDL.** A decisão consulta só a memória. Depois do despacho, a RDL grava no SDL (DBaaS) os eventos que mudaram: propostas, conflitos e decisões, uma chave `kg:<hash>` por evento, com as arestas dele. Ao voltar de uma queda, ela remonta o grafo a partir dessas chaves. A topologia e o grafo parâmetro → KPI não são gravados, porque vêm da configuração.
+Descrição: os dois grafos e, nas setas grossas, as duas ligações entre eles.
+
+**O que o grafo de conhecimento relaciona**
+
+| Relação | De → para | O que diz | Quando entra |
+| :-- | :-- | :-- | :-- |
+| `AFFECTS` | parâmetro → KPI | o controle mexe com esse indicador; dois parâmetros com KPI em comum podem conflitar | na partida |
+| `NEIGHBOR_OF` | célula ↔ célula | são vizinhas na topologia do cenário | na partida |
+| `PROPOSED` | xApp → ação | quem pediu | com o conflito ou a decisão |
+| `TARGETS` | ação → célula | onde, com o parâmetro como atributo | com o conflito ou a decisão |
+| `INVOLVES` | conflito → ação | as ações em disputa, incluindo a que já está em vigor | ao detectar o conflito |
+| `RESOLVED_BY` | conflito → decisão | qual decisão tratou o conflito | ao decidir |
+| `SELECTED` | decisão → ação | o que foi escolhido para envio | ao decidir |
+| `GOVERNS` | política → decisão | a política A1 em vigor naquele momento | ao decidir |
+| `OBSERVED` | decisão → estado | o estado da rede que a RDL via | ao decidir |
+
+**O que o grafo de estado relaciona**
+
+| Relação | De → para | O que diz |
+| :-- | :-- | :-- |
+| `HAS_CELL` | janela → célula na janela | as células daquele instante, com carga e ajustes em vigor |
+| `STATE_OF` | célula na janela → célula | de qual célula do grafo de conhecimento é a medida |
+| `NEIGHBOR_OF` | célula ↔ célula, na janela | vizinhança da configuração |
+| `HAS_SLICE` | célula na janela → fatia | vazão, PRBs e atraso por fatia |
+| `CONNECTED_TO` | UE → célula na janela | a célula que serve o UE |
+| `IN_SLICE` | UE → fatia | a fatia do UE |
+| `MEASURES` | UE → célula na janela | a RSRP que o UE mede de cada célula |
+
+**Como os dois se ligam.** São dois pontos: a decisão aponta para a janela que observou (`OBSERVED`), e a célula tem o mesmo identificador nos dois, como `gnb_0`. Com isso, um controle pode ser explicado de ponta a ponta. Exemplo do S8 com a regra em uso (`pr22_S8_B3F_seed18501`, aos 11 s):
+
+1. **Quem pediu:** a ISAC Radar propôs 40 % de cota de PRB para a célula.
+2. **Com quem conflitou:** com o teto de 79 % da RANSlicer, já em vigor. É um conflito direto.
+3. **Sob qual regra:** o TVS decidiu com a política A1 daquela janela.
+4. **O que a rede mostrava:** a eMBB com 147,5 Mb/s e a URLLC com 77,2 Mb/s.
+5. **O que saiu:** a cota de 40 % foi escolhida.
+
+**A decisão lê as tabelas, não os grafos.** A tabela parâmetro → KPI e a vizinhança ficam na Percepção (`perception.py`) e nas regras entre células (`inter_cell.py`). São elas que a decisão usa, e são elas que preenchem a parte declarada do grafo na partida. As medidas de vazão vêm direto do KPM. Em 40 execuções do RIC real, com 766 janelas com proposta, a decisão fez **nenhuma consulta e 2.073 escritas** no grafo de conhecimento. Portanto, desligar os grafos não muda a RDL-N1; tirar o conhecimento declarado pode mudar: as regras entre células mudam a decisão em 7 dos 18 cenários do catálogo (§4.5.2). Leem o histórico só a RDL-N2, como contexto do MAPPO, e o modo sob demanda da xApp autônoma (Parte B, §B.3).
+
+**Tamanho e custo por janela**
+
+| Cenário | Células | Fatias | UEs | Relações | Montar (ms) | Gravar (ms) |
+| :-- | --: | --: | --: | --: | --: | --: |
+| S8 | 1 | 2 | 2 | 10 | 0,10 | 0,45 |
+| S1 | 1 | 2 | 17 | 55 | 0,37 | 0,74 |
+| S2 | 2 | 4 | 29 | 128 | 0,65 | 1,12 |
+| S6 | 4 | 2 | 30 | 70 | 0,54 | 0,91 |
+
+Descrição: medianas do grafo de estado, no RIC real. O S6 tem menos relações que o S2 porque o KPM dele não traz a RSRP das vizinhas. Montar é antes da decisão; gravar é depois do controle. Números de [`rdl_grafos_e_ordem_20261227.json`](../reports/avaliacao/rdl_grafos_e_ordem_20261227.json), pelo [`medir_grafos.py`](../scripts/closed_loop/medir_grafos.py).
+
+**O que os grafos não relacionam:**
+
+- **Recusa sem conflito.** Uma proposta barrada pelos limites físicos, ou pela trava de 1 s, sem disputar com outra, não vira nó. Ela está no registro de recusas (§3.2).
+- **O UE de um handover.** A ação guarda a célula e o parâmetro, e não o UE. O UE está no registro da janela.
+- **O efeito do controle.** Não há relação entre a decisão e o KPM seguinte. O efeito se vê comparando dois estados.
+
+As próximas partes detalham o grafo de conhecimento, o de estado (§4.5.1) e a diferença entre conhecimento declarado e histórico (§4.5.2).
+
+**Grafo de conhecimento.** Fica em memória, sem dependências externas, e é compartilhado com a Fase 2. A Percepção o preenche com a topologia e o grafo parâmetro → KPI. A `RDLxApp` registra cada conflito e cada decisão; eventos antigos saem com as arestas depois de `RDL_KG_MAX_EVENTS` (padrão 5000). Consulta: `GET /kg` (contagens) e `GET /kg?full=true` (grafo em JSON) na porta 8080. Na Fase 2, `context_features` dá ao MAPPO o histórico de conflitos e decisões por alvo.
+
+**Cópia no SDL.** Depois do despacho, a RDL grava no SDL (DBaaS) os eventos que mudaram: propostas, conflitos e decisões, uma chave `kg:<hash>` por evento, com as arestas dele. Ao voltar de uma queda, ela remonta o grafo a partir dessas chaves. A topologia e o grafo parâmetro → KPI não são gravados, porque vêm da configuração.
 
 | Onde a RDL roda | Grava no SDL | Recarrega na partida |
 | :-- | :-- | :-- |
@@ -327,10 +437,10 @@ O grafo reúne duas coisas de natureza diferente. A primeira é o que se informo
 | Nós | `parameter`, `kpi`, `cell` | `action`, `conflict`, `decision`, `xapp`, `policy` |
 | Relações | `AFFECTS`, `NEIGHBOR_OF` | `PROPOSED`, `TARGETS`, `INVOLVES`, `RESOLVED_BY`, `SELECTED`, `GOVERNS` |
 | Cópia no SDL | não: volta da configuração | sim |
-| A RDL-N1 consulta para decidir | sim | não |
+| A RDL-N1 usa para decidir | sim, pelas tabelas da Percepção, que também preenchem o grafo | não |
 | Pergunta que responde | estas duas ações podem conflitar? | por que esta ação foi enviada, e sob qual política? |
 
-Descrição: as duas partes do grafo. As três regras entre células (`HANDOVER_INTO_REDUCED_CELL`, `HANDOVER_PING_PONG`, `NEIGHBOR_SLEEP`) também são conhecimento declarado, mas ficam no código (`inter_cell.py`); do grafo, elas usam a vizinhança.
+Descrição: as duas partes do grafo. As três regras entre células (`HANDOVER_INTO_REDUCED_CELL`, `HANDOVER_PING_PONG`, `NEIGHBOR_SLEEP`) também são conhecimento declarado, mas ficam no código (`inter_cell.py`) e usam a mesma vizinhança que preenche o grafo.
 
 **Exemplo real.** Grafo da execução `nori3_S2_B3_seed9903` (S2 no NORI v3.00, 2026-12-19), guardado em [`grafo_exemplo_nori3_S2_B3_seed9903.json`](../reports/avaliacao/grafo_exemplo_nori3_S2_B3_seed9903.json). O [`figuras_grafo_conhecimento.py`](../scripts/figuras_grafo_conhecimento.py) o lê com o NetworkX, separa as partes e gera a tabela e a figura.
 
@@ -721,7 +831,7 @@ O rApp GO (governança) transforma cada `rapp_conflicts` numa recomendação `RE
 | :-- | :-- |
 | O dbaas (Redis) é do Near-RT ou do Non-RT? | Do **Near-RT RIC**: o `dbaas` roda no namespace `ricplt` e é o SDL das xApps. O Non-RT RIC (A1-PMS) tem banco próprio, desligado na bancada. |
 | O modo catálogo fica no dbaas? | **Não.** O cenário e o baseline da kpm-probe ficam em arquivos no volume dela (`/data/rdl_scenario`, `/data/rdl_baseline`). No modo `O_RAN_INTEROP`, a RDL grava no SDL (dbaas) os pedidos de controle, as decisões e as recusas (`rejection:<id>`). |
-| Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, consultado a cada decisão (contexto da RDL-N2, disputa do modo sob demanda) e exposto em `GET /kg`. Uma cópia dos eventos fica no SDL, para a RDL remontar o grafo depois de uma queda (seção 4.5 da Parte A). |
+| Onde atua o grafo de conhecimento próprio? | Dentro da RDL, no Near-RT RIC: em memória, escrito a cada decisão, lido pela RDL-N2 e pelo modo sob demanda, e exposto em `GET /kg`. Uma cópia dos eventos fica no SDL, para a RDL remontar o grafo depois de uma queda (seção 4.5 da Parte A). |
 | E o grafo de estado da rede? | Também no **Near-RT RIC**: na memória da RDL, com cópia no SDL depois de cada janela (seção 4.5.1 da Parte A). O estado muda a cada janela, e quem decide precisa dele na hora. Ao Non-RT vão só os estados das janelas com decisão, para o histórico no Neo4j. |
 | A governança e o treino leem o Neo4j? | **Não.** Os rApps GO e RO leem `GET /governance` da RDL, e o treino da RDL-N2 usa os registros das execuções. O Neo4j é histórico para consulta. |
 | Onde atua o NetworkX? | **Fora do laço de decisão:** análise do grafo exportado (centralidade, componentes, caminhos de conflito) num notebook, num teste ou no rApp (`src/core/kg_export.py: to_networkx`; extra `kg`). |
