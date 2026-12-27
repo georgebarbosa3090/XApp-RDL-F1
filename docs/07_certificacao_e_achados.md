@@ -283,7 +283,7 @@ O arquivo do S2 fixa `ThreeGppChannelConditionModel::UpdatePeriod` em 100 ms; o 
 | S1, S8, S13 e G2 | parados | 0 % | 0,0 | 0,0 |
 | S6E | parte móvel | 14,6 % | 0,0 | 0,0 |
 | S5 | parte móvel | 37,0 % | 1,5 | 0,0 |
-| S11 | satélite, móvel | 55,9 % | 7,5 | 1,3 |
+| S11 | veículos a 33 m/s | 55,9 % | 7,5 | 1,3 |
 
 Descrição: cinco execuções por cenário, por par célula e UE, já descontada a potência. Muda quando difere mais de 0,5 dB da janela anterior. O erro é a mediana da distância entre a última medida e a média dos 2 s seguintes.
 
