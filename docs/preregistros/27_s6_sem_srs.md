@@ -1,0 +1,109 @@
+# 27. O S6 sem SRS: a regra ajustada à rede contra a prioridade estática
+
+Registrado em 2026-12-27, antes de qualquer execução.
+
+**Por que esta campanha.** No [pré-registro 26](26_regra_ajustada_30_sementes.md), o simulador abortou em 4 das 20 sementes do S6 com a regra ajustada (`B3F`), nas duas tentativas de cada uma. Com isso, a comparação do S6 fica incompleta.
+
+**A causa das quebras.** O SRS é o sinal de sondagem que cada usuário envia para a antena medir o canal de subida. O 5G-LENA v5.1 recebe um SRS por vez em cada célula. Depois de vários handovers seguidos, dois usuários podem enviar o SRS ao mesmo tempo na célula de destino, e o programa aborta. S2, S4, S5 e S6E já rodam com o SRS desligado por esse motivo ([03](../03_cenarios_e_conflitos.md)). O S6 ficou sem o ajuste.
+
+**Perguntas.**
+
+1. Desligar o SRS acaba com as quebras do S6?
+2. Sem as quebras, a regra ajustada atende pior que a prioridade estática no S6?
+
+**O resultado do pré-registro 26 não muda.** Nele, o S6 continua com o SRS ligado e com as sementes que faltam.
+
+## O que já se viu
+
+Do S6 do pré-registro 26 foram vistos só validade, duração, mensagens de erro e contagem de controles. **Satisfação e reversões não foram abertas.**
+
+**Emenda de 2026-12-27, antes de qualquer execução.** Depois deste texto, foram abertas a vazão, o atraso, a potência e as trocas de célula do S6 daquela campanha. A maior parte das trocas chamadas aqui de handover é queda do enlace: a célula fica 2 s com potência baixa, por causa da trava de 1 s da RDL (achado 119, no documento 07). A vazão da RDL é igual à do `B2` antes da primeira troca e menor depois (10,1 contra 17,6 Mb/s). A resposta provável da pergunta 2 já é conhecida, e as hipóteses não mudam.
+
+| Semente (`B3F`) | Handovers antes da quebra | Instante | Erro |
+| :-: | :-: | --: | :-- |
+| 26001 | 23 | 15,08 s | `Not allowed state for starting SRS reception` |
+| 26011 | 21 | 5,65 s | `Cannot TX while RX` |
+| 26013 | 9 | 15,64 s | `Not allowed state for starting SRS reception` |
+| 26020 | 16 | 11,65 s | `Not allowed state for starting SRS reception` |
+
+Descrição: cada semente quebrou no mesmo instante nas duas tentativas. Nenhuma execução do `B2` parou por esses erros.
+
+**As quebras não são sorteio neutro.** Elas só aparecem depois de handovers, e por isso atingem um braço só. Comparar apenas as sementes que sobraram favoreceria ou prejudicaria o `B3F` sem que se soubesse quanto.
+
+Dos registros anteriores, com o SRS ligado, já se conhece a satisfação do S6: o `B3` ficou 0,051 abaixo do `B2` no [pré-registro 17](17_rdl_n1_b0_b3_ric_real.md) (cinco sementes) e com 0,71 contra 0,73 no [pré-registro 18](18_correcoes_rdl_n1.md) (cinco sementes).
+
+## Desenho
+
+| Item | Valor |
+| :-- | :-- |
+| Mudança | `"srs": false` em `simulations/nori/cenarios/S6.json`; nada mais na rede, no tráfego ou nas xApps |
+| Código da RDL | o mesmo do pré-registro 26: o ramo parte de `5d47d46e` e não muda `src/`; sem as correções dos achados 117 e 118 |
+| Caminho | o do pré-registro 26: NORI v3.00, E2Term, RMR, xApps em pods, rApps pelo A1; executor `scripts/run_nori3.sh` |
+| Onde e quando | no notebook, depois da parte do notebook do pré-registro 26 |
+| Braços | `B2` (prioridade estática) e `B3F` (regra ajustada à rede) |
+| Sementes | 27001 a 27030, nunca usadas |
+| Execuções | 60, com os braços alternados por semente |
+| Validação antes | semente 27000, `B2` e `B3F`, fora da comparação |
+| Duração prevista | cerca de 7 h, pelos tempos do S6 no pré-registro 26 |
+
+**Por que as 60 são novas.** Desligar o SRS muda o rádio simulado. As execuções com e sem SRS não se misturam, nem na conta descritiva.
+
+**Por que o mesmo código.** O S6 daqui fica ao lado dos outros cenários do pré-registro 26. Trocar também a arbitragem impediria saber o que causou a diferença. As correções exigem campanha própria.
+
+**Por que 30 sementes.** É o número do pré-registro 26, e não as cinco habituais.
+
+## Medidas, hipóteses e critério
+
+Satisfação e reversões são as do pré-registro 17. A diferença é `B3F` menos `B2`, por semente. Os vereditos (melhor, pior, igual e inconclusivo, com margem de 0,02 e intervalo de 95 %) são os do pré-registro 26.
+
+| | Hipótese | Confirmada se | Refutada se |
+| :-: | :-- | :-- | :-- |
+| H27.1 | sem SRS, o S6 não aborta no meio | as 60 são válidas e nenhuma tentativa abortou por erro do simulador | alguma abortou |
+| H27.2 | a regra ajustada não atende pior que a prioridade estática | "melhor" ou "igual" na satisfação | "pior" |
+| H27.3 | sem disputa de cota entre fatias, saber o estado da rede não muda a decisão | o `B3`, refeito sobre os registros do `B3F`, escolhe o mesmo em todas as janelas | muda em alguma |
+
+Descrição: um "inconclusivo" na H27.2 é relatado assim, sem confirmar nem refutar. Execução que falta deixa a hipótese sem resposta.
+
+**Abortou por erro do simulador:** a RDL já tinha decidido mais de uma janela, e o ns-3 parou com erro fatal (`msg=` no registro). A quebra ao encerrar, com a simulação completa, já vista no S6 do pré-registro 17, invalida a execução e é informada, mas não conta aqui.
+
+**Informado, sem decidir hipótese:** a diferença de reversões, as tentativas que abortaram, com a mensagem de cada uma, e os comandos inseguros do `B3F` na captura. O esperado é nenhum comando inseguro; qualquer um vai para o resumo.
+
+A conta está em `scripts/closed_loop/comparar_pr27.py`, com testes, escrita antes das execuções. Ela recusa execução com o SRS ligado.
+
+## O que se espera
+
+- **H27.1:** confirmada para o erro de SRS. Se a chance de quebra continuasse em 4 de 20, trinta sementes sem nenhuma teriam probabilidade de cerca de 0,1 %. Para o `Cannot TX while RX` não há previsão: a relação dele com o SRS não foi verificada.
+- **H27.2:** refutada ou inconclusiva. Nas duas campanhas anteriores a regra fixa ficou abaixo da prioridade estática.
+- **H27.3:** confirmada, como nas decisões já refeitas do S6.
+
+## Limites conhecidos antes de rodar
+
+- **Uma rede real usa SRS.** Desligá-lo contorna um defeito do simulador e não representa uma configuração de operação.
+- **Não se sabe quanto o SRS muda o serviço no S6.** Por isso, os números daqui não se comparam com os do S6 dos pré-registros 17, 18 e 26.
+- **O resultado vale para a RDL-N1 sem as correções dos achados 117 e 118**, que já estão na `main`.
+
+## Regras de execução
+
+São as do [pré-registro 26](26_regra_ajustada_30_sementes.md#regras-de-execução), com estas diferenças:
+
+- **Causa externa não gasta tentativa.** Queda de energia, desligamento da máquina ou do WSL e bancada fora de ordem, com no máximo uma janela decidida no último caso. A causa é anotada em [Registro antes da comparação](#registro-antes-da-comparação) antes de repetir, com a mesma semente. São no máximo três repetições por execução.
+- **Parada antecipada:** se uma execução gastar as duas tentativas, a campanha para, porque a comparação já não teria todas as sementes.
+- **Validação:** as duas execuções precisam ser válidas, com o SRS desligado no cenário gravado. Satisfação e reversões não são abertas.
+- **Análise:** uma vez, com a campanha encerrada.
+
+## Registro antes da comparação
+
+| Item | Valor |
+| :-- | :-- |
+| Commit | anotado ao validar |
+| Emendas | nenhuma |
+| Interrupções por causa externa | nenhuma |
+
+## Execução
+
+```bash
+python scripts/closed_loop/comparar_pr27.py --plano      # as 60, na ordem: <cenário> <braço> <semente>
+bash scripts/run_nori3.sh S6 <braço> <semente> pr27      # uma execução
+python scripts/closed_loop/refazer_b3f.py --braco B3 --json refeitas.json experiments/runs/pr27_S6_B3F_seed270*
+python scripts/closed_loop/comparar_pr27.py --refeitas refeitas.json --falhas experiments/runs_failed --json resultado.json experiments/runs/pr27_S6_*
+```
