@@ -22,6 +22,8 @@ Mestrado PPGCOMP/UFPA. Autor: George Alexandro Ferreira Barbosa. Orientador: Pro
 
 Gates de evidência ([docs/07](docs/07_certificacao_e_achados.md)): **G0, G1, G3, G4 e G5 pendentes de nova certificação**, no NORI v3.00 com xApps reais; G2 só em testes locais; G6 (reprodução por terceiros) não certificado.
 
+Correções da arbitragem (2026-12-26, `70986bc4`): entre propostas da mesma xApp para o mesmo alvo, vale a mais recente, e o valor em vigor continua na disputa ([docs/07](docs/07_certificacao_e_achados.md), achados 117 e 118; algoritmo em [docs/02](docs/02_modelo_de_decisao_h_rdl.md), §4). Ainda não estão no cluster: a campanha do pré-registro 26 usa a versão anterior.
+
 ## Como a RDL-N1 decide
 
 ```mermaid
