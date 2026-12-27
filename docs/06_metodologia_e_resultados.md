@@ -276,7 +276,7 @@ Descrição: médias de cinco sementes. A marca é o veredito do MAPPO treinado 
 - **Ajustes:** o limiar 2,4 e a confiança mínima 0 não mudam nenhuma decisão. O limiar 1,2 só muda com 12 xApps, e a satisfação fica igual (+0,019, perto da margem de 0,02).
 - **Segurança:** nenhum comando inseguro.
 
-**Conhecimento usado.** O histórico de conflitos do grafo é o que mais manda decisões ao MAPPO:
+**Conhecimento usado.** O histórico de conflitos do grafo é o que mais leva conflitos à RDL-N2:
 
 ![O que a RDL sabe, a regra e quantos conflitos, com e sem treino](figures/04_grafo_conhecimento/pr23_conhecimento_usado.png)
 

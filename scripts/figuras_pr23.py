@@ -51,8 +51,8 @@ def routes(folder, arm):
             for r in (r for e in windows(folder, arm, n, seed) for r in e["decision"].get("resolutions") or []):
                 why = r.get("route_reason") or ""
                 out["conflitos"] += 1
-                out["repetido"] += "grafo" in why
-                out["complexo"] += "C=" in why and "grafo" not in why
+                out["repetido"] += "grafo" in why and "C=" not in why
+                out["complexo"] += "C=" in why
                 out["MAPPO"] += r.get("source") == "MAPPO"
                 back = r.get("fallback_reason") or ""
                 out["confiança"] += back.startswith("confiança")
@@ -126,7 +126,7 @@ def draw_conflict(rows, folder):
 
 def draw_knowledge(folder):
     ref, nt = routes(folder, "ref"), routes(folder, "nt")
-    lanes = [("quantos conflitos houve no mesmo\nalvo nos últimos 5 s (grafo)", "Conflito repetido\nvai à RDL-N2", "repetido"),
+    lanes = [("quantos conflitos houve no mesmo\nalvo nos últimos 5 s (grafo)", "Simples, mas repetido:\nvai à RDL-N2", "repetido"),
              ("quantos pedidos e indicadores\no conflito envolve", "Conflito complexo\nvai à RDL-N2", "complexo"),
              ("a confiança do MAPPO e o mínimo\nda política A1 (0,5)", "Pouca confiança:\nvolta à RDL-N1", "confiança"),
              ("quantos pedidos disputam", "Mais de 2 candidatas:\nvolta à RDL-N1", "candidatas"),

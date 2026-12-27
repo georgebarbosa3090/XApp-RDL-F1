@@ -244,7 +244,7 @@ Descrição: conflitos nas 20 execuções de cada braço, 3.335 com treino e 2.0
 - **Sem treino, quase metade volta à RDL-N1:** 912 dos 2.041 conflitos ficaram abaixo da confiança mínima, quase todos da família B (cota contra potência ou escalonador). O resultado sem treino é, em boa parte, o da RDL-N1.
 - **Com treino, o MAPPO segura mais mudanças.** Nos 695 conflitos da família B que decidiu, ele fez sempre a mesma escolha: segurar a primeira ação. Uma regra fixa faria o mesmo, então menos comandos e menos reversões não provam aprendizado.
 - **Entre B, C, D e E, só a E variou a escolha:** ação 1 em 1.161 conflitos e ação 2 em 297.
-- **O que manda conflito ao MAPPO é a repetição**, e não a complexidade: 3.254 contra 28.
+- **A repetição é o que mais leva conflito à RDL-N2:** 2.341 dos 3.335 foram só por ela, vista no grafo. Os outros 941 enviados passaram do limiar de complexidade.
 
 ### A ordem de chegada muda a escolha do MAPPO (exploratório)
 
