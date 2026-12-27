@@ -157,8 +157,8 @@ def analisa(run: Path):
     problemas = list(conf["problemas"])
     if inicio.get("arm") != braco or inicio.get("scenario") != cenario:
         problemas.append(f"a RDL rodou {inicio.get('scenario')} {inicio.get('arm')}")
-    if conf.get("rdl_n2"):
-        problemas.append("a RDL-N2 estava ligada")
+    if bool(conf.get("rdl_n2")) != braco.startswith("N12"):
+        problemas.append("a RDL-N2 estava desligada" if braco.startswith("N12") else "a RDL-N2 estava ligada")
     if problemas:
         return {**cab, "valida": False, "problemas": problemas}
     g = guarda.analyze(run)["pcap"]

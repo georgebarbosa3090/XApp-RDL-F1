@@ -93,6 +93,10 @@ rdl:
   # vazões já medidas em outros tetos; em uso desde 2026-12-17, pré-registro 16), "regra" (a mesma, sem as medidas; a
   # anterior, pré-registro 15) ou "modelo" (checkpoint). Os braços N12R, N12RM e N12M não dependem deste valor.
   familiaA: regra_medida
+  # Complexidade a partir da qual o conflito vai à RDL-N2, e confiança mínima para valer a decisão do modelo. A confiança
+  # da política A1 20002 (rApp GO, --n2-min-confidence) vale mais que a daqui: para variar, mude as duas.
+  limiarComplexidade: "1.8"
+  confiancaMinima: "0.5"
   # Grafo de estado da rede a cada janela, na memória e no SDL (modo window; docs/02 §4.5.1). Só registra.
   stateGraph: true
   # O torch 2.15.0 (o das campanhas N12, venv xapp-rdl) não tem roda para o Python 3.10

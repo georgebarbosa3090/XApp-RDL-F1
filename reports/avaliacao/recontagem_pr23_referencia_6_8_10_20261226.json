@@ -1,0 +1,536 @@
+{
+ "resumo": {
+  "contam": 14,
+  "nao_repetem": [
+   "pr23ref_S6Ex10_N12_seed9904"
+  ],
+  "variacoes": {
+   "limiar_1.2": {
+    "degraus": {
+     "S6Ex06": {
+      "execucoes": 5,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     },
+     "S6Ex08": {
+      "execucoes": 5,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     },
+     "S6Ex10": {
+      "execucoes": 4,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     }
+    },
+    "roda_em": []
+   },
+   "limiar_2.4": {
+    "degraus": {
+     "S6Ex06": {
+      "execucoes": 5,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     },
+     "S6Ex08": {
+      "execucoes": 5,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     },
+     "S6Ex10": {
+      "execucoes": 4,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     }
+    },
+    "roda_em": []
+   },
+   "confianca_0": {
+    "degraus": {
+     "S6Ex06": {
+      "execucoes": 5,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     },
+     "S6Ex08": {
+      "execucoes": 5,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     },
+     "S6Ex10": {
+      "execucoes": 4,
+      "com_outra_decisao": 0,
+      "janelas": 0
+     }
+    },
+    "roda_em": []
+   },
+   "nao_treinada": {
+    "degraus": {
+     "S6Ex06": {
+      "execucoes": 5,
+      "com_outra_decisao": 5,
+      "janelas": 163
+     },
+     "S6Ex08": {
+      "execucoes": 5,
+      "com_outra_decisao": 5,
+      "janelas": 153
+     },
+     "S6Ex10": {
+      "execucoes": 4,
+      "com_outra_decisao": 4,
+      "janelas": 135
+     }
+    },
+    "roda_em": [
+     "S6Ex06",
+     "S6Ex08",
+     "S6Ex10"
+    ]
+   }
+  }
+ },
+ "execucoes": [
+  {
+   "execucao": "pr23ref_S6Ex06_N12_seed9901",
+   "cenario": "S6Ex06",
+   "semente": 9901,
+   "janelas_com_proposta": 105,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 40,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g2-TX_POWER-1.400-002"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex06_N12_seed9902",
+   "cenario": "S6Ex06",
+   "semente": 9902,
+   "janelas_com_proposta": 59,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 35,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g0-TX_POWER-1.400-000"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex06_N12_seed9903",
+   "cenario": "S6Ex06",
+   "semente": 9903,
+   "janelas_com_proposta": 116,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 45,
+     "primeira": {
+      "t_s": 1.2,
+      "referencia": [],
+      "variacao": [
+       "qslice-g1-PRB_QUOTA-1.200-000"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex06_N12_seed9904",
+   "cenario": "S6Ex06",
+   "semente": 9904,
+   "janelas_com_proposta": 44,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 19,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g0-TX_POWER-1.400-000"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex06_N12_seed9905",
+   "cenario": "S6Ex06",
+   "semente": 9905,
+   "janelas_com_proposta": 97,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 24,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g0-TX_POWER-1.400-000",
+       "beamformer-g1-TX_POWER-1.400-001"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex08_N12_seed9901",
+   "cenario": "S6Ex08",
+   "semente": 9901,
+   "janelas_com_proposta": 99,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 28,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g2-TX_POWER-1.400-002"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex08_N12_seed9902",
+   "cenario": "S6Ex08",
+   "semente": 9902,
+   "janelas_com_proposta": 48,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 26,
+     "primeira": {
+      "t_s": 0.2,
+      "referencia": [],
+      "variacao": [
+       "traffic_steering-g3-HANDOVER-0.200-008"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex08_N12_seed9903",
+   "cenario": "S6Ex08",
+   "semente": 9903,
+   "janelas_com_proposta": 107,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 41,
+     "primeira": {
+      "t_s": 0.2,
+      "referencia": [],
+      "variacao": [
+       "traffic_steering-g2-HANDOVER-0.200-000"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex08_N12_seed9904",
+   "cenario": "S6Ex08",
+   "semente": 9904,
+   "janelas_com_proposta": 40,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 21,
+     "primeira": {
+      "t_s": 0.2,
+      "referencia": [],
+      "variacao": [
+       "traffic_steering-g3-HANDOVER-0.200-004"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex08_N12_seed9905",
+   "cenario": "S6Ex08",
+   "semente": 9905,
+   "janelas_com_proposta": 100,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 37,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g0-TX_POWER-1.400-000",
+       "beamformer-g1-TX_POWER-1.400-001"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex10_N12_seed9901",
+   "cenario": "S6Ex10",
+   "semente": 9901,
+   "janelas_com_proposta": 105,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 40,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [],
+      "variacao": [
+       "beamformer-g2-TX_POWER-1.400-002"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex10_N12_seed9902",
+   "cenario": "S6Ex10",
+   "semente": 9902,
+   "janelas_com_proposta": 41,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 26,
+     "primeira": {
+      "t_s": 0.2,
+      "referencia": [],
+      "variacao": [
+       "traffic_steering-g3-HANDOVER-0.200-001"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex10_N12_seed9903",
+   "cenario": "S6Ex10",
+   "semente": 9903,
+   "janelas_com_proposta": 105,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 43,
+     "primeira": {
+      "t_s": 0.2,
+      "referencia": [],
+      "variacao": [
+       "traffic_steering-g2-HANDOVER-0.200-007"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex10_N12_seed9904",
+   "cenario": "S6Ex10",
+   "semente": 9904,
+   "janelas_com_proposta": 30,
+   "repete_o_gravado": false,
+   "janelas_diferentes_do_gravado": 1,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 13,
+     "primeira": {
+      "t_s": 0.2,
+      "referencia": [],
+      "variacao": [
+       "traffic_steering-g3-HANDOVER-0.200-000"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "execucao": "pr23ref_S6Ex10_N12_seed9905",
+   "cenario": "S6Ex10",
+   "semente": 9905,
+   "janelas_com_proposta": 72,
+   "repete_o_gravado": true,
+   "janelas_diferentes_do_gravado": 0,
+   "variacoes": {
+    "limiar_1.2": {
+     "janelas_com_outra_decisao": 0
+    },
+    "limiar_2.4": {
+     "janelas_com_outra_decisao": 0
+    },
+    "confianca_0": {
+     "janelas_com_outra_decisao": 0
+    },
+    "nao_treinada": {
+     "janelas_com_outra_decisao": 26,
+     "primeira": {
+      "t_s": 1.4,
+      "referencia": [
+       "cco-g2-TX_POWER-1.400-000"
+      ],
+      "variacao": [
+       "beamformer-g0-TX_POWER-1.400-001",
+       "beamformer-g1-TX_POWER-1.400-002"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

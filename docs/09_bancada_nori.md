@@ -370,6 +370,16 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 **Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. Se um lado já está em vigor, como a margem A3 aplicada antes, o sorteio é só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2, ramo `feat/n12x-sorteio-em-vigor`). A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
 
+A parte 3 da coleta busca as famílias que o S6E quase não traz: C (S2), D (S6Ex04) e M (S5), com até 25 decisões com probabilidade em cada uma e sementes de 9961 a 9984. Roda em duas filas, com a imagem pronta do NORI e a mesma Fase 2 das partes 1 e 2 (`a9498f50`, por isso `rdl.familiaA=modelo`). As partes 1 e 2 rodaram com o NORI compilado no cluster.
+
+**Resultado da parte 3 (2026-12-26).** 32 execuções válidas: 12 do S2 e 20 do S6E com 4 xApps. A família C fechou com 37 decisões e a D com 23, somadas as partes 1 e 2. O autor encerrou a coleta antes do S5, então a M não foi coletada. Uma execução foi repetida porque o EnergySaver chegou atrasado na partida, e duas foram interrompidas no encerramento; nenhuma das três entra no treino. As 43 execuções das três partes estão no ramo `feat/coleta-n12x-parte3`, e o treino está em docs/07 §13 da Fase 2, ramo `feat/n2-melhorias`.
+
+```bash
+bash scripts/fila_nori3.sh nori 2          # a fila 2 com o mesmo NORI da fila 1
+bash scripts/coleta_n12x.sh validar       # S2, uma execução por fila, fora do treino
+bash scripts/coleta_n12x.sh coletar       # rodar de novo retoma de onde parou
+```
+
 **Registro por janela.** Ao fim de cada execução, `registro_nori3.py` grava `raw/closed_loop_log.jsonl` no formato da malha nativa, que o extrator da Fase 2 (`extrair_transicoes.py`) lê sem mudança. Ele também serve para execuções já gravadas:
 
 ```bash

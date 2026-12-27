@@ -6,6 +6,7 @@
 #
 #   bash scripts/fila_nori3.sh plataforma [2]   # uma vez: RIC, A1-PMS e NORI (copia a compilação da fila 1)
 #   bash scripts/fila_nori3.sh apps [2]         # a cada cenário: kpm-probe, xApps e rApps como estão na fila 1
+#   bash scripts/fila_nori3.sh nori [2]         # NORI da fila igual ao da fila 1 (imagem e roteiros); mantém as execuções
 #   bash scripts/fila_nori3.sh conferir [2]     # nenhum endereço de uma fila aparece na outra
 # Depois: FILA=2 bash scripts/run_nori3.sh <cenário> <braço> <semente> <prefixo>
 # Pré-requisito: fila 1 em ordem (bancada_ordem.sh verificar). Não copia o Neo4j nem o TS original.
@@ -128,6 +129,15 @@ apps)
   copia nonrtric cm,pvc,deploy 'kg-neo4j|a1pms'
   for d in $(kubectl -n "nonrtric$F" get deploy -l app.kubernetes.io/part-of=rdl-rapps -o name); do espera "nonrtric$F" "$d"; done
   say "xApps e rApps da fila $F prontas"
+  ;;
+nori)
+  for n in ricsim "ricsim$F"; do
+    kubectl -n "$n" exec deploy/nori3 -- sh -c '! pgrep -f "[n]ori-nli" >/dev/null' \
+      || { echo "há simulação em $n: espere terminar" >&2; exit 6; }
+  done
+  copia ricsim cm nori-ns3
+  copia ricsim deploy nori-ns3
+  espera "ricsim$F" deploy/nori3
   ;;
 conferir)
   ruim=0
