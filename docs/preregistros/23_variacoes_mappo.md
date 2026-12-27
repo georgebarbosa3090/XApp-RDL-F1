@@ -274,6 +274,8 @@ Descrição: as quatro foram repetidas com sucesso. Antes da emenda 1 houve aind
 
 - **Não compara com a RDL-N1 sozinha.** A referência é a RDL hierárquica treinada. Os números do pré-registro 19 têm outras sementes e outra versão, e não servem de comparação.
 - **Uma semente de treino por família e cinco de simulação.**
+- **As reversões variam muito entre repetições.** No [pré-registro 19](19_s6e_escala_b2_b3.md), a mesma semente chegou a mudar 15. Aqui a queda com 12 xApps aparece nas cinco sementes (de 4 a 16), mas pede confirmação.
+- **A RDL-N1 de dentro da hierárquica usa a nota de SLA original.** A nota medida, padrão da RDL-N1 desde 2026-12-24, só liga no braço `B3F`. Vale para as três variações, então a comparação entre elas não é afetada.
 - **Vale para o commit `e09b8840`**, anterior à correção dos achados 117 e 118.
 
 Para refazer: [`comparar_pr23.py`](../../scripts/closed_loop/comparar_pr23.py) e [`figuras_pr23.py`](../../scripts/figuras_pr23.py).
