@@ -184,3 +184,11 @@ A emenda 2 exige duas falhas de partida, então não autoriza a terceira tentati
 | 10 xApps | 4 | 0 | 0 | 0 | 135 |
 
 **O que roda:** a não treinada em `S6Ex06`, `S6Ex08` e `S6Ex10`, 15 execuções. Os limiares 1,2 e 2,4 e a confiança 0 não rodam neles, porque não mudam nenhuma decisão. O desenho previa recontar as 20 de uma vez; a conta é separada por degrau, então a ordem não muda o que roda nestes três.
+
+## Emenda 3: mais uma tentativa da 9904 no `S6Ex12` (2026-12-27, sem satisfação nem reversões calculadas)
+
+O autor autorizou uma tentativa a mais, a terceira e última, só para a referência `S6Ex12` com a semente 9904. As duas recusas estão descritas acima e vieram da conferência automática, que não olha o resultado.
+
+- **Quando:** depois das 15 execuções da não treinada, com o mesmo código e as mesmas políticas da referência.
+- **Se for válida:** o `S6Ex12` é recontado, e rodam nele as variações que mudarem alguma decisão.
+- **Se for recusada:** o `S6Ex12` fica sem resposta, sem nova tentativa.
