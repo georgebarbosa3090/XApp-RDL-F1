@@ -8,7 +8,7 @@ xApp (ou um operador) agiu por fora. A RDL compara o KPM medido com o que a aç�
 | Ação confirmada | Expectativa | Violação |
 | :-- | :-- | :-- |
 | ``CELL_STATE = 0`` | célula sem tráfego | vazão DL > ``thp_tolerance_mbps`` ou PRBs em uso > 0 |
-| ``PRB_QUOTA = q`` | fatia SST 1 com até q % dos PRBs | ``sst1_prb_share_pct`` > q + ``prb_tolerance_pct`` (só quando o KPM traz a fatia) |
+| ``PRB_QUOTA = q`` | fatia SST 1 com até q % dos PRBs | ``sst1_prb_share_pct`` > q + ``prb_tolerance_pct`` (só quando o KPM traz a fatia); sem fatias, ``cell_prb_share_pct`` |
 
 ``TX_POWER``, ``SCHEDULER_WEIGHT`` e ``HANDOVER`` não têm expectativa verificável pelo KPM disponível
 (sem medida de potência ou de célula servidora por UE) e não são checados.
@@ -78,6 +78,9 @@ class ImplicitConflictDetector:
             share = m.get("sst1_prb_share_pct")
             if share is not None and share > value + self.prb_tolerance_pct:
                 return f"fatia SST 1 com {share:.1f} % dos PRBs acima do teto confirmado de {value:g} %"
+            share = m.get("cell_prb_share_pct")
+            if share is not None and share > value + self.prb_tolerance_pct:
+                return f"célula com {share:.1f} % dos PRBs acima do teto confirmado de {value:g} %"
         return None
 
     def observe(self, node_id: str, metrics: Dict[str, Optional[float]],

@@ -459,7 +459,7 @@ Modos do `anomaly_mode`: `oferta` (vazão abaixo de uma fração da taxa ofereci
 
 ### A.3 Detecção por regra dentro da RDL: conflito implícito
 
-O KPM contradiz a ação que a RDL confirmou (`src/core/implicit_conflict.py`, [doc 02 §B.4](02_modelo_de_decisao_h_rdl.md)): célula desligada que ainda tem tráfego, ou fatia que usa mais PRB que a cota. Isso indica alguém agindo por fora da RDL, como a Rogue. A regra começa 2 s depois do ACK e exige 3 relatórios seguidos. O achado vai à governança: quarentena e teto de prioridade.
+O KPM contradiz a ação que a RDL confirmou (`src/core/implicit_conflict.py`, [doc 02 §B.4](02_modelo_de_decisao_h_rdl.md)): célula desligada que ainda tem tráfego, ou fatia que usa mais PRB que a cota. Isso indica alguém agindo por fora da RDL, como a Rogue. A regra começa 2 s depois do ACK e exige 3 relatórios seguidos. Na RDL autônoma, o achado vai à governança: quarentena e teto de prioridade. No modo por janela, o das campanhas, ele só é registrado.
 
 ### A.4 Limites
 

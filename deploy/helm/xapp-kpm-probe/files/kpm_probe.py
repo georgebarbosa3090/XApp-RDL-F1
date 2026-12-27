@@ -798,7 +798,8 @@ def end_window_run() -> None:
         # as visões (/governance, /rejections, /kg) seguem mostrando esta execução até a próxima começar: a cópia do
         # grafo para o Neo4j é feita por minuto e perderia o fim da execução
         rdl_pod.publish(run, {**run.info(), "finished": True})
-        event("window_run_end", run_id=run.run_id, windows=run.windows, failed=failed)
+        event("window_run_end", run_id=run.run_id, windows=run.windows, failed=failed,
+              implicit=run.implicit.summary() if run.implicit is not None else None)
         run.close()
 
 
@@ -859,6 +860,8 @@ def window_tick(rmr, ctx) -> None:
         saved = run.save_window()                 # depois do fim de decisão: não atrasa o controle
         if saved is not None:
             event("state_graph", run_id=run.run_id, t_ms=t_ms, **saved)
+        for finding in run.watch_implicit(t_ms, kpm, RUN["state"].cells, sliced):   # só registro
+            event("implicit_conflict", run_id=run.run_id, t_ms=t_ms, **finding)
     except Exception as exc:  # noqa: BLE001 - sem fim de decisão, a simulação encerra com erro: execução inválida
         RUN["failed"] = True
         event("window_error", detail=f"{type(exc).__name__}: {exc}", last_closed_ms=ASSEMBLER.last_closed)

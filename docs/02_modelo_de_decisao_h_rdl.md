@@ -671,6 +671,20 @@ O achado vira `ConflictType.IMPLICIT`. Ele fica no grafo de conhecimento, nas m�
 
 `TX_POWER`, `SCHEDULER_WEIGHT` e `HANDOVER` ficam sem verificação: o KPM disponível não mede potência nem célula servidora por UE.
 
+**No modo por janela, só registra** (`src/closed_loop/implicit_watch.py`, desde 2026-12-27). É o modo das campanhas no RIC real, em que o detector acima não rodava. As diferenças:
+
+| | RDL autônoma | Modo por janela |
+| :-- | :-- | :-- |
+| Relógio | o do sistema | o da simulação |
+| Valor confirmado | a última ação com ACK | o estado das células, que só muda com o ACK do E2 |
+| `PRB_QUOTA` | não recebe a medida, então não confere | parte da eMBB com fatias; uso da célula sem fatias |
+| Destino do achado | grafo, métricas e `GET /governance` | só o registro da execução: evento `implicit_conflict` e total em `window_run_end` |
+| Braços | os da RDL | todos, inclusive `B0` a `B2` |
+
+Descrição: os dois usam a mesma regra, o mesmo prazo de graça e a mesma persistência.
+
+**Por que fica fora do `/governance`.** Os rApps agem sobre esse relatório: o GO põe as suspeitas em quarentena, e o RO suspende os desligamentos. A lista de suspeitas só diz quem propôs algo na célula, e pode apontar xApps sem relação com o caso ([achado 120](07_certificacao_e_achados.md)). A conferência roda depois do fim de decisão, e um erro nela é contado sem invalidar a execução. Desliga com `rdl.implicitWatch: false` no Helm (`RDL_IMPLICIT_WATCH`).
+
 ### B.5 Nível 4 — Non-RT RIC / SMO
 
 `GET /governance` (porta 8080) devolve:
@@ -759,6 +773,7 @@ helm upgrade --install kg-neo4j deploy/helm/kg-neo4j -n nonrtric --set testSourc
 | `RDL_ON_DEMAND_LOOKBACK_S` | 2,0 | quanto tempo uma disputa mantém a xApp `ON_DEMAND` na janela |
 | `RDL_IMPLICIT_GRACE_S` | 2,0 | período de graça do conflito implícito |
 | `RDL_IMPLICIT_PERSISTENCE` | 3 | persistência do conflito implícito |
+| `RDL_IMPLICIT_WATCH` | true | conflito implícito no modo por janela, só no registro |
 | `RDL_A1_FIELD_OWNERS` | — | mapa de donos e precedência por campo da A1 (seção 5.1) |
 
 Na política A1 20000, os campos `xapp_modes` (lista `xapp:MODO`) e `xapp_priority_caps` (lista `xapp:N`) sobrepõem o registro enquanto a política vale.

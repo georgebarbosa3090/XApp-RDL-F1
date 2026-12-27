@@ -1,0 +1,352 @@
+{
+ "cenarios": {
+  "G2": {
+   "execucoes": 10,
+   "conferencias": 2980,
+   "com_teto": 0,
+   "desligadas": 856,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": null
+  },
+  "S0": {
+   "execucoes": 22,
+   "conferencias": 4356,
+   "com_teto": 0,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": null
+  },
+  "S1": {
+   "execucoes": 67,
+   "conferencias": 6633,
+   "com_teto": 6045,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -5.0
+  },
+  "S11": {
+   "execucoes": 10,
+   "conferencias": 4470,
+   "com_teto": 0,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": null
+  },
+  "S13": {
+   "execucoes": 10,
+   "conferencias": 4470,
+   "com_teto": 0,
+   "desligadas": 730,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": null
+  },
+  "S2": {
+   "execucoes": 22,
+   "conferencias": 4356,
+   "com_teto": 3440,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -3.0
+  },
+  "S3": {
+   "execucoes": 77,
+   "conferencias": 15246,
+   "com_teto": 2679,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -8.0
+  },
+  "S5": {
+   "execucoes": 21,
+   "conferencias": 6258,
+   "com_teto": 0,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": null
+  },
+  "S6": {
+   "execucoes": 72,
+   "conferencias": 28512,
+   "com_teto": 28224,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -7.0
+  },
+  "S6E": {
+   "execucoes": 45,
+   "conferencias": 26820,
+   "com_teto": 26640,
+   "desligadas": 816,
+   "achados": 9,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -3.6
+  },
+  "S7": {
+   "execucoes": 80,
+   "conferencias": 19840,
+   "com_teto": 0,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": null
+  },
+  "S8": {
+   "execucoes": 55,
+   "conferencias": 2145,
+   "com_teto": 2090,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -4.9
+  },
+  "S8B": {
+   "execucoes": 30,
+   "conferencias": 1170,
+   "com_teto": 1140,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -4.9
+  },
+  "S8C": {
+   "execucoes": 30,
+   "conferencias": 1170,
+   "com_teto": 1140,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -5.0
+  },
+  "S8D": {
+   "execucoes": 30,
+   "conferencias": 1170,
+   "com_teto": 1140,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -12.2
+  },
+  "S8E": {
+   "execucoes": 17,
+   "conferencias": 663,
+   "com_teto": 646,
+   "desligadas": 0,
+   "achados": 0,
+   "erros": 0,
+   "maior_excesso_sobre_o_teto": -6.2
+  }
+ },
+ "com_achado": [
+  {
+   "execucao": "pr19_S6Ex10_B3_seed19100",
+   "cenario": "S6E",
+   "braco": "B3",
+   "checks": 596,
+   "findings": 9,
+   "errors": 0,
+   "celulas_com_teto": 592,
+   "celulas_desligadas": 119,
+   "maior_excesso_sobre_o_teto": -5.7,
+   "achados": [
+    {
+     "t": 8.8,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 11.2,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 13.6,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 16.0,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 18.4,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 20.8,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 23.2,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 25.6,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    },
+    {
+     "t": 28.0,
+     "node_id": "gnb_3",
+     "parameter": "CELL_STATE",
+     "committed_value": 0.0,
+     "committed_xapp": "energysaver_greenran",
+     "observed": {
+      "drb_thp_dl": 0.0,
+      "prb_used_dl": 183.0,
+      "sst1_prb_share_pct": 34.333958724202624
+     },
+     "detail": "célula desligada com 183 PRBs em uso",
+     "suspects": [
+      "beamformer",
+      "cco",
+      "embb_throughput",
+      "isac_radar",
+      "mro",
+      "traffic_steering"
+     ]
+    }
+   ]
+  }
+ ]
+}

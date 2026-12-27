@@ -29,6 +29,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Set, Tuple
 
+from src.closed_loop.implicit_watch import ImplicitWatch
 from src.closed_loop.multicell_loop import ACTUABLE, cell_of_meid, expand_actions, gnb_index_of_cell, nodes_by_gnb
 from src.closed_loop.ric_xapps import samples_from_nori, ue_delay_ms
 from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline, _arrival,
@@ -247,6 +248,8 @@ class RicWindows:
             sdl.close()
         self.baseline = _PodBaseline(arm, factory if arm in HIERARCHICAL else None)
         self.windows = 0
+        # conflito implícito, em todos os braços: só registra (implicit_watch.py)
+        self.implicit = None if os.getenv("RDL_IMPLICIT_WATCH", "true").strip().lower() in STATE_GRAPH_OFF else ImplicitWatch()
         # grafo de estado da rede (core/state_graph.py): só registra o que a RDL via; nenhuma decisão o consulta
         self.state_graph = None
         self._state_info: Dict[str, Any] = {}
@@ -294,6 +297,11 @@ class RicWindows:
         except Exception as exc:  # noqa: BLE001
             self._state_info = {"error": f"{type(exc).__name__}: {exc}"}
         self._state_info["build_ms"] = round((time.perf_counter() - started) * 1000.0, 3)
+
+    def watch_implicit(self, t_ms: int, kpm: Dict[str, Dict[str, Any]], cells: Dict[str, Dict[str, Any]],
+                       sliced: bool) -> List[Dict[str, Any]]:
+        """Conflitos implícitos novos na janela, para o registro. Chamar depois dos controles: nada aqui volta à decisão."""
+        return [] if self.implicit is None else self.implicit.observe(t_ms, kpm, cells, sliced)
 
     def save_window(self) -> Optional[Dict[str, Any]]:
         """Grava no SDL, depois dos controles, os registros da decisão, o grafo de conhecimento e o de estado.
@@ -343,6 +351,8 @@ class RicWindows:
         actions, entry = self.baseline.decide(group, t_s)
         if group and self.app is not None and self.app.observed_state is not None:
             self.state_graph.keep()
+        if self.implicit is not None:
+            self.implicit.decided(group, actions, t_s)
         nodes = nodes_by_gnb(list(kpm))
         out = expand_actions([{"gnb": a["gnb"], "parameter": a["parameter"], "value": a["value"],
                                "xapp_id": a["xapp_id"], "action_id": a["id"], "ues": "all", "ue_id": a["ue"]}
