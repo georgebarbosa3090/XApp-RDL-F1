@@ -18,7 +18,9 @@ def listar(parte):
     return [x.split() for x in r.stdout.splitlines()]
 
 
-@pytest.mark.parametrize("parte,cenarios,total", [("notebook", {**a.NOTEBOOK, **a.CARGAS}, 525), ("remoto", a.REMOTO, 160)])
+@pytest.mark.parametrize("parte,cenarios,total", [
+    ("notebook", {**a.NOTEBOOK, **dict.fromkeys(a.CARGAS_NO_NOTEBOOK)}, 225),
+    ("remoto", {**{c: 0 for c in a.CARGAS if c not in a.CARGAS_NO_NOTEBOOK}, **a.REMOTO}, 460)])
 def test_o_plano_do_roteiro_e_o_da_analise(parte, cenarios, total):
     plano = listar(parte)
     assert len(plano) == len({tuple(x) for x in plano}) == total
@@ -40,8 +42,14 @@ def test_veredito(media, ic, esperado):
     assert a.veredito(media, ic) == esperado
 
 
+def test_emenda_1_nada_se_repete_nem_falta_e_o_s8_vem_primeiro_no_servidor():
+    n, r = listar("notebook"), listar("remoto")
+    assert not {tuple(x) for x in n} & {tuple(x) for x in r} and len(n) + len(r) == 685
+    assert list(dict.fromkeys(x[0] for x in r)) == ["S8Dx04", "S8", "S8Bx04", "S8Cx04", "S2", "S5", "S4"]
+
+
 def linha(c, b, s, sat, rev=0, ins=0):
-    return {"cenario": c, "braco": b, "semente": s, "valida": True, "satisfacao": sat, "reversoes": {"total": rev},
+    return {"execucao": f"pr26_{c}_{b}_seed{s}", "cenario": c, "braco": b, "semente": s, "valida": True, "satisfacao": sat, "reversoes": {"total": rev},
             "comandos_inseguros_na_captura": ins}
 
 
@@ -100,6 +108,17 @@ def test_ate_30_usa_as_antigas_so_na_conta_descritiva():
     assert a.ate_30(campanha(), "S4", "B2")["n"] == 30
 
 
+def test_as_duas_maquinas_juntas_dao_o_mesmo_criterio():
+    x = campanha()
+    aqui = [r for r in x if r["cenario"] in (*a.NOTEBOOK, *a.CARGAS_NO_NOTEBOOK)]
+    la = [r for r in x if r not in aqui]
+    assert hipoteses(aqui, refeitas())[0] == "sem resposta"
+    assert hipoteses(a.junta(aqui, la), refeitas()) == hipoteses(x, refeitas()) == ["confirmada"] * 5
+    with pytest.raises(SystemExit):
+        a.junta(aqui, [*la, aqui[0]])
+
+
 def test_semente_de_validacao_fica_fora():
     assert not a.na_comparacao("pr26_S8Ex04_B3F_seed26000")
+    assert not a.na_comparacao("pr26_S8Dx04_B3F_seed26000")
     assert a.na_comparacao("pr26_S8Ex04_B3F_seed26001") and a.na_comparacao("pr22_S8Ex04_B3F_seed18501")

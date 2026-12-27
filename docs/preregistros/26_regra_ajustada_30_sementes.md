@@ -27,11 +27,12 @@ As decisões gravadas do `B3` em S1, S2, S3, S5, S6 e S7 foram refeitas com o `B
 | :-- | :-: | :-- | :-- | --: | --: |
 | notebook | 1 | S7, S3, S6 | B2, B3F | 20 cada | 120 |
 | notebook | 2 | S1 | B2, B3F | 15 | 30 |
-| notebook | 3 | S8E, S8D, S8, S8B, S8C | B2, B3, B3F | 25 cada | 375 |
-| servidor remoto, duas filas | 1 | S2, S5 | B2, B3F | 25 cada | 100 |
-| servidor remoto, duas filas | 2 | S4 | B2, B3F | 30 | 60 |
+| notebook | 3 | S8E | B2, B3, B3F | 25 | 75 |
+| servidor remoto, duas filas | 1 | S8D, S8, S8B, S8C | B2, B3, B3F | 25 cada | 300 |
+| servidor remoto, duas filas | 2 | S2, S5 | B2, B3F | 25 cada | 100 |
+| servidor remoto, duas filas | 3 | S4 | B2, B3F | 30 | 60 |
 
-Descrição: 525 execuções no notebook e 160 no servidor. O número de sementes novas completa 30 com as já válidas de `B2` e `B3` (S1: 15; S3, S6 e S7: 10; S2, S5 e cargas do S8: 5; S4: nenhuma). Cada cenário roda inteiro em um lugar só.
+Descrição: divisão depois da [emenda 1](#emenda-1), com 225 execuções no notebook e 460 no servidor. Antes, S8D, S8, S8B e S8C estavam no notebook. O número de sementes novas completa 30 com as já válidas de `B2` e `B3` (S1: 15; S3, S6 e S7: 10; S2, S5 e cargas do S8: 5; S4: nenhuma). Cada cenário roda inteiro em um lugar só.
 
 **Duração prevista no notebook:** cerca de 40 h, pelos tempos dos pré-registros 17 e 22, em sessões que retomam de onde pararam.
 
@@ -88,14 +89,38 @@ São as do [pré-registro 18](18_correcoes_rdl_n1.md#regras-de-execução), com 
 | Item | Notebook | Servidor remoto |
 | :-- | :-- | :-- |
 | Commit | anotado ao validar | anotado ao começar |
-| Emendas | nenhuma | nenhuma |
+| Emendas | [emenda 1](#emenda-1), 2026-12-27 | [emenda 1](#emenda-1), 2026-12-27 |
+
+## Emenda 1
+
+Escrita em 2026-12-27, por decisão do autor. **Nenhuma execução de S8D, S8, S8B e S8C tinha sido feita** nesta campanha, e nenhum resultado dela tinha sido analisado. Do S8E, em curso no notebook, só se conferia a validade.
+
+**O que muda:** as quatro cargas passam do notebook para o servidor remoto, na frente de S2, S5 e S4. O S8E termina no notebook.
+
+**Por quê:** o notebook levaria mais de um dia só com elas, e já parou por falta de energia, por disco cheio e por suspensão. O servidor roda duas filas ao mesmo tempo.
+
+| Item | Como fica |
+| :-- | :-- |
+| Sementes, braços, medidas, hipóteses e critérios | iguais |
+| Cada cenário em um lugar só | continua valendo: toda diferença é entre braços da mesma máquina |
+| Ordem dos braços nas quatro cargas | em blocos de 10 sementes, como no resto do servidor, e não mais em rodízio por semente |
+| Validação | mais uma, no servidor: semente 26000, `B3F`, no S8D, fora da comparação. Só a validade é olhada |
+| Commit no servidor | o desta emenda, com o mesmo código da RDL, das xApps e das simulações do notebook |
+| Análise | H26.1, H26.2 e H26.4 usam as cinco cargas e esperam as duas máquinas. A do notebook fica com a H26.3 em S1, S3, S6 e S7 |
+
+Descrição: o S8E e as outras cargas rodam em máquinas diferentes. Isso não entra em conta nenhuma, porque a comparação é sempre dentro do cenário.
+
+**Se faltar tempo no servidor,** a regra de tirar cenários inteiros, do último para o primeiro, passa a tirar primeiro o S4.
 
 ## Execução
 
 ```bash
 bash scripts/campanha_pr26.sh listar notebook   # o plano, na ordem; o notebook roda por ele
-bash scripts/campanha_pr26.sh remoto            # no servidor: espera a campanha em curso e roda S2, S5 e S4 nas duas filas
+bash scripts/campanha_pr26.sh remoto            # no servidor: espera a campanha em curso, valida e roda S8D, S8, S8B, S8C, S2, S5 e S4 nas duas filas
 bash scripts/campanha_pr26.sh contar            # no servidor: quantas execuções são válidas
 python scripts/closed_loop/refazer_b3f.py --braco B3 --json refeitas.json experiments/runs/pr26_S[1-7]_B3F_seed260*
 python scripts/closed_loop/comparar_pr26.py --refeitas refeitas.json --json resultado.json <execuções novas e antigas>
+python scripts/closed_loop/comparar_pr26.py --refeitas refeitas.json --juntar remoto.json --json resultado.json <execuções do notebook>
 ```
+
+Descrição: a última linha junta as duas máquinas. O `remoto.json` é a saída `--json` do mesmo programa no servidor. O arquivo de `--refeitas` precisa ter as decisões refeitas das duas.

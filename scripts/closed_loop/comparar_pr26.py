@@ -3,10 +3,11 @@
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
 """Regra de SLA ajustada à rede (B3F) contra a fixa (B3) e a prioridade estática (B2), até 30 sementes (docs/preregistros/26).
 
-    python scripts/closed_loop/comparar_pr26.py --refeitas refeitas.json [--json saida.json] <execução> ...
+    python scripts/closed_loop/comparar_pr26.py --refeitas refeitas.json [--juntar outra.json] [--json saida.json] <execução> ...
 
 ``--refeitas``: saída de ``refazer_b3f.py --braco B3`` sobre as execuções do B3F desta campanha. As hipóteses usam só as
 sementes novas (26001 em diante). As execuções dos pré-registros 17, 18 e 22 entram só na conta descritiva de 30 sementes.
+``--juntar``: saída ``--json`` deste programa na outra máquina (emenda 1: as cargas do S8 estão divididas entre as duas).
 Medidas: as do pré-registro 17 (``comparar_n1_bracos``). A diferença é sempre B3F menos o outro braço, por semente.
 """
 
@@ -28,6 +29,7 @@ from scripts.closed_loop.comparar_s8 import eventos
 
 NOVO, FIXA, REGRA = "B3F", "B3", "B2"
 CARGAS = {c: 25 for c in ("S8E", "S8D", "S8", "S8B", "S8C")}         # sementes novas por cenário
+CARGAS_NO_NOTEBOOK = ("S8E",)                                        # emenda 1: as outras quatro rodam no servidor
 NOTEBOOK = {"S7": 20, "S3": 20, "S6": 20, "S1": 15}
 REMOTO = {"S2": 25, "S5": 25, "S4": 30}
 PLANO = {**NOTEBOOK, **CARGAS, **REMOTO}
@@ -129,14 +131,26 @@ def decide(linhas, refeitas):
                                            for c in PLANO}}
 
 
+def junta(linhas, outras):
+    """Linhas das duas máquinas. A mesma execução nas duas é erro de plano: nenhuma é escolhida."""
+    nomes = {r["execucao"] for r in linhas}
+    if repetidas := sorted(r["execucao"] for r in outras if r["execucao"] in nomes and r["semente"] >= PRIMEIRA):
+        raise SystemExit(f"execuções nas duas máquinas: {', '.join(repetidas)}")
+    return sorted([*linhas, *(r for r in outras if r["execucao"] not in nomes and na_comparacao(r["execucao"]))],
+                  key=lambda r: (r["cenario"], r["semente"], r["braco"]))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("execucoes", nargs="+")
     ap.add_argument("--refeitas", required=True)
+    ap.add_argument("--juntar")
     ap.add_argument("--json")
     a = ap.parse_args()
     linhas = sorted((analisa(Path(x)) for x in a.execucoes if na_comparacao(Path(x).name)),
                     key=lambda r: (r["cenario"], r["semente"], r["braco"]))
+    if a.juntar:
+        linhas = junta(linhas, json.loads(Path(a.juntar).read_text(encoding="utf-8"))["execucoes"])
     out = {"commits": sorted({r["commit"] for r in linhas if r.get("commit") and r["semente"] >= PRIMEIRA}),
            "criterio": decide(linhas, json.loads(Path(a.refeitas).read_text(encoding="utf-8"))), "execucoes": linhas}
     if a.json:

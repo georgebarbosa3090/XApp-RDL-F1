@@ -4,9 +4,10 @@
 # Uso (Ubuntu): bash scripts/campanha_pr26.sh listar <notebook|remoto>
 #               bash scripts/campanha_pr26.sh <remoto|contar>
 #   listar: "<cenário> <braço> <semente>" por linha, na ordem de execução, sem rodar nada
-#   remoto: S2, S4 e S5 nas duas filas. Espera a campanha que estiver rodando terminar. Rodar de novo retoma
+#   remoto: S8D, S8, S8B e S8C (emenda 1, primeiro) e depois S2, S5 e S4, nas duas filas. Antes, valida com a semente 26000.
+#           Espera a campanha que estiver rodando terminar. Rodar de novo retoma
 #   contar: quantas execuções válidas há por cenário e braço da parte remota
-# Motor da parte remota: scripts/campanha_nori3.sh, em blocos de 10 sementes, B2 e B3F alternados.
+# Motor da parte remota: scripts/campanha_nori3.sh, em blocos de 10 sementes, com os braços um depois do outro.
 # Execução inválida vai para experiments/runs_failed e é repetida uma vez, com a mesma semente.
 # Registro: experiments/campanhas_nori3/pr26/
 set -uo pipefail
@@ -17,7 +18,7 @@ sementes() {  # sementes <cenário>: quantas faltam para 30, a partir da 26001 (
   case "$1" in S8*|S2|S5) seq 26001 26025 ;; S3|S6|S7) seq 26001 26020 ;; S1) seq 26001 26015 ;; S4) seq 26001 26030 ;; *) return 1 ;; esac
 }
 bracos() { case "$1" in S8*) echo "B2 B3 B3F" ;; *) echo "B2 B3F" ;; esac; }
-cenarios() { case "$1" in notebook) echo "S7 S3 S6 S1 S8Ex04 S8Dx04 S8 S8Bx04 S8Cx04" ;; remoto) echo "S2 S5 S4" ;; *) return 1 ;; esac; }
+cenarios() { case "$1" in notebook) echo "S7 S3 S6 S1 S8Ex04" ;; remoto) echo "S8Dx04 S8 S8Bx04 S8Cx04 S2 S5 S4" ;; *) return 1 ;; esac; }
 
 listar() {  # braços em rodízio por semente
   local sc s i b lista; lista="$(cenarios "$1")" || uso
@@ -45,7 +46,12 @@ if [ "$MODO" = contar ]; then contar; exit 0; fi
 
 exec 9>"$D/trava"; flock -n 9 || { echo "a campanha $PRE já está rodando" >&2; exit 75; }
 COMMIT="$(git rev-parse HEAD)"; [ -s "$D/commit" ] || echo "$COMMIT" > "$D/commit"
-[ "$(cat "$D/commit")" = "$COMMIT" ] || { say "o commit mudou desde o início da campanha; parada"; exit 3; }
+ANTES="$(cat "$D/commit")"
+if [ "$ANTES" != "$COMMIT" ]; then       # o plano pode mudar por emenda; o que decide, simula e confere, não
+  git diff --quiet "$ANTES" "$COMMIT" -- src deploy reference-xapps rapps simulations scripts \
+    ':!scripts/campanha_pr26.sh' ':!scripts/closed_loop/comparar_pr26.py' || { say "o código mudou desde o início da campanha; parada"; exit 3; }
+  say "commit ${ANTES:0:8} -> ${COMMIT:0:8}: só mudaram o plano, a análise e os documentos"; echo "$COMMIT" > "$D/commit"
+fi
 outra() { pgrep -af "scripts/(coleta_[a-z0-9_]+|run_nori3|campanha_[a-z0-9_]+)\.sh" | grep -v "campanha_pr26\.sh" | head -1 | cut -c1-120; }
 n=0; while [ -n "$(outra)" ]; do
   [ $((n++ % 12)) = 0 ] && say "outra campanha está rodando ($(outra)); esperando terminar"; sleep 300; done
@@ -82,7 +88,19 @@ bloco() {  # bloco <cenário> <sementes...>: até duas tentativas de cada execu�
     bash scripts/campanha_nori3.sh "$b" "$PRE" "$sc" "${falta[*]}" 9>&- || { say "o motor parou (código $?); campanha parada"; exit 6; }
   done; done
 }
+validar() {  # emenda 1: S8D com o B3F, semente 26000, fora da comparação; só a validade, em até duas tentativas
+  local run="${PRE}_S8Dx04_B3F_seed26000"
+  while ! valida "$run"; do
+    if [ -e "experiments/runs/$run" ] || no_pod "$run"; then guarda "$run"; fi
+    [ "$(falhas "$run")" -lt 2 ] || { say "validação sem valor em duas tentativas; campanha parada"; exit 7; }
+    folga_submgr; say "validação: $run"
+    bash scripts/campanha_nori3.sh B3F "$PRE" S8Dx04 26000 9>&- || { say "o motor parou (código $?); campanha parada"; exit 6; }
+    [ -e "experiments/runs/$run" ] || no_pod "$run" || { say "a validação não começou; confira $D/campanha.log"; exit 7; }
+  done
+  say "validação ok"
+}
 say "parte remota: $(cenarios remoto), commit ${COMMIT:0:8}"
+validar
 for sc in $(cenarios remoto); do sementes "$sc" | xargs -n 10 > "$D/blocos_$sc"
   while read -ra b10 <&3; do bloco "$sc" "${b10[@]}"; done 3< "$D/blocos_$sc"; done
 contar | tee -a "$D/campanha_pr26.log"; say "FIM da parte remota"
