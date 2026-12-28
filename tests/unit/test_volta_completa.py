@@ -67,3 +67,43 @@ def test_cota_de_prb_continua_com_a_trava():
         assert [pede(1000, 60.0), pede(2000, 40.0), pede(2200, 60.0)] == [1, 1, 0]
     finally:
         run.close()
+
+
+# Corte da Beamformer, primeiro passo da volta pelo CCO (mais prioritário) e segundo passo pela Beamformer
+PASSO_DO_CCO = [(1000, [(BF, 4.0, 70)]), (1200, [(CCO, 7.0, 75), (BF, 7.0, 70)]), (1400, [(BF, 10.0, 70)])]
+
+
+@pytest.mark.parametrize("braco,ultimo", [("B3F", []), ("B3FR", []), ("B3FRD", [10.0])])
+def test_o_passo_do_cco_so_sai_da_disputa_no_b3frd(braco, ultimo):
+    enviados, decisao = aceitos(braco, PASSO_DO_CCO)
+    assert enviados[2] == ultimo
+    assert ("return_steps_yielded" in decisao) == (braco == "B3FRD")
+
+
+def test_no_b3fr_o_passo_do_cco_segura_a_volta_mesmo_depois_de_1_s():
+    depois = [*PASSO_DO_CCO, (2600, [(BF, 10.0, 70)])]
+    _, decisao = aceitos("B3FR", depois)
+    assert decisao["rejections"][0]["detail"] == "incumbent kept"
+
+
+def test_o_corte_da_xapp_mais_prioritaria_continua_na_disputa():
+    corte = [(1000, [(CCO, 7.0, 75)]), (1200, [(BF, 10.0, 70)]), (2400, [(BF, 10.0, 70)])]
+    assert aceitos("B3FRD", corte)[0] == aceitos("B3FR", corte)[0] == [[7.0], [], []]
+
+
+def test_um_pedido_de_corte_na_janela_mantem_a_disputa_de_sempre():
+    passos = [*PASSO_DO_CCO[:2], (1400, [(BF, 10.0, 70), ("energysaver", 4.0, 60)])]
+    assert aceitos("B3FRD", passos)[0] == aceitos("B3FR", passos)[0]
+    assert "return_steps_yielded" not in aceitos("B3FRD", passos)[1]
+
+
+def test_volta_completa_deixa_de_ser_passo():
+    """Em 10 dBm a volta acabou: um valor acima disputa com o que está em vigor, como sempre."""
+    passos = [*PASSO_DO_CCO[:2], (1400, [(CCO, 10.0, 75)]), (2600, [(BF, 13.0, 70)])]
+    assert aceitos("B3FRD", passos)[0] == aceitos("B3FR", passos)[0]
+    assert "return_steps_yielded" not in aceitos("B3FRD", passos)[1]
+
+
+def test_dois_passos_seguidos_da_volta():
+    passos = [(1000, [(BF, 1.0, 70)]), (1200, [(CCO, 4.0, 75)]), (1400, [(BF, 7.0, 70)]), (1600, [(BF, 10.0, 70)])]
+    assert aceitos("B3FRD", passos)[0] == [[1.0], [4.0], [7.0], [10.0]]

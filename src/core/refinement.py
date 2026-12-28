@@ -41,6 +41,8 @@ class Refinement:
             "service_return_interval_ms": 100,
             # Volta completa (achado 119), desligada por padrão: ver is_full_return
             "release_full_return": os.getenv("RDL_RELEASE_FULL_RETURN", "false").lower() in ("1", "true"),
+            # Passo da volta fora da disputa (pré-registro 28), desligado por padrão: ver yields_to_return
+            "release_return_dispute": os.getenv("RDL_RELEASE_RETURN_DISPUTE", "false").lower() in ("1", "true"),
         }
         if config:
             self.config.update(config)
@@ -50,6 +52,8 @@ class Refinement:
         # Valor em vigor num alvo nunca controlado (ex.: potência inicial da célula); None = desconhecido
         self.initial_value_lookup: Optional[Callable[[XAppAction], Optional[float]]] = None
         self.released: List[Dict[str, Any]] = []        # retornos aceitos dentro da trava, para o registro
+        self.return_step: Dict[str, str] = {}           # alvo -> action_id do controle, se ele é um passo incompleto da volta
+        self.yielded: List[Dict[str, Any]] = []         # passos que saíram da disputa, para o registro
         self.node_capabilities: Dict[str, Dict[str, Any]] = {}
         # Restrições de política A1 (ver apply_policy); None = sem restrição adicional
         self.policy_max_prb_quota: Optional[float] = None
@@ -114,6 +118,19 @@ class Refinement:
         current = self.committed_action_lookup(action.node_id, target_parameter(action))
         return (before is not None and current is not None and current.action_id == action_id
                 and float(current.value) < float(action.value) <= before)
+
+    def yields_to_return(self, incumbent: XAppAction, proposals: List[XAppAction]) -> bool:
+        """O valor em vigor sai da disputa: ele é só um passo da volta, e todos os pedidos da janela a continuam.
+
+        Sem isso, o passo de 7 dBm de uma xApp mais prioritária vence o pedido de 10 dBm de outra e segura a potência
+        (docs/preregistros/28). O corte em vigor nunca sai da disputa, seja de quem for, e basta um pedido que não seja de
+        volta para a disputa ser a de sempre. Limites físicos e conflitos com outros alvos continuam valendo."""
+        if not self.config.get("release_return_dispute") or not proposals \
+                or self.return_step.get(f"{incumbent.node_id}_{target_parameter(incumbent)}") != incumbent.action_id \
+                or not all(self.is_full_return(p) for p in proposals):
+            return False
+        self.yielded.append({"action_id": incumbent.action_id, "to": [p.action_id for p in proposals]})
+        return True
 
     def _value_to_return(self, action: XAppAction, key: str) -> Optional[float]:
         """Até onde a volta vale depois desta ação. Na volta completa, o valor de antes do corte segue valendo enquanto
@@ -267,7 +284,12 @@ class Refinement:
                     if last is not None and now - last < float(self.config["minimum_control_interval_ms"]) \
                             and (self.is_service_return(action) or self.is_full_return(action)):
                         self.released.append({"action_id": action.action_id, "after_ms": round(now - last, 3)})
-                    self.value_before[key] = (action.action_id, self._value_to_return(action, key))
+                    force, back = self._value_in_force(action), self._value_to_return(action, key)
+                    self.value_before[key] = (action.action_id, back)
+                    if force is not None and back is not None and force < float(action.value) < back:
+                        self.return_step[key] = action.action_id
+                    else:
+                        self.return_step.pop(key, None)
                 self.last_control_time[key] = now
 
     def validate_single_action(self, action: XAppAction, record_timestamp: bool = True) -> Tuple[bool, int, str]:

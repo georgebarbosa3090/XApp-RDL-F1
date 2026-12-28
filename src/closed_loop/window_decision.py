@@ -29,17 +29,20 @@ KNOWLEDGE_ABLATION = {"B3I": ("indirect",), "B3C": ("inter_cell",), "B3K": ("ind
 EEVS = {"B3": "additive", "B3A": "additive", "B3M": "mean", "B3S": "additive", "N12": "additive", "N12X": "additive",
         "N12G": "additive", "N12R": "additive", "N12M": "additive", "N12RM": "additive",
         "B3T": "additive", "B3R": "additive", "B3TR": "additive", "B3F": "additive", "B3FG": "additive", "B3FR": "additive",
+        "B3FRD": "additive",
         **{b: "additive" for b in KNOWLEDGE_ABLATION}}
 # Correções da RDL-N1 em avaliação (pré-registro 18). B3T: termo de vazão medido por fatia; B3R: a xApp pode desfazer a
 # própria redução de potência ou religar a célula antes de 1 s; B3TR: as duas. O B3 continua sem nenhuma.
 MEASURED_THROUGHPUT = {"B3T", "B3TR"}
 SERVICE_RETURN = {"B3R", "B3TR"}
 # B3F: termo de SLA da cota de PRB medido por fatia, o atendimento da pior atendida (pré-registro 22). Só isso muda do B3
-MEASURED_SERVICE = {"B3F", "B3FG", "B3FR"}
+MEASURED_SERVICE = {"B3F", "B3FG", "B3FR", "B3FRD"}
 # B3FG: o B3F que consulta o grafo de estado antes da disputa (core/state_advisor.py, docs/02 §4.5.3). Em avaliação
 STATE_QUERY = {"B3FG"}
 # B3FR: o B3F em que a trava de 1 s não segura a volta da potência até o valor de antes do corte (pré-registro 28)
-FULL_RETURN = {"B3FR"}
+FULL_RETURN = {"B3FR", "B3FRD"}
+# B3FRD: o B3FR em que um passo da volta, já em vigor, também não disputa com o pedido que a continua. Em avaliação
+RETURN_DISPUTE = {"B3FRD"}
 # Braço usado quando nenhum é pedido: a RDL-N1 em uso. É o B3F desde 2026-12-24 (decisão do autor, pré-registro 22). Os
 # nomes não mudam de sentido: o B3 segue com o termo de SLA original, para repetir as campanhas publicadas.
 DEFAULT_ARM = "B3F"
@@ -217,7 +220,7 @@ class HrdlStream:
         before, res_before, rej_before = len(self._dispatched), len(self._resolutions), len(self._rejections)
         guard = getattr(self.app, "guard_events", [])
         guard_before = len(guard)
-        released_before = len(self.app.refinement.released)
+        released_before, yielded_before = len(self.app.refinement.released), len(self.app.refinement.yielded)
         kg = getattr(self.app, "knowledge_graph", None)
         kg_before = kg.op_totals() if kg is not None and hasattr(kg, "op_totals") else None
         advisor = getattr(self.app, "state_advisor", None)
@@ -232,8 +235,11 @@ class HrdlStream:
                  "rejections": self._rejections[rej_before:],
                  "decision_wall_ms": round(latency_ms, 3), "rule": "hrdl-pipeline"}
         released = self.app.refinement.released[released_before:]
-        if released:                              # retornos aceitos dentro da trava (B3R, B3TR e B3FR)
+        if released:                              # retornos aceitos dentro da trava (B3R, B3TR, B3FR e B3FRD)
             entry["service_returns"] = released
+        yielded = self.app.refinement.yielded[yielded_before:]
+        if yielded:                               # passos da volta que saíram da disputa (B3FRD)
+            entry["return_steps_yielded"] = yielded
         if advisor is not None and advisor.last:  # o que o grafo de estado respondeu (B3FG)
             entry["state_queries"] = list(advisor.last)
         if kg_before is not None:                 # consultas e escritas no grafo nesta decisão (docs/08 §10.4)
@@ -285,6 +291,7 @@ class WindowBaseline:
             app = self.stream.app
             app.refinement.config["release_service_return"] = baseline in SERVICE_RETURN
             app.refinement.config["release_full_return"] = baseline in FULL_RETURN
+            app.refinement.config["release_return_dispute"] = baseline in RETURN_DISPUTE
             app.reasoning.slice_throughput = SliceThroughput() if baseline in MEASURED_THROUGHPUT else None
             app.reasoning.slice_service = SliceThroughput() if baseline in MEASURED_SERVICE else None
             app.state_advisor = StateAdvisor(app.inter_cell_rules) if baseline in STATE_QUERY else None

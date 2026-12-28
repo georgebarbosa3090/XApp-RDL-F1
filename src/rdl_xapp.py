@@ -181,6 +181,7 @@ class RDLxApp:
             strict_capabilities=self.oran_strict,
             committed_action_lookup=self.perception.get_committed_action,
         )
+        self.perception.incumbent_yields = self.refinement.yields_to_return    # desligado por padrão
         self.refinement.handover_target_check = self._handover_target_known
         self.refinement.tx_power_limits_lookup = lambda: self.inter_cell_rules.tx_power_limits_dbm
         self.refinement.initial_value_lookup = lambda a: {

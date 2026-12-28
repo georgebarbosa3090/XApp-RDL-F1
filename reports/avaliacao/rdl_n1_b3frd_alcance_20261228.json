@@ -1,0 +1,90 @@
+{
+ "braco": "B3FRD",
+ "perdas": 9,
+ "sim": 6,
+ "não": 2,
+ "indefinido": 1,
+ "por_perda": [
+  {
+   "execucao": "pr28_S6_B3FR_seed28001",
+   "t_s": 3.6,
+   "celula": 0,
+   "ues": 10,
+   "corte_s": 1.4,
+   "volta_em_s": null,
+   "alcancada": "não"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28001",
+   "t_s": 9.4,
+   "celula": 0,
+   "ues": 7,
+   "corte_s": 7.2,
+   "volta_em_s": 0.4,
+   "alcancada": "sim"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28001",
+   "t_s": 11.6,
+   "celula": 2,
+   "ues": 6,
+   "corte_s": 9.4,
+   "volta_em_s": 0.4,
+   "alcancada": "sim"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28001",
+   "t_s": 14.4,
+   "celula": 3,
+   "ues": 5,
+   "corte_s": 12.2,
+   "volta_em_s": 0.4,
+   "alcancada": "sim"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28002",
+   "t_s": 11.6,
+   "celula": 3,
+   "ues": 6,
+   "corte_s": 9.4,
+   "volta_em_s": 0.4,
+   "alcancada": "sim"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28003",
+   "t_s": 3.6,
+   "celula": 3,
+   "ues": 13,
+   "corte_s": 1.4,
+   "volta_em_s": 1.2,
+   "alcancada": "não"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28004",
+   "t_s": 5.6,
+   "celula": 3,
+   "ues": 8,
+   "corte_s": 3.4,
+   "volta_em_s": 0.4,
+   "alcancada": "sim"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28005",
+   "t_s": 6.2,
+   "celula": 3,
+   "ues": 9,
+   "corte_s": 4.0,
+   "volta_em_s": 0.6,
+   "alcancada": "sim"
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28005",
+   "t_s": 13.0,
+   "celula": 1,
+   "ues": 4,
+   "corte_s": 10.6,
+   "volta_em_s": 0.4,
+   "alcancada": "indefinido"
+  }
+ ]
+}

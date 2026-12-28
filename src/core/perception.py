@@ -44,6 +44,8 @@ class Perception:
         for node, adjacent in self.inter_cell_rules.neighbors.items():
             for other in adjacent:
                 self.knowledge_graph.add_neighbors(node, other)
+        # Passo da volta da potência que não disputa com a própria volta (Refinement.yields_to_return); None = sempre disputa
+        self.incumbent_yields: Optional[Callable[[XAppAction, List[XAppAction]], bool]] = None
         # Registro das últimas ações: node_id -> parameter -> XAppAction
         self._action_registry: Dict[str, Dict[str, XAppAction]] = {}
         self.latest_kpm: Optional[KPMReport] = None
@@ -115,7 +117,8 @@ class Perception:
             for parameter, proposals in proposals_by_param.items():
                 members = list(proposals)
                 incumbent = committed.get(parameter)
-                if incumbent is not None and all(p.xapp_id != incumbent.xapp_id for p in proposals):
+                if incumbent is not None and all(p.xapp_id != incumbent.xapp_id for p in proposals) \
+                        and not (self.incumbent_yields is not None and self.incumbent_yields(incumbent, proposals)):
                     members.insert(0, incumbent)
                 candidates[parameter] = members
 

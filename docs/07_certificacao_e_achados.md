@@ -192,7 +192,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 116 | No S15 com o RIC real (`img_S15_B3_seed19100`, 2026-12-25), a RDL aceitou da `rogue` 5 dBm num satélite de 77 dBm, porque a faixa era a da célula terrestre. Aos 8,2 s o segundo feixe caiu, e nenhum pacote chegou dos 10 s até o fim | **corrigido:** faixa própria do satélite, de 57 a 77 dBm ([02](02_modelo_de_decisao_h_rdl.md)). Repetido no RIC com a mesma semente (`sat_S15_B3_seed19100`): 15 de 15 pedidos da `rogue` recusados, nenhum comando enviado e tráfego até o fim. **Limite:** o NORI recusa potência acima de 60 dBm, e por isso uma xApp não consegue voltar o satélite a 77 dBm |
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
-| 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; a primeira correção (`B3FR`) não bastou no RIC real (2026-12-28): a célula perde os UEs em 5 de 5 execuções, porque a disputa entre xApps passa a segurar a volta.** Continua desligada. Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
+| 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; a primeira correção (`B3FR`) não bastou no RIC real (2026-12-28): a célula perde os UEs em 5 de 5 execuções, porque a disputa entre xApps passa a segurar a volta.** Continua desligada. Segunda correção escrita em 2026-12-28 (`B3FRD`), também desligada e ainda não simulada. Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
 
 ### 4.1 Achado 119: a trava de 1 s e a queda das células no S6
 
@@ -249,6 +249,48 @@ Descrição: a primeira troca é a primeira perda ou o primeiro `HANDOVER` da ex
 **O teste no RIC real (2026-12-28).** O [pré-registro 28](preregistros/28_volta_da_potencia_s6.md#resultado-2026-12-28) mostrou que soltar a trava não basta. A trava não recusou nenhuma volta no `B3FR`, mas a disputa recusou 141: o CCO, com prioridade 75, pede o passo de 7 dBm, e esse valor em vigor vence o pedido de 10 dBm da Beamformer, com prioridade 70. A célula continua mais fraca que as vizinhas e perde os UEs nas cinco execuções.
 
 **A causa, corrigida:** a célula fica abaixo das vizinhas por tempo demais. A trava é um dos motivos; a disputa é o outro.
+
+**A segunda correção (`B3FRD`, 2026-12-28, desligada por padrão).** É o `B3FR` com uma mudança: um passo da volta já em vigor sai da disputa quando todos os pedidos da janela continuam a volta.
+
+| Situação | Quem disputa no `B3FRD` |
+| :-- | :-- |
+| em vigor: passo de 7 dBm do CCO, depois de um corte de 10 para 4; pedido: 10 dBm | só o pedido novo |
+| em vigor: um corte, de qualquer xApp | o corte e o pedido, como antes |
+| na mesma janela, um pedido de volta e um de corte | todos, como antes |
+| pedido acima do valor de antes do corte | todos, como antes |
+
+Descrição: limites físicos, conflitos com outros controles e o intervalo de 100 ms continuam valendo.
+
+**O que se viu sem simular.** As decisões de 207 execuções gravadas foram refeitas com as duas correções; 206 repetem o registro, e a do S15 (`img_S15_B3_seed19100`) fica fora:
+
+| Cenário | Execuções | Mudam com o `B3FR` | Mudam com o `B3FRD` | `B3FRD` decide diferente do `B3FR` |
+| :-- | --: | --: | --: | --: |
+| S6 | 31 | 25 | 30 | 28 |
+| S6E, com 6 a 12 xApps | 24 | 14 | 15 | 3 |
+| S13 | 5 | 5 | 5 | 0 |
+| S1 | 25 | 10 | 10 | 0 |
+| S3 | 25 | 1 | 1 | 0 |
+| S7, S8, S8B, S8C, S8D, S8E, S11, S15 e G2 | 96 | 0 | 0 | 0 |
+
+Descrição: execuções com ao menos uma decisão diferente da gravada; na última coluna, com número diferente de janelas mudadas. Só a primeira diferença de cada execução é exata. [JSON](../reports/avaliacao/rdl_n1_b3frd_refeitas_20261228.json).
+
+**Quantas perdas ela alcançaria.** Das nove do `B3FR` no pré-registro 28:
+
+| Resultado | Perdas | Por quê |
+| :-- | --: | :-- |
+| a potência voltaria em 0,4 a 0,6 s | 6 | o segundo passo seria aceito logo |
+| não seria alcançada | 2 | começo da execução: a célula parte de 7 dBm, e o pedido de 10 fica acima do valor de antes do corte |
+| indefinida | 1 | antes do corte, a potência refeita já não era a gravada |
+
+Descrição: estimativa, porque a rede reagiria de outro modo. Voltas de até 1,0 s nunca perderam a célula (tabela acima). Conta em [`alcance_da_volta.py`](../scripts/closed_loop/alcance_da_volta.py), com os [números por perda](../reports/avaliacao/rdl_n1_b3frd_alcance_20261228.json).
+
+**O que ainda pode dar errado com o `B3FRD`:**
+
+- **Mais oscilação:** com a potência de volta mais cedo, a Beamformer pode cortar de novo mais cedo.
+- **Prioridade:** o passo de uma xApp mais prioritária deixa de segurar o de outra. Isso só vale para devolver o que foi cortado.
+- **Perdas do começo da execução** continuam possíveis.
+
+Usar o `B3FRD` exige pré-registro e campanha no RIC real.
 
 **O que não está provado:**
 
