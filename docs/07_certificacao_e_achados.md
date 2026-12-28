@@ -192,7 +192,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 116 | No S15 com o RIC real (`img_S15_B3_seed19100`, 2026-12-25), a RDL aceitou da `rogue` 5 dBm num satélite de 77 dBm, porque a faixa era a da célula terrestre. Aos 8,2 s o segundo feixe caiu, e nenhum pacote chegou dos 10 s até o fim | **corrigido:** faixa própria do satélite, de 57 a 77 dBm ([02](02_modelo_de_decisao_h_rdl.md)). Repetido no RIC com a mesma semente (`sat_S15_B3_seed19100`): 15 de 15 pedidos da `rogue` recusados, nenhum comando enviado e tráfego até o fim. **Limite:** o NORI recusa potência acima de 60 dBm, e por isso uma xApp não consegue voltar o satélite a 77 dBm |
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
-| 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; correção escrita e desligada por padrão (`B3FR`), sem teste no RIC real.** Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
+| 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; a primeira correção (`B3FR`) não bastou no RIC real (2026-12-28): a célula perde os UEs em 5 de 5 execuções, porque a disputa entre xApps passa a segurar a volta.** Continua desligada. Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
 
 ### 4.1 Achado 119: a trava de 1 s e a queda das células no S6
 
@@ -246,12 +246,16 @@ Descrição: a primeira troca é a primeira perda ou o primeiro `HANDOVER` da ex
 
 **A correção (`B3FR`, desligada por padrão).** A trava deixa de segurar a volta da potência até o valor de antes do corte, em quantos passos for preciso e para qualquer xApp ([02 §4.4](02_modelo_de_decisao_h_rdl.md)). Um novo corte continua esperando 1 s.
 
+**O teste no RIC real (2026-12-28).** O [pré-registro 28](preregistros/28_volta_da_potencia_s6.md#resultado-2026-12-28) mostrou que soltar a trava não basta. A trava não recusou nenhuma volta no `B3FR`, mas a disputa recusou 141: o CCO, com prioridade 75, pede o passo de 7 dBm, e esse valor em vigor vence o pedido de 10 dBm da Beamformer, com prioridade 70. A célula continua mais fraca que as vizinhas e perde os UEs nas cinco execuções.
+
+**A causa, corrigida:** a célula fica abaixo das vizinhas por tempo demais. A trava é um dos motivos; a disputa é o outro.
+
 **O que não está provado:**
 
 - **A queda do enlace é deduzida** dos tempos e do código do 5G-LENA; o NORI não a grava.
 - **As duas perdas do `B2`** não têm explicação completa.
 - **A nova célula nem sempre é a mais próxima** do UE, e não se sabe por quê.
-- **A vazão menor depois da troca** é uma associação: a correção ainda não rodou no RIC real.
+- **A vazão menor depois da troca** é uma associação: no pré-registro 28, as perdas continuaram, e o efeito de evitá-las não foi medido.
 
 **Provas:** script [`perdas_celula.py`](../scripts/closed_loop/perdas_celula.py) e números em [`rdl_n1_s6_perdas_celula_20261227.json`](../reports/avaliacao/rdl_n1_s6_perdas_celula_20261227.json).
 

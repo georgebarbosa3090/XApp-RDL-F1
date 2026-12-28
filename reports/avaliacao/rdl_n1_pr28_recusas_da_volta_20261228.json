@@ -1,0 +1,257 @@
+{
+ "B2": {
+  "execucoes": 5,
+  "aumentos": {
+   "acima": {
+    "aceito": 40
+   },
+   "volta": {
+    "aceito": 75,
+    "sem motivo": 26
+   }
+  },
+  "perdas": [
+   {
+    "semente": 28002,
+    "t_s": 18.2,
+    "celula": 0,
+    "ues": 9,
+    "abaixo_da_vizinha": 6,
+    "recusas": {}
+   }
+  ]
+ },
+ "B3F": {
+  "execucoes": 5,
+  "aumentos": {
+   "acima": {
+    "HYSTERESIS": 107,
+    "aceito": 40
+   },
+   "volta": {
+    "HYSTERESIS": 208,
+    "LOST_ARBITRATION para cco": 16,
+    "aceito": 63
+   }
+  },
+  "perdas": [
+   {
+    "semente": 28001,
+    "t_s": 3.6,
+    "celula": 0,
+    "ues": 10,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 28001,
+    "t_s": 6.4,
+    "celula": 1,
+    "ues": 10,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 28002,
+    "t_s": 11.6,
+    "celula": 3,
+    "ues": 6,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 6
+    }
+   },
+   {
+    "semente": 28002,
+    "t_s": 18.6,
+    "celula": 3,
+    "ues": 8,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 1,
+     "LOST_ARBITRATION para cco": 5
+    }
+   },
+   {
+    "semente": 28003,
+    "t_s": 5.4,
+    "celula": 1,
+    "ues": 4,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 5
+    }
+   },
+   {
+    "semente": 28003,
+    "t_s": 8.6,
+    "celula": 2,
+    "ues": 7,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 4,
+     "LOST_ARBITRATION para cco": 1
+    }
+   },
+   {
+    "semente": 28004,
+    "t_s": 5.6,
+    "celula": 3,
+    "ues": 8,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 28004,
+    "t_s": 8.0,
+    "celula": 2,
+    "ues": 4,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 6
+    }
+   },
+   {
+    "semente": 28005,
+    "t_s": 6.2,
+    "celula": 3,
+    "ues": 9,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 28005,
+    "t_s": 10.0,
+    "celula": 3,
+    "ues": 1,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 28005,
+    "t_s": 15.6,
+    "celula": 0,
+    "ues": 9,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   }
+  ]
+ },
+ "B3FR": {
+  "execucoes": 5,
+  "aumentos": {
+   "acima": {
+    "HYSTERESIS": 107,
+    "aceito": 40
+   },
+   "volta": {
+    "LOST_ARBITRATION para cco": 141,
+    "aceito": 37
+   }
+  },
+  "perdas": [
+   {
+    "semente": 28001,
+    "t_s": 3.6,
+    "celula": 0,
+    "ues": 10,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 6
+    }
+   },
+   {
+    "semente": 28001,
+    "t_s": 9.4,
+    "celula": 0,
+    "ues": 7,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 7
+    }
+   },
+   {
+    "semente": 28001,
+    "t_s": 11.6,
+    "celula": 2,
+    "ues": 6,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 9
+    }
+   },
+   {
+    "semente": 28001,
+    "t_s": 14.4,
+    "celula": 3,
+    "ues": 5,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 7
+    }
+   },
+   {
+    "semente": 28002,
+    "t_s": 11.6,
+    "celula": 3,
+    "ues": 6,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 7
+    }
+   },
+   {
+    "semente": 28003,
+    "t_s": 3.6,
+    "celula": 3,
+    "ues": 13,
+    "abaixo_da_vizinha": 6,
+    "recusas": {
+     "HYSTERESIS": 3
+    }
+   },
+   {
+    "semente": 28004,
+    "t_s": 5.6,
+    "celula": 3,
+    "ues": 8,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 9
+    }
+   },
+   {
+    "semente": 28005,
+    "t_s": 6.2,
+    "celula": 3,
+    "ues": 9,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 7
+    }
+   },
+   {
+    "semente": 28005,
+    "t_s": 13.0,
+    "celula": 1,
+    "ues": 4,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "LOST_ARBITRATION para cco": 5
+    }
+   }
+  ]
+ }
+}

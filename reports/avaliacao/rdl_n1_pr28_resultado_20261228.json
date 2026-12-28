@@ -1,0 +1,1262 @@
+{
+ "commits": [
+  "a3ad9f1412630ac6bf646694ebb80d98d9107bfb"
+ ],
+ "criterio": {
+  "H28.1 (a célula deixa de perder os UEs)": "refutada",
+  "H28.2 (atende melhor que o B3F)": "refutada",
+  "H28.3 (não atende pior que o B2 e nenhum comando inseguro)": "confirmada",
+  "conclusao": "manter o B3F",
+  "execucoes_com_perda": {
+   "B2": 1,
+   "B3F": 5,
+   "B3FR": 5
+  },
+  "comandos_inseguros_B3FR": 0,
+  "comparacoes": {
+   "satisfacao": {
+    "B3F": {
+     "veredito": "misto",
+     "diferencas": {
+      "28001": 0.0409,
+      "28002": 0.0135,
+      "28003": 0.0204,
+      "28004": 0.0387,
+      "28005": -0.034
+     },
+     "media": 0.0159,
+     "ic95": [
+      -0.0217,
+      0.0535
+     ]
+    },
+    "B2": {
+     "veredito": "igual",
+     "diferencas": {
+      "28001": -0.0161,
+      "28002": -0.0008,
+      "28003": 0.009,
+      "28004": 0.0157,
+      "28005": -0.0629
+     },
+     "media": -0.011,
+     "ic95": [
+      -0.05,
+      0.0279
+     ]
+    }
+   },
+   "reversoes": {
+    "B3F": {
+     "veredito": "melhor",
+     "diferencas": {
+      "28001": -9,
+      "28002": -11,
+      "28003": -2,
+      "28004": -4,
+      "28005": -2
+     },
+     "media": -5.6,
+     "ic95": [
+      -10.7637,
+      -0.4363
+     ]
+    },
+    "B2": {
+     "veredito": "melhor",
+     "diferencas": {
+      "28001": -3,
+      "28002": -4,
+      "28003": -13,
+      "28004": 0,
+      "28005": -2
+     },
+     "media": -4.4,
+     "ic95": [
+      -10.6445,
+      1.8445
+     ]
+    }
+   }
+  }
+ },
+ "execucoes": [
+  {
+   "execucao": "pr28_S6_B2_seed28001",
+   "cenario": "S6",
+   "braco": "B2",
+   "semente": 28001,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7219,
+   "atendida": {
+    "embb": 0.7219
+   },
+   "vazao_mbps": {
+    "embb": 17.74
+   },
+   "vazao_total_mbps": 17.74,
+   "atraso_ms": {
+    "embb": {
+     "media": 139.651,
+     "p95_das_medias": 180.671
+    }
+   },
+   "propostas": 52,
+   "aceitas": 45,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 7,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 27.403,
+    "mediana": 0.522,
+    "maximo": 1.186
+   },
+   "resposta_da_ran_ms": 8.551,
+   "comandos": 45,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 29
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 10,
+    "por_parametro": {
+     "TX_POWER": 10
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.8,
+    "gnb_1": 9.74,
+    "gnb_2": 9.91,
+    "gnb_3": 9.8
+   },
+   "perdas_de_celula": [],
+   "voltas_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3F_seed28001",
+   "cenario": "S6",
+   "braco": "B3F",
+   "semente": 28001,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.6649,
+   "atendida": {
+    "embb": 0.6649
+   },
+   "vazao_mbps": {
+    "embb": 16.341
+   },
+   "vazao_total_mbps": 16.341,
+   "atraso_ms": {
+    "embb": {
+     "media": 166.378,
+     "p95_das_medias": 254.457
+    }
+   },
+   "propostas": 215,
+   "aceitas": 50,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 84,
+    "LOST_ARBITRATION": 81
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 44.028,
+    "mediana": 2.917,
+    "maximo": 8.739
+   },
+   "resposta_da_ran_ms": 13.455,
+   "comandos": 63,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 13,
+    "TX_POWER": 35,
+    "HANDOVER": 15
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 16,
+    "por_parametro": {
+     "TX_POWER": 16
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 8.13,
+    "gnb_1": 5.74,
+    "gnb_2": 9.59,
+    "gnb_3": 8.01
+   },
+   "perdas_de_celula": [
+    [
+     3.6,
+     0,
+     10
+    ],
+    [
+     6.4,
+     1,
+     10
+    ]
+   ],
+   "voltas_s": [
+    2.0,
+    6.0,
+    3.2,
+    4.4
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28001",
+   "cenario": "S6",
+   "braco": "B3FR",
+   "semente": 28001,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7058,
+   "atendida": {
+    "embb": 0.7058
+   },
+   "vazao_mbps": {
+    "embb": 17.345
+   },
+   "vazao_total_mbps": 17.345,
+   "atraso_ms": {
+    "embb": {
+     "media": 146.452,
+     "p95_das_medias": 192.029
+    }
+   },
+   "propostas": 108,
+   "aceitas": 43,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 29,
+    "LOST_ARBITRATION": 36
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 57.225,
+    "mediana": 2.482,
+    "maximo": 13.267
+   },
+   "resposta_da_ran_ms": 16.52,
+   "comandos": 93,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 21,
+    "HANDOVER": 56
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 7,
+    "por_parametro": {
+     "TX_POWER": 5,
+     "HANDOVER": 2
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.2,
+    "gnb_1": 9.82,
+    "gnb_2": 9.53,
+    "gnb_3": 9.53
+   },
+   "perdas_de_celula": [
+    [
+     3.6,
+     0,
+     10
+    ],
+    [
+     9.4,
+     0,
+     7
+    ],
+    [
+     11.6,
+     2,
+     6
+    ],
+    [
+     14.4,
+     3,
+     5
+    ]
+   ],
+   "voltas_s": [],
+   "voltas_dentro_de_1_s": 5
+  },
+  {
+   "execucao": "pr28_S6_B2_seed28002",
+   "cenario": "S6",
+   "braco": "B2",
+   "semente": 28002,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7184,
+   "atendida": {
+    "embb": 0.7184
+   },
+   "vazao_mbps": {
+    "embb": 17.655
+   },
+   "vazao_total_mbps": 17.655,
+   "atraso_ms": {
+    "embb": {
+     "media": 141.613,
+     "p95_das_medias": 184.386
+    }
+   },
+   "propostas": 53,
+   "aceitas": 47,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 6,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 39.758,
+    "mediana": 0.582,
+    "maximo": 0.754
+   },
+   "resposta_da_ran_ms": 8.227,
+   "comandos": 47,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 31
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 4,
+    "por_parametro": {
+     "TX_POWER": 4
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.71,
+    "gnb_1": 9.74,
+    "gnb_2": 9.8,
+    "gnb_3": 9.86
+   },
+   "perdas_de_celula": [
+    [
+     18.2,
+     0,
+     9
+    ]
+   ],
+   "voltas_s": [
+    0.8,
+    0.4,
+    0.4,
+    1.2
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3F_seed28002",
+   "cenario": "S6",
+   "braco": "B3F",
+   "semente": 28002,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7041,
+   "atendida": {
+    "embb": 0.7041
+   },
+   "vazao_mbps": {
+    "embb": 17.304
+   },
+   "vazao_total_mbps": 17.304,
+   "atraso_ms": {
+    "embb": {
+     "media": 152.471,
+     "p95_das_medias": 200.529
+    }
+   },
+   "propostas": 129,
+   "aceitas": 43,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 77,
+    "LOST_ARBITRATION": 9
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 55.352,
+    "mediana": 3.155,
+    "maximo": 6.856
+   },
+   "resposta_da_ran_ms": 13.611,
+   "comandos": 52,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 14,
+    "TX_POWER": 28,
+    "HANDOVER": 10
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 11,
+    "por_parametro": {
+     "TX_POWER": 11
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.01,
+    "gnb_1": 8.78,
+    "gnb_2": 9.82,
+    "gnb_3": 8.37
+   },
+   "perdas_de_celula": [
+    [
+     11.6,
+     3,
+     6
+    ],
+    [
+     18.6,
+     3,
+     8
+    ]
+   ],
+   "voltas_s": [
+    4.8,
+    2.0,
+    6.6,
+    4.0
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28002",
+   "cenario": "S6",
+   "braco": "B3FR",
+   "semente": 28002,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7176,
+   "atendida": {
+    "embb": 0.7176
+   },
+   "vazao_mbps": {
+    "embb": 17.636
+   },
+   "vazao_total_mbps": 17.636,
+   "atraso_ms": {
+    "embb": {
+     "media": 152.151,
+     "p95_das_medias": 198.134
+    }
+   },
+   "propostas": 98,
+   "aceitas": 35,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 20,
+    "LOST_ARBITRATION": 43
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 49.759,
+    "mediana": 3.153,
+    "maximo": 10.919
+   },
+   "resposta_da_ran_ms": 15.07,
+   "comandos": 35,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 19
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.55,
+    "gnb_1": 9.53,
+    "gnb_2": 9.55,
+    "gnb_3": 8.42
+   },
+   "perdas_de_celula": [
+    [
+     11.6,
+     3,
+     6
+    ]
+   ],
+   "voltas_s": [
+    10.4,
+    2.2,
+    2.2,
+    2.2
+   ],
+   "voltas_dentro_de_1_s": 4
+  },
+  {
+   "execucao": "pr28_S6_B2_seed28003",
+   "cenario": "S6",
+   "braco": "B2",
+   "semente": 28003,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7149,
+   "atendida": {
+    "embb": 0.7149
+   },
+   "vazao_mbps": {
+    "embb": 17.569
+   },
+   "vazao_total_mbps": 17.569,
+   "atraso_ms": {
+    "embb": {
+     "media": 143.407,
+     "p95_das_medias": 202.529
+    }
+   },
+   "propostas": 70,
+   "aceitas": 62,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 8,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 26.216,
+    "mediana": 0.474,
+    "maximo": 0.982
+   },
+   "resposta_da_ran_ms": 7.434,
+   "comandos": 62,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 46
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 20,
+    "por_parametro": {
+     "TX_POWER": 20
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.8,
+    "gnb_1": 9.68,
+    "gnb_2": 9.78,
+    "gnb_3": 9.62
+   },
+   "perdas_de_celula": [],
+   "voltas_s": [
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.8,
+    0.4,
+    0.4,
+    0.4,
+    0.6
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3F_seed28003",
+   "cenario": "S6",
+   "braco": "B3F",
+   "semente": 28003,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7035,
+   "atendida": {
+    "embb": 0.7035
+   },
+   "vazao_mbps": {
+    "embb": 17.289
+   },
+   "vazao_total_mbps": 17.289,
+   "atraso_ms": {
+    "embb": {
+     "media": 167.951,
+     "p95_das_medias": 221.616
+    }
+   },
+   "propostas": 141,
+   "aceitas": 44,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 59,
+    "LOST_ARBITRATION": 38
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 85.609,
+    "mediana": 2.381,
+    "maximo": 9.585
+   },
+   "resposta_da_ran_ms": 11.51,
+   "comandos": 44,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 28
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 9,
+    "por_parametro": {
+     "TX_POWER": 9
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.14,
+    "gnb_1": 9.53,
+    "gnb_2": 9.49,
+    "gnb_3": 8.8
+   },
+   "perdas_de_celula": [
+    [
+     5.4,
+     1,
+     4
+    ],
+    [
+     8.6,
+     2,
+     7
+    ]
+   ],
+   "voltas_s": [
+    2.2,
+    2.0,
+    2.0,
+    2.2,
+    2.2,
+    2.2
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28003",
+   "cenario": "S6",
+   "braco": "B3FR",
+   "semente": 28003,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7239,
+   "atendida": {
+    "embb": 0.7239
+   },
+   "vazao_mbps": {
+    "embb": 17.789
+   },
+   "vazao_total_mbps": 17.789,
+   "atraso_ms": {
+    "embb": {
+     "media": 163.676,
+     "p95_das_medias": 216.886
+    }
+   },
+   "propostas": 131,
+   "aceitas": 35,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 24,
+    "LOST_ARBITRATION": 72
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 70.585,
+    "mediana": 2.518,
+    "maximo": 7.177
+   },
+   "resposta_da_ran_ms": 13.169,
+   "comandos": 35,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 19
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 7,
+    "por_parametro": {
+     "TX_POWER": 7
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.55,
+    "gnb_1": 9.55,
+    "gnb_2": 9.55,
+    "gnb_3": 9.67
+   },
+   "perdas_de_celula": [
+    [
+     3.6,
+     3,
+     13
+    ]
+   ],
+   "voltas_s": [
+    2.2,
+    2.2,
+    2.2
+   ],
+   "voltas_dentro_de_1_s": 4
+  },
+  {
+   "execucao": "pr28_S6_B2_seed28004",
+   "cenario": "S6",
+   "braco": "B2",
+   "semente": 28004,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7276,
+   "atendida": {
+    "embb": 0.7276
+   },
+   "vazao_mbps": {
+    "embb": 17.881
+   },
+   "vazao_total_mbps": 17.881,
+   "atraso_ms": {
+    "embb": {
+     "media": 140.999,
+     "p95_das_medias": 189.386
+    }
+   },
+   "propostas": 37,
+   "aceitas": 35,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 2,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 32.029,
+    "mediana": 0.504,
+    "maximo": 0.919
+   },
+   "resposta_da_ran_ms": 8.44,
+   "comandos": 35,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 19
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 4,
+    "por_parametro": {
+     "TX_POWER": 4
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.86,
+    "gnb_1": 9.91,
+    "gnb_2": 9.78,
+    "gnb_3": 9.86
+   },
+   "perdas_de_celula": [],
+   "voltas_s": [
+    0.4,
+    1.0,
+    0.4
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3F_seed28004",
+   "cenario": "S6",
+   "braco": "B3F",
+   "semente": 28004,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7046,
+   "atendida": {
+    "embb": 0.7046
+   },
+   "vazao_mbps": {
+    "embb": 17.316
+   },
+   "vazao_total_mbps": 17.316,
+   "atraso_ms": {
+    "embb": {
+     "media": 165.198,
+     "p95_das_medias": 214.529
+    }
+   },
+   "propostas": 129,
+   "aceitas": 37,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 69,
+    "LOST_ARBITRATION": 23
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 83.568,
+    "mediana": 2.591,
+    "maximo": 34.383
+   },
+   "resposta_da_ran_ms": 11.923,
+   "comandos": 37,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 13,
+    "TX_POWER": 24
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 8,
+    "por_parametro": {
+     "TX_POWER": 8
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.17,
+    "gnb_1": 9.18,
+    "gnb_2": 7.65,
+    "gnb_3": 7.27
+   },
+   "perdas_de_celula": [
+    [
+     5.6,
+     3,
+     8
+    ],
+    [
+     8.0,
+     2,
+     4
+    ]
+   ],
+   "voltas_s": [
+    16.4,
+    2.0,
+    14.2,
+    2.0,
+    2.2,
+    2.2
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28004",
+   "cenario": "S6",
+   "braco": "B3FR",
+   "semente": 28004,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7433,
+   "atendida": {
+    "embb": 0.7433
+   },
+   "vazao_mbps": {
+    "embb": 18.266
+   },
+   "vazao_total_mbps": 18.266,
+   "atraso_ms": {
+    "embb": {
+     "media": 160.482,
+     "p95_das_medias": 206.529
+    }
+   },
+   "propostas": 119,
+   "aceitas": 35,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 20,
+    "LOST_ARBITRATION": 64
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 126.24,
+    "mediana": 2.825,
+    "maximo": 11.981
+   },
+   "resposta_da_ran_ms": 13.86,
+   "comandos": 35,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 19
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 4,
+    "por_parametro": {
+     "TX_POWER": 4
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.55,
+    "gnb_1": 9.53,
+    "gnb_2": 9.55,
+    "gnb_3": 7.36
+   },
+   "perdas_de_celula": [
+    [
+     5.6,
+     3,
+     8
+    ]
+   ],
+   "voltas_s": [
+    16.4,
+    2.2,
+    2.4,
+    2.2
+   ],
+   "voltas_dentro_de_1_s": 4
+  },
+  {
+   "execucao": "pr28_S6_B2_seed28005",
+   "cenario": "S6",
+   "braco": "B2",
+   "semente": 28005,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7338,
+   "atendida": {
+    "embb": 0.7338
+   },
+   "vazao_mbps": {
+    "embb": 18.033
+   },
+   "vazao_total_mbps": 18.033,
+   "atraso_ms": {
+    "embb": {
+     "media": 138.768,
+     "p95_das_medias": 184.314
+    }
+   },
+   "propostas": 48,
+   "aceitas": 45,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 3,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 30.681,
+    "mediana": 0.63,
+    "maximo": 1.246
+   },
+   "resposta_da_ran_ms": 8.962,
+   "comandos": 45,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 29
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 8,
+    "por_parametro": {
+     "TX_POWER": 8
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.86,
+    "gnb_1": 9.86,
+    "gnb_2": 9.86,
+    "gnb_3": 9.63
+   },
+   "perdas_de_celula": [],
+   "voltas_s": [
+    0.6,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.4,
+    0.6
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3F_seed28005",
+   "cenario": "S6",
+   "braco": "B3F",
+   "semente": 28005,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.7049,
+   "atendida": {
+    "embb": 0.7049
+   },
+   "vazao_mbps": {
+    "embb": 17.324
+   },
+   "vazao_total_mbps": 17.324,
+   "atraso_ms": {
+    "embb": {
+     "media": 154.793,
+     "p95_das_medias": 203.529
+    }
+   },
+   "propostas": 136,
+   "aceitas": 45,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 71,
+    "LOST_ARBITRATION": 20
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 142.562,
+    "mediana": 2.668,
+    "maximo": 14.656
+   },
+   "resposta_da_ran_ms": 14.495,
+   "comandos": 60,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 14,
+    "TX_POWER": 29,
+    "HANDOVER": 17
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 8,
+    "por_parametro": {
+     "TX_POWER": 8
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.21,
+    "gnb_1": 9.17,
+    "gnb_2": 9.5,
+    "gnb_3": 9.21
+   },
+   "perdas_de_celula": [
+    [
+     6.2,
+     3,
+     9
+    ],
+    [
+     10.0,
+     3,
+     1
+    ],
+    [
+     15.6,
+     0,
+     9
+    ]
+   ],
+   "voltas_s": [
+    2.0,
+    2.0,
+    2.0,
+    2.2,
+    2.0,
+    2.2
+   ],
+   "voltas_dentro_de_1_s": 0
+  },
+  {
+   "execucao": "pr28_S6_B3FR_seed28005",
+   "cenario": "S6",
+   "braco": "B3FR",
+   "semente": 28005,
+   "valida": true,
+   "problemas": [],
+   "commit": "a3ad9f1412630ac6bf646694ebb80d98d9107bfb",
+   "intervalo_s": [
+    2.0,
+    20.0
+   ],
+   "satisfacao": 0.6709,
+   "atendida": {
+    "embb": 0.6709
+   },
+   "vazao_mbps": {
+    "embb": 16.489
+   },
+   "vazao_total_mbps": 16.489,
+   "atraso_ms": {
+    "embb": {
+     "media": 165.83,
+     "p95_das_medias": 230.029
+    }
+   },
+   "propostas": 129,
+   "aceitas": 38,
+   "recusas_por_motivo": {
+    "HYSTERESIS": 20,
+    "LOST_ARBITRATION": 71
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 86.089,
+    "mediana": 2.739,
+    "maximo": 15.903
+   },
+   "resposta_da_ran_ms": 13.517,
+   "comandos": 45,
+   "comandos_por_parametro": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 21,
+    "HANDOVER": 8
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 6,
+    "por_parametro": {
+     "TX_POWER": 6
+    },
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 9.55,
+    "gnb_1": 9.3,
+    "gnb_2": 7.7,
+    "gnb_3": 9.53
+   },
+   "perdas_de_celula": [
+    [
+     6.2,
+     3,
+     9
+    ],
+    [
+     13.0,
+     1,
+     4
+    ]
+   ],
+   "voltas_s": [],
+   "voltas_dentro_de_1_s": 4
+  }
+ ]
+}

@@ -100,9 +100,62 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução): causa exte
 
 | Item | Valor |
 | :-- | :-- |
-| Commit | anotado ao validar |
+| Commit | `a3ad9f14` |
 | Emendas | nenhuma |
 | Interrupções por causa externa | nenhuma |
+
+## Resultado (2026-12-28)
+
+15 de 15 execuções válidas, no commit `a3ad9f14`, sem nenhuma tentativa perdida. A validação (semente 28000) passou, com quatro voltas livres. A análise rodou uma vez, no fim.
+
+**Pelo critério, o `B3F` fica.** Soltar a trava não impediu a perda dos UEs.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H28.1 | a célula deixa de perder os UEs | **refutada**: perda em 5 das 5 execuções do `B3FR`; o controle vale, com 5 de 5 no `B3F` |
+| H28.2 | atende melhor que o `B3F` | **refutada**: "misto", +0,016 em média, com quatro sementes acima e uma abaixo |
+| H28.3 | não atende pior que o `B2` e é segura | **confirmada**: "igual" (−0,011) e nenhum comando inseguro |
+
+| Média das 5 sementes | `B2` | `B3F` | `B3FR` |
+| :-- | --: | --: | --: |
+| Satisfação | 0,723 | 0,696 | 0,712 |
+| Vazão (Mb/s) | 17,8 | 17,1 | 17,5 |
+| Atraso médio (ms) | 141 | 161 | 158 |
+| Reversões por execução | 9,2 | 10,4 | 4,8 |
+| Perdas de célula, no total | 1 | 11 | 9 |
+
+Descrição: intervalo de 95 % da diferença de satisfação do `B3FR`: de −0,022 a 0,054 contra o `B3F`, e de −0,050 a 0,028 contra o `B2`. As reversões caíram, ao contrário do esperado. Valores por semente: [JSON da análise](../../reports/avaliacao/rdl_n1_pr28_resultado_20261228.json).
+
+### Por que a célula ainda perde os UEs (descritivo, visto depois dos dados)
+
+A trava deixou de recusar a volta, como planejado. Quem passou a recusar foi a disputa entre xApps:
+
+| Pedido de volta, até o valor de antes do corte | `B3F` | `B3FR` |
+| :-- | --: | --: |
+| aceito | 63 | 37 |
+| recusado pela trava de 1 s | 208 | 0 |
+| recusado na disputa, para um valor do CCO | 16 | 141 |
+
+Descrição: pedidos de aumento de potência nas cinco execuções de cada braço. A mesma volta é pedida de novo a cada janela enquanto não é aceita.
+
+Exemplo do `B3FR` 28004, célula 3, com as vizinhas em 10 dBm:
+
+| Instante | Potência | O que houve |
+| --: | --: | :-- |
+| 3,4 s | 10 → 4 dBm | a Beamformer (prioridade 70) corta |
+| 3,6 s | 4 → 7 dBm | a Beamformer e o CCO (prioridade 75) pedem 7 dBm; vale o do CCO, e a trava não segura |
+| 3,8 a 5,2 s | 7 dBm | a Beamformer pede 10 dBm em oito janelas e perde a disputa para o valor em vigor, que é do CCO |
+| 5,6 s | 7 dBm | os 8 UEs estão sem conexão |
+
+Descrição: do corte à perda passam 2,2 s, o mesmo tempo do achado 119.
+
+- **Em sete das nove perdas do `B3FR`,** quem segurou a volta foi a disputa. Numa delas (28005, aos 13,0 s), o corte também era do CCO.
+- **As outras duas** são do começo da execução (3,6 s). A célula partiu de 7 dBm, foi cortada para 4 e voltou a 7. As vizinhas já estavam em 10, e subir acima do valor de antes do corte ainda espera 1 s, como registrado.
+- **Nas nove,** a célula ficou abaixo da vizinha mais forte por 1,2 a 2,0 s dos 2,2 s anteriores à perda.
+
+**O que isso muda no achado 119:** a trava segura a volta, mas soltar só a trava não basta. O que acompanha a perda é a célula ficar mais fraca que as vizinhas, seja qual for o motivo da recusa. Uma nova correção exige outro registro.
+
+Conta em [`recusas_da_volta.py`](../../scripts/closed_loop/recusas_da_volta.py), com os [números por perda](../../reports/avaliacao/rdl_n1_pr28_recusas_da_volta_20261228.json).
 
 ## Execução
 
@@ -110,4 +163,5 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução): causa exte
 python scripts/closed_loop/comparar_pr28.py --plano      # as 15, na ordem: <cenário> <braço> <semente>
 bash scripts/run_nori3.sh S6 <braço> <semente> pr28      # uma execução
 python scripts/closed_loop/comparar_pr28.py --json resultado.json experiments/runs/pr28_S6_*
+python scripts/closed_loop/recusas_da_volta.py --json recusas.json experiments/runs/pr28_S6_*_seed2800[1-5]
 ```
