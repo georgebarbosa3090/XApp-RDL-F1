@@ -1,0 +1,77 @@
+{
+ "resumo": {
+  "S2": {
+   "execucoes": 5,
+   "nao_repetem": 0,
+   "com_diferenca": 2,
+   "ues_movidos": 9,
+   "ues_barrados": 2,
+   "barrados_que_a_rede_devolveu": 0,
+   "por_xapp": {
+    "traffic_steering": 2
+   },
+   "vazao_dos_barrados": {
+    "casos": 2,
+    "ganharam": 1,
+    "perderam": 0,
+    "media_antes_mbps": 0.0,
+    "media_depois_mbps": 0.2
+   },
+   "erro_do_sinal_db": {
+    "trocas": 9,
+    "mediana": 0.0,
+    "p90": 0.0
+   }
+  }
+ },
+ "execucoes": [
+  {
+   "execucao": "pr29_S2_B3F_seed29003",
+   "cenario": "S2",
+   "braco": "B3F",
+   "repete_o_gravado": true,
+   "ues_movidos": 2,
+   "ues_barrados": [
+    {
+     "t_s": 0.2,
+     "xapp": "traffic_steering",
+     "origem": 0,
+     "destino": 1,
+     "ue": 10,
+     "origin_dbm": -114.4,
+     "target_dbm": -135.1,
+     "ues_da_proposta": 2,
+     "voltou_em_2s": false,
+     "vazao_antes": 0.0,
+     "vazao_depois": 0.002
+    }
+   ],
+   "janelas_com_outra_escolha": 0,
+   "primeira_diferenca_s": 0.2
+  },
+  {
+   "execucao": "pr29_S2_B3F_seed29005",
+   "cenario": "S2",
+   "braco": "B3F",
+   "repete_o_gravado": true,
+   "ues_movidos": 3,
+   "ues_barrados": [
+    {
+     "t_s": 0.2,
+     "xapp": "traffic_steering",
+     "origem": 0,
+     "destino": 1,
+     "ue": 26,
+     "origin_dbm": -101.5,
+     "target_dbm": -115.5,
+     "ues_da_proposta": 3,
+     "voltou_em_2s": false,
+     "vazao_antes": 0.0,
+     "vazao_depois": 0.406
+    }
+   ],
+   "janelas_com_outra_escolha": 0,
+   "primeira_diferenca_s": 0.2
+  }
+ ]
+}

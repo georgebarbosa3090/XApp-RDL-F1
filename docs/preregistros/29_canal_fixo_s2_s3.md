@@ -102,7 +102,8 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução), com estas 
 
 | Item | Valor |
 | :-- | :-- |
-| Commit | anotado ao validar |
+| Commit | `f88e45c6` |
+| Validação | semente 29000, `B3F`, S2 e S3, em 2026-12-28: as duas válidas, e o S2 passou no controle do método |
 | Emendas | 1, abaixo, de 2026-12-28, antes de qualquer execução |
 | Interrupções por causa externa | nenhuma |
 
@@ -112,6 +113,47 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução), com estas 
 - **Por que não muda a comparação:** os dois braços usam o mesmo programa, do começo ao fim. No teste do patch, feito no S6, cinco execuções com a semente 31000 deram os mesmos resultados do NORI sem ele, por hash.
 - **O que não muda:** hipóteses, critério, sementes, braços, cenários e regras de execução.
 - **Patch:** ramo `fix/nori-quebra-ao-encerrar`, sha256 `f1c620de4833ebbb27aa186ca06ef338e653b486be9dd5555c34c35432140421`.
+
+## Resultado (2026-12-28)
+
+20 de 20 execuções válidas, todas na primeira tentativa, no commit `f88e45c6`. A análise rodou uma vez, no fim.
+
+**Com o canal fixo, quase não há conflito para a RDL resolver.** Pelo critério, o canal fixo não é adotado: o S2 e o S3 precisam ser redesenhados, com outro registro.
+
+| | Hipótese | S3 | S2 |
+| :-: | :-- | :-- | :-- |
+| – | controle do método | não se aplica | **passou**: a RSRP mudou em 0 % das janelas, nas dez execuções |
+| H29.1 | o conflito continua | **refutada**: 1 de 5 execuções, e precisava de 2 | **refutada**: 0 de 5, e precisava de 3 |
+| H29.2 | a regra em uso não atende pior que a prioridade estática | **confirmada**: "igual", +0,007 | **confirmada**: "igual", +0,002 |
+
+| Média das 5 sementes | S3 `B2` | S3 `B3F` | S2 `B2` | S2 `B3F` |
+| :-- | --: | --: | --: | --: |
+| Satisfação | 0,870 | 0,877 | 0,484 | 0,486 |
+| Reversões por execução | 0,2 | 0,2 | 4,0 | 4,4 |
+| Comandos inseguros, no total | 0 | 0 | 0 | 0 |
+| Trocas de célula, no total | 0 | 0 | 35 | 35 |
+
+Descrição: valores por semente no [JSON da análise](../../reports/avaliacao/rdl_n1_pr29_resultado_20261228.json). As trocas de célula são as vistas no KPM, com ou sem pedido de xApp.
+
+**A H29.2 quer dizer pouco aqui.** Sem conflito, os dois braços fazem quase a mesma coisa: em oito das dez sementes, a satisfação saiu idêntica.
+
+### Por que há tão pouco conflito (descritivo, visto depois dos dados)
+
+- **No S2, os pedidos não coincidem mais.** Com o sinal parado, a `traffic_steering` pede no máximo uma troca por execução, aos 0,2 s: três pedidos nas cinco sementes. A `qslice` só começa em 1,2 s.
+- **No S3, falta pedido.** Em duas das cinco sementes, nenhuma xApp pediu nada. Em outras duas, houve um pedido de cada xApp, sem conflito. Só na 29003 a `qslice` e a `energysaver_greenran` disputaram a mesma célula. Com o canal sorteado o conflito já era raro no S3 (de 1 a 3 de 5 execuções, e 8 de 20), então aqui não dá para dizer que o canal fixo o reduziu.
+- **O que isso diz do S2 anterior.** Com o canal sorteado, 4 de 5 execuções tinham conflito. A diferença sugere que boa parte dele vinha do sorteio a cada 100 ms, e não da carga ou da posição dos UEs. As sementes são outras, então a comparação é só descritiva.
+
+### Informado, sem decidir nada
+
+- **RSRP prevista e medida depois da troca:** iguais nas 70 trocas do S2, somados os dois braços. Com o canal sorteado, o sinal do destino mudava antes de o UE chegar. Isso confirma a causa do achado 121.
+- **Trocas desfeitas em 2 s:** nenhuma.
+- **Regra de cobertura do destino (achado 120):** com as decisões refeitas nas cinco execuções do `B3F` no S2, que repetem o gravado, ela deixaria na origem 2 dos 9 UEs movidos pela `traffic_steering`, nas sementes 29003 e 29005. O sinal do destino era de −135,1 e −115,5 dBm. A rede não devolveu nenhum dos dois em 2 s, e a vazão deles ficou quase nula, antes e depois (de 0 a 0,4 Mb/s). São casos de menos para avaliar a regra ([JSON](../../reports/avaliacao/rdl_n1_pr29_cobertura_20261228.json)).
+- **Diferenças com o canal sorteado:** estão na tabela de [O que já se viu](#o-que-já-se-viu).
+
+### Limites que apareceram
+
+- **O KPM do S2 tem vazão zero falsa** (achado 122): 22,7 % das medidas de vazão, nos dois braços, em UEs que perderam o enlace e voltaram. O atraso deles também sai menor que o real, e a `qslice` decide pelo atraso. Satisfação e vazão deste resultado vêm da medida fim a fim e não têm o erro.
+- **O disco do notebook quase encheu às 19:34,** no fim da simulação `B2` 29005 do S2. A execução passou em todas as conferências, e o espaço voltou em seguida.
 
 ## Execução
 
