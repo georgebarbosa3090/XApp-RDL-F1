@@ -101,7 +101,7 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução): causa exte
 
 | Item | Valor |
 | :-- | :-- |
-| Commit | a anotar antes da validação |
+| Commit | `babb894f` |
 | Emendas | nenhuma |
 | Interrupções por causa externa | nenhuma |
 
