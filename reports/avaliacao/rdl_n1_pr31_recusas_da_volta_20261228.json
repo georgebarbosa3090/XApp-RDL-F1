@@ -1,0 +1,163 @@
+{
+ "B3F": {
+  "execucoes": 5,
+  "aumentos": {
+   "acima": {
+    "HYSTERESIS": 106,
+    "aceito": 39
+   },
+   "volta": {
+    "HYSTERESIS": 219,
+    "LOST_ARBITRATION para cco": 15,
+    "aceito": 62
+   }
+  },
+  "perdas": [
+   {
+    "semente": 31001,
+    "t_s": 6.8,
+    "celula": 3,
+    "ues": 5,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 31001,
+    "t_s": 9.0,
+    "celula": 1,
+    "ues": 11,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 6
+    }
+   },
+   {
+    "semente": 31001,
+    "t_s": 12.2,
+    "celula": 2,
+    "ues": 5,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 6
+    }
+   },
+   {
+    "semente": 31002,
+    "t_s": 11.8,
+    "celula": 1,
+    "ues": 13,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 31003,
+    "t_s": 3.6,
+    "celula": 1,
+    "ues": 9,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 5
+    }
+   },
+   {
+    "semente": 31003,
+    "t_s": 5.2,
+    "celula": 3,
+    "ues": 6,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 31004,
+    "t_s": 3.6,
+    "celula": 3,
+    "ues": 7,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 8
+    }
+   },
+   {
+    "semente": 31004,
+    "t_s": 9.8,
+    "celula": 0,
+    "ues": 7,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 6
+    }
+   },
+   {
+    "semente": 31004,
+    "t_s": 10.8,
+    "celula": 1,
+    "ues": 2,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 3
+    }
+   },
+   {
+    "semente": 31005,
+    "t_s": 4.8,
+    "celula": 3,
+    "ues": 7,
+    "abaixo_da_vizinha": 10,
+    "recusas": {
+     "HYSTERESIS": 7
+    }
+   },
+   {
+    "semente": 31005,
+    "t_s": 15.4,
+    "celula": 0,
+    "ues": 7,
+    "abaixo_da_vizinha": 11,
+    "recusas": {
+     "HYSTERESIS": 5
+    }
+   }
+  ]
+ },
+ "B3FRD": {
+  "execucoes": 5,
+  "aumentos": {
+   "acima": {
+    "HYSTERESIS": 104,
+    "aceito": 40
+   },
+   "volta": {
+    "LOST_ARBITRATION para cco": 32,
+    "aceito": 101
+   }
+  },
+  "perdas": [
+   {
+    "semente": 31003,
+    "t_s": 3.6,
+    "celula": 1,
+    "ues": 9,
+    "abaixo_da_vizinha": 7,
+    "recusas": {
+     "HYSTERESIS": 4
+    }
+   },
+   {
+    "semente": 31004,
+    "t_s": 3.6,
+    "celula": 3,
+    "ues": 7,
+    "abaixo_da_vizinha": 6,
+    "recusas": {
+     "HYSTERESIS": 2
+    }
+   }
+  ]
+ }
+}

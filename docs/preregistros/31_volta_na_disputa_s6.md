@@ -103,11 +103,70 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução): causa exte
 | :-- | :-- |
 | Commit | `babb894f` |
 | Emendas | nenhuma |
+| Validação | semente 31000, válida, com 10 voltas dentro de 1 s e 2 passos fora da disputa |
 | Interrupções por causa externa | nenhuma |
+| Tentativas sem valor | duas, `B2` 31001 e `B3FRD` 31001: simularam os 20 s, e o ns-3 quebrou ao encerrar ([achado 110](../07_certificacao_e_achados.md)). Cada uma gastou uma tentativa, e as repetições foram válidas, com os mesmos resultados (por hash) |
 
-## Resultado
+## Resultado (2026-12-28)
 
-A preencher depois da campanha.
+15 de 15 execuções válidas, no commit `babb894f`. A análise rodou uma vez, no fim.
+
+**Pelo critério, o `B3F` fica, e a perda do começo da execução vem antes.** As três hipóteses foram confirmadas, mas o `B3FRD` ainda perdeu uma célula em 2 das 5 execuções, e a decisão tolerava 1.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H31.1 | a célula deixa de perder os UEs, fora do começo | **confirmada**: nenhuma perda no `B3FRD`; o controle vale, com 5 de 5 no `B3F` |
+| H31.2 | atende melhor que o `B3F` | **confirmada**: "melhor", +0,029 em média |
+| H31.3 | não atende pior que o `B2` e é segura | **confirmada**: "igual" (+0,003) e nenhum comando inseguro |
+
+| Média das 5 sementes | `B2` | `B3F` | `B3FRD` |
+| :-- | --: | --: | --: |
+| Satisfação | 0,722 | 0,696 | 0,725 |
+| Vazão (Mb/s) | 17,7 | 17,1 | 17,8 |
+| Atraso médio (ms) | 143 | 161 | 146 |
+| Reversões por execução | 6,2 | 9,8 | 14,6 |
+| Perdas de célula, no total | 1 | 11 | 2 |
+
+Descrição: valores por semente no [JSON da análise](../../reports/avaliacao/rdl_n1_pr31_resultado_20261228.json).
+
+| Diferença de satisfação | 31001 | 31002 | 31003 | 31004 | 31005 | IC 95 % da média |
+| :-- | --: | --: | --: | --: | --: | :-- |
+| `B3FRD` − `B3F` | −0,002 | +0,009 | +0,095 | +0,030 | +0,012 | −0,020 a 0,077 |
+| `B3FRD` − `B2` | +0,002 | −0,001 | −0,008 | +0,028 | −0,005 | −0,015 a 0,021 |
+
+Descrição: diferença semente a semente, com o cenário igual nos braços.
+
+### O alcance de cada veredito
+
+- **O ganho sobre o `B3F` depende muito da semente 31003,** em que o `B3F` perdeu duas células cedo. Sem ela, a média cai para +0,012, abaixo da margem de 0,02. O intervalo de 95 % passa pelo zero.
+- **O efeito sobre as perdas é o resultado mais firme:** de 11 para 2, e de 5 execuções para 2.
+- **Contra o `B2`, é empate.** A RDL deixa de perder para a prioridade estática no S6, mas não a supera.
+- **A RDL oscila mais.** São 8,4 reversões por execução acima do `B2`, com 39 numa só (31004). Mesmo sem a perda do começo, a linha seguinte da decisão levaria o caso ao autor.
+
+### As duas perdas que sobraram (descritivo, visto depois dos dados)
+
+São as mesmas do `B3F`: mesma semente, célula, instante e número de UEs.
+
+| Execução | Célula | Aos 0,6 s | Aos 1,6 s | De 1,8 ou 2,0 s em diante | Volta a 10 dBm | Perda |
+| :-- | :-: | :-- | :-- | :-- | --: | :-- |
+| `B3FRD` 31003 | 1 | todas em 7 dBm | ela cai a 4; as vizinhas sobem a 10 | 7 dBm | 3,0 s | 3,6 s, 9 UEs |
+| `B3FRD` 31004 | 3 | todas em 7 dBm | ela cai a 4; as vizinhas sobem a 10 | 7 dBm | 2,8 s | 3,6 s, 7 UEs |
+
+Descrição: potência em vigor por janela. A volta a 7 dBm foi logo aceita. O pedido de 10 dBm passa do valor de antes do corte e esperou a trava de 1 s, como registrado.
+
+**O motivo:** a volta livre usa como teto o valor de antes do corte. No começo, esse valor é o de partida (7 dBm), menor que o das vizinhas.
+
+### O que recusou os pedidos de volta
+
+| Pedido de volta, até o valor de antes do corte | `B3F` | `B3FRD` |
+| :-- | --: | --: |
+| aceito | 62 | 101 |
+| recusado pela trava de 1 s | 219 | 0 |
+| recusado na disputa, para um valor do CCO | 15 | 32 |
+
+Descrição: pedidos de aumento de potência nas cinco execuções de cada braço. No `B3FR` do pré-registro 28, a disputa recusou 141. Conta em [`recusas_da_volta.py`](../../scripts/closed_loop/recusas_da_volta.py), com os [números por perda](../../reports/avaliacao/rdl_n1_pr31_recusas_da_volta_20261228.json).
+
+**O que vem depois:** tratar a perda do começo exige outra mudança e outro pré-registro. O `B3FRD` continua desligado por padrão.
 
 ## Execução
 
