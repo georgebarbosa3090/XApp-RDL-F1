@@ -95,9 +95,10 @@ São as do [pré-registro 26](26_regra_ajustada_30_sementes.md#regras-de-execuç
 
 | Item | Valor |
 | :-- | :-- |
-| Commit | anotado ao validar |
+| Commit | `a510acb5` |
+| Validação | semente 27000, válida nos dois braços, com o SRS desligado. O `B3F` gastou uma tentativa: a xApp `qslice` não recebeu o KPM da célula 3 (achado 112), a RDL parou, e a simulação foi encerrada aos 2 s por falta de resposta. Não é erro do simulador nem semente da comparação, então fica fora da H27.1 |
 | Emendas | 1, abaixo, de 2026-12-28, antes de qualquer execução |
-| Interrupções por causa externa | nenhuma |
+| Interrupções por causa externa | nenhuma. Uma pausa entre execuções, das 07:26 às 07:54, para compactar o disco do WSL; nenhuma tentativa gasta |
 
 ### Emenda 1 (2026-12-28, antes de qualquer execução): NORI com o patch 0010
 
@@ -106,6 +107,57 @@ São as do [pré-registro 26](26_regra_ajustada_30_sementes.md#regras-de-execuç
 - **O que não muda:** hipóteses, critério, sementes, braços e regras de execução.
 - **A mais, sem decidir nada:** o programa mostra no fim a contagem de referências dos nós das células. As 60 execuções também servem para ver se a quebra volta.
 - **Patch:** ramo `fix/nori-quebra-ao-encerrar`, sha256 `f1c620de4833ebbb27aa186ca06ef338e653b486be9dd5555c34c35432140421`.
+
+## Resultado (2026-12-28)
+
+60 de 60 execuções válidas, todas na primeira tentativa, no commit `a510acb5`. A análise rodou uma vez, no fim.
+
+**Sem o SRS, o S6 roda até o fim, e a RDL atende um pouco pior que a prioridade estática.**
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H27.1 | sem SRS, o S6 não aborta no meio | **confirmada**: nenhum aborto nas 60 |
+| H27.2 | a regra ajustada não atende pior que a prioridade estática | **refutada**: "pior", −0,021 em média, intervalo de 95 % de −0,041 a −0,001 |
+| H27.3 | saber o estado da rede não muda a decisão | **confirmada**: o `B3` escolheria o mesmo em todas as janelas das 30 execuções |
+
+| Média das 30 sementes | `B2` | `B3F` |
+| :-- | --: | --: |
+| Satisfação | 0,726 | 0,705 |
+| Vazão (Mb/s) | 17,8 | 17,3 |
+| Atraso médio (ms) | 139 | 147 |
+| Reversões por execução | 11,4 | 7,2 |
+| Comandos inseguros, no total | 0 | 0 |
+| Perdas de célula, no total | 0 | 71 |
+
+Descrição: valores por semente no [JSON da análise](../../reports/avaliacao/rdl_n1_pr27_resultado_20261228.json) e decisões refeitas em [outro JSON](../../reports/avaliacao/rdl_n1_pr27_refeitas_20261228.json).
+
+### O alcance do veredito
+
+- **A diferença é pequena e está na borda.** A média passa da margem de 0,02 por 0,001, e o intervalo quase toca o zero.
+- **Mas o sentido é consistente:** a RDL ficou abaixo do `B2` em 24 das 30 sementes, com mediana de −0,019. Duas sementes em que ela ganhou muito (27014, +0,17; 27020, +0,08) puxam a média para cima.
+- **As reversões são menos no `B3F`,** 4,3 a menos por execução (intervalo de 1,3 a 7,2). O arquivo da análise chama isso de "pior": é erro de rótulo. A regra de "melhor" e "pior" foi escrita para a satisfação, em que mais é melhor, e a conta a usou também nas reversões, em que menos é melhor. As reversões não decidem hipótese, e o arquivo fica como saiu.
+
+### Por que a RDL atende pior (descritivo, visto depois dos dados)
+
+É o achado 119: a célula corta a potência, a volta demora, e ela perde todos os UEs de uma vez.
+
+| | `B2` | `B3F` |
+| :-- | --: | --: |
+| Execuções com alguma célula perdida | 0 de 30 | 29 de 30 |
+| Vazão antes da primeira troca de célula (Mb/s) | 17,02 | 16,97 |
+| Vazão depois (Mb/s) | 17,77 | 17,15 |
+
+Descrição: vazão entregue aos 30 UEs, medida fim a fim, nos mesmos instantes nos dois braços; 29 pares, porque a RDL da semente 27022 não perdeu célula nem trocou UE. Contada com o `perdas_celula.py` do ramo do pré-registro 31; [números](../../reports/avaliacao/rdl_n1_pr27_perdas_celula_20261228.json).
+
+- **O dano é menor do que se dizia.** A emenda de 2026-12-27 fala em 10,1 contra 17,6 Mb/s depois da primeira troca. Esse número vinha do KPM, que está errado nesse ponto: os UEs se reconectam em outra célula e voltam a receber dados, mas o KPM informa vazão zero para eles (achado 122). A medida fim a fim mostra 0,6 Mb/s a menos, e não 7,5.
+- **As xApps e a RDL veem esse KPM errado.** Quanto isso mudou as decisões não foi medido.
+- **O SRS não era a causa.** Com ele desligado, as perdas continuam.
+- **A regra ajustada também não é.** O `B3` decidiria igual (H27.3). O que segura a volta é a trava de 1 s, junto com a disputa entre xApps.
+- **Há uma correção em teste.** No [pré-registro 31](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/volta-na-disputa/docs/preregistros/31_volta_na_disputa_s6.md), com cinco sementes, o `B3FRD` reduziu as perdas de 11 para 2 e empatou com o `B2`. Continua desligado.
+
+### O NORI com o patch 0010
+
+Nenhuma quebra ao encerrar nas 60 execuções nem nas duas válidas da validação, e a mesma contagem de referências (45 por célula) em todas. Se a chance de quebra continuasse em 1 a cada 10, 62 sem nenhuma teriam probabilidade de cerca de 0,1 %.
 
 ## Execução
 
