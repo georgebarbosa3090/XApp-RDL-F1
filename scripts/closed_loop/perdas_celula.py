@@ -5,13 +5,16 @@
 
     python scripts/closed_loop/perdas_celula.py [--json saida.json] <execução> ...
 
-Lê só o ``raw/closed_loop_log.jsonl``. Perda: a célula tinha UEs numa janela e nenhum na seguinte, sem HANDOVER enviado
+Perdas e quedas saem do ``raw/closed_loop_log.jsonl``. Perda: a célula tinha UEs numa janela e nenhum na seguinte, sem HANDOVER enviado
 no último segundo. Queda: a potência em vigor cai ``QUEDA_DB`` ou mais entre duas janelas, com UEs na célula; o tempo de
 volta vai até a potência de antes. Quedas com HANDOVER ou com o fim da execução nos 2,8 s seguintes ficam fora. A vazão
-compara cada execução da RDL com a do B2 da mesma campanha e semente, antes e depois da primeira perda ou HANDOVER.
+compara cada execução da RDL com a do B2 da mesma campanha e semente, antes e depois da primeira perda ou HANDOVER. Ela
+sai do ``raw/rdl_kpi_por_ue.csv``, medida fim a fim: depois de uma perda, o KPM dá vazão zero a UEs que recebem dados
+(achado 122).
 """
 
 import argparse
+import csv
 import json
 import re
 from collections import defaultdict
@@ -25,7 +28,18 @@ FAIXAS = ((1.0, "até 1,0 s"), (1.8, "1,2 a 1,8 s"), (float("inf"), "2,0 s ou ma
 
 def le(run):
     linhas = (Path(run) / "raw/closed_loop_log.jsonl").read_text(encoding="utf-8").splitlines()
-    return [w for w in map(json.loads, linhas) if w["type"] == "window"]
+    janelas = [w for w in map(json.loads, linhas) if w["type"] == "window"]
+    por_ue = Path(run) / "raw/rdl_kpi_por_ue.csv"
+    if por_ue.is_file() and len(janelas) > 1:
+        soma = defaultdict(float)
+        with por_ue.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                soma[float(r["t_end_s"])] += float(r["throughput_mbps"])
+        passo = janelas[1]["t"] - janelas[0]["t"]
+        for w in janelas:
+            v = [x for t, x in soma.items() if w["t"] - passo + 1e-6 < t <= w["t"] + 1e-6]
+            w["entregue_mbps"] = mean(v) if v else None
+    return janelas
 
 
 def analisa(janelas):
@@ -54,7 +68,7 @@ def faixa(volta):
 
 
 def vazao(janelas, inicio, fim):
-    v = [sum(u["thp_mbps"] for u in w["kpm"]["ues"]) for w in janelas if inicio <= w["t"] < fim]
+    v = [w["entregue_mbps"] for w in janelas if inicio <= w["t"] < fim and w.get("entregue_mbps") is not None]
     return mean(v) if v else None
 
 

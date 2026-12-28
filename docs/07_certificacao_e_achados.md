@@ -193,6 +193,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
 | 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; a primeira correção (`B3FR`) não bastou no RIC real (2026-12-28): a célula perde os UEs em 5 de 5 execuções, porque a disputa entre xApps passa a segurar a volta.** Continua desligada. Segunda correção (`B3FRD`), testada no RIC real em 2026-12-28: as perdas caem de 11 para 2, as duas no começo da execução, mas a RDL oscila mais. Também continua desligada. Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
+| 122 | No NORI, depois que uma célula perde os UEs por queda do enlace, eles se reconectam em outra célula e voltam a receber dados, mas o KPM informa vazão zero para eles até o fim. No S6 `B3F` 27001, 14 dos 30 UEs ficam assim: aos 9,4 s o KPM soma 9,3 Mb/s, e a medida fim a fim, 17,7. Encontrado em 2026-12-28, ao conferir o resultado do pré-registro 27 | **aberto, causa não investigada.** As xApps e a RDL recebem esse KPM, e o efeito nas decisões não foi medido. Satisfação, vazão e atraso das campanhas saem da medida fim a fim e não mudam. A tabela do achado 119 foi corrigida |
 
 ### 4.1 Achado 119: a trava de 1 s e a queda das células no S6
 
@@ -233,14 +234,16 @@ Descrição: quedas de todos os braços, nas 72 execuções do S6 dos pré-regis
 
 Descrição: execuções em que alguma célula perdeu todos os UEs sem `HANDOVER` no segundo anterior.
 
-**Quanto pesa.** Vazão da RDL e do `B2` com a mesma semente, em 30 pares:
+**Quanto pesa.** Vazão entregue aos UEs, medida fim a fim, na RDL e no `B2` com a mesma semente, em 29 pares do [pré-registro 27](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr27-s6-sem-srs/docs/preregistros/27_s6_sem_srs.md):
 
 | | RDL-N1 | `B2` |
 | :-- | --: | --: |
-| antes da primeira troca de célula | 17,0 Mb/s | 17,0 Mb/s |
-| depois | 10,1 Mb/s | 17,6 Mb/s |
+| antes da primeira troca de célula | 16,97 Mb/s | 17,02 Mb/s |
+| depois | 17,15 Mb/s | 17,77 Mb/s |
 
-Descrição: a primeira troca é a primeira perda ou o primeiro `HANDOVER` da execução da RDL; os mesmos instantes valem para o `B2`.
+Descrição: a primeira troca é a primeira perda ou o primeiro `HANDOVER` da execução da RDL; os mesmos instantes valem para o `B2`. Em 15 pares das campanhas de SBRC e do pré-registro 18, com o SRS ligado, dá quase o mesmo: 17,14 contra 17,76 Mb/s depois.
+
+**Correção de 2026-12-28.** Esta tabela dizia 10,1 contra 17,6 Mb/s depois da troca. A conta usava a vazão do KPM, que zera para os UEs que se reconectaram (achado 122). As perdas de célula e as demais contas desta seção não dependem dessa vazão. O campo `vazao_mbps` do JSON de 27/12 tem o mesmo erro; vale o do [JSON do pré-registro 27](../reports/avaliacao/rdl_n1_pr27_perdas_celula_20261228.json).
 
 **Por que o `B3TR` não resolveu.** Ele solta só o primeiro passo da volta, de 4 para 7 dBm; o segundo espera 1 s. Além disso, só vale para a xApp que fez o corte: quando o CCO pede o mesmo valor com prioridade maior, a janela inteira é recusada.
 
