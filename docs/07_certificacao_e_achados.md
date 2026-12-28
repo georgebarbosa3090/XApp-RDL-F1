@@ -290,7 +290,7 @@ Descrição: estimativa, porque a rede reagiria de outro modo. Voltas de até 1,
 - **Prioridade:** o passo de uma xApp mais prioritária deixa de segurar o de outra. Isso só vale para devolver o que foi cortado.
 - **Perdas do começo da execução** continuam possíveis.
 
-Usar o `B3FRD` exige pré-registro e campanha no RIC real.
+Usar o `B3FRD` exige campanha no RIC real. O teste no S6 está no [pré-registro 31](preregistros/31_volta_na_disputa_s6.md), ainda sem execução.
 
 **O que não está provado:**
 

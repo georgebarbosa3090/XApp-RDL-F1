@@ -153,7 +153,7 @@ Descrição: do corte à perda passam 2,2 s, o mesmo tempo do achado 119.
 - **As outras duas** são do começo da execução (3,6 s). A célula partiu de 7 dBm, foi cortada para 4 e voltou a 7. As vizinhas já estavam em 10, e subir acima do valor de antes do corte ainda espera 1 s, como registrado.
 - **Nas nove,** a célula ficou abaixo da vizinha mais forte por 1,2 a 2,0 s dos 2,2 s anteriores à perda.
 
-**O que isso muda no achado 119:** a trava segura a volta, mas soltar só a trava não basta. O que acompanha a perda é a célula ficar mais fraca que as vizinhas, seja qual for o motivo da recusa. Uma nova correção exige outro registro.
+**O que isso muda no achado 119:** a trava segura a volta, mas soltar só a trava não basta. O que acompanha a perda é a célula ficar mais fraca que as vizinhas, seja qual for o motivo da recusa. Uma nova correção exige outro registro: é o [pré-registro 31](31_volta_na_disputa_s6.md).
 
 Conta em [`recusas_da_volta.py`](../../scripts/closed_loop/recusas_da_volta.py), com os [números por perda](../../reports/avaliacao/rdl_n1_pr28_recusas_da_volta_20261228.json).
 
