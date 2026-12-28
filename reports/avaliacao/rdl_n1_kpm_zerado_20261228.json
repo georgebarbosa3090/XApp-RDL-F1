@@ -1,0 +1,493 @@
+{
+ "execucoes": 948,
+ "trechos": 3999,
+ "trechos_depois_de_desconectar": 3999,
+ "por_cenario": {
+  "S0 B0": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S0 B1": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S0 B2": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S0 B3": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S1 B0": {
+   "execucoes": 6,
+   "atingidas": 6,
+   "ues_por_execucao": 2.5,
+   "medidas_zeradas_pct": 10.8
+  },
+  "S1 B1": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 2.8,
+   "medidas_zeradas_pct": 11.9
+  },
+  "S1 B2": {
+   "execucoes": 30,
+   "atingidas": 29,
+   "ues_por_execucao": 3.3,
+   "medidas_zeradas_pct": 14.5
+  },
+  "S1 B3": {
+   "execucoes": 16,
+   "atingidas": 15,
+   "ues_por_execucao": 2.9,
+   "medidas_zeradas_pct": 12.5
+  },
+  "S1 B3F": {
+   "execucoes": 15,
+   "atingidas": 15,
+   "ues_por_execucao": 3.5,
+   "medidas_zeradas_pct": 15.9
+  },
+  "S1 B3TR": {
+   "execucoes": 10,
+   "atingidas": 9,
+   "ues_por_execucao": 3.1,
+   "medidas_zeradas_pct": 13.5
+  },
+  "S11 B3": {
+   "execucoes": 15,
+   "atingidas": 9,
+   "ues_por_execucao": 1.3,
+   "medidas_zeradas_pct": 1.8
+  },
+  "S11 B3C": {
+   "execucoes": 5,
+   "atingidas": 4,
+   "ues_por_execucao": 2,
+   "medidas_zeradas_pct": 2.0
+  },
+  "S13 B3": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 15.4,
+   "medidas_zeradas_pct": 14.0
+  },
+  "S13 B3C": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 15.4,
+   "medidas_zeradas_pct": 14.0
+  },
+  "S15 B3": {
+   "execucoes": 2,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S2 B0": {
+   "execucoes": 6,
+   "atingidas": 6,
+   "ues_por_execucao": 8.5,
+   "medidas_zeradas_pct": 15.3
+  },
+  "S2 B1": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 9,
+   "medidas_zeradas_pct": 15.9
+  },
+  "S2 B2": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 8.6,
+   "medidas_zeradas_pct": 15.7
+  },
+  "S2 B3": {
+   "execucoes": 6,
+   "atingidas": 6,
+   "ues_por_execucao": 9.2,
+   "medidas_zeradas_pct": 16.4
+  },
+  "S3 B0": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S3 B1": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S3 B2": {
+   "execucoes": 30,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S3 B3": {
+   "execucoes": 11,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S3 B3F": {
+   "execucoes": 20,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S3 B3TR": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S5 B0": {
+   "execucoes": 6,
+   "atingidas": 6,
+   "ues_por_execucao": 1.7,
+   "medidas_zeradas_pct": 4.1
+  },
+  "S5 B1": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 1.6,
+   "medidas_zeradas_pct": 3.9
+  },
+  "S5 B2": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 1.8,
+   "medidas_zeradas_pct": 4.0
+  },
+  "S5 B3": {
+   "execucoes": 16,
+   "atingidas": 12,
+   "ues_por_execucao": 1.6,
+   "medidas_zeradas_pct": 3.2
+  },
+  "S5 N12X": {
+   "execucoes": 1,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S6 B0": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S6 B1": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S6 B2": {
+   "execucoes": 70,
+   "atingidas": 4,
+   "ues_por_execucao": 0.5,
+   "medidas_zeradas_pct": 0.7
+  },
+  "S6 B3": {
+   "execucoes": 11,
+   "atingidas": 11,
+   "ues_por_execucao": 16.3,
+   "medidas_zeradas_pct": 31.0
+  },
+  "S6 B3F": {
+   "execucoes": 57,
+   "atingidas": 55,
+   "ues_por_execucao": 15.7,
+   "medidas_zeradas_pct": 28.8
+  },
+  "S6 B3FR": {
+   "execucoes": 6,
+   "atingidas": 6,
+   "ues_por_execucao": 12.8,
+   "medidas_zeradas_pct": 23.0
+  },
+  "S6 B3FRD": {
+   "execucoes": 11,
+   "atingidas": 2,
+   "ues_por_execucao": 1.5,
+   "medidas_zeradas_pct": 4.1
+  },
+  "S6 B3TR": {
+   "execucoes": 5,
+   "atingidas": 5,
+   "ues_por_execucao": 16,
+   "medidas_zeradas_pct": 29.9
+  },
+  "S6E B2": {
+   "execucoes": 20,
+   "atingidas": 7,
+   "ues_por_execucao": 0.4,
+   "medidas_zeradas_pct": 0.5
+  },
+  "S6E B3": {
+   "execucoes": 35,
+   "atingidas": 14,
+   "ues_por_execucao": 0.8,
+   "medidas_zeradas_pct": 1.5
+  },
+  "S7 B0": {
+   "execucoes": 8,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S7 B1": {
+   "execucoes": 7,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S7 B2": {
+   "execucoes": 31,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S7 B3": {
+   "execucoes": 11,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S7 B3F": {
+   "execucoes": 21,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S7 B3TR": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 B0": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 B1": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 B2": {
+   "execucoes": 16,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 B3": {
+   "execucoes": 28,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 B3F": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 B3TR": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 N12": {
+   "execucoes": 13,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 N12R": {
+   "execucoes": 11,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8 N12RM": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B B2": {
+   "execucoes": 10,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B B3": {
+   "execucoes": 15,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B B3F": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B B3TR": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B N12": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B N12R": {
+   "execucoes": 11,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8B N12RM": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C B2": {
+   "execucoes": 10,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C B3": {
+   "execucoes": 15,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C B3F": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C B3TR": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C N12": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C N12R": {
+   "execucoes": 13,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8C N12RM": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D B2": {
+   "execucoes": 10,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D B3": {
+   "execucoes": 15,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D B3F": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D B3TR": {
+   "execucoes": 5,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D N12": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D N12R": {
+   "execucoes": 11,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8D N12RM": {
+   "execucoes": 6,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8E B2": {
+   "execucoes": 30,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8E B3": {
+   "execucoes": 30,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8E B3F": {
+   "execucoes": 32,
+   "atingidas": 0,
+   "ues_por_execucao": 0,
+   "medidas_zeradas_pct": 0.0
+  },
+  "S8E N12R": {
+   "execucoes": 5,
+   "atingidas": 1,
+   "ues_por_execucao": 0.2,
+   "medidas_zeradas_pct": 4.4
+  },
+  "S8E N12RM": {
+   "execucoes": 6,
+   "atingidas": 2,
+   "ues_por_execucao": 0.3,
+   "medidas_zeradas_pct": 7.3
+  }
+ }
+}

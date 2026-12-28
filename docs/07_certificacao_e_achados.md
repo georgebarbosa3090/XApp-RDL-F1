@@ -193,7 +193,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 117 | A mesma xApp enviava duas propostas para o mesmo alvo na mesma janela, e a antiga vencia se tivesse prioridade maior. A percepção já usava só a mais recente, mas a seleção final voltava a olhar todas. Encontrado em 2026-12-26, ao conferir o pseudocódigo com o código | **corrigido (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** vale a mais recente entre as que passam no Safety Guard; a antiga volta como `LOST_ARBITRATION` |
 | 118 | Com proposta nova num alvo, o valor em vigor nele podia sair da disputa seguinte: quando a vencedora do TVS era barrada pelo intervalo mínimo, ou quando o próprio valor em vigor vencia. Um `HANDOVER` podia passar para uma célula com potência reduzida em vigor sem o conflito ser visto. Encontrado em 2026-12-26 | **corrigido em parte (2026-12-26), na `main` (`70986bc4`), ainda fora do cluster:** a incumbente que representa o alvo entra nos conflitos indiretos e nos entre células em que ela viola a regra. **Falta** o caso em que só o valor em vigor viola a regra e nenhuma proposta a viola: a percepção não cria o conflito. As 129 execuções refeitas (pré-registros 17, 18, 19 e 22; 2.053 janelas com proposta) repetem todas as decisões gravadas |
 | 119 | No S6 com o RIC real, células inteiras perdem todos os UEs de uma vez, sem `HANDOVER`: em 31 de 32 execuções da RDL-N1 e em 2 de 29 do `B2`. A trava de 1 s segura a volta da potência, e a célula fica fraca pelo tempo em que o 5G-LENA declara queda do enlace. Encontrado em 2026-12-27 | **causa identificada nos registros, com a queda do enlace deduzida e não gravada; a primeira correção (`B3FR`) não bastou no RIC real (2026-12-28): a célula perde os UEs em 5 de 5 execuções, porque a disputa entre xApps passa a segurar a volta.** Continua desligada. Segunda correção (`B3FRD`), testada no RIC real em 2026-12-28: as perdas caem de 11 para 2, as duas no começo da execução, mas a RDL oscila mais. Também continua desligada. Análise em [§4.1](#41-achado-119-a-trava-de-1-s-e-a-queda-das-células-no-s6) e teste no [pré-registro 28](preregistros/28_volta_da_potencia_s6.md) |
-| 122 | No NORI, depois que uma célula perde os UEs por queda do enlace, eles se reconectam em outra célula e voltam a receber dados, mas o KPM informa vazão zero para eles até o fim. No S6 `B3F` 27001, 14 dos 30 UEs ficam assim: aos 9,4 s o KPM soma 9,3 Mb/s, e a medida fim a fim, 17,7. Encontrado em 2026-12-28, ao conferir o resultado do pré-registro 27 | **aberto, causa não investigada.** As xApps e a RDL recebem esse KPM, e o efeito nas decisões não foi medido. Satisfação, vazão e atraso das campanhas saem da medida fim a fim e não mudam. A tabela do achado 119 foi corrigida |
+| 122 | No NORI, depois que o UE perde o enlace e se reconecta, o KPM informa vazão zero para ele até o fim, embora ele receba dados. No S6 `B3F` 27001, 14 dos 30 UEs ficam assim: aos 9,4 s o KPM soma 9,3 Mb/s, e a medida fim a fim, 17,7. Encontrado em 2026-12-28, ao conferir o resultado do pré-registro 27 | **causa achada, sem correção (§4.4).** O contador do 5G-LENA só é ligado aos canais do UE na primeira conexão. Atinge S1, S2, S5, S6, S6E, S11, S13 e três execuções do S8E. Satisfação, vazão e atraso das campanhas saem da medida fim a fim e não mudam. A tabela do achado 119 foi corrigida |
 
 ### 4.1 Achado 119: a trava de 1 s e a queda das células no S6
 
@@ -315,6 +315,52 @@ Descrição: a correção tira quase todas as perdas e leva a satisfação ao n�
 - **A vazão menor depois da troca** é uma associação: no pré-registro 28, as perdas continuaram, e o efeito de evitá-las não foi medido.
 
 **Provas:** script [`perdas_celula.py`](../scripts/closed_loop/perdas_celula.py) e números em [`rdl_n1_s6_perdas_celula_20261227.json`](../reports/avaliacao/rdl_n1_s6_perdas_celula_20261227.json).
+
+### 4.4 Achado 122: o KPM perde a vazão de quem se reconecta
+
+**Em uma frase:** quando o enlace cai e o UE se reconecta, o NORI para de contar os dados dele, e a vazão no KPM fica em zero até o fim da simulação.
+
+**A causa.** Está no coletor de estatísticas do 5G-LENA, o `nr-bearer-stats-connector.cc`:
+
+1. Na primeira conexão, o coletor liga seus contadores aos canais de dados do UE e guarda o UE numa lista de "já vistos" (`m_imsiSeenUe` e `m_imsiSeenGnb`).
+2. Quando o enlace cai, o UE apaga esses canais (`LeaveConnectedMode`, em `nr-ue-rrc.cc`) e, ao se reconectar, cria outros.
+3. O UE já está na lista, então o coletor não liga nada aos canais novos (`ConnectTracesUeIfFirstTime`).
+4. O contador para, e a diferença entre dois relatórios, que é a vazão do KPM, dá zero.
+
+Numa troca de célula normal isso não acontece, porque o coletor religa os contadores ao fim da troca (`NotifyHandoverEndOkUe`).
+
+**A conferência.** Em 948 execuções locais do RIC real há 3.999 trechos com vazão zero falsa. Em todos, o UE tinha acabado de se desconectar.
+
+| Cenário | Execuções atingidas | Medidas de vazão zeradas |
+| :-- | --: | --: |
+| S1 | 79 de 82 | 11 a 16 % |
+| S2 | 22 de 22 | 15 a 16 % |
+| S5 | 28 de 33 | até 4 % |
+| S6, RDL sem a volta da potência (`B3`, `B3F`, `B3TR`) | 71 de 73 | 29 a 31 % |
+| S6, `B2` | 4 de 70 | 0,7 % |
+| S6E | 21 de 55 | 0,5 a 1,5 % |
+| S11 | 13 de 20 | 2 % |
+| S13 | 10 de 10 | 14 % |
+| S8E, `N12R` e `N12RM` | 3 de 11 | 4 a 7 % |
+| S0, S3, S7, S8, S8B, S8C, S8D e S15; S6 `B0` e `B1` | nenhuma | 0 % |
+
+Descrição: cada medida é um UE conectado em uma janela; a faixa vai do braço menos ao mais atingido. Conta quem ficou cinco janelas ou mais com zero no KPM e recebeu dados no mesmo período.
+
+**O que mais fica errado.**
+
+- **O atraso por UE** perde a parte do ar, contada pelo mesmo coletor. Sobra a espera na fila, que o patch 0005 mede por outro caminho.
+- **A vazão da célula e a da fatia** ficam menores, porque somam a dos UEs. O atraso da célula deixa de fora os UEs zerados.
+
+**O que isso mudou nas decisões.**
+
+- **S6:** as cinco xApps que fizeram pedidos não leem vazão nem atraso. A regra ajustada só usa a vazão em célula com as fatias eMBB e URLLC, e o S6 tem uma fatia só.
+- **S1:** a `ue_scheduler` compara a vazão dos UEs, e um zero falso pareceria injustiça. Mas os 60 pedidos dela saíram antes de qualquer zero falso.
+- **S1 e S2:** a `qslice` decide pelo atraso da fatia URLLC, que pode sair menor que o real. O efeito não foi medido.
+- **S8E:** as três execuções são do pré-registro 16, que comparou a regra com medidas, e essa regra lê a vazão por fatia. O efeito não foi medido.
+
+**A correção proposta, não escrita:** quando o UE avisar que perdeu o enlace (`RadioLinkFailure`), tirá-lo das duas listas. A conexão seguinte volta a contar como a primeira, e o coletor liga os contadores aos canais novos. Ela muda o KPM que as xApps recebem, então não deve entrar no meio de uma campanha.
+
+**Provas:** script [`kpm_zerado.py`](../scripts/closed_loop/kpm_zerado.py) e números em [`rdl_n1_kpm_zerado_20261228.json`](../reports/avaliacao/rdl_n1_kpm_zerado_20261228.json).
 
 ## 5. Pendências para interoperabilidade
 
