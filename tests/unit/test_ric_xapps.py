@@ -2,6 +2,7 @@
 
 O KPM dos testes são as Indications capturadas na E2 (``tests/fixtures/e2``) e os cenários do repositório."""
 
+import importlib
 import importlib.util
 import json
 from pathlib import Path
@@ -105,21 +106,34 @@ def test_sla_meter_uses_the_last_seconds(windows):
     assert meter.view()["windows"] == len(used)
 
 
-def _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod):
-    """S6E: cada degrau contém o anterior; o de 6 tem as xApps do S6 e o de 12, todas as do projeto com pod."""
+def _s6e_scales_from_2_to_30_xapps_over_the_same_network(mod):
+    """S6E: cada degrau contém o anterior; o de 6 tem as xApps do S6 e o de 12, todas as do projeto com pod.
+
+    Os de 20 e 30 acrescentam variantes (pré-registro 31): mesma classe, com id, parâmetros e permutação do KPM próprios."""
     previous = set()
-    for n in (2, 4, 6, 8, 10, 12):
+    for n in (2, 4, 6, 8, 10, 12, 20, 30):
         v = mod.values(f"S6Ex{n:02d}", "xapps")
         names = {x["name"] for x in v["xapps"]}
         assert len(names) == n and previous < names and len({x["measPerm"] for x in v["xapps"]}) == n
         assert mod.values(f"S6Ex{n:02d}", "assinaturas") == n + 1
         sonda = mod.values(f"S6Ex{n:02d}", "sonda")["rc"]
-        assert sonda["scenario"] == "S6E" and len(sonda["window"]["xapps"]) == n
+        assert sonda["scenario"] == "S6E" and len(set(sonda["window"]["xapps"])) == n
         assert set(v["window"]["neighbors"]) == {"gnb_0", "gnb_1", "gnb_2", "gnb_3"}
         previous = names
         if n == 6:
             assert names == {x["name"] for x in mod.values("S6", "xapps")["xapps"]}
-    assert previous == {p[0] for p in mod.PODS.values()}
+        if n == 12:
+            assert names == {p[0] for p in mod.PODS.values()} and not any("xappId" in x for x in v["xapps"])
+    variants = [x for x in v["xapps"] if "xappId" in x]
+    assert len(variants) == 18 and not any(x["a1Types"] for x in variants)
+    assert mod.A3_PROBE_POD[2] not in {x["measPerm"] for x in v["xapps"]}
+    kinds = {p[1]: (m, c) for c, p in mod.PODS.items() for _, m, k in mod.scenario_xapps("S6Ex30") if k == c}
+    configs = {(x["kind"], json.dumps({**getattr(importlib.import_module(kinds[x["kind"]][0]), kinds[x["kind"]][1]).DEFAULTS,
+                                       **x.get("params", {})}, sort_keys=True)) for x in v["xapps"]}
+    assert len(configs) == 30                                                            # nenhuma xApp repetida
+    for x in variants:
+        module, cls = kinds[x["kind"]]
+        assert set(x["params"]) <= set(getattr(importlib.import_module(module), cls).DEFAULTS)
     for wrong in ("S6E", "S6Ex03", "S6x04"):
         with pytest.raises(SystemExit):
             mod.values(wrong, "xapps")
@@ -162,7 +176,7 @@ def test_helm_values_list_the_xapps_of_the_native_loop():
     assert s5["window"]["neighbors"] == {"gnb_0": ["gnb_1"], "gnb_1": ["gnb_0"]} and s5["kpm"]["reportingPeriodMs"] == 200
     assert mod.values("S5", "sonda")["rc"]["window"]["xapps"] == ["load_balancer", "mro", "traffic_steering"]
     assert mod.values("S5", "assinaturas") == 4
-    _s6e_scales_from_2_to_12_xapps_over_the_same_network(mod)
+    _s6e_scales_from_2_to_30_xapps_over_the_same_network(mod)
     s13 = mod.values("S13", "xapps")                 # o injetor de falhas não é xApp; vizinhança nos dois sentidos
     assert [x["name"] for x in s13["xapps"]] == ["energysaver", "ts-gr"] and mod.values("S13", "assinaturas") == 3
     assert s13["window"]["neighbors"] == {"gnb_0": ["gnb_1", "gnb_2"], "gnb_1": ["gnb_0", "gnb_2"],

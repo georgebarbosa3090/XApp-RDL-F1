@@ -57,6 +57,8 @@ EVENTS_FILE = ENV.get("EVENTS_FILE", f"/data/logs/{NAME}_events.jsonl")
 APP_DIR = ENV.get("XAPP_RDL_APP_DIR", "/data/app")
 SRC_COMMIT = ENV.get("XAPP_RDL_SRC_COMMIT", "")
 A1_TYPES = [t for t in ENV.get("A1_POLICY_TYPES", "").split(",") if t]
+XAPP_ID = ENV.get("XAPP_ID", "")                        # variante: outro id e outros parâmetros para a mesma classe
+XAPP_PARAMS = json.loads(ENV.get("XAPP_PARAMS", "") or "{}")
 PROPOSAL, RESULT = 30000, 30001
 A1_REQ, A1_RESP, A1_QUERY = 20010, 20011, 20012
 
@@ -246,6 +248,11 @@ def build_app():
     global APP
     module, cls = CLASSES[KIND]
     klass = getattr(importlib.import_module(module), cls)
+    if XAPP_ID:
+        errados = sorted(set(XAPP_PARAMS) - set(klass.DEFAULTS))
+        if errados:
+            raise SystemExit(f"XAPP_PARAMS fora dos parâmetros de {cls}: {errados}")
+        klass = type(cls, (klass,), {"XAPP_ID": XAPP_ID, "DEFAULTS": {**klass.DEFAULTS, **XAPP_PARAMS}})
     extra = {}
     if KIND in ("energysaver", "load_balancer") and NEIGHBORS:
         extra["neighbors"] = NEIGHBORS

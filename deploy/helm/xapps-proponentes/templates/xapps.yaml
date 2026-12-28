@@ -67,6 +67,10 @@ spec:
           env:
             - { name: XAPP_NAME, value: {{ $name | quote }} }
             - { name: XAPP_KIND, value: {{ $x.kind | quote }} }
+            {{- if $x.xappId }}
+            - { name: XAPP_ID, value: {{ $x.xappId | quote }} }
+            - { name: XAPP_PARAMS, value: {{ $x.params | toJson | quote }} }
+            {{- end }}
             - { name: XAPP_VERSION, value: {{ $.Chart.AppVersion | quote }} }
             - { name: XAPP_HTTP_HOST, value: "service-{{ $.Release.Namespace }}-{{ $name }}-http.{{ $.Release.Namespace }}" }
             - { name: XAPP_RMR_HOST, value: "service-{{ $.Release.Namespace }}-{{ $name }}-rmr.{{ $.Release.Namespace }}" }
