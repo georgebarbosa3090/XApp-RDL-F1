@@ -222,23 +222,51 @@ for (( i=0; i<${#PATCHES[@]}; i++ )); do
     log "ERRO: patch ${name} não se aplica ao NORI ${NORI_COMMIT}"; exit 7
   fi
 done
-# 5G-LENA: quando um UE refaz o acesso e a ligação (célula, RNTI) já foi usada, o coletor de
-# estatísticas chama erase(end()). Só um NS_ASSERT protege esse caso, e ele não existe no perfil
-# optimized: a memória se corrompe e a simulação aborta com "free(): invalid pointer". Sem ligação
-# guardada não há o que conectar de novo, então o evento é ignorado.
+# 5G-LENA, coletor de estatísticas por UE: dois defeitos, corrigidos no próprio arquivo. Idempotente: cada
+# correção tem a sua marca, e um NORI que já tem a primeira recebe só a segunda.
+#  1. Quando um UE refaz o acesso e a ligação (célula, RNTI) já foi usada, o coletor chama erase(end()). Só um
+#     NS_ASSERT protege esse caso, e ele não existe no perfil optimized: a memória se corrompe e a simulação
+#     aborta com "free(): invalid pointer". Sem ligação guardada não há o que conectar, e o evento é ignorado.
+#  2. O coletor só liga os contadores aos canais do UE na primeira conexão. Depois de uma queda do enlace, o UE
+#     volta com canais novos, sem contador, e o KPM dá vazão zero até o fim (achado 122). Na queda do enlace ou na
+#     falha de uma troca de célula, o UE sai das listas de já vistos, e a conexão seguinte liga os contadores como
+#     a primeira.
 CONECTOR="$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc"
-if [ -f "$CONECTOR" ] && ! grep -q 'xapp-rdl' "$CONECTOR"; then
+if [ -f "$CONECTOR" ]; then
+  ANTES="$(sha256sum "$CONECTOR")"
   python3 - "$CONECTOR" <<'PY' || { log "ERRO: coletor de estatísticas do 5G-LENA mudou"; exit 7; }
 import sys
 s = open(sys.argv[1]).read()
-old = "    NS_ASSERT(it != m_ueManagerPathByCellIdRnti.end());\n"
-new = ("    if (it == m_ueManagerPathByCellIdRnti.end()) // [xapp-rdl] novo acesso, ligação já usada\n"
-       "    {\n        return;\n    }\n")
-assert s.count(old) == 1, "trecho não encontrado uma única vez"
-open(sys.argv[1], "w").write(s.replace(old, new))
+correcoes = [
+    ("[xapp-rdl] novo acesso, ligação já usada",
+     "    NS_ASSERT(it != m_ueManagerPathByCellIdRnti.end());\n",
+     "    if (it == m_ueManagerPathByCellIdRnti.end()) // [xapp-rdl] novo acesso, ligação já usada\n"
+     "    {\n        return;\n    }\n"),
+    ("[xapp-rdl] queda do enlace",
+     "        m_connected = true;\n",
+     "        // [xapp-rdl] queda do enlace: os canais do UE são apagados, e os da próxima conexão são outros\n"
+     "        for (const std::string queda : {\"RadioLinkFailure\", \"HandoverEndError\"})\n"
+     "        {\n"
+     "            Config::Connect(\"/NodeList/*/DeviceList/*/NrUeRrc/\" + queda,\n"
+     "                            Callback<void, std::string, uint64_t, uint16_t, uint16_t>(\n"
+     "                                [this](std::string, uint64_t imsi, uint16_t, uint16_t) {\n"
+     "                                    m_imsiSeenUe.erase(imsi);\n"
+     "                                    m_imsiSeenGnb.erase(imsi);\n"
+     "                                }));\n"
+     "        }\n"
+     "        m_connected = true;\n"),
+]
+for marca, antes, depois in correcoes:
+    if marca in s:
+        continue
+    assert s.count(antes) == 1, "trecho não encontrado uma única vez: " + marca
+    s = s.replace(antes, depois)
+open(sys.argv[1], "w").write(s)
 PY
-  log "5G-LENA: coletor de estatísticas corrigido (sha256 $(sha256sum "$CONECTOR" | cut -d' ' -f1))"
-  PATCHED=1
+  if [ "$ANTES" != "$(sha256sum "$CONECTOR")" ]; then
+    log "5G-LENA: coletor de estatísticas corrigido (sha256 $(sha256sum "$CONECTOR" | cut -d' ' -f1))"
+    PATCHED=1
+  fi
 fi
 if [ "$E2SIM_NOVO" = 1 ]; then      # a libns3 do NORI precisa ser ligada de novo ao e2sim
   touch "$NS3"/contrib/nori/{model,helper}/*.cc; PATCHED=1
@@ -434,6 +462,8 @@ info = {
                       "sha256": __import__("hashlib").sha256(open(p, "rb").read()).hexdigest()}
                      for p in sorted(__import__("glob").glob("/scripts/*.patch"))],
     "nr_stats_connector_corrigido": "xapp-rdl" in open("$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc").read()
+        if __import__("os").path.exists("$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc") else None,
+    "nr_stats_connector_religa_apos_queda": "[xapp-rdl] queda do enlace" in open("$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc").read()
         if __import__("os").path.exists("$NS3/contrib/nr/helper/nr-bearer-stats-connector.cc") else None,
     "build_profile": "${BUILD_PROFILE}",
     "compiler": first(["g++", "--version"]),
