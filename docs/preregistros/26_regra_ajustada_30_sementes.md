@@ -88,7 +88,7 @@ São as do [pré-registro 18](18_correcoes_rdl_n1.md#regras-de-execução), com 
 
 | Item | Notebook | Servidor remoto |
 | :-- | :-- | :-- |
-| Commit | anotado ao validar | anotado ao começar |
+| Commit | `5d47d46e` | anotado ao começar |
 | Emendas | [emenda 1](#emenda-1), 2026-12-27 | [emenda 1](#emenda-1), 2026-12-27 |
 
 ## Emenda 1
@@ -111,6 +111,49 @@ Escrita em 2026-12-27, por decisão do autor. **Nenhuma execução de S8D, S8, S
 Descrição: o S8E e as outras cargas rodam em máquinas diferentes. Isso não entra em conta nenhuma, porque a comparação é sempre dentro do cenário.
 
 **Se faltar tempo no servidor,** a regra de tirar cenários inteiros, do último para o primeiro, passa a tirar primeiro o S4.
+
+## Resultado da parte do notebook (2026-12-28)
+
+A parte do notebook terminou em 2026-12-27, às 23:55, com **220 de 225 execuções válidas**, todas no commit `5d47d46e`. Pela [emenda 1](#emenda-1), ela responde só à H26.3. A satisfação e as reversões não foram abertas: ficam para a análise das duas máquinas.
+
+**H26.3, notebook: sem resposta pelo critério registrado,** porque o S6 ficou com 16 das 20 sementes do `B3F`. Em tudo o que rodou, nenhuma decisão mudou:
+
+| Cenário | Execuções do `B3F` | Repetem o registro | Janelas com proposta | Janelas com outra decisão |
+| :-- | :-: | :-: | --: | --: |
+| S1 | 15 de 15 | 15 | 234 | 0 |
+| S3 | 20 de 20 | 20 | 91 | 0 |
+| S6 | 16 de 20 | 16 | 1.060 | 0 |
+| S7 | 20 de 20 | 20 | 260 | 0 |
+| **Total** | **71 de 75** | **71** | **1.645** | **0** |
+
+Descrição: o `B3` refeito, janela a janela, sobre os registros do `B3F`. Uma execução do S1 e quatro do S3 não tiveram proposta nenhuma. Valores por execução: [JSON das decisões refeitas](../../reports/avaliacao/rdl_n1_pr26_notebook_decisoes_refeitas_20261228.json).
+
+**O que isso permite dizer:** em S1, S3 e S7, com as sementes completas, a regra fixa e a ajustada escolhem o mesmo. No S6, o mesmo vale para as 16 sementes que terminaram. Isso não mostra que a RDL-N1 atende bem nesses cenários, só que o ajuste à rede não muda nada ali.
+
+### Execuções sem valor
+
+| Execução | Tentativas | Causa |
+| :-- | :-: | :-- |
+| S6 `B3F` 26001, 26013 e 26020 | 2 cada | o ns-3 aborta nas duas: `Not allowed state for starting SRS reception` |
+| S6 `B3F` 26011 | 2 | o ns-3 aborta nas duas: `Cannot TX while RX` |
+| S6 `B2` 26015 | 2 | a primeira foi cortada pela queda de energia; na segunda, o NORI esperou 180 s sem receber as sete assinaturas KPM de cada célula ([achado 95](../07_certificacao_e_achados.md)) |
+| S1 `B3F` 26009 | 1 de 2 | o ns-3 abortou ao encerrar, com os 20 s já simulados; a segunda foi válida |
+| S1 `B3F` 26015 | 1 de 2 | uma janela decidida sem o aviso de todas as xApps; a segunda foi válida |
+
+Descrição: as cinco primeiras linhas somam as cinco sementes que faltam, todas do S6. **Quatro são do `B3F` e uma é do `B2`.** A perda pode não ser ao acaso, e a comparação do S6 contra o `B2` já fica incompleta pelo critério.
+
+### Interrupções
+
+| Quando | O que houve | Efeito |
+| :-- | :-- | :-- |
+| 26/12, 13:11 a 13:47 | menos de 4 GB livres no `C:`, durante a validação | nenhum; a campanha parou sozinha |
+| 26/12, 23:41, a 27/12, 00:07 | queda de energia | cortou a primeira tentativa do S6 `B2` 26015 |
+| 27/12, 00:32 a 00:40 | bancada fora de ordem depois da queda | gastou a segunda tentativa da mesma semente |
+| 27/12, 02:00 a 07:41 | menos de 4 GB livres no `C:` | nenhum; parou entre execuções |
+| 27/12, 18:20 a 19:29 | notebook fora da tomada, em suspensão | o S8E `B3` 26009 levou 4.533 s e passou na conferência de validade |
+| 27/12, 19:52 | parada entre execuções, para aplicar a emenda 1 | nenhum |
+
+Descrição: o E2Term ou o E2Mgr foi recriado depois da queda e da suspensão, com a ordem de subida conferida antes de continuar.
 
 ## Execução
 

@@ -1,0 +1,641 @@
+[
+ {
+  "execucao": "pr26_S1_B3F_seed26001",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26001,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 7,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26002",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26002,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 35,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26003",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26003,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 0,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26004",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26004,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26005",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26005,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 36,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26006",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26006,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 37,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26007",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26007,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 2,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26008",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26008,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 4,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26009",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26009,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 37,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26010",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26010,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26011",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26011,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26012",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26012,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26013",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26013,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 37,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26014",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26014,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 34,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S1_B3F_seed26015",
+  "cenario": "S1",
+  "braco": "B3F",
+  "semente": 26015,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26001",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26001,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 2,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26002",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26002,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26003",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26003,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 11,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26004",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26004,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 0,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26005",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26005,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 0,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26006",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26006,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 2,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26007",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26007,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 22,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26008",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26008,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 4,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26009",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26009,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 5,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26010",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26010,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26011",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26011,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 0,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26012",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26012,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 11,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26013",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26013,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 4,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26014",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26014,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26015",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26015,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 0,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26016",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26016,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 8,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26017",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26017,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 2,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26018",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26018,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 8,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26019",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26019,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 1,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S3_B3F_seed26020",
+  "cenario": "S3",
+  "braco": "B3F",
+  "semente": 26020,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 8,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26002",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26002,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 76,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26003",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26003,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 63,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26004",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26004,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 74,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26005",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26005,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 79,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26006",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26006,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 72,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26007",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26007,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 86,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26008",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26008,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 74,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26009",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26009,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 26,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26010",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26010,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 74,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26012",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26012,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 79,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26014",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26014,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 63,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26015",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26015,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 24,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26016",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26016,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 53,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26017",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26017,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 67,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26018",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26018,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 66,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S6_B3F_seed26019",
+  "cenario": "S6",
+  "braco": "B3F",
+  "semente": 26019,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 84,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26001",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26001,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26002",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26002,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26003",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26003,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26004",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26004,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26005",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26005,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26006",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26006,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26007",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26007,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26008",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26008,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26009",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26009,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26010",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26010,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26011",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26011,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26012",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26012,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26013",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26013,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26014",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26014,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26015",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26015,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26016",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26016,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26017",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26017,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26018",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26018,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26019",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26019,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ },
+ {
+  "execucao": "pr26_S7_B3F_seed26020",
+  "cenario": "S7",
+  "braco": "B3F",
+  "semente": 26020,
+  "repete_o_gravado": true,
+  "janelas_com_proposta": 13,
+  "janelas_com_outra_decisao": 0
+ }
+]
