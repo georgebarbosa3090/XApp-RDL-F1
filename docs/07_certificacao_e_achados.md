@@ -183,7 +183,7 @@ O que **não** conta como evidência: origens `SYNTHETIC`, `MOCK`, `CODEC_TEST`,
 | 107 | Na decisão por janela no RIC, a "ordem de chegada" era alfabética. Todas as propostas da janela recebem o mesmo instante, e `ric_windows.py` desempatava pelo id, que começa pelo nome da xApp. O `B1` escolhia sempre a primeira em ordem alfabética, o `B0` aplicava nessa ordem, e os empates do `B2` seguiam a mesma regra. Encontrado em 18/12, ao escrever o pré-registro 17, antes de esses braços rodarem no NORI v3.00 | **corrigido no código (2026-12-18):** a proposta leva `arrival`, a ordem de recepção no RMR dentro da janela, que vai para o registro e vale para todos os braços (`test_arms_without_rdl_follow_the_order_of_arrival`). Na RDL-N1 a escolha não mudou: em 15 janelas gravadas com mais de uma proposta (23 execuções), a ordem inversa deu o mesmo resultado. A malha nativa continua com o desempate pelo id, porque nela não há recepção. **Conferido no RIC real em 2026-12-18** (`n1sbrc_S8_B*_seed18300`): em 3 das 4 execuções, a primeira a chegar não era a primeira em ordem alfabética |
 | 108 | No S7, sem a guarda da RDL, a cota de 150 % pedida pela Rogue levantava erro no codificador E2SM-RC, que só aceita de 0 a 100. A sonda tratava o erro como falha da janela (`window_error`), e a simulação parava: nenhum dos braços `B0` a `B2` chegaria ao fim. Encontrado em 18/12, antes de rodar | **corrigido no código (2026-12-18):** o valor que o modelo de serviço não representa (`ValueNotEncodable`) fica em `not_actuated`, com `code: NOT_ENCODABLE`, não é enviado, e a simulação segue. A regra é a mesma em todos os braços, e a conferência conta esses casos em `nao_codificaveis`. Qualquer outro erro de codificação continua invalidando a execução. Potência de 45 dBm cabe na mensagem e sai para a RAN quando não há guarda. Testes em `test_ric_windows.py`. **Conferido no RIC real em 2026-12-18** (`n1sbrc_S7_B*_seed18300`): `B0`, `B1` e `B2` chegaram ao fim, com 4 pedidos não codificáveis em cada um |
 | 109 | Em 18/12, as três primeiras tentativas da campanha do pré-registro 17 (S7, semente 18301) pararam na primeira janela. O WSL tinha desligado por ociosidade e religado minutos antes. A `kpm-probe` ficou sem a tabela de rotas do RtMgr: recebia o KPM, mas não conseguia enviar o fim de decisão nem responder às políticas A1 (RMR 2, sem destino). O `bancada_ordem.sh` dizia "bancada em ordem", porque só confere a tabela do E2Term (achado 105) | **contornado na campanha (2026-12-18):** o `campanha_n1.sh` só começa uma execução quando o RMR da sonda e de cada xApp lista os destinos no próprio log, e recria o RtMgr se preciso. Ele também para se a simulação cair na primeira janela. Às 20:55 a falha se repetiu com essa conferência aprovada: a tabela estava lá, mas o RtMgr 0.9.6 tinha perdido as confirmações às 20:18, no meio de muitos envios seguidos, e nenhuma voltou mais com `OK`. Nesse estado a execução pode falhar ou não: a `n1diag_S7_B0_seed18299` foi válida. O `bancada_ordem.sh recriar` não conserta, porque mantém o SubMgr, o E2Mgr e o A1 Mediator. Parar todos os que falam RMR e subir o RtMgr primeiro consertou (385 de 385 confirmações com `OK` em duas execuções). O roteiro agora exige essas confirmações e faz essa recriação; ela foi acionada uma vez, em 19/12, às 19:16, e as 20 execuções seguintes foram válidas. Falta levar as duas coisas ao `bancada_ordem.sh`, depois da campanha. **Hipótese, não provada no código:** o RtMgr perde o pareamento entre envio e resposta quando uma resposta passa do limite de 200 ms. **Em 2026-12-23** a recriação falhou duas vezes seguidas, antes da campanha do pré-registro 19: o RtMgr confirmava tudo com `OK` até a sonda e as oito xApps se registrarem ao mesmo tempo, e se perdeu nesse instante. O roteiro passou a subir uma por vez, cada uma depois do `OK` da anterior, e as nove confirmaram na primeira tentativa. Falta levar isso ao `bancada_ordem.sh recriar-rmr` |
-| 110 | Na campanha do pré-registro 17 (19 e 20/12), oito execuções (S1, S6, S0 e S5) simularam até o fim e o programa do ns-3 quebrou ao encerrar (`corrupted double-linked list`, SIGABRT). Os despejos mostram a thread principal em `free()`, cada vez num ponto diferente, o que indica memória corrompida antes. Os resultados da simulação são iguais aos da repetição com a mesma semente | **aberto:** pela regra, a execução não vale e é repetida; as oito repetições foram válidas. Na do pré-registro 19 (23 e 24/12) houve mais quatro quebras, todas no `B2`, em 14 execuções dele que simularam até o fim; nenhuma em 12 do `B3`. Origem não encontrada. Análise, sinais e próximos passos em [§B.3.3](#b33-f3-o-ns-3-quebra-ao-encerrar) |
+| 110 | Na campanha do pré-registro 17 (19 e 20/12), oito execuções (S1, S6, S0 e S5) simularam até o fim e o programa do ns-3 quebrou ao encerrar (`corrupted double-linked list`, SIGABRT). Os despejos mostram a thread principal em `free()`, cada vez num ponto diferente, o que indica memória corrompida antes. Os resultados da simulação são iguais aos da repetição com a mesma semente | **aberto:** pela regra, a execução não vale e é repetida; as oito repetições foram válidas. Na do pré-registro 19 (23 e 24/12) houve mais quatro quebras, todas no `B2`, em 14 execuções dele que simularam até o fim; nenhuma em 12 do `B3`. **Origem encontrada em 2026-12-28:** a thread do E2 perdia uma referência do nó 0. Patch 0010 escrito; falta compilar e testar no RIC real. Análise em [§B.3.3](#b33-f3-o-ns-3-quebra-ao-encerrar) |
 | 111 | Na decisão por janela no RIC, a recusa chegava à xApp sempre como `NOT_SELECTED`, embora a RDL registrasse o motivo (trava, arbitragem, guarda ou quarentena). A xApp não tinha como saber se devia esperar ou desistir. Encontrado em 23/12, ao conferir o diagrama de sequência com o código; valeu para todas as campanhas no NORI v3.00, inclusive a do pré-registro 17 | **corrigido no código (2026-12-23) e coberto por teste:** a mensagem 30001 leva o motivo registrado; `B1` e `B2`, que não registram motivo, continuam com `NOT_SELECTED`. As xApps atuais não usam esse campo para decidir, então o comportamento delas não muda. **Falta** elas o usarem para recuar |
 | 112 | Na campanha local de 19 a 21/12, duas execuções foram decididas sem o aviso de uma xApp: S5 `B0` 9901 (36 de 149 janelas, `load_balancer`) e S6Ex02 `B0` 9904 (149 de 149, `qslice`). As xApps não receberam parte do KPM: a `qslice` não recebeu nenhum da célula 1, e a `load_balancer` recebeu 760 dos 1003. As assinaturas constavam como feitas, e o `bancada_ordem.sh` dizia "bancada em ordem". A perda da rota no RtMgr (achado 109) é a causa provável, não provada | **detecção corrigida (2026-12-23):** o passo 4b do `bancada_ordem.sh` exige a confirmação de rota de todos os destinos, `recriar-rmr` refaz todos os componentes RMR na ordem, e a sonda para depois de 10 janelas seguidas sem aviso (`RC_MAX_MISSING_WINDOWS`), em vez de simular até o fim. Falhas espalhadas, como a do S5, ainda só aparecem na conferência final |
 | 113 | Na mesma campanha, o S4 `B3` 9905 foi reprovado duas vezes porque a fila SCTP do E2Term quase encheu (841 e 467 bytes livres). Nas duas, a sonda e as três xApps registraram os mesmos 2941 KPMs, e as 299 janelas foram decididas com todos os avisos: não há sinal de perda | **aberto:** a regra de validade continua como está. Trocar o critério de espaço livre pelo de mensagem perdida exige um pré-registro, antes da campanha |
@@ -257,7 +257,7 @@ Conferido em sbrc.sbc.org.br/2027/trilha-principal:
 | :-- | :-- | --: | :-- | :-- |
 | F1 | A sonda fica sem rotas RMR | 3 | WSL desligou e religou; o defeito no RtMgr não foi isolado | automática no roteiro |
 | F2 | O RtMgr perde as confirmações de rota | 1 | observada; a origem no código é hipótese | automática no roteiro, acionada uma vez com sucesso |
-| F3 | O ns-3 quebra ao encerrar | 8 | memória corrompida antes do fim; a origem não foi encontrada | repetição da execução |
+| F3 | O ns-3 quebra ao encerrar | 8 | memória corrompida antes do fim; origem encontrada em 28/12 (§B.3.3) | repetição da execução |
 | F4 | A bancada é recusada ao começar | 0 (não simulou) | desconhecida: a prova foi sobrescrita | nova partida automática |
 | F5 | O registro copiado do pod vem cortado | 0 | `kubectl exec` corta o fim da saída sem avisar | automática no `run_nori3.sh` |
 | F6 | O próprio roteiro espera à toa | 0 | conferência nova, que dependia de um log que gira | corrigida |
@@ -364,11 +364,32 @@ Descrição: quebras por cenário, no fim da campanha.
 
 A diferença entre S1 e S6 (6 em 50) e os demais (2 em 137) é grande (teste exato de Fisher, p = 0,005), mas os grupos foram formados depois de ver onde quebrou; serve de pista, não de prova. As quebras no S0 e no S5 mostram que o defeito não é só desses dois. Não achei o que S1 e S6 têm em comum: eles diferem em células (1 e 4), UEs (20 e 30), escalonador, canal e assinaturas (4 e 7). As quebras ocorreram nos quatro braços.
 
-**Como achar a origem, depois da campanha:**
+**A origem (2026-12-28).** A thread do E2 mexia na contagem de referências de um objeto da simulação.
 
-1. Compilar o NORI com AddressSanitizer numa cópia da bancada e rodar o S1 com sementes descartáveis.
-2. Rodar o S1 com `--e2=false`, para saber se a parte do E2 é necessária.
-3. Se a origem estiver no E2, revisar o que a thread do E2 compartilha com a simulação.
+1. O ns-3 guarda objetos em ponteiros `Ptr`, que contam quantos os usam. Quando a conta chega a zero, o objeto é liberado. Essa conta não é protegida entre threads.
+2. A cada controle recebido, inclusive o aviso de fim de decisão de cada janela, a thread do E2 chamava `m_netDev->GetNode()`, que cria um `Ptr` para o nó da célula. A simulação faz a mesma chamada a cada 200 µs enquanto espera a RDL.
+3. Quando as duas somam ao mesmo tempo, uma soma se perde. A conta fica 1 abaixo do real.
+4. No encerramento, o nó é liberado cedo demais. O último `Ptr` tira 1 de uma memória que já é da lista livre, e o `free()` seguinte acusa `corrupted double-linked list`.
+
+**A prova.** Num bloco livre, o ponteiro `bk` ocupa o lugar da contagem. Se a explicação estiver certa, ele tem de estar errado por exatamente 1:
+
+| Quebra | Elos íntegros na lista livre | Com `bk` errado | Erro | Objeto |
+| :-- | --: | --: | --: | :-- |
+| S1 `B3F` 26009, 27/12 | 213.287 | 1 | −1 | nó 0 |
+| S6 `B2` 31001, 28/12 | 21.262 | 1 | −1 | nó 0 |
+| S6 `B3FRD` 31001, 28/12 | 21.550 | 1 | −1 | nó 0 |
+
+Descrição: leitura dos despejos com [`ler_despejo_ns3.py`](../scripts/ler_despejo_ns3.py). O nó 0 é a primeira célula do cenário. Os despejos das quebras de 19 a 24/12 não estão mais guardados.
+
+**Por que só no fim, e às vezes.** As duas somas precisam cair no mesmo instante, o que é raro. A conta errada não muda nada enquanto a simulação roda, e por isso os resultados saem iguais. As threads do E2 paradas no `recv()` nos despejos não contradizem isso: o erro aconteceu antes.
+
+**A correção.** O [patch 0010](../deploy/helm/nori-ns3/files/patches-v3/0010-rdl-encerramento-sem-ptr-na-thread-do-e2.patch) tira os `Ptr` da thread do E2. Ela só lê a mensagem e a põe na fila, e as recusas de controle passam a sair pela thread da simulação. No fim, o programa mostra a contagem de cada nó de célula.
+
+**Situação.** O patch se aplica ao NORI em uso e passou na conferência de sintaxe. **Falta compilar e rodar no RIC real.** O teste:
+
+1. rodar o S6 várias vezes com a mesma semente descartável, com e sem o patch;
+2. com o patch, a contagem mostrada no fim tem de ser a mesma em todas, e nenhuma execução pode quebrar;
+3. os arquivos de resultado têm de ser iguais aos do NORI sem o patch, com a mesma semente e o mesmo braço.
 
 #### B.3.4 F4: bancada recusada ao começar
 
@@ -407,7 +428,7 @@ Outra campanha, na bancada local, parou no limite de cinco tentativas com falha,
 
 Descrição: falhas lidas dos registros guardados em `falhas_camp19`, na máquina local.
 
-**O que já foi construído (2026-12-23).** Do passo 3 da seção B.5.6, a conferência das confirmações do RtMgr (passo 4b do `bancada_ordem.sh`) e a recriação completa (`recriar-rmr`). O classificador, o registro das ocorrências e a origem da F3 continuam por fazer.
+**O que já foi construído (2026-12-23).** Do passo 3 da seção B.5.6, a conferência das confirmações do RtMgr (passo 4b do `bancada_ordem.sh`) e a recriação completa (`recriar-rmr`). O classificador e o registro das ocorrências continuam por fazer. A origem da F3 foi encontrada em 28/12 (§B.3.3).
 
 ### B.4. Sinais: quais servem e quais enganam
 
@@ -460,7 +481,7 @@ Descrição: sinais avaliados nesta campanha, com o que cada um de fato mostra.
 
 Descrição: regras na ordem em que se aplicam. As de número 4 e 5 pedem aval porque gastam uma das duas tentativas.
 
-**F3 em campanhas futuras.** Como os dados não mudaram, um novo pré-registro poderia aceitar a execução que quebrou depois do fim, se os arquivos estiverem completos e a conferência não acusar mais nada. A regra teria de ser escrita antes da campanha. **Ela não valeu para esta campanha.** Encerrar o programa com `_exit()` depois de gravar tudo também evitaria a quebra, mas esconderia o defeito; só depois de achar a origem.
+**F3 em campanhas futuras.** Como os dados não mudaram, um novo pré-registro poderia aceitar a execução que quebrou depois do fim, se os arquivos estiverem completos e a conferência não acusar mais nada. A regra teria de ser escrita antes da campanha. **Ela não valeu para esta campanha.** Encerrar o programa com `_exit()` depois de gravar tudo também evitaria a quebra, mas esconderia o defeito. Com a origem encontrada (§B.3.3), o patch 0010 corrige a causa.
 
 #### B.5.4 Registro de cada ocorrência
 
@@ -494,14 +515,14 @@ Descrição: conjunto mínimo de teste. Uma execução válida classificada como
 2. **Registro e guarda de provas**, ligados ao `campanha_n1.sh`.
 3. **Correções F1, F2 e F4**, levando a conferência de confirmações e a recriação completa ao `bancada_ordem.sh`.
 4. **Prevenção:** manter o WSL ligado, conferir o disco e repetir a conferência depois de cada partida do WSL.
-5. **Origem da F3**, pelos passos de 3.3.
+5. **F3:** compilar e testar o patch 0010 (§B.3.3).
 
 Construído até 2026-12-23: só a conferência de confirmações e a recriação completa do passo 3 ([§B.3.7](#b37-falhas-da-campanha-local-19-a-2112)).
 
 ### B.6. Limites desta análise
 
 - Um computador, um cluster k3s de 5 GB e cerca de 38 h de campanha. As taxas não valem para outra bancada.
-- A origem da F3, a causa da F2 no RtMgr e a causa da F4 não foram encontradas.
+- A causa da F2 no RtMgr e a causa da F4 não foram encontradas. A da F3 foi, em 28/12 (§B.3.3).
 - A recriação automática do roteiro foi acionada uma única vez numa falha real.
 - As pilhas foram lidas sem `gdb`, procurando endereços de retorno. Os nomes de funções internas da `libc` não são confiáveis; os do ns-3 e do NORI vêm das tabelas de símbolos dos binários.
 

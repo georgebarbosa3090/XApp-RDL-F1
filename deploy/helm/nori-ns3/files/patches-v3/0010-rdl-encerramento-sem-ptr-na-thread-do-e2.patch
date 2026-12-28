@@ -1,0 +1,95 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0010, local).
+
+O ns-3 quebrava ao encerrar (corrupted double-linked list), depois de simular tudo (achado 110). A thread do SCTP
+chamava m_netDev->GetNode() a cada controle recebido e GetObject<E2Termination>() a cada assinatura. Os dois criam um
+Ptr, e a contagem de referências do ns-3 não é atômica: feita junto com a da simulação, uma soma se perdia, o nó 0 era
+liberado antes da hora e o último Ptr mexia em memória já livre. Nos três despejos lidos, o ponteiro da lista livre
+estava errado por exatamente 1. A thread do SCTP deixa de criar Ptr e as recusas passam a sair pela thread da simulação.
+No fim, o programa mostra a contagem de cada nó de célula, para conferir que ela se repete com a mesma semente.
+
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -625,6 +625,14 @@
+         std::cout << "[RDL-SYNC] " << sincronia->GetWindows() << " janela(s), " << sincronia->GetTimeouts()
+                   << " sem fim de decisão" << std::endl;
+     }
++    // [xapp-rdl 0010] Contagem de referências dos nós das células: com a mesma semente, o valor tem de se repetir. Um
++    // valor diferente indica acesso concorrente a um Ptr do ns-3.
++    std::cout << "[NLI] referências dos nós das células:";
++    for (uint32_t g = 0; g < gnbNodes.GetN(); ++g)
++    {
++        std::cout << " " << gnbNodes.Get(g)->GetReferenceCount();
++    }
++    std::cout << std::endl;
+     Simulator::Destroy();
+     return 0;
+ }
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -1106,7 +1106,8 @@
+ {
+     NS_LOG_FUNCTION(this);
+     NS_LOG_DEBUG("KPM Subscription Request callback");
+-    auto e2Term = m_netDev->GetObject<E2Termination>();
++    // [xapp-rdl 0010] Thread do SCTP: sem Ptr, cuja contagem de referências não é atômica
++    E2Termination* e2Term = PeekPointer(m_e2term);
+     NS_ASSERT(e2Term != nullptr);
+     E2Termination::RicSubscriptionRequest_rval_s params =
+         e2Term->ProcessRicSubscriptionRequest(sub_req_pdu);
+@@ -1162,7 +1163,8 @@
+         subReqPdu->choice.initiatingMessage->procedureCode;
+ 
+     if (procedureCode == ProcedureCode_id_RICsubscription) {
+-        auto e2Term = m_netDev->GetObject<E2Termination>();
++        // [xapp-rdl 0010] Thread do SCTP: sem Ptr, cuja contagem de referências não é atômica
++        E2Termination* e2Term = PeekPointer(m_e2term);
+         if (!e2Term) return;
+         auto params = e2Term->ProcessRicSubscriptionRequest(subReqPdu);
+         NS_LOG_INFO("CCC Subscription accepted, queued for periodic indications.");
+@@ -1420,9 +1422,12 @@
+     NS_LOG_FUNCTION(this);
+     NS_LOG_INFO("RIC Control Message received in E2Interface callback");
+ 
+-    if (m_netDev == nullptr || m_netDev->GetNode() == nullptr)
+-    {
+-        NS_LOG_ERROR("NetDevice or Node is null, cannot process RIC Control Message");
++    // [xapp-rdl 0010] Esta função roda na thread do SCTP. GetNode() devolve Ptr<Node>, e a contagem de referências do
++    // ns-3 não é atômica: somar aqui enquanto a simulação faz o mesmo perdia uma referência, o nó era liberado antes
++    // da hora e o programa quebrava ao encerrar (corrupted double-linked list).
++    if (!m_netDev)
++    {
++        NS_LOG_ERROR("NetDevice is null, cannot process RIC Control Message");
+         return;
+     }
+ 
+@@ -1442,10 +1447,10 @@
+         if (quotas.empty())
+         {
+             NS_LOG_WARN("[E2SM-RC] Slice-level PRB quota without valid RRM Policy Ratio Group");
+-            SendRcControlOutcome(ctrlMsg.GetRicRequestId(),
+-                                 ctrlMsg.GetRanFunctionId(),
+-                                 false,
+-                                 CauseRICrequest_control_message_invalid);
++            // [xapp-rdl 0010] resposta enviada pela thread da simulação
++            PostRdlWork([this, id = ctrlMsg.GetRicRequestId(), rf = static_cast<long>(ctrlMsg.GetRanFunctionId())]() {
++                SendRcControlOutcome(id, rf, false, CauseRICrequest_control_message_invalid);
++            });
+             break;
+         }
+         // This callback runs on the SCTP thread: only enqueue. DrainSctpQueues() applies
+@@ -1487,10 +1492,10 @@
+         break;
+     }
+     case RicControlMessage::UNSUPPORTED:
+-        SendRcControlOutcome(ctrlMsg.GetRicRequestId(),
+-                             ctrlMsg.GetRanFunctionId(),
+-                             false,
+-                             CauseRICrequest_action_not_supported);
++        // [xapp-rdl 0010] resposta enviada pela thread da simulação
++        PostRdlWork([this, id = ctrlMsg.GetRicRequestId(), rf = static_cast<long>(ctrlMsg.GetRanFunctionId())]() {
++            SendRcControlOutcome(id, rf, false, CauseRICrequest_action_not_supported);
++        });
+         break;
+     case RicControlMessage::TS:
+         NS_LOG_INFO("Traffic Steering control directive received: SecondaryCell="
