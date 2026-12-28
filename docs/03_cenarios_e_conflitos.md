@@ -62,7 +62,7 @@ Observações dos experimentos:
 - A rede de base do S7 é limitada por interferência entre as duas células (atraso de 75–150 ms antes do conflito); restringir PRB numa célula reduz o atraso das duas.
 - Até 2026-11-10, a RDL-N1 não detectava os conflitos entre células do S4 e do S5, e as campanhas até essa data refletem isso. Hoje, no S4 a redução de potência perde para o handover (`HANDOVER_INTO_REDUCED_CELL`), e no S5 o handover de volta do Load Balancer perde para o do Traffic Steering (`HANDOVER_PING_PONG`). Execuções novas não são comparáveis às anteriores sem declarar a mudança.
 
-#### S6E: de 2 a 12 xApps sobre a mesma rede
+#### S6E: de 2 a 30 xApps sobre a mesma rede
 
 O S6E mede como a RDL se comporta quando o número de xApps cresce. O S6 de referência não muda. A rede, o tráfego e as sementes são iguais em todos os degraus; só muda o número de xApps, e cada degrau contém o anterior.
 
@@ -74,8 +74,29 @@ O S6E mede como a RDL se comporta quando o número de xApps cresce. O S6 de refe
 | `S6Ex08` | Traffic Steering derivada, vazão eMBB | handover; PRB |
 | `S6Ex10` | MRO, Escalonador por UE | margem do A3; peso do escalonador |
 | `S6Ex12` | RANSlicer, Rogue | PRB; potência e PRB fora dos limites |
+| `S6Ex20` | cópias B de oito xApps acima | os mesmos |
+| `S6Ex30` | cópia B do MRO e nove cópias C | os mesmos |
 
-Até 11 xApps são legítimas. A Rogue, a 12ª, é um teste de segurança: no degrau 12, separe as recusas dela das demais.
+**As 18 xApps dos degraus 20 e 30 são cópias B e C de nove xApps em uso.** O código é o mesmo. Elas disputam no Near-RT RIC os mesmos gNBs e os mesmos recursos de rádio das originais.
+
+| xApp original | Cópias | Recurso que disputam |
+| :-- | :-- | :-- |
+| Vazão eMBB | `embb_throughput_b`, `embb_throughput_c` | cota de PRB |
+| qSlice | `qslice_b`, `qslice_c` | cota de PRB |
+| ISAC Radar | `isac_radar_b`, `isac_radar_c` | cota de PRB |
+| CCO | `cco_b`, `cco_c` | potência |
+| Beamformer | `beamformer_b`, `beamformer_c` | potência |
+| Load Balancer | `load_balancer_b`, `load_balancer_c` | handover |
+| Traffic Steering derivada | `traffic_steering_b`, `traffic_steering_c` | handover |
+| MRO | `mro_b`, `mro_c` | margem do A3 |
+| Escalonador por UE | `ue_scheduler_b`, `ue_scheduler_c` | peso do escalonador |
+
+- **O que muda em cada cópia:** nome, limiares e prioridade, como se fosse a mesma função de outro fornecedor. Cópias idênticas leriam o mesmo KPM e pediriam quase sempre o mesmo valor: mais carga, quase sem conflito.
+- **Referência:** a da xApp original. As cópias não vêm de 18 trabalhos diferentes.
+- **Limiares novos:** escolhidos para o teste e declarados antes de rodar. Só os tempos de espera do Load Balancer usam valores previstos no 3GPP TS 38.331.
+- **Valores de cada cópia:** no [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md).
+
+A Rogue, a 12ª xApp, é a única não legítima: é um teste de segurança. A partir do degrau 12, separe as recusas dela das demais.
 
 São 30 UEs, 10 por fatia, em quatro células a 200 m:
 
@@ -89,6 +110,7 @@ São 30 UEs, 10 por fatia, em quatro células a 200 m:
 - **Divisão da célula:** começa com teto de 80 % para eMBB, 20 % para URLLC e 100 % para mMTC. `PRB_QUOTA` é o teto da eMBB; a URLLC fica com o complemento.
 - **Como rodar:** `bash scripts/campanha_nori3.sh N12 <prefixo> "S6Ex02 S6Ex04 S6Ex06 S6Ex08 S6Ex10 S6Ex12" "<sementes>"`.
 - **Limite:** nem toda xApp implantada propõe em toda execução. Conte as que propuseram, não só as implantadas.
+- **Com 20 e 30 xApps:** `bash scripts/campanha_pr31.sh`, uma fila só. Duas filas não cabem num servidor de 4 processadores.
 - **Recursos:** com 6 a 12 xApps, cabe em um WSL de 5 GB e leva de 41 a 55 min por execução ([validação de 2026-12-23](06_metodologia_e_resultados.md#511-validação-do-s6e-com-6-a-12-xapps-no-notebook-2026-12-23)).
 
 ### 2.2 Cenário S8 e o porte para a bancada NORI

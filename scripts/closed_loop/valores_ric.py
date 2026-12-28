@@ -12,7 +12,8 @@ As xApps são as da malha nativa: os papéis do catálogo mais os ``extra_roles`
     python scripts/closed_loop/valores_ric.py S5 assinaturas                   # --assinaturas do nori-nli
 
 Cenário com ``_xapps`` no próprio arquivo (S6E) tem a lista de papéis em ordem e os degraus de escala: ``S6Ex04`` é o
-S6E com as 4 primeiras xApps. A rede e o tráfego são os mesmos em todos os degraus.
+S6E com as 4 primeiras xApps. A rede e o tráfego são os mesmos em todos os degraus. ``variantes`` traz as xApps acima de 12:
+a mesma classe do papel ``base``, em pod próprio, com outro ``xapp_id`` e outros parâmetros (docs/preregistros/31).
 O degrau 00 (``S5x00``, ``S6Ex00``) troca as xApps do cenário pela de teste da margem do A3 (docs/preregistros/24).
 
 A saída é JSON, que o Helm aceita como YAML.
@@ -80,12 +81,13 @@ def scenario_xapps(scenario: str) -> List[Tuple[str, str, str]]:
         sc = cfg["scenarios"].get(scenario) or {}
         roles = sorted({p["xapp_id"] for p in catalog["scenarios"][scenario]["proposals"]} | set(sc.get("extra_roles", [])))
     out, seen = [], set()
+    variantes = spec.get("variantes", {})
     for role in roles:
-        rc = cfg["roles"][role]
+        rc = cfg["roles"][variantes[role]["base"] if role in variantes else role]
         if rc.get("replay_catalog"):               # evento do cenário, não é xApp: a RDL o injeta (ric_windows.py)
             continue
         if rc.get("same_as"):
-            role, rc = rc["same_as"], cfg["roles"][rc["same_as"]]
+            role, rc = role if role in variantes else rc["same_as"], cfg["roles"][rc["same_as"]]
         if role in seen:
             continue
         seen.add(role)
@@ -110,22 +112,29 @@ def catalog_neighbors(scenario: str) -> Dict[str, List[str]]:
 def values(scenario: str, chart: str) -> Any:
     cfg = _load("ns3", "conflicts", "closed_loop.json")
     base, spec, _ = scale(scenario)
+    variantes = spec.get("variantes", {})
     period = int(round(1000 * _load("nori", "cenarios", f"{base}.json")["janelaDecisao"]))
     kpm = {"reportingPeriodMs": period, "granularityPeriodMs": period}
     xapps = scenario_xapps(scenario)
     if chart == "assinaturas":
         return len(xapps) + 1                  # cada xApp e a RDL (kpm-probe)
     if chart == "sonda":
-        ids = [getattr(importlib.import_module(m), c).XAPP_ID for _, m, c in xapps]
+        ids = [r if r in variantes else getattr(importlib.import_module(m), c).XAPP_ID for r, m, c in xapps]
         return {"kpm": kpm, "rc": {"enabled": True, "decision": "window", "scenario": base,
                                    "window": {"proposals": "xapps", "xapps": ids}}}
     if chart == "xapps":
         sc = {**cfg.get("defaults", {}), "topology": {"neighbors": catalog_neighbors(scenario)},
               **(cfg["scenarios"].get(scenario) or {}), **spec}
-        pods = [A3_PROBE_POD if x == A3_PROBE else PODS[x[2]] for x in xapps]
+        pods = [{"name": n, "kind": k, "measPerm": p, "a1Types": a, "enabled": True}
+                for n, k, p, a in (A3_PROBE_POD if x == A3_PROBE else PODS[x[2]] for x in xapps)]
+        ordem = list(variantes)
+        for (role, _, _), pod in zip(xapps, pods):
+            if role in variantes:            # cada uma com a própria permutação do KPM, depois da última de PODS e da A3Probe
+                pod.update(name=role.replace("_", "-"), measPerm=15 + ordem.index(role), a1Types=[],
+                           xappId=role, params=variantes[role]["params"])
         return {"kpm": kpm, "windowMarks": True,
                 "window": {"hour": str(sc.get("hour", 2)), "neighbors": (sc.get("topology") or {}).get("neighbors", {})},
-                "xapps": [{"name": n, "kind": k, "measPerm": p, "a1Types": a, "enabled": True} for n, k, p, a in pods]}
+                "xapps": pods}
     raise SystemExit(f"chart desconhecido: {chart} (xapps, sonda ou assinaturas)")
 
 

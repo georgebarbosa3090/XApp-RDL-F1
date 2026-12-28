@@ -62,6 +62,7 @@ resources:
     memory: 192Mi
 
 # kind: chave de CLASSES em files/xapp_pod.py; a1Types: tipos A1 que a xApp trata (20010 do A1 Mediator)
+# xappId e params (opcionais): outra xApp com a mesma classe, outro id e outros parâmetros (S6Ex20 e S6Ex30)
 xapps:
   - {name: ranslicer, kind: ranslicer, measPerm: 1, a1Types: [21000], enabled: true}
   - {name: energysaver, kind: energysaver, measPerm: 2, a1Types: [21001], enabled: true}

@@ -72,6 +72,7 @@ pendente() { ! valida "$1" && [ "$(falhas "$1")" -lt 2 ]; }
 executa() {  # executa <cenário> <braço> <semente> [repetição]
   local pre="$PRE${4:-}" ini rc; local run="${pre}_$1_$2_seed$3"
   while pendente "$run"; do
+    if declare -F antes_de_cada > /dev/null; then antes_de_cada "$1"; fi
     em_ordem || { say "a bancada não ficou em ordem (ordem.txt); campanha parada antes de $run"; exit 4; }
     # resto de uma tentativa interrompida (aqui ou só no pod)
     if [ -e "experiments/runs/$run" ] || no_pod test -e "/workspace/runs/$run"; then guarda "$run"; continue; fi
@@ -86,6 +87,7 @@ executa() {  # executa <cenário> <braço> <semente> [repetição]
 }
 
 say "$MODO: ${CENARIOS[*]}, commit ${COMMIT:0:8}"
+if declare -F ao_comecar > /dev/null; then ao_comecar; fi       # campanha com preparo próprio (campanha_pr31.sh)
 for sc in "${CENARIOS[@]}"; do
   falta=0
   while read -r braco semente rep; do pendente "$PRE${rep}_${sc}_${braco}_seed$semente" && falta=1; done < <(plano "$sc")
