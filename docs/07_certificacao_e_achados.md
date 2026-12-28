@@ -395,7 +395,7 @@ Descrição: leitura dos despejos com [`ler_despejo_ns3.py`](../scripts/ler_desp
 
 Descrição: comparação com a execução `pr31_S6_B3FRD_seed31000`, feita sem o patch.
 
-**O que o teste não mostra.** A quebra aparecia em cerca de 1 a cada 10 execuções do S6. Cinco sem quebra seriam comuns mesmo sem a correção; a contagem igual é o sinal mais forte. As 60 execuções do pré-registro 27 usam o NORI corrigido e vão dizer se a quebra volta.
+**O que o teste não mostra.** A quebra aparecia em cerca de 1 a cada 10 execuções do S6. Cinco sem quebra seriam comuns mesmo sem a correção; a contagem igual é o sinal mais forte. No pré-registro 27, no mesmo dia, o NORI corrigido completou mais 62 execuções do S6 (60 da comparação e 2 da validação) sem nenhuma quebra, sempre com a contagem de 45. Com 1 quebra a cada 10, 62 sem nenhuma teriam probabilidade de cerca de 0,1 %.
 
 #### B.3.4 F4: bancada recusada ao começar
 
@@ -521,7 +521,7 @@ Descrição: conjunto mínimo de teste. Uma execução válida classificada como
 2. **Registro e guarda de provas**, ligados ao `campanha_n1.sh`.
 3. **Correções F1, F2 e F4**, levando a conferência de confirmações e a recriação completa ao `bancada_ordem.sh`.
 4. **Prevenção:** manter o WSL ligado, conferir o disco e repetir a conferência depois de cada partida do WSL.
-5. **F3:** corrigida pelo patch 0010 (§B.3.3); acompanhar nas próximas campanhas.
+5. **F3:** corrigida pelo patch 0010 (§B.3.3), sem quebra em 67 execuções do S6.
 
 Construído até 2026-12-23: só a conferência de confirmações e a recriação completa do passo 3 ([§B.3.7](#b37-falhas-da-campanha-local-19-a-2112)).
 
