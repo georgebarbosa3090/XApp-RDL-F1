@@ -103,8 +103,15 @@ São as do [pré-registro 27](27_s6_sem_srs.md#regras-de-execução), com estas 
 | Item | Valor |
 | :-- | :-- |
 | Commit | anotado ao validar |
-| Emendas | nenhuma |
+| Emendas | 1, abaixo, de 2026-12-28, antes de qualquer execução |
 | Interrupções por causa externa | nenhuma |
+
+### Emenda 1 (2026-12-28, antes de qualquer execução): NORI com o patch 0010
+
+- **O que muda:** as 20 execuções e a validação usam o NORI v3.00 com o patch 0010, além dos patches 0002, 0003, 0005, 0006, 0007 e 0008. Ele corrige a quebra do ns-3 ao encerrar (achado 110).
+- **Por que não muda a comparação:** os dois braços usam o mesmo programa, do começo ao fim. No teste do patch, feito no S6, cinco execuções com a semente 31000 deram os mesmos resultados do NORI sem ele, por hash.
+- **O que não muda:** hipóteses, critério, sementes, braços, cenários e regras de execução.
+- **Patch:** ramo `fix/nori-quebra-ao-encerrar`, sha256 `f1c620de4833ebbb27aa186ca06ef338e653b486be9dd5555c34c35432140421`.
 
 ## Execução
 
