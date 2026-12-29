@@ -155,6 +155,21 @@ Descrição: as cinco primeiras linhas somam as cinco sementes que faltam, todas
 
 Descrição: o E2Term ou o E2Mgr foi recriado depois da queda e da suspensão, com a ordem de subida conferida antes de continuar.
 
+## Dados brutos da parte do servidor
+
+A pedido do autor, os dados de cada cenário sobem quando ele termina, **antes da análise**. Satisfação, reversões e hipóteses seguem fechadas até o fim da parte do servidor, como mandam as [regras de execução](#regras-de-execução).
+
+| Cenário | Execuções | Publicado em |
+| :-- | --: | :-- |
+| S8D, S8, S8B e S8C | 300 (`B2`, `B3` e `B3F`, 25 sementes cada) | 2026-12-29 |
+| S2 | 50 (`B2` e `B3F`, 25 sementes cada) | 2026-12-29 |
+| Validação, S8D `B3F` 26000, fora da comparação | 1 | 2026-12-29 |
+
+Descrição: pastas `experiments/runs/pr26_*`, todas no commit `f000f846` e aprovadas na conferência de validade e em `scripts/validate_provenance.py`.
+
+- **Tentativa sem valor:** o S2 `B2` 26005 terminou com código 250 na primeira vez e foi repetido com a mesma semente, com sucesso. A primeira está em `experiments/runs_failed`.
+- **Hashes completados:** os arquivos gravados depois que o executor do ns-3 fecha a lista, como os da pasta `ric/`, foram acrescentados ao `hashes.sha256` na publicação. Nenhuma linha anterior mudou.
+
 ## Execução
 
 ```bash
