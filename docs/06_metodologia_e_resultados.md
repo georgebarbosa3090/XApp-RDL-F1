@@ -18,6 +18,109 @@ Descrição: o que ficou e por quê. A cópia completa está com o autor, fora d
 - **Gates:** G0, G1, G3, G4 e G5 voltaram a pendentes ([07 §3](07_certificacao_e_achados.md#3-gates-de-evidência)).
 - **Testes que refazem essas execuções** só rodam com a cópia, indicada em `RDL_ARQUIVO_LOCAL`; sem ela, são pulados com o motivo.
 
+## Sementes e execuções por cenário
+
+Contagem de 2026-12-29, só com execuções no RIC real e no NORI v3.00, em malha fechada. Conta a execução aprovada na conferência de validade. Ficam fora a validação (sementes terminadas em 00), o diagnóstico e a coleta de treino.
+
+### Sementes por cenário e regra
+
+| Cenário | B0 | B1 | B2 | B3 | B3F | Falta |
+| :-- | --: | --: | --: | --: | --: | :-- |
+| S0 | 5 | 5 | 5 | 5 | 0 | nada previsto |
+| S1 | 5 | 5 | 30 | 15 | 15 | nada previsto |
+| S2 | 5 | 5 | 5 | 5 | 0 | 25 em B2 e B3F |
+| S3 | 5 | 5 | 30 | 10 | 20 | nada previsto |
+| S4 | 0 | 0 | 0 | 0 | 0 | 30 em B2 e B3F |
+| S5 | 5 | 5 | 5 | 5 | 0 | 25 em B2 e B3F |
+| S6 | 5 | 5 | 29 | 10 | 16 | perdidas: 1 no B2 e 4 no B3F |
+| S7 | 5 | 5 | 35 | 10 | 25 | nada previsto |
+| S8 | 5 | 5 | 15 | 25 | 5 | 25 em B2, B3 e B3F |
+
+Descrição: sementes válidas de cada regra. B0 aplica tudo, B1 atende quem chega primeiro, B2 usa prioridade fixa, B3 é a RDL-N1 e B3F é a RDL-N1 com a regra ajustada à rede. O que falta é a parte do servidor remoto no [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md), ainda sem resultado recebido. As sementes vêm de campanhas e commits diferentes; cada comparação usa só as que o pré-registro dela define.
+
+- **S4 sem nenhuma semente:** o cenário ficou fora da campanha dos quatro baselines.
+- **B0 e B1 param em 5:** só rodaram no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md).
+
+### Variações dos cenários
+
+| Variação | O que muda | B2 | B3 | B3F | Falta |
+| :-- | :-- | --: | --: | --: | :-- |
+| S8B | URLLC com um terço da carga | 10 | 15 | 5 | 25 por regra |
+| S8C | 3 UEs da eMBB no mesmo ponto | 10 | 15 | 5 | 25 por regra |
+| S8D | 3 UEs da eMBB em direções diferentes | 10 | 15 | 5 | 25 por regra |
+| S8E | 2 UEs da eMBB em direções diferentes | 30 | 30 | 30 | nada previsto |
+| S6E, 6 xApps | S6E no degrau 6 | 5 | 5 | 0 | nada previsto |
+| S6E, 8 xApps | S6E no degrau 8 | 5 | 5 | 0 | nada previsto |
+| S6E, 10 xApps | S6E no degrau 10 | 5 | 5 | 0 | nada previsto |
+| S6E, 12 xApps | S6E no degrau 12 | 5 | 5 | 0 | nada previsto |
+| S6E, 20 e 30 xApps | cópias das xApps em uso | 0 | 0 | 0 | 5 por degrau, em B2 e B3F |
+| S6 sem SRS | sinal de sondagem desligado | 40 | 0 | 40 | nada previsto |
+| S2 com canal fixo | canal sorteado uma vez só | 5 | 0 | 5 | nada previsto |
+| S3 com canal fixo | canal sorteado uma vez só | 5 | 0 | 5 | nada previsto |
+
+Descrição: sementes válidas de cada variação. Nenhuma delas rodou com B0 nem B1. S6 sem SRS e canal fixo são condições diferentes do simulador, e por isso não se somam à tabela anterior.
+
+**Versões de teste da RDL-N1 e outros cenários:**
+
+| Regra ou xApp | O que muda | Sementes válidas |
+| :-- | :-- | :-- |
+| B3TR | vazão medida por fatia e retorno antes de 1 s | S1: 10; S3, S6, S7, S8, S8B, S8C e S8D: 5 cada |
+| B2V | prioridade fixa com a validação da RDL | S7: 5 |
+| B3FR | retorno da potência sem espera | S6 sem SRS: 5 |
+| B3FRD | o anterior, também durante a disputa | S6 sem SRS: 5 |
+| B3 e B3C | com e sem as regras entre células | G2, S11 e S13: 5 em cada regra |
+| B3 repetido | as mesmas 5 sementes, mais duas vezes | S11: 10 execuções |
+| `A3Probe` | só a xApp de teste da margem do A3 | S5 e S6E: 10 cada |
+
+Descrição: execuções que respondem a uma pergunta específica e não entram na comparação com os baselines.
+
+### Execuções válidas, sem valor e perdidas
+
+| Pré-registro | Previstas | Tentativas | Válidas | Sem valor | Perdidas | Dados |
+| :-- | --: | --: | --: | --: | --: | :-- |
+| 13, parte B | 30 | 30 | 30 | 0 | 0 | repositório |
+| 17 | 160 | 172 | 160 | 12 | 0 | repositório |
+| 18 | 135 | 136 | 135 | 1 | 0 | repositório |
+| 19 | 40 | 49 | 40 | 9 | 0 | 6 e 12 xApps no repositório; 8 e 10 com o autor |
+| 20 | 10 | 11 | 10 | 1 | 0 | repositório |
+| 22 | 75 | 75 | 75 | 0 | 0 | repositório |
+| 24 | 20 | 21 | 20 | 1 | 0 | com o autor |
+| 26, notebook | 225 | 232 | 220 | 12 | 5 | com o autor |
+| 27 | 60 | 60 | 60 | 0 | 0 | com o autor |
+| 28 | 15 | 15 | 15 | 0 | 0 | com o autor |
+| 29 | 20 | 20 | 20 | 0 | 0 | com o autor |
+| 30, S7 | 15 | 15 | 15 | 0 | 0 | com o autor |
+| 31, B3FRD | 15 | 17 | 15 | 2 | 0 | com o autor |
+| **Total** | **820** | **853** | **815** | **38** | **5** | |
+
+Descrição: uma tentativa é uma simulação iniciada, válida ou não. **Sem valor** é a tentativa reprovada na conferência; ela é repetida com a mesma semente. **Perdida** é a semente que ficou sem nenhuma execução válida. A coluna Dados trata das execuções válidas. Os registros 27, 28, 29 e 31 (B3FRD) estão nos ramos `feat/pr27-s6-sem-srs`, `feat/volta-completa`, `feat/pr29-canal-fixo` e `feat/volta-na-disputa`.
+
+**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, e 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps.
+
+**Fora desta conta:** as campanhas da RDL hierárquica (pré-registros 14, 15, 16 e 23) somam 165 execuções válidas de 165 previstas. As 25 do B3 nos registros 14 e 15 entram nas tabelas de sementes, porque usam a mesma regra.
+
+### Por que 38 tentativas ficaram sem valor
+
+| Motivo | Tentativas | Onde | Situação |
+| :-- | --: | :-- | :-- |
+| O ns-3 simulou até o fim e quebrou ao encerrar | 16 | 17: 8; 19: 4; 31: 2; 24 e 26: 1 cada | achado 110; corrigido em ramo |
+| O 5G-LENA abortou no meio, por sinais sobrepostos no rádio depois de handovers | 8 | 26, S6 | sem SRS, nenhuma das 60 abortou |
+| A simulação parou na partida ou na primeira janela | 7 | 17: 4; 18, 19 e 26: 1 cada | no 17, no 19 e no 26, falha de rotas ou de assinaturas KPM; no 18, o ns-3 abortou |
+| Janela decidida sem o aviso de todas as xApps | 4 | 19: 3, com 12 xApps; 26: 1 | repetidas com sucesso |
+| Queda de energia ou suspensão do notebook | 2 | 19 e 26: 1 cada | causa externa |
+| A simulação parou à espera da decisão | 1 | 20, S11 | causa não isolada |
+| **Total** | **38** | | |
+
+Descrição: motivo gravado em cada tentativa ou no resultado do pré-registro. Os números antes dos dois-pontos são os pré-registros.
+
+**As cinco sementes perdidas são todas do S6, no pré-registro 26:**
+
+- **B3F 26001, 26013 e 26020:** o 5G-LENA abortou nas duas tentativas, ao receber dois sinais de sondagem (SRS) ao mesmo tempo.
+- **B3F 26011:** abortou nas duas tentativas, com `Cannot TX while RX`.
+- **B2 26015:** a primeira tentativa foi cortada pela queda de energia; na segunda, faltaram assinaturas KPM.
+
+**Essa perda não é neutra.** Quatro das cinco são do B3F, porque a falha só aparece depois de vários handovers. Por isso o S6 foi repetido sem SRS, com 30 sementes completas nas duas regras (pré-registro 27).
+
 ## 4. RDL-N1 no RIC real: o que cada parte da decisão muda
 
 As seções 4.1 a 4.5 eram de malha aberta e saíram do repositório.
