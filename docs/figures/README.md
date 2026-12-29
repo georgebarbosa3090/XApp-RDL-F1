@@ -1,14 +1,25 @@
 # Figuras
 
-## Diagrama de sequência do artigo e da dissertação (revisado em 2026-12-23)
+## Diagrama de sequência da RDL-N1 (revisado em 2026-12-27)
 
-O mesmo fluxo em três formatos, conferido com o código da `kpm-probe` e com os tempos do pré-registro 17. Descrição em [01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito).
+Versão completa em três formatos e versão curta, do artigo. Conferido com o código da `kpm-probe` e com os tempos do pré-registro 17. Descrição em [01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito).
 
 | Arquivo | Formato | Uso |
 | :-- | :-- | :-- |
 | [`diagrama_sequencia_compacto_dissertacao.mermaid`](diagrama_sequencia_compacto_dissertacao.mermaid) | Mermaid | Markdown/GitHub |
 | [`diagrama_sequencia_compacto_dissertacao.puml`](diagrama_sequencia_compacto_dissertacao.puml) | PlantUML | `plantuml -tpdf` |
 | [`diagrama_sequencia_compacto_dissertacao.tex`](diagrama_sequencia_compacto_dissertacao.tex) | TikZ (standalone) | LaTeX/Overleaf |
+| [`sequencia_rdl_n1_artigo.tex`](sequencia_rdl_n1_artigo.tex) e [`.png`](sequencia_rdl_n1_artigo.png) | TikZ (standalone) | figura do artigo da RDL-N1 |
+
+## Arquitetura e fluxo da RDL-N1 (2026-12-27)
+
+Figuras do autor, corrigidas de acordo com o código e com o cluster, no mesmo estilo.
+
+| Arquivo | Conteúdo |
+| :-- | :-- |
+| [`arquitetura_rdl_ric_real`](01_arquitetura_e_modelagem/arquitetura_rdl_ric_real.png) (`.png` e `.drawio`) | SMO, Near-RT RIC e nós E2, com os componentes implantados na bancada ([01 §1.1](../01_componentes_e_fluxos.md#11-arquitetura-e-papel-de-cada-componente)) |
+| [`fluxo_decisao_rdl_n1`](01_arquitetura_e_modelagem/fluxo_decisao_rdl_n1.png) (`.png` e `.drawio`) | caminho de uma proposta até o controle ou a recusa ([02 §4](../02_modelo_de_decisao_h_rdl.md#4-pipeline-de-decisão)) |
+| [`sequencia_rdl_n1_janela_real`](01_arquitetura_e_modelagem/sequencia_rdl_n1_janela_real.png) (`.png` e `.drawio`) | a sequência de uma janela real, com a cor de cada participante ([01 §8.9](../01_componentes_e_fluxos.md#89-uma-janela-da-rdl-n1-no-ric-real-do-kpm-ao-efeito)) |
 
 ## Grafo de conhecimento
 

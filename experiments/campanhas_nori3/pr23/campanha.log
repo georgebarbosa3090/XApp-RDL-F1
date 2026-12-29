@@ -1,0 +1,146 @@
+[26/12 11:51:59] recomeço com a família D; as execuções sem ela estão em runs_sem_d
+[26/12 11:52:48] validar ref: Fase 1 e09b8840, Fase 2 6f5708e0 e 924bb3be, NORI sha256:8bb84949359d
+[26/12 11:52:48] S6Ex06, ref: implantando nas duas filas
+[26/12 11:53:53] fila 1: val_pr23ref_S6Ex06_N12_seed9900
+[26/12 12:31:54] fila 1: val_pr23ref_S6Ex06_N12_seed9900 válida
+[26/12 12:31:54] validação ref: configuração conferida
+[26/12 12:31:54] S6Ex06, nt: implantando nas duas filas
+[26/12 12:33:02] fila 2: val_pr23nt_S6Ex06_N12_seed9900
+[26/12 13:10:46] fila 2: val_pr23nt_S6Ex06_N12_seed9900 válida
+[26/12 13:10:46] validação nt: configuração conferida
+[26/12 13:10:46] FIM validar
+[26/12 13:10:46] ROTEIRO ENCERRADO código 0
+[26/12 13:11:25] rodar ref: Fase 1 e09b8840, Fase 2 6f5708e0 e 924bb3be, NORI sha256:8bb84949359d
+[26/12 13:11:26] S6Ex06, ref: implantando nas duas filas
+[26/12 13:12:36] fila 2: pr23ref_S6Ex06_N12_seed9902
+[26/12 13:15:02] fila 1: pr23ref_S6Ex06_N12_seed9901
+[26/12 13:57:31] fila 2: pr23ref_S6Ex06_N12_seed9902 válida
+[26/12 13:57:44] fila 2: pr23ref_S6Ex06_N12_seed9904
+[26/12 14:05:01] fila 1: pr23ref_S6Ex06_N12_seed9901 válida
+[26/12 14:05:13] fila 1: pr23ref_S6Ex06_N12_seed9903
+[26/12 14:46:05] fila 2: pr23ref_S6Ex06_N12_seed9904 válida
+[26/12 14:48:11] fila 1: pr23ref_S6Ex06_N12_seed9903 sem valor (código 1, tentativa 1)
+[26/12 14:48:21] fila 1: pr23ref_S6Ex06_N12_seed9903
+[26/12 15:22:44] fila 1: pr23ref_S6Ex06_N12_seed9903 válida
+[26/12 15:22:54] fila 1: pr23ref_S6Ex06_N12_seed9905
+[26/12 15:57:39] fila 1: pr23ref_S6Ex06_N12_seed9905 válida
+[26/12 15:57:48] S6Ex06, ref: 5 de 5 execuções válidas
+[26/12 15:57:48] S6Ex08, ref: implantando nas duas filas
+[26/12 16:00:03] fila 2: pr23ref_S6Ex08_N12_seed9902
+[26/12 16:02:43] fila 1: pr23ref_S6Ex08_N12_seed9901
+[26/12 16:49:03] fila 2: pr23ref_S6Ex08_N12_seed9902 válida
+[26/12 16:49:14] fila 2: pr23ref_S6Ex08_N12_seed9904
+[26/12 16:54:39] fila 1: pr23ref_S6Ex08_N12_seed9901 válida
+[26/12 16:54:53] fila 1: pr23ref_S6Ex08_N12_seed9903
+[26/12 17:39:13] fila 2: pr23ref_S6Ex08_N12_seed9904 válida
+[26/12 17:39:19] fila 1: pr23ref_S6Ex08_N12_seed9903 válida
+[26/12 17:39:19] fila 1: SubMgr com 710 arquivos abertos; recriando os componentes RMR
+[26/12 17:47:52] fila 1: pr23ref_S6Ex08_N12_seed9905
+[26/12 18:23:38] fila 1: pr23ref_S6Ex08_N12_seed9905 válida
+[26/12 18:23:43] S6Ex08, ref: 5 de 5 execuções válidas
+[26/12 18:23:43] S6Ex10, ref: implantando nas duas filas
+[26/12 18:25:39] fila 1: pr23ref_S6Ex10_N12_seed9901
+[26/12 18:25:39] fila 2: pr23ref_S6Ex10_N12_seed9902
+[26/12 19:20:18] fila 2: pr23ref_S6Ex10_N12_seed9902 válida
+[26/12 19:20:32] fila 2: pr23ref_S6Ex10_N12_seed9904
+[26/12 19:26:38] fila 1: pr23ref_S6Ex10_N12_seed9901 válida
+[26/12 19:26:51] fila 1: pr23ref_S6Ex10_N12_seed9903
+[26/12 20:12:06] fila 1: pr23ref_S6Ex10_N12_seed9903 válida
+[26/12 20:12:21] fila 1: pr23ref_S6Ex10_N12_seed9905
+[26/12 20:15:28] fila 2: pr23ref_S6Ex10_N12_seed9904 válida
+[26/12 20:48:45] fila 1: pr23ref_S6Ex10_N12_seed9905 válida
+[26/12 20:48:50] S6Ex10, ref: 5 de 5 execuções válidas
+[26/12 20:48:50] S6Ex12, ref: implantando nas duas filas
+[26/12 20:50:24] fila 2: pr23ref_S6Ex12_N12_seed9902
+[26/12 20:50:24] fila 1: pr23ref_S6Ex12_N12_seed9901
+[26/12 21:38:41] fila 2: pr23ref_S6Ex12_N12_seed9902 válida
+[26/12 21:38:54] fila 2: pr23ref_S6Ex12_N12_seed9904
+[26/12 21:42:58] fila 1: pr23ref_S6Ex12_N12_seed9901 válida
+[26/12 21:43:12] fila 1: pr23ref_S6Ex12_N12_seed9903
+[26/12 22:31:37] fila 1: pr23ref_S6Ex12_N12_seed9903 válida
+[26/12 22:31:52] fila 1: pr23ref_S6Ex12_N12_seed9905
+[26/12 22:32:17] fila 2: pr23ref_S6Ex12_N12_seed9904 sem valor (código 1, tentativa 1)
+[26/12 22:32:18] fila 2: SubMgr com 742 arquivos abertos; recriando os componentes RMR
+[26/12 22:48:09] fila 2: pr23ref_S6Ex12_N12_seed9904
+[26/12 23:26:11] fila 1: pr23ref_S6Ex12_N12_seed9905 válida
+[26/12 23:44:07] fila 2: pr23ref_S6Ex12_N12_seed9904 sem valor (código 1, tentativa 2)
+[26/12 23:44:13] S6Ex12, ref: 4 de 5 execuções válidas
+[26/12 23:44:13] FIM ref, com degrau incompleto
+[26/12 23:44:13] ROTEIRO ENCERRADO código 0
+[26/12 23:45:40] rodar nt: Fase 1 e09b8840, Fase 2 6f5708e0 e 924bb3be, NORI sha256:8bb84949359d
+[26/12 23:45:40] S6Ex06, nt: implantando nas duas filas
+[26/12 23:47:17] fila 1: pr23nt_S6Ex06_N12_seed9901
+[26/12 23:47:17] fila 2: pr23nt_S6Ex06_N12_seed9902
+[27/12 00:36:22] fila 2: pr23nt_S6Ex06_N12_seed9902 válida
+[27/12 00:36:31] fila 2: pr23nt_S6Ex06_N12_seed9904
+[27/12 00:37:24] fila 1: pr23nt_S6Ex06_N12_seed9901 válida
+[27/12 00:37:32] fila 1: pr23nt_S6Ex06_N12_seed9903
+[27/12 01:19:27] fila 1: pr23nt_S6Ex06_N12_seed9903 válida
+[27/12 01:19:38] fila 1: pr23nt_S6Ex06_N12_seed9905
+[27/12 01:23:41] fila 2: pr23nt_S6Ex06_N12_seed9904 válida
+[27/12 01:54:42] fila 1: pr23nt_S6Ex06_N12_seed9905 válida
+[27/12 01:54:46] S6Ex06, nt: 5 de 5 execuções válidas
+[27/12 01:54:46] S6Ex08, nt: implantando nas duas filas
+[27/12 01:56:13] fila 1: pr23nt_S6Ex08_N12_seed9901
+[27/12 01:56:13] fila 2: pr23nt_S6Ex08_N12_seed9902
+[27/12 02:42:18] fila 2: pr23nt_S6Ex08_N12_seed9902 válida
+[27/12 02:42:29] fila 2: pr23nt_S6Ex08_N12_seed9904
+[27/12 02:43:41] fila 1: pr23nt_S6Ex08_N12_seed9901 válida
+[27/12 02:43:51] fila 1: pr23nt_S6Ex08_N12_seed9903
+[27/12 03:26:54] fila 1: pr23nt_S6Ex08_N12_seed9903 sem valor (código 1, tentativa 1)
+[27/12 03:27:06] fila 1: pr23nt_S6Ex08_N12_seed9903
+[27/12 03:31:18] fila 2: pr23nt_S6Ex08_N12_seed9904 válida
+[27/12 04:02:21] fila 1: pr23nt_S6Ex08_N12_seed9903 válida
+[27/12 04:02:31] fila 1: pr23nt_S6Ex08_N12_seed9905
+[27/12 04:35:55] fila 1: pr23nt_S6Ex08_N12_seed9905 válida
+[27/12 04:35:59] S6Ex08, nt: 5 de 5 execuções válidas
+[27/12 04:35:59] S6Ex10, nt: implantando nas duas filas
+[27/12 04:37:30] fila 1: pr23nt_S6Ex10_N12_seed9901
+[27/12 04:37:30] fila 2: pr23nt_S6Ex10_N12_seed9902
+[27/12 05:24:45] fila 2: pr23nt_S6Ex10_N12_seed9902 válida
+[27/12 05:24:57] fila 2: pr23nt_S6Ex10_N12_seed9904
+[27/12 05:28:06] fila 1: pr23nt_S6Ex10_N12_seed9901 válida
+[27/12 05:28:19] fila 1: pr23nt_S6Ex10_N12_seed9903
+[27/12 06:13:08] fila 1: pr23nt_S6Ex10_N12_seed9903 válida
+[27/12 06:13:20] fila 1: pr23nt_S6Ex10_N12_seed9905
+[27/12 06:13:43] fila 2: pr23nt_S6Ex10_N12_seed9904 válida
+[27/12 06:47:41] fila 1: pr23nt_S6Ex10_N12_seed9905 válida
+[27/12 06:47:45] S6Ex10, nt: 5 de 5 execuções válidas
+[27/12 06:47:45] FIM nt
+[27/12 06:47:45] ROTEIRO ENCERRADO código 0
+[27/12 06:47:49] rodar ref: Fase 1 e09b8840, Fase 2 6f5708e0 e 924bb3be, NORI sha256:8bb84949359d
+[27/12 06:47:49] S6Ex12, ref: implantando nas duas filas
+[27/12 06:48:49] fila 1: SubMgr com 714 arquivos abertos; recriando os componentes RMR
+[27/12 06:58:06] fila 2: pr23ref_S6Ex12_N12_seed9904
+[27/12 07:36:51] fila 2: pr23ref_S6Ex12_N12_seed9904 válida
+[27/12 07:36:51] ROTEIRO ENCERRADO código 0
+[27/12 07:38:07] rodar nt: Fase 1 e09b8840, Fase 2 6f5708e0 e 924bb3be, NORI sha256:8bb84949359d
+[27/12 07:38:07] S6Ex12, nt: implantando nas duas filas
+[27/12 07:47:08] fila 1: pr23nt_S6Ex12_N12_seed9901
+[27/12 07:47:08] fila 2: pr23nt_S6Ex12_N12_seed9902
+[27/12 08:34:43] fila 2: pr23nt_S6Ex12_N12_seed9902 válida
+[27/12 08:34:55] fila 2: pr23nt_S6Ex12_N12_seed9904
+[27/12 08:37:08] fila 1: pr23nt_S6Ex12_N12_seed9901 válida
+[27/12 08:37:20] fila 1: pr23nt_S6Ex12_N12_seed9903
+[27/12 09:22:20] fila 1: pr23nt_S6Ex12_N12_seed9903 válida
+[27/12 09:22:32] fila 1: pr23nt_S6Ex12_N12_seed9905
+[27/12 09:27:08] fila 2: pr23nt_S6Ex12_N12_seed9904 válida
+[27/12 09:59:07] fila 1: pr23nt_S6Ex12_N12_seed9905 válida
+[27/12 09:59:12] S6Ex12, nt: 5 de 5 execuções válidas
+[27/12 09:59:12] FIM nt
+[27/12 09:59:12] ROTEIRO ENCERRADO código 0
+[27/12 09:59:13] rodar limiar12: Fase 1 e09b8840, Fase 2 6f5708e0 e 924bb3be, NORI sha256:8bb84949359d
+[27/12 09:59:13] S6Ex12, limiar12: implantando nas duas filas
+[27/12 10:00:29] fila 2: pr23limiar12_S6Ex12_N12_seed9902
+[27/12 10:00:29] fila 1: pr23limiar12_S6Ex12_N12_seed9901
+[27/12 10:44:56] fila 2: pr23limiar12_S6Ex12_N12_seed9902 válida
+[27/12 10:45:13] fila 2: pr23limiar12_S6Ex12_N12_seed9904
+[27/12 11:00:47] fila 1: pr23limiar12_S6Ex12_N12_seed9901 válida
+[27/12 11:00:59] fila 1: pr23limiar12_S6Ex12_N12_seed9903
+[27/12 11:35:18] fila 2: pr23limiar12_S6Ex12_N12_seed9904 válida
+[27/12 11:44:39] fila 1: pr23limiar12_S6Ex12_N12_seed9903 válida
+[27/12 11:44:48] fila 1: pr23limiar12_S6Ex12_N12_seed9905
+[27/12 12:21:06] fila 1: pr23limiar12_S6Ex12_N12_seed9905 válida
+[27/12 12:21:10] S6Ex12, limiar12: 5 de 5 execuções válidas
+[27/12 12:21:10] FIM limiar12
+[27/12 12:21:10] ROTEIRO ENCERRADO código 0

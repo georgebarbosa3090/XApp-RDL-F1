@@ -1,0 +1,56 @@
+% Sequência de uma janela da RDL-N1, versão do artigo (2026-12-27): janela real, n1sbrc_S6_B3_seed18301, aos 15,2 s. Conferida com deploy/helm/xapp-kpm-probe/files/kpm_probe.py (window_tick).
+\documentclass[tikz,border=2mm]{standalone}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usetikzlibrary{arrows.meta}
+\begin{document}
+% --- início do trecho usado no artigo ---
+\begin{tikzpicture}[font=\scriptsize,
+  ent/.style={draw=#1!70!black,line width=0.7pt,rounded corners=2pt,align=center,minimum height=9mm,minimum width=22mm,inner sep=2pt,fill=#1!8},
+  vida/.style={draw=black!55,line width=0.5pt},
+  m/.style={-{Latex[length=1.8mm]},line width=0.55pt},r/.style={m,densely dashed},
+  t/.style={font=\scriptsize,above,inner sep=1.3pt},
+  n/.style={circle,fill=black!80,text=white,font=\tiny\bfseries,inner sep=0pt,minimum size=3.3mm},
+  fase/.style={draw=yellow!60!black,fill=yellow!22,font=\scriptsize\bfseries,minimum height=4.2mm,inner sep=1pt,minimum width=14.6cm},
+  p/.style={anchor=west,font=\scriptsize,inner sep=1pt}]
+\def\A{1.15}\def\X{3.65}\def\R{8.1}\def\P{11.4}\def\G{14.0}
+\foreach \yi/\yf/\c in {-0.75/-2.42/gray!10,-2.52/-6.02/cyan!9,-6.12/-9.72/green!9,-9.82/-13.17/yellow!10,-13.27/-14.47/red!7}
+  \fill[\c] (0,\yi) rectangle (15.1,\yf);
+\foreach \x in {\A,\X,\R,\P,\G} \draw[vida] (\x,-0.45)--(\x,-14.47);
+\node[ent=violet] at (\A,0) {SMO / rApps\\(Non-RT RIC)};
+\node[ent=teal] at (\X,0) {xApps\\concorrentes};
+\node[ent=orange] at (\R,0) {xApp RDL};
+\node[ent=orange] at (\P,0) {E2Term, SubMgr\\e SDL};
+\node[ent=cyan] at (\G,0) {Nó E2\\(NORI / ns-3)};
+% I
+\node[fase] at (7.55,-1.02) {Fase I: política, conexão e assinatura};
+\draw[m] (\A,-1.65)--node[t,pos=0.21]{política A1}(\R,-1.65); \node[n] at (\A,-1.65) {1};
+\draw[m] (\G,-1.65)--node[t]{E2 Setup}(\P,-1.65); \node[n] at (\G,-1.65) {2};
+\draw[m] (\R,-2.20)--node[t,pos=0.27]{assinatura do KPM}(\G,-2.20); \node[n] at (\R,-2.20) {3};
+% II
+\node[fase] at (7.55,-2.79) {Fase II: KPM em $t_0$ e propostas concorrentes};
+\draw[m] (\G,-3.42)--node[t,pos=0.43]{KPM em $t_0$}(\X,-3.42); \node[n] at (\G,-3.42) {4}; \fill (\R,-3.42) circle (1.5pt);
+\draw[densely dotted,line width=0.6pt] (\X-0.35,-3.62) rectangle (\R+0.35,-5.86);
+\foreach \y in {-4.22,-4.76,-5.30} \draw[densely dotted,black!55] (\X-0.35,\y)--(\R+0.35,\y);
+\foreach \y/\k/\s in {-4.10/5/{ISAC Radar: cota de 40\,\% (85)},-4.64/6/{CCO: 7\,dBm na gNB 0 (75)},-5.18/7/{Beamformer: 4\,dBm na gNB 3 (70)},-5.72/8/{Energy Saver: 7\,dBm na gNB 3 (60)}}
+ {\draw[m] (\X,\y)--node[t]{\s}(\R,\y); \node[n] at (\X,\y) {\k};}
+\node[p,align=left,fill=cyan!9] at (\R+0.6,-4.74) {A RDL decide quando tem o KPM\\de todas as células e o aviso de\\fim de janela de todas as xApps};
+% III
+\node[fase] at (7.55,-6.39) {Fase III: validação e arbitragem};
+\draw[fill=orange!25,draw=orange!70!black] (\R-0.08,-6.72) rectangle (\R+0.08,-9.62);
+\foreach \y/\k/\s in {-6.95/9/{monta o estado da rede},-7.45/10/{valida cada proposta sozinha},-7.95/11/{dois conflitos diretos e quatro indiretos},-8.45/12/{TVS: CCO vence na gNB 0; gNB 3 mantém a potência},-8.95/13/{EEVS: cota e potência são compatíveis},-9.42/14/{intervalo mínimo; liga a decisão ao estado e à política}}
+ {\node[n] at (\R,\y) {\k}; \node[p,fill=green!9] at (\R+0.28,\y) {\s};}
+% IV
+\node[fase] at (7.55,-10.09) {Fase IV: recusas, controle e confirmação};
+\draw[r] (\R,-10.72)--node[t]{recusas a Beamformer e Energy Saver}(\X,-10.72); \node[n] at (\R,-10.72) {15};
+\draw[m] (\R,-11.27)--node[t,pos=0.28]{5 controles}(\G,-11.27); \node[n] at (\R,-11.27) {16};
+\draw[m] (\R,-11.82)--node[t,pos=0.28]{fim de decisão}(\G,-11.82); \node[n] at (\R,-11.82) {17};
+\draw[m] (\R,-12.37)--node[t]{grafo e registros}(\P,-12.37); \node[n] at (\R,-12.37) {18};
+\draw[r] (\G,-12.92)--node[t,pos=0.72]{ACK de cada um}(\R,-12.92); \node[n] at (\G,-12.92) {19};
+% V
+\node[fase] at (7.55,-13.54) {Fase V: efeito};
+\draw[m] (\G,-14.17)--node[t,pos=0.43]{KPM em $t_1$}(\X,-14.17); \node[n] at (\G,-14.17) {20}; \fill (\R,-14.17) circle (1.5pt);
+\end{tikzpicture}
+% --- fim do trecho usado no artigo ---
+\end{document}

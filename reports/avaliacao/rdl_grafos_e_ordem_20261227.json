@@ -1,0 +1,199 @@
+{
+ "total": {
+  "execucoes": 40,
+  "janelas_com_proposta": 766,
+  "consultas": 0,
+  "escritas": 2073,
+  "ack": 459,
+  "ack_depois_do_fim": 459,
+  "ack_depois_do_sdl": 459
+ },
+ "por_cenario": {
+  "S1": {
+   "execucoes": 6,
+   "janelas_com_proposta": 116,
+   "consultas": 0,
+   "escritas": 336,
+   "ack": 49,
+   "ack_depois_do_fim": 49,
+   "ack_depois_do_sdl": 49,
+   "estado": {
+    "celulas": 1.0,
+    "fatias": 2.0,
+    "ues": 17.0,
+    "relacoes": 55.0,
+    "bytes": 14379.5,
+    "montar_ms": 0.37,
+    "gravar_ms": 0.74
+   }
+  },
+  "S2": {
+   "execucoes": 5,
+   "janelas_com_proposta": 31,
+   "consultas": 0,
+   "escritas": 44,
+   "ack": 76,
+   "ack_depois_do_fim": 76,
+   "ack_depois_do_sdl": 76,
+   "estado": {
+    "celulas": 2,
+    "fatias": 4,
+    "ues": 29,
+    "relacoes": 128,
+    "bytes": 30034,
+    "montar_ms": 0.65,
+    "gravar_ms": 1.12
+   }
+  },
+  "S3": {
+   "execucoes": 6,
+   "janelas_com_proposta": 16,
+   "consultas": 0,
+   "escritas": 25,
+   "ack": 12,
+   "ack_depois_do_fim": 12,
+   "ack_depois_do_sdl": 12,
+   "estado": {
+    "celulas": 2.0,
+    "fatias": 4.0,
+    "ues": 20.0,
+    "relacoes": 48.0,
+    "bytes": 12860.0,
+    "montar_ms": 0.39,
+    "gravar_ms": 0.85
+   }
+  },
+  "S5": {
+   "execucoes": 5,
+   "janelas_com_proposta": 21,
+   "consultas": 0,
+   "escritas": 27,
+   "ack": 24,
+   "ack_depois_do_fim": 24,
+   "ack_depois_do_sdl": 24,
+   "estado": {
+    "celulas": 2,
+    "fatias": 2,
+    "ues": 24,
+    "relacoes": 104,
+    "bytes": 24482,
+    "montar_ms": 0.54,
+    "gravar_ms": 0.98
+   }
+  },
+  "S6": {
+   "execucoes": 6,
+   "janelas_com_proposta": 450,
+   "consultas": 0,
+   "escritas": 1461,
+   "ack": 270,
+   "ack_depois_do_fim": 270,
+   "ack_depois_do_sdl": 270,
+   "estado": {
+    "celulas": 4.0,
+    "fatias": 2.0,
+    "ues": 30.0,
+    "relacoes": 70.0,
+    "bytes": 37552.0,
+    "montar_ms": 0.54,
+    "gravar_ms": 0.91
+   }
+  },
+  "S7": {
+   "execucoes": 6,
+   "janelas_com_proposta": 78,
+   "consultas": 0,
+   "escritas": 78,
+   "ack": 16,
+   "ack_depois_do_fim": 16,
+   "ack_depois_do_sdl": 16,
+   "estado": {
+    "celulas": 2.0,
+    "fatias": 2.0,
+    "ues": 20.0,
+    "relacoes": 46.0,
+    "bytes": 12488.0,
+    "montar_ms": 0.43,
+    "gravar_ms": 0.94
+   }
+  },
+  "S8": {
+   "execucoes": 5,
+   "janelas_com_proposta": 45,
+   "consultas": 0,
+   "escritas": 85,
+   "ack": 10,
+   "ack_depois_do_fim": 10,
+   "ack_depois_do_sdl": 10,
+   "estado": {
+    "celulas": 1,
+    "fatias": 2,
+    "ues": 2,
+    "relacoes": 10,
+    "bytes": 3039,
+    "montar_ms": 0.1,
+    "gravar_ms": 0.45
+   }
+  },
+  "S8Ex04": {
+   "execucoes": 1,
+   "janelas_com_proposta": 9,
+   "consultas": 0,
+   "escritas": 17,
+   "ack": 2,
+   "ack_depois_do_fim": 2,
+   "ack_depois_do_sdl": 2,
+   "estado": {
+    "celulas": 1,
+    "fatias": 2,
+    "ues": 3,
+    "relacoes": 13,
+    "bytes": 3857,
+    "montar_ms": 0.21,
+    "gravar_ms": 0.76
+   }
+  }
+ },
+ "lidas": [
+  "n1sbrc_S2_B3_seed18301",
+  "n1sbrc_S2_B3_seed18302",
+  "n1sbrc_S2_B3_seed18303",
+  "n1sbrc_S2_B3_seed18304",
+  "n1sbrc_S2_B3_seed18305",
+  "n1sbrc_S5_B3_seed18301",
+  "n1sbrc_S5_B3_seed18302",
+  "n1sbrc_S5_B3_seed18303",
+  "n1sbrc_S5_B3_seed18304",
+  "n1sbrc_S5_B3_seed18305",
+  "n1sbrc_S8_B3_seed18301",
+  "n1sbrc_S8_B3_seed18302",
+  "n1sbrc_S8_B3_seed18303",
+  "n1sbrc_S8_B3_seed18304",
+  "n1sbrc_S8_B3_seed18305",
+  "pr26_S1_B3F_seed26001",
+  "pr26_S1_B3F_seed26002",
+  "pr26_S1_B3F_seed26003",
+  "pr26_S1_B3F_seed26004",
+  "pr26_S1_B3F_seed26005",
+  "pr26_S1_B3F_seed26006",
+  "pr26_S3_B3F_seed26001",
+  "pr26_S3_B3F_seed26002",
+  "pr26_S3_B3F_seed26003",
+  "pr26_S3_B3F_seed26004",
+  "pr26_S3_B3F_seed26005",
+  "pr26_S3_B3F_seed26006",
+  "pr26_S6_B3F_seed26002",
+  "pr26_S6_B3F_seed26003",
+  "pr26_S6_B3F_seed26004",
+  "pr26_S6_B3F_seed26005",
+  "pr26_S6_B3F_seed26006",
+  "pr26_S6_B3F_seed26007",
+  "pr26_S7_B3F_seed26000",
+  "pr26_S7_B3F_seed26001",
+  "pr26_S7_B3F_seed26002",
+  "pr26_S7_B3F_seed26003",
+  "pr26_S7_B3F_seed26004",
+  "pr26_S7_B3F_seed26005",
+  "pr26_S8Ex04_B3F_seed26000"
+ ]
+}

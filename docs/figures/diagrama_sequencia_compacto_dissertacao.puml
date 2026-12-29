@@ -1,6 +1,6 @@
 @startuml
 ' Diagrama de sequência da RDL-N1 em malha fechada, no Near-RT RIC real com o NORI v3.00 (PPGCOMP/UFPA)
-' Revisto em 2026-12-23 contra a kpm-probe (window_tick) e o pré-registro 17. Tempos: medianas do B3.
+' Revisto em 2026-12-27 contra a kpm-probe (window_tick) e o pré-registro 17. Tempos: medianas do B3.
 !pragma layout smetana
 skinparam backgroundColor #FFFFFF
 skinparam defaultFontSize 11
@@ -15,9 +15,9 @@ participant "E2Term, SubMgr,\nA1 Mediator, SDL" as P
 participant "gNB\n(NORI/ns-3)" as G
 
 == I. Preparação ==
-G -> P: E2 Setup (SCTP 36422; KPM v3, função 200; RC v3, função 300)
-R -> G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
 A -> R: políticas A1 (tipos 20000 e 20001), pelo A1 Mediator
+G -> P: E2 Setup (SCTP 36422; funções CCC 4, KPM 200 e RC 300)
+R -> G: assinatura KPM da RDL e das xApps (SubMgr, E2Term)
 
 == II. Percepção ==
 G -> X: RIC Indication: KPM em t0, para as xApps e a RDL (RMR 12050)
@@ -25,18 +25,20 @@ X -> R: propostas e aviso de fim da janela (RMR 30000)
 
 == III. Decisão (2,3 ms) ==
 activate R
+R -> R: monta o grafo de estado da rede
 R -> R: Safety Guard e quarentena, proposta a proposta
 R -> R: conflitos diretos, indiretos e entre células
 R -> R: TVS: um vencedor por alvo; EEVS: subconjunto compatível
 R -> R: refinamento: trava de 1 s por alvo
+R -> R: liga a decisão ao estado e à política A1, no grafo de conhecimento
 deactivate R
 
 == IV. Controle ==
-R --> X: recusas (RMR 30001)
-R -> G: RIC Control, E2SM-RC (RMR 12040)
-G --> R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
+R --> X: recusas, com motivo (RMR 30001)
+R -> G: RIC Control, E2SM-RC ou E2SM-CCC (RMR 12040)
 R -> G: fim de decisão: libera a simulação
-R -> P: grafo de conhecimento e registro no SDL
+R -> P: grafos e registros da decisão no SDL
+G --> R: ACK em 5,3 ms (RMR 12041) ou Failure (12042)
 
 == V. Efeito ==
 G -> X: RIC Indication: KPM em t1, que abre a janela seguinte

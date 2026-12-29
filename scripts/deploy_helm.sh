@@ -158,7 +158,7 @@ helm upgrade --install ricxapp-traffic-steering deploy/helm/xapp-traffic-steerin
 
 # 5. Deploy do RDL (se habilitado)
 if [ "$DEPLOY_RDL" = true ]; then
-    echo -e "\n${YELLOW}[5/6] Instalando 4. xApp RDL (Resource and Decision Layer - Fase 1)...${NC}"
+    echo -e "\n${YELLOW}[5/6] Instalando 4. xApp RDL (Resource Decision Layer - Fase 1)...${NC}"
     helm upgrade --install ricxapp-iqos-xapp-rdl deploy/helm/iqos-xapp-rdl \
       --namespace ${NAMESPACE_XAPP} \
       --create-namespace \

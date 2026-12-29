@@ -121,13 +121,31 @@ Para refazer: [`medir_dependencias.py`](../scripts/closed_loop/medir_dependencia
 - **Contra a prioridade fixa:** empata em três, ganha na S8C e perde na S8E.
 - **Segurança:** nenhum comando inseguro.
 
-**Quem ganha e quem paga.** O ganho é da URLLC. Na S8E e na S8D, a eMBB cai e a vazão total também:
+**Quem ganha e quem paga.** O ganho é da URLLC, menos na S8C, onde é da eMBB. Na S8E e na S8D, a eMBB cai e a vazão total também:
 
 ![Demanda atendida de cada fatia, da RDL-N1 em uso para a RDL-N1 com o termo medido](figures/04_grafo_conhecimento/pr22_fatias.png)
 
 **O conflito, e quando a medida não basta.** Na S8E, a diferença medida entre os tetos era pequena, e os outros termos seguraram o teto alto:
 
 ![O mesmo conflito no S8, onde a medida decide, e na S8E, onde ela perde para os outros termos](figures/04_grafo_conhecimento/pr22_conflito.png)
+
+**Por que a regra ajustada à rede ganha.** A ajustada (B3F) não tem treino: usa a vazão que cada fatia já teve com cada teto. A fixa (B3) usa a prioridade e o valor que a xApp declara.
+
+1. **O melhor teto depende da carga.** No S8, o teto alto não dá nada à eMBB, atendida em 49 % nos dois casos, e tira da URLLC, que cai de 45 para 27 %. Na S8C, a eMBB aproveita o teto alto, e a URLLC continua em 100 %. A regra fixa dá a mesma nota ao mesmo pedido em qualquer carga e não vê essa diferença.
+2. **A nota mede o custo de oportunidade.** Com a célula saturada, o que uma fatia recebe sai da outra. A nota é o atendimento da fatia pior atendida, um critério *max-min*: um teto que sacrifica uma fatia sem ajudar a outra perde pontos.
+3. **A medida precisa superar os outros termos.** Vazão, energia e prioridade favorecem o teto alto. O baixo só vence se a nota dele passar a do alto pela diferença mínima:
+
+| Carga | Tetos em disputa | Nota do alto | Nota do baixo | Diferença mínima | Vence |
+| :-- | :-: | --: | --: | --: | :-- |
+| S8 | 79 % ou 40 % | 0,52 | 0,90 | 0,10 | baixo |
+| S8C | 64 % ou 40 % | 1,00 | 0,62 | 0,07 | alto |
+| S8E | 90 % ou 40 % | 0,38 | 0,44 | 0,13 | alto |
+
+Descrição: disputa aos 11 s, semente 18501. As notas são as gravadas. A diferença mínima vem dos pesos que a [política A1](02_modelo_de_decisao_h_rdl.md#71-políticas-a1) tinha no instante (SLA 0,75, vazão 0,25, energia 0,10 e prioridade 0,10). Na regra fixa, o S8 daria 0,98 ao teto alto e 0,82 ao baixo. Dados: [JSON](../reports/avaliacao/rdl_n1_pr22_disputas_20261226.json), gerado por [`disputas_pr22.py`](../scripts/closed_loop/disputas_pr22.py).
+
+**Quando o ganho é incerto.** Na S8D e na S8E, os usuários da eMBB estão em direções diferentes, e o teto baixo também tira vazão deles. Na S8E, as notas ficam próximas, e o termo de vazão, ainda fixo, segura o teto alto em duas sementes. Na S8D, a medida aponta ora um teto, ora o outro, conforme a semente e o momento.
+
+**Fora do fatiamento, nada muda.** Refeitas com o B3F, as decisões do B3 em S1, S2, S3, S5, S6 e S7 foram as mesmas: 55 execuções e 1.110 janelas com proposta, nenhuma com dois pedidos de cota diferentes. O [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md) testa as duas conclusões com até 30 sementes.
 
 **Conhecimento usado.** O que a RDL sabe em cada disputa, e quantas vezes isso agiu:
 
@@ -243,6 +261,30 @@ Descrição: médias de cinco sementes, de 6 a 12 xApps. A marca é o veredito d
 - **A perda não cresce com a escala.** De 6 a 10 xApps, os dois empatam em satisfação. Com 12, a RDL-N1 é melhor nas cinco sementes.
 - **Segurança (H19.3 confirmada):** a RDL-N1 recusou os 75 pedidos da xApp invasora, que só existe com 12. A prioridade fixa aceitou todos, e 26 comandos inseguros chegaram à rede.
 - **Limite:** com 12 xApps entram a invasora e a RANSlicer juntas; o ganho não foi separado entre as duas. A H19.2 fica sem resposta até a execução comum do notebook ser publicada.
+
+### 5.13 O treino do MAPPO melhora a RDL hierárquica? (2026-12-27)
+
+**Não no atendimento; sim na estabilidade.** São 45 execuções válidas no RIC real, com a RDL hierárquica (RDL-N1 com o MAPPO da RDL-N2) no S6E de 6 a 12 xApps ([pré-registro 23](preregistros/23_variacoes_mappo.md#resultados-2026-12-27)). A comparação é com as mesmas redes sem nenhuma atualização de treino.
+
+![Satisfação, reversões e comandos com e sem treino](figures/04_grafo_conhecimento/pr23_resultados.png)
+
+Descrição: médias de cinco sementes. A marca é o veredito do MAPPO treinado contra o sem treino.
+
+- **Satisfação:** igual nos quatro degraus.
+- **Estabilidade:** com treino, menos da metade dos comandos. As reversões caem com 12 xApps, de 10,0 para 1,2 por execução.
+- **Isso não prova aprendizado:** na família de conflitos que mais pesou, o MAPPO treinado faz sempre a mesma escolha, como uma regra fixa.
+- **Ajustes:** o limiar 2,4 e a confiança mínima 0 não mudam nenhuma decisão. O limiar 1,2 só muda com 12 xApps, e a satisfação fica igual (+0,019, perto da margem de 0,02).
+- **Segurança:** nenhum comando inseguro.
+
+**Conhecimento usado.** O histórico de conflitos do grafo é o que mais leva conflitos à RDL-N2:
+
+![O que a RDL sabe, a regra e quantos conflitos, com e sem treino](figures/04_grafo_conhecimento/pr23_conhecimento_usado.png)
+
+**A escolha do MAPPO depende da ordem de chegada (achado 119).** Os mesmos três pedidos, em outra ordem, dão outro vencedor. Na RDL-N1 isso não acontece:
+
+![Mesmos pedidos, ordens diferentes, escolhas diferentes](figures/04_grafo_conhecimento/pr23_conflito.png)
+
+**Limite:** esta campanha não compara a RDL hierárquica com a RDL-N1 sozinha.
 
 ## 6. Malha fechada
 

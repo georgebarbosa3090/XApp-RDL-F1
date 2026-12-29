@@ -45,7 +45,7 @@ def main():
         app = EnergySaver(rmr_port=int(os.getenv("RMR_PORT", "4560")))
 
     else:
-        logger.info("Iniciando xApp RDL (Resource and Decision Layer - Fase 1: RDL-N1)...")
+        logger.info("Iniciando xApp RDL (Resource Decision Layer - Fase 1: RDL-N1)...")
         app = RDLxApp()
 
     try:

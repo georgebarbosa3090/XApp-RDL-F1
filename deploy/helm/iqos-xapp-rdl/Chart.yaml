@@ -1,6 +1,6 @@
 apiVersion: v2
 name: iqos-xapp-rdl
-description: Near-RT RIC xApp Resource and Decision Layer (RDL) for O-RAN Conflict Mitigation
+description: Near-RT RIC xApp Resource Decision Layer (RDL) for O-RAN Conflict Mitigation
 type: application
 version: 1.1.0
 appVersion: "1.1.0"
