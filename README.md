@@ -60,6 +60,8 @@ python scripts/certification/run_conflict_experiment.py --scenario S1 --baseline
 python scripts/certification/certify_chain.py
 ```
 
+**Reproduzir os resultados do artigo da RDL-N1:** o [runbook](reproducibility/runbook.md) começa por um teste mínimo de cerca de 1 min, sem cluster nem simulador.
+
 ## Onde está cada coisa
 
 | Caminho | Conteúdo |
