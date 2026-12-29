@@ -26,20 +26,20 @@ Contagem de 2026-12-29, só com execuções no RIC real e no NORI v3.00, em malh
 
 | Cenário | B0 | B1 | B2 | B3 | B3F | Falta |
 | :-- | --: | --: | --: | --: | --: | :-- |
-| S0 | 5 | 5 | 5 | 5 | 0 | nada previsto |
-| S1 | 5 | 5 | 30 | 15 | 15 | nada previsto |
-| S2 | 5 | 5 | 5 | 5 | 0 | 25 em B2 e B3F |
-| S3 | 5 | 5 | 30 | 10 | 20 | nada previsto |
+| S0 | 5 | 5 | 5 | 5 | 0 | 25 em B0, B1, B2 e B3 |
+| S1 | 5 | 5 | 30 | 15 | 15 | 25 em B0 e B1; 15 no B3 |
+| S2 | 5 | 5 | 5 | 5 | 0 | 25 em B0, B1, B2, B3 e B3F |
+| S3 | 5 | 5 | 30 | 10 | 20 | 25 em B0 e B1; 20 no B3 |
 | S4 | 0 | 0 | 0 | 0 | 0 | 30 em B2 e B3F |
-| S5 | 5 | 5 | 5 | 5 | 0 | 25 em B2 e B3F |
-| S6 | 5 | 5 | 29 | 10 | 16 | perdidas: 1 no B2 e 4 no B3F |
-| S7 | 5 | 5 | 35 | 10 | 25 | nada previsto |
-| S8 | 5 | 5 | 15 | 25 | 5 | 25 em B2, B3 e B3F |
+| S5 | 5 | 5 | 5 | 5 | 0 | 25 em B0, B1, B2, B3 e B3F |
+| S6 | 5 | 5 | 29 | 10 | 16 | 25 em B0 e B1; 20 no B3; perdidas: 1 no B2 e 4 no B3F |
+| S7 | 5 | 5 | 35 | 10 | 25 | 25 em B0 e B1; 20 no B3 |
+| S8 | 5 | 5 | 15 | 25 | 5 | 25 em B0, B1, B2, B3 e B3F |
 
-Descrição: sementes válidas de cada regra. B0 aplica tudo, B1 atende quem chega primeiro, B2 usa prioridade fixa, B3 é a RDL-N1 e B3F é a RDL-N1 com a regra ajustada à rede. O que falta é a parte do servidor remoto no [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md), ainda sem resultado recebido. As sementes vêm de campanhas e commits diferentes; cada comparação usa só as que o pré-registro dela define.
+Descrição: sementes válidas de cada regra. B0 aplica tudo, B1 atende quem chega primeiro, B2 usa prioridade fixa, B3 é a RDL-N1 e B3F é a RDL-N1 com a regra ajustada à rede. O que falta vem de duas campanhas. No servidor remoto, o [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): B2 e B3F no S2, no S4 e no S5, e B2, B3 e B3F no S8, ainda sem resultado recebido. No notebook, o [pré-registro 32](preregistros/32_ate_30_sementes.md): as demais, com S2 e S5 no fim da agenda. As sementes vêm de campanhas e commits diferentes; cada comparação usa só as que o pré-registro dela define.
 
 - **S4 sem nenhuma semente:** o cenário ficou fora da campanha dos quatro baselines.
-- **B0 e B1 param em 5:** só rodaram no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md).
+- **B0 e B1 têm 5:** só rodaram no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md). O 32 leva os dois a 30.
 
 ### Variações dos cenários
 
@@ -95,7 +95,7 @@ Descrição: execuções que respondem a uma pergunta específica e não entram 
 
 Descrição: uma tentativa é uma simulação iniciada, válida ou não. **Sem valor** é a tentativa reprovada na conferência; ela é repetida com a mesma semente. **Perdida** é a semente que ficou sem nenhuma execução válida. A coluna Dados trata das execuções válidas. Os registros 27, 28, 29 e 31 (B3FRD) estão nos ramos `feat/pr27-s6-sem-srs`, `feat/volta-completa`, `feat/pr29-canal-fixo` e `feat/volta-na-disputa`.
 
-**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, e 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps.
+**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps, e 550 do [pré-registro 32](preregistros/32_ate_30_sementes.md), no notebook.
 
 **Fora desta conta:** as campanhas da RDL hierárquica (pré-registros 14, 15, 16 e 23) somam 165 execuções válidas de 165 previstas. As 25 do B3 nos registros 14 e 15 entram nas tabelas de sementes, porque usam a mesma regra.
 
@@ -307,8 +307,13 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 10 | [Pré-registro 25](preregistros/25_dependencias_aprendidas_b3l.md), B3L: outra medida das dependências, nas 180 execuções dos pré-registros 17 e 19 | a média da célula esconde dependências? (H25.1 e H25.2) | analisado em 2026-12-25, sem simulação: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta |
 | 11 | [Pré-registro 24](preregistros/24_margem_a3.md): margem do A3 baixada em instantes sorteados, 20 execuções no RIC real | baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s? (H24.1 e H24.2) | concluído em 2026-12-26: as trocas de célula aumentam, mas nenhum dos quatro KPIs muda de forma consistente em 1 s; a tabela fixa fica como está |
 | 12 | [Pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): regra de SLA ajustada à rede até 30 sementes, 525 execuções no notebook (S1, S3, S6, S7 e S8 com quatro cargas) e 160 no servidor remoto (S2, S4 e S5) | as regras decidem melhor quando a RDL sabe como está a rede? (H26.1 a H26.4) | registrado em 2026-12-26, antes de qualquer execução |
+| 13 | [Pré-registro 32](preregistros/32_ate_30_sementes.md): campanhas 30, 28, 31 (B3FRD) e 17 até 30 sementes, 550 execuções no notebook | os resultados de 5 sementes se mantêm com sementes novas? (H32.1 a H32.10) | registrado em 2026-12-29, antes de qualquer execução |
+| 14 | Pré-registro 29 até 30 sementes: S2 e S3 com canal fixo, 100 execuções, cerca de 22 h | a mesma pergunta | agendada, depois da 13; falta o registro |
+| 15 | [Pré-registro 24](preregistros/24_margem_a3.md) até 30 sementes: margem do A3, 40 execuções, cerca de 29 h | a mesma pergunta | agendada, depois da 14; falta o registro |
+| 16 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md) até 30 sementes: S6E com 8 e 10 xApps, 100 execuções, cerca de 74 h | a mesma pergunta | agendada, depois da 15; falta o registro |
+| 17 | [Pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md) até 30 sementes no S2 e no S5: B0, B1 e B3, 150 execuções, cerca de 83 h | a mesma pergunta | agendada, depois da 16; falta o registro |
 
-Descrição: ordem planejada; a 9 entrou depois e rodou logo após a 4; a 10, a 11 e a 12 também entraram depois. O pré-registro 21 deixou a margem do A3 sem resposta, e a 11 mede esse controle em execuções próprias. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
+Descrição: ordem planejada; a 9 entrou depois e rodou logo após a 4; a 10, a 11, a 12 e da 13 em diante também entraram depois. Da 14 à 17, a ordem é da mais rápida para a mais lenta. O pré-registro 21 deixou a margem do A3 sem resposta, e a 11 mede esse controle em execuções próprias. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 
 O ganho demonstrado é de segurança e de registro, e não de desempenho da rede. Causas, limites e evidência: [relatório técnico](../reports/avaliacao/relatorio_tecnico_rdl_n1_pr17_20261223.md).
 

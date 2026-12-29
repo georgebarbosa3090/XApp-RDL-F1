@@ -1,0 +1,131 @@
+# 32. Campanhas 30, 28, 31 e 17 até 30 sementes
+
+Registrado em 2026-12-29, antes de qualquer execução nova. Pedido do autor: completar até 30 sementes as campanhas que rodaram no notebook, nesta ordem.
+
+**Pergunta.** Os resultados que saíram de 5 sementes se mantêm com sementes que ninguém viu?
+
+**O que já se sabe.** Os resultados das primeiras sementes são conhecidos. Por isso, **as hipóteses usam só as sementes novas**. A conta com as 30 é descritiva e aparece ao lado. Os resultados publicados dos registros 17, 28, 30 e 31 não mudam.
+
+## Desenho
+
+| Ordem | Bloco | Cenário | O que roda agora | Execuções |
+| --: | :-- | :-- | :-- | --: |
+| 1 | [30](30_prioridade_com_validacao_s7.md) | S7 | `B2`, `B2V` e `B3F`, sementes 30006 a 30030 | 75 |
+| 2 | 28 | S6 sem SRS | `B3FR`, sementes 27001 a 27025 | 25 |
+| 3 | 31 (`B3FRD`) | S6 sem SRS | `B3FRD`, sementes 27001 a 27025 | 25 |
+| 4 | [17](17_rdl_n1_b0_b3_ric_real.md) | S7, S8, S3, S0, S6 e S1 | `B0`, `B1` e `B3`; no S0, também `B2` | 425 |
+| | **Total** | | | **550** |
+
+Descrição: cerca de 27 h de simulação, pela duração mediana medida no notebook. Os registros 28 e 31 (`B3FRD`) estão nos ramos `feat/volta-completa` e `feat/volta-na-disputa`. O 31 daqui não é o [S6E com 20 e 30 xApps](31_s6e_20_e_30_xapps.md).
+
+**Por que são 550, e não mais.** Onde a outra regra já rodou com a mesma semente, ela não roda de novo:
+
+| Bloco | Já existe | Sementes já feitas |
+| :-- | :-- | :-- |
+| 28 e 31 | `B2` e `B3F` no S6 sem SRS | 27001 a 27025, do pré-registro 27 |
+| 17: S7, S3 e S6 | `B2` | 26001 a 26020, do [pré-registro 26](26_regra_ajustada_30_sementes.md) |
+| 17: S1 | `B2` | 26001 a 26015, do pré-registro 26 |
+| 17: S8 | `B2` e `B3` | 26001 a 26025, do pré-registro 26, no servidor remoto |
+| 17: S1, S3, S6 e S7 | `B2` e `B3` | 18401 a 18410 no S1 e 18401 a 18405 nos outros, do [pré-registro 18](18_correcoes_rdl_n1.md) |
+
+Descrição: repetir a semente com outra regra é o que permite comparar semente a semente. Nenhuma execução já feita é refeita. No S0, todas as regras rodam, com as sementes 18306 a 18330.
+
+**Condição para parear.** O código mudou entre as campanhas. Antes de começar os blocos 28, 31 e 17, as decisões gravadas são refeitas no commit de cada bloco. Se alguma mudar, a regra afetada roda de novo com as mesmas sementes, e isso entra aqui como emenda.
+
+## Condições de cada bloco
+
+| Bloco | Commit da RDL | NORI v3.00 |
+| :-- | :-- | :-- |
+| 30 | `32d7d350` | com o patch 0010 e a correção do contador (achado 122), como nas cinco primeiras |
+| 28 | `a3ad9f14` | com o patch 0010, sem a correção do contador |
+| 31 | `babb894f` | igual ao do 28 |
+| 17 | `5d47d46e`, o do pré-registro 26 | igual ao do 28 |
+
+Descrição: o commit é o da campanha que fornece os pares. O patch 0010 só evita a quebra ao encerrar; no teste dele, os resultados foram iguais por hash. A correção do contador muda o KPM que as xApps leem, e por isso sai antes do bloco 28.
+
+## Medidas e critério
+
+Satisfação, reversões e comandos inseguros na captura do E2 são os do pré-registro 17. Perda de célula é a do achado 119. A diferença é sempre a RDL menos a outra regra, semente a semente.
+
+| Veredito | Satisfação | Reversões por execução |
+| :-- | :-- | :-- |
+| melhor | média de +0,02 ou mais e intervalo de 95 % acima de zero | média de 1 a menos, ou mais que isso, e intervalo sem o zero |
+| pior | o contrário | o contrário |
+| igual | intervalo inteiro entre −0,02 e +0,02 | intervalo inteiro entre −1 e +1 |
+| inconclusivo | qualquer outro caso | qualquer outro caso |
+
+Descrição: é o critério do pré-registro 26. O "misto" do pré-registro 17 não serve com muitas sementes, porque uma só fora da margem já o aciona.
+
+| | Bloco | Hipótese | Confirmada se |
+| :-: | :-- | :-- | :-- |
+| H32.1 | 30 | a validação basta para barrar os comandos inseguros | nenhum comando inseguro do `B2V` |
+| H32.2 | 30 | antes da quarentena, a RDL decide como a prioridade com validação | os mesmos pedidos aceitos e recusados em todas as sementes |
+| H32.3 | 30 | a quarentena corta pedidos hostis que passam na validação | menos comandos de 5 dBm que o `B2V` em todas as sementes |
+| H32.4 | 28 | com o `B3FR`, a célula deixa de perder os UEs | perda em no máximo 20 % das execuções |
+| H32.5 | 28 | o `B3FR` atende melhor que o `B3F` | satisfação "melhor" |
+| H32.6 | 31 | com o `B3FRD`, a célula deixa de perder os UEs, fora do começo | perda em no máximo 20 % das execuções |
+| H32.7 | 31 | o `B3FRD` atende melhor que o `B3F` | satisfação "melhor" |
+| H32.8 | 17 | no S7, a RDL-N1 não envia comando inseguro, e as outras regras enviam | zero no `B3` e ao menos um por semente em `B0`, `B1` e `B2` |
+| H32.9 | 17 | no S8, a RDL-N1 atende pior que a prioridade fixa (contrária à RDL-N1) | satisfação "pior" que a do `B2` |
+| H32.10 | 17 | no S6, a RDL-N1 causa menos reversões que as três regras | reversões "melhor" contra as três |
+
+Descrição: nas demais situações a hipótese é refutada ou, sem dados bastantes, fica sem resposta.
+
+- **Controles do método:** no bloco 30, os três braços recebem os mesmos pedidos, e o `B2` envia ao menos um comando inseguro por semente. Nos blocos 28 e 31, o `B3F` perde a célula em pelo menos 60 % das execuções. Sem isso, a hipótese da perda fica sem resposta.
+- **Conclusão dos blocos 28 e 31:** o `B3F` fica, salvo se as duas hipóteses forem confirmadas, sem comando inseguro e sem ficar pior que o `B2`. Mesmo assim, perda de qualquer tipo em mais de 20 % das execuções, ou mais de 1 reversão acima do `B2`, impede a proposta automática.
+- **Informado, sem decidir hipótese:** satisfação nos seis cenários do bloco 17 contra cada regra, e a conta com as 30 sementes.
+
+A conta está em `scripts/closed_loop/comparar_ate30.py`, com testes, escrita antes das execuções.
+
+## O que se espera
+
+- **H32.1 a H32.3:** confirmadas, como nas cinco primeiras. As sementes não mudam a sequência de pedidos do S7.
+- **H32.4 e H32.5:** refutadas. O `B3FR` já perdeu a célula em 5 de 5.
+- **H32.6:** confirmada. **H32.7:** incerta. O ganho das cinco primeiras (+0,029) vinha quase todo de uma semente.
+- **H32.8 e H32.9:** confirmadas. **H32.10:** refutada.
+
+## Limites conhecidos antes de rodar
+
+- **No S6 com SRS, o simulador pode abortar.** Aconteceu em 4 de 20 sementes do `B3F`. O `B3` deve sofrer o mesmo, e a perda não é neutra.
+- **As regras de um mesmo par rodaram em dias diferentes,** e as sementes 18401 a 18410 do `B2` e do `B3`, em outra máquina e commit.
+- **No S7, no S8 e no S0, mais sementes confirmam a repetição, e não a generalidade.** Nesses cenários, elas quase não mudam os pedidos.
+- **São dez hipóteses.** Nenhuma correção para comparações múltiplas é aplicada; a leitura é hipótese a hipótese.
+
+## Regras de execução
+
+- **Tentativas:** execução inválida é repetida uma vez, com a mesma semente. A primeira fica em `runs_failed` e é informada.
+- **Duas tentativas sem valor:** a semente é dada como perdida, sem substituta, e a campanha segue. Nos registros 28, 30 e 31 ela pararia; aqui, uma perda não pode deixar 550 execuções sem resposta.
+- **Pares:** cada comparação precisa de 80 % das sementes novas. Se um braço perder duas sementes a mais que o outro, o veredito sai com o aviso de perda desigual.
+- **Causa externa não gasta tentativa:** queda de energia, desligamento do WSL ou bancada fora de ordem, no máximo três vezes por execução, com a causa anotada abaixo.
+- **Validação:** antes de cada bloco, uma execução com a semente 32000, fora da comparação. No 30, `B2V`; no 28, `B3FR`; no 31, `B3FRD`; no 17, `B3` no S7. Só a validade é olhada.
+- **Espaço:** a campanha para com menos de 4 GB livres no `C:`.
+- **Análise:** uma vez por bloco, no fim dele. **O bloco 17 espera o servidor remoto terminar o pré-registro 26:** ele usa o `B2` dessa campanha, cuja satisfação ainda não foi aberta. O programa recusa a análise antes disso.
+
+## Depois desta, na ordem da mais rápida
+
+| Ordem | Campanha | O que falta para 30 | Execuções | Duração prevista |
+| --: | :-- | :-- | --: | --: |
+| 1 | 29: canal fixo no S2 e no S3 | 25 sementes de `B2` e `B3F` | 100 | 22 h |
+| 2 | [24](24_margem_a3.md): margem do A3 | 20 sementes no S5 e no S6E | 40 | 29 h |
+| 3 | [19](19_s6e_escala_b2_b3.md): S6E com 8 e 10 xApps | 25 sementes de `B2` e `B3` | 100 | 74 h |
+| 4 | 17: S2 e S5 | 25 sementes de `B0`, `B1` e `B3` | 150 | 83 h |
+
+Descrição: agenda, sem data. Cada uma precisa do próprio registro antes de rodar. As conclusões da 24 e da 29 já levaram a não mudar nada, então mais sementes só estreitam o intervalo. No S2 e no S5, o `B2` vem do pré-registro 26, no servidor remoto.
+
+## Como rodar
+
+```bash
+python scripts/closed_loop/comparar_ate30.py --plano                      # as 550 execuções, na ordem
+python scripts/closed_loop/comparar_ate30.py --bloco 30 --raiz <pasta das execuções> --json saida.json
+```
+
+No notebook, o roteiro local `cluster-leve/campanha_ate30.sh` segue este plano, troca o NORI entre os blocos 30 e 28 e retoma de onde parou.
+
+## Registro antes da comparação
+
+| Item | Valor |
+| :-- | :-- |
+| Emendas | nenhuma |
+| Decisões refeitas para o pareamento | 2026-12-29: 86 execuções, todas repetem o gravado e nenhuma decisão muda. São as 31 do `B3F` do pré-registro 27, nos commits `a3ad9f14` e `babb894f`, e 55 do `B3` dos registros 17 (30) e 18 (25), no commit `5d47d46e`. O código de `B0`, `B1` e `B2` é o mesmo |
+| Validação | a preencher por bloco |
+| Interrupções por causa externa | nenhuma |
