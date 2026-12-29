@@ -165,6 +165,27 @@ Descrição: **conclusão: manter o `B3F`.** O `B3FR` oscila menos que o `B3F` (
 
 **O que as sementes novas corrigem.** Com cinco sementes, o `B3FR` parecia atender um pouco melhor que o `B3F` (+0,016, "misto"). Esse sinal não se repetiu.
 
-### Blocos 31 e 17
+### Bloco 31: `B3FRD` no S6 sem SRS, 25 de 25 válidas
 
-Em andamento ou na fila. O 17 só é analisado depois do resultado do servidor remoto.
+Terminou em 2026-12-29, às 11:09. Nenhum comando inseguro. O controle do método passou: o `B3F` perdeu a célula em 24 de 25.
+
+| Regra | Satisfação média | Reversões por execução | Execuções com perda de célula | Que contam para a H32.6 |
+| :-- | --: | --: | --: | --: |
+| `B2` | 0,727 | 11,9 | 0 de 25 | 0 |
+| `B3F` | 0,711 | 7,5 | 24 de 25 | 24 |
+| `B3FRD` | 0,725 | 8,0 | 4 de 25 | 1 |
+
+Descrição: médias das sementes 27001 a 27025. As linhas do `B2` e do `B3F` vêm do pré-registro 27. A última coluna deixa de fora a perda do começo da execução, que a volta ao valor de antes do corte não resolve.
+
+| Hipótese | Veredito | Evidência nas 25 sementes novas |
+| :-- | :-- | :-- |
+| H32.6: a célula deixa de perder os UEs, fora do começo | **confirmada** | 1 de 25 execuções, 4 %, com limite de 20 % |
+| H32.7: o `B3FRD` atende melhor que o `B3F` | **refutada** | diferença de +0,014, intervalo de −0,008 a +0,036: inconclusivo |
+
+Descrição: **conclusão: manter o `B3F`.** O `B3FRD` evita quase toda a perda de célula e atende igual à prioridade fixa (−0,002, "igual"), mas o ganho de satisfação sobre o `B3F`, exigido para a troca, não se confirma. Ele foi maior em 19 das 25 sementes; as quedas em 27014 (−0,168) e 27020 (−0,084) alargam o intervalo. Com as 30 sementes, a conta descritiva dá +0,016, ainda inconclusivo.
+
+**Reversões.** O `B3FRD` reverte tanto quanto o `B3F` (+0,5, inconclusivo) e menos que o `B2` nas sementes novas (−3,9, "melhor"). Com as 30, a diferença para o `B2` fica inconclusiva.
+
+### Bloco 17
+
+Na fila. Só é analisado depois do resultado do servidor remoto.

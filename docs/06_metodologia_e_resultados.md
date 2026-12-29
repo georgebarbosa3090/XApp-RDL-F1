@@ -67,7 +67,7 @@ Descrição: sementes válidas de cada variação. Nenhuma delas rodou com B0 ne
 | B3TR | vazão medida por fatia e retorno antes de 1 s | S1: 10; S3, S6, S7, S8, S8B, S8C e S8D: 5 cada |
 | B2V | prioridade fixa com a validação da RDL | S7: 30 |
 | B3FR | retorno da potência sem espera | S6 sem SRS: 30 |
-| B3FRD | o anterior, também durante a disputa | S6 sem SRS: 5 |
+| B3FRD | o anterior, também durante a disputa | S6 sem SRS: 30 |
 | B3 e B3C | com e sem as regras entre células | G2, S11 e S13: 5 em cada regra |
 | B3 repetido | as mesmas 5 sementes, mais duas vezes | S11: 10 execuções |
 | `A3Probe` | só a xApp de teste da margem do A3 | S5 e S6E: 10 cada |
@@ -91,12 +91,12 @@ Descrição: execuções que respondem a uma pergunta específica e não entram 
 | 29 | 20 | 20 | 20 | 0 | 0 | com o autor |
 | 30, S7 | 15 | 15 | 15 | 0 | 0 | com o autor |
 | 31, B3FRD | 15 | 17 | 15 | 2 | 0 | com o autor |
-| 32, blocos 30 e 28 | 100 | 100 | 100 | 0 | 0 | com o autor |
-| **Total** | **920** | **953** | **915** | **38** | **5** | |
+| 32, blocos 30, 28 e 31 | 125 | 125 | 125 | 0 | 0 | com o autor |
+| **Total** | **945** | **978** | **940** | **38** | **5** | |
 
 Descrição: uma tentativa é uma simulação iniciada, válida ou não. **Sem valor** é a tentativa reprovada na conferência; ela é repetida com a mesma semente. **Perdida** é a semente que ficou sem nenhuma execução válida. A coluna Dados trata das execuções válidas. Os registros 27, 28, 29 e 31 (B3FRD) estão nos ramos `feat/pr27-s6-sem-srs`, `feat/volta-completa`, `feat/pr29-canal-fixo` e `feat/volta-na-disputa`.
 
-**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps, e 450 do [pré-registro 32](preregistros/32_ate_30_sementes.md), no notebook.
+**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps, e 425 do [pré-registro 32](preregistros/32_ate_30_sementes.md), no notebook.
 
 **Fora desta conta:** as campanhas da RDL hierárquica (pré-registros 14, 15, 16 e 23) somam 165 execuções válidas de 165 previstas. As 25 do B3 nos registros 14 e 15 entram nas tabelas de sementes, porque usam a mesma regra.
 
@@ -308,7 +308,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 10 | [Pré-registro 25](preregistros/25_dependencias_aprendidas_b3l.md), B3L: outra medida das dependências, nas 180 execuções dos pré-registros 17 e 19 | a média da célula esconde dependências? (H25.1 e H25.2) | analisado em 2026-12-25, sem simulação: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta |
 | 11 | [Pré-registro 24](preregistros/24_margem_a3.md): margem do A3 baixada em instantes sorteados, 20 execuções no RIC real | baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s? (H24.1 e H24.2) | concluído em 2026-12-26: as trocas de célula aumentam, mas nenhum dos quatro KPIs muda de forma consistente em 1 s; a tabela fixa fica como está |
 | 12 | [Pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): regra de SLA ajustada à rede até 30 sementes, 525 execuções no notebook (S1, S3, S6, S7 e S8 com quatro cargas) e 160 no servidor remoto (S2, S4 e S5) | as regras decidem melhor quando a RDL sabe como está a rede? (H26.1 a H26.4) | registrado em 2026-12-26, antes de qualquer execução |
-| 13 | [Pré-registro 32](preregistros/32_ate_30_sementes.md): campanhas 30, 28, 31 (B3FRD) e 17 até 30 sementes, 550 execuções no notebook | os resultados de 5 sementes se mantêm com sementes novas? (H32.1 a H32.10) | em andamento. Blocos 30 e 28 concluídos em 2026-12-29, 100 de 100 válidas: H32.1 a H32.3 confirmadas (a validação basta no S7); H32.4 e H32.5 refutadas (o `B3FR` não evita a perda de célula no S6, e o `B3F` fica) |
+| 13 | [Pré-registro 32](preregistros/32_ate_30_sementes.md): campanhas 30, 28, 31 (B3FRD) e 17 até 30 sementes, 550 execuções no notebook | os resultados de 5 sementes se mantêm com sementes novas? (H32.1 a H32.10) | em andamento. Blocos 30, 28 e 31 concluídos em 2026-12-29, 125 de 125 válidas: H32.1 a H32.3 confirmadas (a validação basta no S7); H32.4 e H32.5 refutadas (o `B3FR` não evita a perda de célula no S6); H32.6 confirmada e H32.7 refutada (o `B3FRD` evita quase toda a perda, sem ganho confirmado de satisfação, e o `B3F` fica) |
 | 14 | Pré-registro 29 até 30 sementes: S2 e S3 com canal fixo, 100 execuções, cerca de 22 h | a mesma pergunta | agendada, depois da 13; falta o registro |
 | 15 | [Pré-registro 24](preregistros/24_margem_a3.md) até 30 sementes: margem do A3, 40 execuções, cerca de 29 h | a mesma pergunta | agendada, depois da 14; falta o registro |
 | 16 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md) até 30 sementes: S6E com 8 e 10 xApps, 100 execuções, cerca de 74 h | a mesma pergunta | agendada, depois da 15; falta o registro |
