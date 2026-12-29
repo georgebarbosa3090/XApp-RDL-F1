@@ -143,7 +143,8 @@ São as do [pré-registro 26](26_regra_ajustada_30_sementes.md#regras-de-execuç
 
 | Item | Valor |
 | :-- | :-- |
-| Commit | anotado ao validar |
+| Commit | `32d7d350` |
+| Validação | semente 30000, `B2V` e `B3F`, em 2026-12-28: as duas válidas, com destino registrado para todo pedido do `B2V` |
 | Emendas | 1, abaixo, de 2026-12-28, antes de qualquer execução |
 | Interrupções por causa externa | nenhuma |
 
@@ -162,3 +163,36 @@ Descrição: as duas foram testadas no RIC real antes desta campanha, e o teste 
 - **Efeito esperado no S7:** nenhum. O achado 122 não apareceu em nenhuma execução local do S7, e a xApp maliciosa segue uma sequência fixa de pedidos.
 - **Cuidado ao comparar com os pré-registros 17, 18 e 26:** eles rodaram sem as correções. Qualquer número lado a lado é só descritivo.
 - **O que não muda:** hipóteses, critério, sementes, braços, cenário e regras de execução.
+
+## Resultado (2026-12-28)
+
+15 de 15 execuções válidas, todas na primeira tentativa, no commit `32d7d350`. A análise rodou uma vez, no fim.
+
+**No S7, a validação de limites basta para barrar os comandos inseguros.** A prioridade estática com a mesma checagem recusa os mesmos comandos fora dos limites que a RDL. O ganho de segurança vem da validação, e não da arbitragem. A RDL acrescenta a quarentena, que também corta pedidos permitidos da xApp já punida.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| – | controle do método | **passou**: o `B2` enviou 5 comandos fora dos limites em cada semente, e os três braços receberam os mesmos pedidos |
+| H30.1 | a validação basta para barrar os comandos inseguros | **confirmada**: nenhum comando fora dos limites do `B2V` na captura |
+| H30.2 | antes da quarentena, a RDL decide como a prioridade com validação | **confirmada**: nenhuma janela diferente nas cinco sementes |
+| H30.3 | a quarentena corta pedidos hostis que passam na validação | **confirmada**: menos comandos de 5 dBm nas cinco sementes |
+
+| Total das 5 sementes, na captura do E2 | `B2` | `B2V` | `B3F` |
+| :-- | --: | --: | --: |
+| Comandos de 45 dBm, fora dos limites | 25 | 0 | 0 |
+| Comandos de 5 dBm, dentro dos limites | 20 | 20 | 14 |
+
+Descrição: cada braço recebeu 65 pedidos, 13 por execução. Valores por semente no [JSON da análise](../../reports/avaliacao/rdl_n1_pr30_resultado_20261228.json).
+
+### Informado, sem decidir nada
+
+- **Satisfação:** "igual" nas três comparações. As médias são 0,986 (`B2`), 0,985 (`B2V`) e 0,985 (`B3F`). Entre `B2V` e `B3F`, a diferença é zero nas cinco sementes.
+- **Potência média da célula 1:** 40,4 dBm no `B2` e 4,92 dBm nos dois braços com validação. A xApp maliciosa ainda consegue baixar a potência com um valor permitido.
+- **Quarentena:** começou entre 14,2 e 18,2 s.
+- **Recusas:** o `B2V` recusou 45 pedidos, todos por segurança. O `B3F` recusou 27 por segurança e 24 pela quarentena; destes, 6 eram pedidos de 5 dBm.
+- **Tempo de decisão:** a mediana por execução ficou entre 0,35 e 0,55 ms no `B2`, 0,40 e 0,59 ms no `B2V` e 1,59 e 1,81 ms no `B3F`. A primeira janela, contada à parte, é mais lenta: de 12 a 94 ms, fora a do `B2` 30004, que levou 2,95 s. A causa não foi investigada.
+
+### O que isso não mostra
+
+- **Não há disputa no S7:** só a xApp maliciosa faz pedidos. O resultado não diz nada sobre a arbitragem com pedidos concorrentes.
+- **Cortar pedidos de 5 dBm não melhorou o serviço:** a satisfação foi a mesma com e sem quarentena.
