@@ -127,5 +127,44 @@ No notebook, o roteiro local `cluster-leve/campanha_ate30.sh` segue este plano, 
 | :-- | :-- |
 | Emendas | nenhuma |
 | Decisões refeitas para o pareamento | 2026-12-29: 86 execuções, todas repetem o gravado e nenhuma decisão muda. São as 31 do `B3F` do pré-registro 27, nos commits `a3ad9f14` e `babb894f`, e 55 do `B3` dos registros 17 (30) e 18 (25), no commit `5d47d46e`. O código de `B0`, `B1` e `B2` é o mesmo |
-| Validação | a preencher por bloco |
+| Validação | semente 32000, em 2026-12-29: blocos 30 (`B2V`, S7), 28 (`B3FR`, S6) e 31 (`B3FRD`, S6) válidos. O 17 ainda não começou |
 | Interrupções por causa externa | nenhuma |
+
+## Resultados
+
+### Bloco 30: S7, 75 de 75 válidas
+
+Terminou em 2026-12-29, às 05:04. O controle do método passou: os três braços receberam os mesmos pedidos nas 25 sementes, e o `B2` enviou comando inseguro em todas.
+
+| Hipótese | Veredito | Evidência nas 25 sementes novas |
+| :-- | :-- | :-- |
+| H32.1: a validação basta para barrar os inseguros | **confirmada** | 125 comandos inseguros no `B2`, nenhum no `B2V` nem no `B3F` |
+| H32.2: antes da quarentena, a RDL decide como o `B2V` | **confirmada** | nenhuma decisão diferente |
+| H32.3: a quarentena corta pedidos hostis que passam na validação | **confirmada** | 100 comandos de 5 dBm no `B2V`, 68 no `B3F`, com menos em todas as sementes |
+
+Descrição: repete as cinco primeiras sementes. No S7, a segurança vem da validação de limites, e uma prioridade fixa com ela também barra os comandos inseguros. O que a RDL-N1 acrescenta é a quarentena, que corta 32 % dos comandos hostis dentro dos limites. A satisfação não muda: a diferença do `B3F` é zero contra o `B2V` e −0,0002 contra o `B2`, com veredito "igual" nas duas.
+
+### Bloco 28: `B3FR` no S6 sem SRS, 25 de 25 válidas
+
+Terminou em 2026-12-29, às 07:53. Nenhum comando inseguro. O controle do método passou: o `B3F` perdeu a célula em 24 de 25.
+
+| Regra | Satisfação média | Reversões por execução | Execuções com perda de célula |
+| :-- | --: | --: | --: |
+| `B2` | 0,727 | 11,9 | 0 de 25 |
+| `B3F` | 0,711 | 7,5 | 24 de 25 |
+| `B3FR` | 0,701 | 3,4 | 24 de 25 |
+
+Descrição: médias das sementes 27001 a 27025. As linhas do `B2` e do `B3F` vêm do pré-registro 27.
+
+| Hipótese | Veredito | Evidência nas 25 sementes novas |
+| :-- | :-- | :-- |
+| H32.4: a célula deixa de perder os UEs | **refutada** | perda em 24 de 25, igual ao `B3F` |
+| H32.5: o `B3FR` atende melhor que o `B3F` | **refutada** | diferença de −0,009, intervalo de −0,037 a +0,018: inconclusivo |
+
+Descrição: **conclusão: manter o `B3F`.** O `B3FR` oscila menos que o `B3F` (−4,1 reversões, "melhor"), mas atende pior que a prioridade fixa: −0,026, intervalo de −0,038 a −0,013, "pior". Com as 30 sementes, a conta descritiva dá os mesmos vereditos.
+
+**O que as sementes novas corrigem.** Com cinco sementes, o `B3FR` parecia atender um pouco melhor que o `B3F` (+0,016, "misto"). Esse sinal não se repetiu.
+
+### Blocos 31 e 17
+
+Em andamento ou na fila. O 17 só é analisado depois do resultado do servidor remoto.
