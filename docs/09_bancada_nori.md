@@ -355,7 +355,7 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 
 | Escolha | Como |
 | :-- | :-- |
-| Braço | `B0`, `B1`, `B2`, `B3`, `B3I`, `B3C`, `B3K`, `B3T`, `B3R`, `B3TR`, `B3F`, `N12`, `N12G`, `N12R`, `N12RM`, `N12M` ou `N12X` em `/data/rdl_baseline`. Sem o arquivo, vale `B3F`, a RDL-N1 em uso desde 2026-12-24; o `B3` guarda o termo de SLA original, para repetir as campanhas publicadas. Os seis últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
+| Braço | `B0`, `B1`, `B2`, `B2V`, `B3`, `B3I`, `B3C`, `B3K`, `B3T`, `B3R`, `B3TR`, `B3F`, `N12`, `N12G`, `N12R`, `N12RM`, `N12M` ou `N12X` em `/data/rdl_baseline`. Sem o arquivo, vale `B3F`, a RDL-N1 em uso desde 2026-12-24; o `B3` guarda o termo de SLA original, para repetir as campanhas publicadas. Os seis últimos exigem `RDL_LEVEL=N12` e `-f values-rdl-pods.yaml` antes do `values-window.yaml`. |
 | Janela do S8 (1 s) | `--set kpm.reportingPeriodMs=1000 --set kpm.granularityPeriodMs=1000`. O período do KPM tem de ser igual à janela do cenário. |
 | Propostas do catálogo | `rc.window.proposals: catalog` (padrão). |
 | Propostas das xApps reais | `rc.window.proposals: xapps` e `rc.window.xapps` com o `xapp_id` de cada uma; no chart `xapps-proponentes`, `windowMarks: true` e os mesmos períodos do KPM. No NORI, `--assinaturas` igual ao número de xApps que assinam o KPM, contando a `kpm-probe`. |
@@ -367,6 +367,8 @@ kubectl -n ricxapp exec deploy/kpm-probe -- sh -c 'echo S0 > /data/rdl_scenario;
 **Regra com medidas (`N12RM`).** A mesma regra, mais as vazões já medidas com outros tetos ([pré-registro 16](preregistros/16_s8_regra_com_medidas.md)). É também o que o `N12` usa desde 2026-12-17, porque é o valor padrão de `rdl.familiaA` no Helm. Os braços `N12R`, `N12RM` e `N12M` fixam a escolha e não mudam com a implantação.
 
 **Comparação da RDL-N1 com `B0` a `B2`.** Definida no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md). A análise é `python scripts/closed_loop/comparar_n1_bracos.py --json saida.json <execuções>`.
+
+**Prioridade estática com validação (`B2V`).** É o `B2` com a checagem de limites da RDL antes da escolha, pela mesma função (`check_bounds`) e com os mesmos limites. O pedido fora dos limites sai com o motivo `SAFETY`; o que perde a disputa no alvo, com `NOT_SELECTED`. Não tem trava de tempo, arbitragem, grafo nem política A1. Serve para separar o efeito da validação do efeito da arbitragem ([pré-registro 30](preregistros/30_prioridade_com_validacao_s7.md)). O `conferir_nori3.py` invalida a execução se algum pedido do `B2V` ficar sem destino registrado.
 
 **Coleta para o treino (`N12X`).** Igual ao N12, mas a RDL-N2 sorteia uma ação admissível com ε = 0,5 nas famílias B, C, D, E e M e registra a probabilidade. Se um lado já está em vigor, como a margem A3 aplicada antes, o sorteio é só entre deixar passar e segurar o lado novo, 50% cada (docs/07 §12 da Fase 2, ramo `feat/n12x-sorteio-em-vigor`). A semente do sorteio é a da simulação, lida do nome da execução. O `run_nori3.sh` recusa a coleta se o commit da Fase 2 no pod não estiver num ramo remoto. O N12X nunca entra em comparação de braços.
 

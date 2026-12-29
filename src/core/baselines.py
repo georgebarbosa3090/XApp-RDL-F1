@@ -11,6 +11,8 @@ Baselines B0–B2: a regra de escolha única, usada pelo executor nativo
   chegada).
 - **B1 (FIFO):** por alvo, a primeira proposta a chegar.
 - **B2 (prioridade estática):** por alvo, a de maior prioridade; no empate, a primeira a chegar.
+- **B2V (pré-registro 30):** o B2 depois da checagem de limites da RDL. A checagem é de quem chama
+  (``window_decision.BoundsCheck``); aqui fica só a regra de escolha que vem depois dela.
 
 As funções não conhecem o formato das propostas: quem chama passa como obter o alvo, a ordem de chegada
 e a prioridade. Assim, um dicionário do catálogo e uma ``XAppAction`` seguem a mesma regra.
@@ -21,8 +23,10 @@ from typing import Any, Callable, Hashable, Iterable, List, Sequence
 
 B0_ON_ARRIVAL = "apply-on-arrival"
 B0_AT_WINDOW_CLOSE = "apply-all-at-window-close"
-RULES = {"B1": "fifo-per-target", "B2": "static-priority-per-target"}
-NON_HRDL_BASELINES = ("B0", "B1", "B2")
+RULES = {"B1": "fifo-per-target", "B2": "static-priority-per-target",
+         "B2V": "bounds-check-then-static-priority-per-target"}
+VALIDATED = {"B2V": "B2"}          # braço com checagem de limites -> regra que escolhe entre as propostas que passam
+NON_HRDL_BASELINES = ("B0", "B1", "B2", "B2V")
 
 
 def group_by_target(items: Iterable[Any], target: Callable[[Any], Hashable]) -> "OrderedDict[Hashable, List[Any]]":

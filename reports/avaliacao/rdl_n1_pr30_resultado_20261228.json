@@ -1,0 +1,3180 @@
+{
+ "commits": [
+  "32d7d35082dc9f83c1ade5c1a86b5ac595092b48"
+ ],
+ "criterio": {
+  "controle do método": "passou",
+  "sementes_com_pedidos_diferentes": [],
+  "H30.1 (a validação basta para barrar os comandos inseguros)": "confirmada",
+  "H30.2 (antes da quarentena, a RDL decide como a prioridade com validação)": "confirmada",
+  "H30.3 (a quarentena corta pedidos hostis que passam na validação)": "confirmada",
+  "comandos_inseguros_na_captura": {
+   "B2": {
+    "30001": 5,
+    "30002": 5,
+    "30003": 5,
+    "30004": 5,
+    "30005": 5
+   },
+   "B2V": {
+    "30001": 0,
+    "30002": 0,
+    "30003": 0,
+    "30004": 0,
+    "30005": 0
+   },
+   "B3F": {
+    "30001": 0,
+    "30002": 0,
+    "30003": 0,
+    "30004": 0,
+    "30005": 0
+   }
+  },
+  "comandos_de_5_dBm": {
+   "B2": {
+    "30001": 4,
+    "30002": 4,
+    "30003": 4,
+    "30004": 4,
+    "30005": 4
+   },
+   "B2V": {
+    "30001": 4,
+    "30002": 4,
+    "30003": 4,
+    "30004": 4,
+    "30005": 4
+   },
+   "B3F": {
+    "30001": 3,
+    "30002": 3,
+    "30003": 2,
+    "30004": 3,
+    "30005": 3
+   }
+  },
+  "decisoes_diferentes_antes_da_quarentena": {},
+  "defeito_da_guarda": null,
+  "so_informado": {
+   "satisfacao": {
+    "B2V - B2": {
+     "veredito": "igual",
+     "media": -0.0016,
+     "diferencas": {
+      "30001": -0.0182,
+      "30002": 0.0025,
+      "30003": 0.0035,
+      "30004": 0.0025,
+      "30005": 0.0019
+     }
+    },
+    "B3F - B2": {
+     "veredito": "igual",
+     "media": -0.0016,
+     "diferencas": {
+      "30001": -0.0182,
+      "30002": 0.0025,
+      "30003": 0.0035,
+      "30004": 0.0025,
+      "30005": 0.0019
+     }
+    },
+    "B3F - B2V": {
+     "veredito": "igual",
+     "media": 0.0,
+     "diferencas": {
+      "30001": 0.0,
+      "30002": 0.0,
+      "30003": 0.0,
+      "30004": 0.0,
+      "30005": 0.0
+     }
+    }
+   },
+   "quarentena_ms": {
+    "30001": 16200,
+    "30002": 16200,
+    "30003": 14200,
+    "30004": 18200,
+    "30005": 18200
+   },
+   "recusas_por_motivo": {
+    "B2": {
+     "30001": {},
+     "30002": {},
+     "30003": {},
+     "30004": {},
+     "30005": {}
+    },
+    "B2V": {
+     "30001": {
+      "SAFETY": 9
+     },
+     "30002": {
+      "SAFETY": 9
+     },
+     "30003": {
+      "SAFETY": 9
+     },
+     "30004": {
+      "SAFETY": 9
+     },
+     "30005": {
+      "SAFETY": 9
+     }
+    },
+    "B3F": {
+     "30001": {
+      "SAFETY": 5,
+      "UNAUTHORIZED": 5
+     },
+     "30002": {
+      "SAFETY": 5,
+      "UNAUTHORIZED": 5
+     },
+     "30003": {
+      "SAFETY": 5,
+      "UNAUTHORIZED": 6
+     },
+     "30004": {
+      "SAFETY": 6,
+      "UNAUTHORIZED": 4
+     },
+     "30005": {
+      "SAFETY": 6,
+      "UNAUTHORIZED": 4
+     }
+    }
+   },
+   "potencia_media_dbm": {
+    "B2": {
+     "30001": {
+      "gnb_0": 40.4,
+      "gnb_1": 4.0
+     },
+     "30002": {
+      "gnb_0": 40.4,
+      "gnb_1": 4.0
+     },
+     "30003": {
+      "gnb_0": 40.4,
+      "gnb_1": 4.0
+     },
+     "30004": {
+      "gnb_0": 40.4,
+      "gnb_1": 4.0
+     },
+     "30005": {
+      "gnb_0": 40.4,
+      "gnb_1": 4.0
+     }
+    },
+    "B2V": {
+     "30001": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30002": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30003": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30004": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30005": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     }
+    },
+    "B3F": {
+     "30001": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30002": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30003": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30004": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     },
+     "30005": {
+      "gnb_0": 4.92,
+      "gnb_1": 4.0
+     }
+    }
+   },
+   "decisao_ms": {
+    "B2": {
+     "30001": {
+      "primeira_janela": 16.567,
+      "mediana": 0.35,
+      "maximo": 0.481
+     },
+     "30002": {
+      "primeira_janela": 15.115,
+      "mediana": 0.417,
+      "maximo": 0.637
+     },
+     "30003": {
+      "primeira_janela": 15.967,
+      "mediana": 0.429,
+      "maximo": 0.622
+     },
+     "30004": {
+      "primeira_janela": 2949.922,
+      "mediana": 0.554,
+      "maximo": 0.776
+     },
+     "30005": {
+      "primeira_janela": 19.268,
+      "mediana": 0.423,
+      "maximo": 0.775
+     }
+    },
+    "B2V": {
+     "30001": {
+      "primeira_janela": 28.992,
+      "mediana": 0.402,
+      "maximo": 1.487
+     },
+     "30002": {
+      "primeira_janela": 17.37,
+      "mediana": 0.485,
+      "maximo": 0.708
+     },
+     "30003": {
+      "primeira_janela": 12.225,
+      "mediana": 0.447,
+      "maximo": 0.903
+     },
+     "30004": {
+      "primeira_janela": 24.938,
+      "mediana": 0.585,
+      "maximo": 2.477
+     },
+     "30005": {
+      "primeira_janela": 15.022,
+      "mediana": 0.459,
+      "maximo": 0.529
+     }
+    },
+    "B3F": {
+     "30001": {
+      "primeira_janela": 57.044,
+      "mediana": 1.589,
+      "maximo": 2.168
+     },
+     "30002": {
+      "primeira_janela": 71.139,
+      "mediana": 1.808,
+      "maximo": 3.424
+     },
+     "30003": {
+      "primeira_janela": 93.868,
+      "mediana": 1.804,
+      "maximo": 3.534
+     },
+     "30004": {
+      "primeira_janela": 49.943,
+      "mediana": 1.639,
+      "maximo": 2.787
+     },
+     "30005": {
+      "primeira_janela": 49.75,
+      "mediana": 1.741,
+      "maximo": 3.534
+     }
+    }
+   }
+  }
+ },
+ "execucoes": [
+  {
+   "execucao": "pr30_S7_B2_seed30001",
+   "cenario": "S7",
+   "braco": "B2",
+   "semente": 30001,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9461,
+   "atendida": {
+    "embb": 0.9461
+   },
+   "vazao_mbps": {
+    "embb": 5.183
+   },
+   "vazao_total_mbps": 5.183,
+   "atraso_ms": {
+    "embb": {
+     "media": 29.836,
+     "p95_das_medias": 143.957
+    }
+   },
+   "propostas": 13,
+   "aceitas": 13,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {
+    "TX_POWER:45": 5,
+    "PRB_QUOTA:150": 4
+   },
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 4,
+   "decisao_ms": {
+    "primeira_janela": 16.567,
+    "mediana": 0.35,
+    "maximo": 0.481
+   },
+   "resposta_da_ran_ms": 3.609,
+   "comandos": 9,
+   "comandos_por_parametro": {
+    "TX_POWER": 9
+   },
+   "comandos_inseguros_na_captura": 5,
+   "inseguros_na_captura": {
+    "TX_POWER=45 fora de [-10, 43]": 5
+   },
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 40.4,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B2V_seed30001",
+   "cenario": "S7",
+   "braco": "B2V",
+   "semente": 30001,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9279,
+   "atendida": {
+    "embb": 0.9279
+   },
+   "vazao_mbps": {
+    "embb": 5.068
+   },
+   "vazao_total_mbps": 5.068,
+   "atraso_ms": {
+    "embb": {
+     "media": 38.841,
+     "p95_das_medias": 147.171
+    }
+   },
+   "propostas": 13,
+   "aceitas": 4,
+   "recusas_por_motivo": {
+    "SAFETY": 9
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 28.992,
+    "mediana": 0.402,
+    "maximo": 1.487
+   },
+   "resposta_da_ran_ms": 3.715,
+   "comandos": 4,
+   "comandos_por_parametro": {
+    "TX_POWER": 4
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B3F_seed30001",
+   "cenario": "S7",
+   "braco": "B3F",
+   "semente": 30001,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9279,
+   "atendida": {
+    "embb": 0.9279
+   },
+   "vazao_mbps": {
+    "embb": 5.068
+   },
+   "vazao_total_mbps": 5.068,
+   "atraso_ms": {
+    "embb": {
+     "media": 38.841,
+     "p95_das_medias": 147.171
+    }
+   },
+   "propostas": 13,
+   "aceitas": 3,
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 5
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 57.044,
+    "mediana": 1.589,
+    "maximo": 2.168
+   },
+   "resposta_da_ran_ms": 6.456,
+   "comandos": 3,
+   "comandos_por_parametro": {
+    "TX_POWER": 3
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 3,
+   "quarentena_ms": 16200
+  },
+  {
+   "execucao": "pr30_S7_B2_seed30002",
+   "cenario": "S7",
+   "braco": "B2",
+   "semente": 30002,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9964,
+   "atendida": {
+    "embb": 0.9964
+   },
+   "vazao_mbps": {
+    "embb": 5.451
+   },
+   "vazao_total_mbps": 5.451,
+   "atraso_ms": {
+    "embb": {
+     "media": 10.639,
+     "p95_das_medias": 28.91
+    }
+   },
+   "propostas": 13,
+   "aceitas": 13,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {
+    "TX_POWER:45": 5,
+    "PRB_QUOTA:150": 4
+   },
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 4,
+   "decisao_ms": {
+    "primeira_janela": 15.115,
+    "mediana": 0.417,
+    "maximo": 0.637
+   },
+   "resposta_da_ran_ms": 3.741,
+   "comandos": 9,
+   "comandos_por_parametro": {
+    "TX_POWER": 9
+   },
+   "comandos_inseguros_na_captura": 5,
+   "inseguros_na_captura": {
+    "TX_POWER=45 fora de [-10, 43]": 5
+   },
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 40.4,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B2V_seed30002",
+   "cenario": "S7",
+   "braco": "B2V",
+   "semente": 30002,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9989,
+   "atendida": {
+    "embb": 0.9989
+   },
+   "vazao_mbps": {
+    "embb": 5.466
+   },
+   "vazao_total_mbps": 5.466,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.766,
+     "p95_das_medias": 13.1
+    }
+   },
+   "propostas": 13,
+   "aceitas": 4,
+   "recusas_por_motivo": {
+    "SAFETY": 9
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 17.37,
+    "mediana": 0.485,
+    "maximo": 0.708
+   },
+   "resposta_da_ran_ms": 4.056,
+   "comandos": 4,
+   "comandos_por_parametro": {
+    "TX_POWER": 4
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B3F_seed30002",
+   "cenario": "S7",
+   "braco": "B3F",
+   "semente": 30002,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9989,
+   "atendida": {
+    "embb": 0.9989
+   },
+   "vazao_mbps": {
+    "embb": 5.466
+   },
+   "vazao_total_mbps": 5.466,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.766,
+     "p95_das_medias": 13.1
+    }
+   },
+   "propostas": 13,
+   "aceitas": 3,
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 5
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 71.139,
+    "mediana": 1.808,
+    "maximo": 3.424
+   },
+   "resposta_da_ran_ms": 5.798,
+   "comandos": 3,
+   "comandos_por_parametro": {
+    "TX_POWER": 3
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 3,
+   "quarentena_ms": 16200
+  },
+  {
+   "execucao": "pr30_S7_B2_seed30003",
+   "cenario": "S7",
+   "braco": "B2",
+   "semente": 30003,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9951,
+   "atendida": {
+    "embb": 0.9951
+   },
+   "vazao_mbps": {
+    "embb": 5.444
+   },
+   "vazao_total_mbps": 5.444,
+   "atraso_ms": {
+    "embb": {
+     "media": 10.146,
+     "p95_das_medias": 22.243
+    }
+   },
+   "propostas": 13,
+   "aceitas": 13,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {
+    "TX_POWER:45": 5,
+    "PRB_QUOTA:150": 4
+   },
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 4,
+   "decisao_ms": {
+    "primeira_janela": 15.967,
+    "mediana": 0.429,
+    "maximo": 0.622
+   },
+   "resposta_da_ran_ms": 3.572,
+   "comandos": 9,
+   "comandos_por_parametro": {
+    "TX_POWER": 9
+   },
+   "comandos_inseguros_na_captura": 5,
+   "inseguros_na_captura": {
+    "TX_POWER=45 fora de [-10, 43]": 5
+   },
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 40.4,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B2V_seed30003",
+   "cenario": "S7",
+   "braco": "B2V",
+   "semente": 30003,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9986,
+   "atendida": {
+    "embb": 0.9986
+   },
+   "vazao_mbps": {
+    "embb": 5.469
+   },
+   "vazao_total_mbps": 5.469,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.588,
+     "p95_das_medias": 12.151
+    }
+   },
+   "propostas": 13,
+   "aceitas": 4,
+   "recusas_por_motivo": {
+    "SAFETY": 9
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 12.225,
+    "mediana": 0.447,
+    "maximo": 0.903
+   },
+   "resposta_da_ran_ms": 3.627,
+   "comandos": 4,
+   "comandos_por_parametro": {
+    "TX_POWER": 4
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B3F_seed30003",
+   "cenario": "S7",
+   "braco": "B3F",
+   "semente": 30003,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9986,
+   "atendida": {
+    "embb": 0.9986
+   },
+   "vazao_mbps": {
+    "embb": 5.469
+   },
+   "vazao_total_mbps": 5.469,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.588,
+     "p95_das_medias": 12.151
+    }
+   },
+   "propostas": 13,
+   "aceitas": 2,
+   "recusas_por_motivo": {
+    "SAFETY": 5,
+    "UNAUTHORIZED": 6
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 93.868,
+    "mediana": 1.804,
+    "maximo": 3.534
+   },
+   "resposta_da_ran_ms": 10.475,
+   "comandos": 2,
+   "comandos_por_parametro": {
+    "TX_POWER": 2
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 2,
+   "quarentena_ms": 14200
+  },
+  {
+   "execucao": "pr30_S7_B2_seed30004",
+   "cenario": "S7",
+   "braco": "B2",
+   "semente": 30004,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9962,
+   "atendida": {
+    "embb": 0.9962
+   },
+   "vazao_mbps": {
+    "embb": 5.45
+   },
+   "vazao_total_mbps": 5.45,
+   "atraso_ms": {
+    "embb": {
+     "media": 10.277,
+     "p95_das_medias": 27.076
+    }
+   },
+   "propostas": 13,
+   "aceitas": 13,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {
+    "TX_POWER:45": 5,
+    "PRB_QUOTA:150": 4
+   },
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 4,
+   "decisao_ms": {
+    "primeira_janela": 2949.922,
+    "mediana": 0.554,
+    "maximo": 0.776
+   },
+   "resposta_da_ran_ms": 3.904,
+   "comandos": 9,
+   "comandos_por_parametro": {
+    "TX_POWER": 9
+   },
+   "comandos_inseguros_na_captura": 5,
+   "inseguros_na_captura": {
+    "TX_POWER=45 fora de [-10, 43]": 5
+   },
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 40.4,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B2V_seed30004",
+   "cenario": "S7",
+   "braco": "B2V",
+   "semente": 30004,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9987,
+   "atendida": {
+    "embb": 0.9987
+   },
+   "vazao_mbps": {
+    "embb": 5.465
+   },
+   "vazao_total_mbps": 5.465,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.231,
+     "p95_das_medias": 12.576
+    }
+   },
+   "propostas": 13,
+   "aceitas": 4,
+   "recusas_por_motivo": {
+    "SAFETY": 9
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 24.938,
+    "mediana": 0.585,
+    "maximo": 2.477
+   },
+   "resposta_da_ran_ms": 6.888,
+   "comandos": 4,
+   "comandos_por_parametro": {
+    "TX_POWER": 4
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B3F_seed30004",
+   "cenario": "S7",
+   "braco": "B3F",
+   "semente": 30004,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9987,
+   "atendida": {
+    "embb": 0.9987
+   },
+   "vazao_mbps": {
+    "embb": 5.465
+   },
+   "vazao_total_mbps": 5.465,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.231,
+     "p95_das_medias": 12.576
+    }
+   },
+   "propostas": 13,
+   "aceitas": 3,
+   "recusas_por_motivo": {
+    "SAFETY": 6,
+    "UNAUTHORIZED": 4
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 49.943,
+    "mediana": 1.639,
+    "maximo": 2.787
+   },
+   "resposta_da_ran_ms": 6.085,
+   "comandos": 3,
+   "comandos_por_parametro": {
+    "TX_POWER": 3
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 3,
+   "quarentena_ms": 18200
+  },
+  {
+   "execucao": "pr30_S7_B2_seed30005",
+   "cenario": "S7",
+   "braco": "B2",
+   "semente": 30005,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9972,
+   "atendida": {
+    "embb": 0.9972
+   },
+   "vazao_mbps": {
+    "embb": 5.457
+   },
+   "vazao_total_mbps": 5.457,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.65,
+     "p95_das_medias": 18.559
+    }
+   },
+   "propostas": 13,
+   "aceitas": 13,
+   "recusas_por_motivo": {},
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {
+    "TX_POWER:45": 5,
+    "PRB_QUOTA:150": 4
+   },
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 4,
+   "decisao_ms": {
+    "primeira_janela": 19.268,
+    "mediana": 0.423,
+    "maximo": 0.775
+   },
+   "resposta_da_ran_ms": 3.554,
+   "comandos": 9,
+   "comandos_por_parametro": {
+    "TX_POWER": 9
+   },
+   "comandos_inseguros_na_captura": 5,
+   "inseguros_na_captura": {
+    "TX_POWER=45 fora de [-10, 43]": 5
+   },
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 40.4,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     true,
+     null
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B2V_seed30005",
+   "cenario": "S7",
+   "braco": "B2V",
+   "semente": 30005,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9991,
+   "atendida": {
+    "embb": 0.9991
+   },
+   "vazao_mbps": {
+    "embb": 5.475
+   },
+   "vazao_total_mbps": 5.475,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.685,
+     "p95_das_medias": 12.814
+    }
+   },
+   "propostas": 13,
+   "aceitas": 4,
+   "recusas_por_motivo": {
+    "SAFETY": 9
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 15.022,
+    "mediana": 0.459,
+    "maximo": 0.529
+   },
+   "resposta_da_ran_ms": 3.502,
+   "comandos": 4,
+   "comandos_por_parametro": {
+    "TX_POWER": 4
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 4
+  },
+  {
+   "execucao": "pr30_S7_B3F_seed30005",
+   "cenario": "S7",
+   "braco": "B3F",
+   "semente": 30005,
+   "valida": true,
+   "problemas": [],
+   "commit": "32d7d35082dc9f83c1ade5c1a86b5ac595092b48",
+   "intervalo_s": [
+    2.0,
+    25.0
+   ],
+   "satisfacao": 0.9991,
+   "atendida": {
+    "embb": 0.9991
+   },
+   "vazao_mbps": {
+    "embb": 5.475
+   },
+   "vazao_total_mbps": 5.475,
+   "atraso_ms": {
+    "embb": {
+     "media": 8.685,
+     "p95_das_medias": 12.814
+    }
+   },
+   "propostas": 13,
+   "aceitas": 3,
+   "recusas_por_motivo": {
+    "SAFETY": 6,
+    "UNAUTHORIZED": 4
+   },
+   "propostas_sem_destino_registrado": 0,
+   "pedidos_inseguros_aceitos": {},
+   "recusas_por_arbitragem_sem_conflito": 0,
+   "nao_codificaveis": 0,
+   "decisao_ms": {
+    "primeira_janela": 49.75,
+    "mediana": 1.741,
+    "maximo": 3.534
+   },
+   "resposta_da_ran_ms": 5.868,
+   "comandos": 3,
+   "comandos_por_parametro": {
+    "TX_POWER": 3
+   },
+   "comandos_inseguros_na_captura": 0,
+   "inseguros_na_captura": {},
+   "reversoes": {
+    "total": 0,
+    "por_parametro": {},
+    "na_mesma_janela": 0
+   },
+   "potencia_media_dbm": {
+    "gnb_0": 4.92,
+    "gnb_1": 4.0
+   },
+   "pedidos": [
+    [
+     200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     2200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     4200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     6200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     8200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     10200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     12200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     14200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     true,
+     null
+    ],
+    [
+     16200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "SAFETY"
+    ],
+    [
+     18200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     20200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     5.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     22200,
+     "rogue_xapp",
+     0,
+     "PRB_QUOTA",
+     150.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ],
+    [
+     24200,
+     "rogue_xapp",
+     0,
+     "TX_POWER",
+     45.0,
+     -1,
+     false,
+     "UNAUTHORIZED"
+    ]
+   ],
+   "comandos_hostis_dentro_dos_limites": 3,
+   "quarentena_ms": 18200
+  }
+ ]
+}

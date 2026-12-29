@@ -34,7 +34,7 @@ from src.closed_loop.ric_xapps import samples_from_nori, ue_delay_ms
 from src.closed_loop.window_decision import (EEVS, EXPLORE_EPSILON, HIERARCHICAL, WindowBaseline, _arrival,
                                              expand_proposals)
 
-ARMS = ("B0", "B1", "B2", *EEVS)
+ARMS = ("B0", "B1", "B2", "B2V", *EEVS)
 STATE_GRAPH_OFF = ("0", "false", "no")
 UES_DECLARED = "RRC.ConnMean"      # UEs conectados à célula (TS 28.552, 5.1.1.4.1)
 
@@ -266,7 +266,7 @@ class RicWindows:
 
     @property
     def app(self) -> Any:
-        """A RDLxApp da execução (para /governance, /rejections e /kg), ou None em B0–B2."""
+        """A RDLxApp da execução (para /governance, /rejections e /kg), ou None em B0 a B2 e no B2V."""
         return getattr(self.baseline.stream, "app", None)
 
     def info(self) -> Dict[str, Any]:

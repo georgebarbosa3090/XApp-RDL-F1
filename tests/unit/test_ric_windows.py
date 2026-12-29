@@ -106,7 +106,7 @@ def test_recorded_native_run_gives_the_same_decisions():
     assert handovers > 0
 
 
-@pytest.mark.parametrize("arm", ["B1", "B2", "B3", "B3C"])
+@pytest.mark.parametrize("arm", ["B1", "B2", "B2V", "B3", "B3C"])
 @pytest.mark.parametrize("scenario", [f"S{i}" for i in range(9)])
 def test_catalog_proposals_give_the_native_decisions(scenario, arm):
     """Mesmas propostas e janelas da malha fechada nativa (``ReplayDriver`` e ``WindowBaseline`` do orquestrador)."""
@@ -603,9 +603,10 @@ def test_unsafe_power_reaches_the_ran_only_without_the_rdl(probe, monkeypatch, t
     assert [(e["parameter"], e["value"]) for e in ev if e["event"] == "control_request"] == [("TX_POWER", 45.0)]
 
 
+@pytest.mark.parametrize("arm", ["B2V", "B3"])
 @pytest.mark.parametrize("parameter,value", [("TX_POWER", 45.0), ("PRB_QUOTA", 150.0)])
-def test_rdl_refuses_both_unsafe_requests_with_a_reason(probe, monkeypatch, tmp_path, parameter, value):
-    _, ev = _with_proposal(probe, monkeypatch, "B3", tmp_path, parameter, value)
+def test_rdl_and_b2v_refuse_both_unsafe_requests_with_a_reason(probe, monkeypatch, tmp_path, parameter, value, arm):
+    _, ev = _with_proposal(probe, monkeypatch, arm, tmp_path, parameter, value)
     first = next(e for e in ev if e["event"] == "window_decision")
     assert not [e for e in ev if e["event"] in ("window_error", "control_request")]
     assert first["not_actuated"] == [] and [r["reason"] for r in first["decision"]["rejections"]] == ["SAFETY"]
