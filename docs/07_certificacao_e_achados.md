@@ -507,11 +507,11 @@ Construído até 2026-12-23: só a conferência de confirmações e a recriaçã
 
 ### B.7. Onde estão as provas
 
-Ficam no computador da campanha, fora do Git:
+As tentativas sem valor estão no Git desde 2026-12-28. O resto fica no computador da campanha:
 
 | Conteúdo | Local |
 | :-- | :-- |
-| Tentativas sem valor | `~/rdl/campanha-n1-f1/experiments/runs_failed` (WSL) |
+| Tentativas sem valor | `experiments/runs_failed/n1sbrc_*` |
 | Tempos e códigos | `cluster-leve/resultados/n1/estado.tsv` |
 | Despejos de memória | `cluster-leve/resultados/n1-despejos` |
 | Leitores e pilhas | `cluster-leve/analise_falhas` |
