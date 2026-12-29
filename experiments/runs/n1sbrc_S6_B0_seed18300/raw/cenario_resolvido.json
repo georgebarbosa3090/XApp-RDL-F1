@@ -1,0 +1,77 @@
+{
+  "_origem": "simulations/ns3/scenario_rdl_conflict_storm.cc (loadLevel=0)",
+  "descricao": "Tempestade de conflitos: quatro células e cinco xApps.",
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        200,
+        0,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        0,
+        200,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        200,
+        200,
+        25
+      ]
+    }
+  ],
+  "janelaDecisao": 0.2,
+  "nome": "S6",
+  "radio": {
+    "antenaGnb": [
+      1,
+      1
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0
+  },
+  "simTime": 20,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 512,
+              "intervaloUs": 5000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "tipo": "caixa",
+        "x": [
+          -20,
+          220
+        ],
+        "y": [
+          -20,
+          220
+        ],
+        "z": 1.5
+      },
+      "quantidade": 30
+    }
+  ]
+}

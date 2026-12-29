@@ -1,0 +1,29 @@
+{
+  "run_id": "n1sbrc_S1_B2_seed18303",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "ue_scheduler": 1,
+    "qslice": 1
+  },
+  "janelas_com_acao": 1,
+  "controles": {
+    "SCHEDULER_WEIGHT": 1,
+    "PRB_QUOTA": 1
+  },
+  "respostas": {
+    "SCHEDULER_WEIGHT:ACK": 1,
+    "PRB_QUOTA:ACK": 1
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54782,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.312,
+    "maximo": 14.773
+  }
+}

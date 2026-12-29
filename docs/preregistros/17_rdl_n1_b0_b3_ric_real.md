@@ -268,6 +268,23 @@ Descrição: hipóteses confirmatórias.
 - **Afirmações:** valem as das linhas H17.1 confirmada, satisfação "pior" em outros cenários, H17.3 refutada e H17.2 confirmada. A de "sem perda de serviço" **não vale**.
 - **Ressalva sobre o custo:** a tabela do desenho fala em custo da segurança. No S6 e no S1 não houve recusa por segurança; as recusas foram pela trava de tempo e, no S6, também por arbitragem. O texto deve falar em custo da coordenação.
 
+## Dados publicados
+
+Publicados em 2026-12-28, com os arquivos da bancada:
+
+| Conteúdo | Pastas | Local |
+| :-- | --: | :-- |
+| Comparação, sementes 18301 a 18305 | 160 | `experiments/runs/n1sbrc_S*_B*_seed1830[1-5]` |
+| Validação, semente 18300, fora da comparação | 19 | `experiments/runs/n1sbrc_S*_B*_seed18300` |
+| Diagnóstico da bancada (emenda 1 e nota de execução), fora da comparação | 3 | `experiments/runs/n1diag_S7_*` |
+| Tentativas sem valor | 12 | `experiments/runs_failed/n1sbrc_*` |
+
+Descrição: cada pasta traz o manifesto, a captura E2, as medidas do ns-3 e os registros das xApps e da RDL.
+
+- **Hashes completados:** 2.906 arquivos, como os da pasta `ric/`, estavam fora do `hashes.sha256`, porque são gravados depois que o executor do ns-3 fecha a lista. Os hashes foram calculados dos arquivos originais e acrescentados. Nenhuma linha anterior mudou, e todas conferem.
+- **O que não prova:** esses 2.906 hashes atestam o conteúdo a partir de 2026-12-28, e não desde o fim de cada execução.
+- **Auditoria:** `scripts/validate_provenance.py` aprovou as 182 pastas de `experiments/runs`. As 12 tentativas sem valor ficam fora dela.
+
 ## Execução
 
 Em primeiro plano, com a bancada em ordem e sem commits nos clones do WSL até o fim. O roteiro fixa o commit na primeira preparação, só roda cenário validado e recusa a análise antes do fim:

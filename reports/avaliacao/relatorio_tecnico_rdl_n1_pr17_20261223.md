@@ -203,10 +203,10 @@ Descrição: afirmações previstas no pré-registro e a situação de cada uma.
 | Conferência das 160 capturas E2 | [`rdl_n1_pr17_guarda_e2_20261223.json`](rdl_n1_pr17_guarda_e2_20261223.json) |
 | Detalhe exploratório (seções 3.2 a 3.7) | [`rdl_n1_pr17_detalhe_20261223.json`](rdl_n1_pr17_detalhe_20261223.json) |
 
-Descrição: evidência versionada. As execuções completas, com capturas e registros, ficam no computador da campanha.
+Descrição: evidência versionada. As execuções completas, com capturas e registros, estão em `experiments/runs` desde 2026-12-28 ([o que foi publicado](../../docs/preregistros/17_rdl_n1_b0_b3_ric_real.md#dados-publicados)).
 
 ```bash
-# na árvore da campanha, com o Python do ambiente da bancada
+# na raiz do repositório, com o Python do ambiente da bancada
 python scripts/closed_loop/comparar_n1_bracos.py --json resultado.json experiments/runs/n1sbrc_S?_B?_seed1830[1-5]
 python scripts/certification/contar_guarda_e2.py --runs-dir experiments/runs --padrao 'n1sbrc_S?_B?_seed1830[1-5]' --so-validas --out guarda.json
 python scripts/closed_loop/detalhar_n1_bracos.py resultado.json --runs-dir experiments/runs --json detalhe.json
