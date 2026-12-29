@@ -28,13 +28,25 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | Correção | Estado | O que faz |
 | :-- | :-- | :-- |
 | `nr_stats_connector_corrigido` | Em uso | Evita a quebra `free(): invalid pointer` quando um UE refaz o acesso. |
-| `nr_stats_connector_religa_apos_queda` | Escrita em 2026-12-28; falta compilar e testar no RIC real | O KPM volta a contar a vazão e o atraso do UE que se reconecta (achado 122). Antes, a vazão ficava em zero até o fim. |
+| `nr_stats_connector_religa_apos_queda` | Testada no RIC real em 2026-12-28 e aprovada. Instalada no NORI do notebook; o do servidor remoto ainda não tem | O KPM volta a contar a vazão e o atraso do UE que se reconecta (achado 122). Antes, a vazão ficava em zero até o fim. |
 
 Descrição: a segunda correção tira o UE das listas de "já vistos" quando o enlace cai (`RadioLinkFailure`) ou quando uma troca de célula falha (`HandoverEndError`). A conexão seguinte liga os contadores de novo.
 
 - **Ela muda o KPM que as xApps recebem.** Só entra no NORI entre campanhas, e uma campanha não pode misturar execuções com e sem ela.
 - **Critério do teste, fixado antes de compilar:** em execuções com quedas do enlace, nenhuma vazão zero falsa e razão entre a vazão do KPM e a medida fim a fim entre 0,9 e 1,1 depois da primeira desconexão. Sem quedas, a razão é 1,00. Com o defeito, foi 0,63 no S6 (`B3F`, semente 27000) e 0,68 no S2 (`B3F`, semente 29000).
 - **No S6 o resultado fim a fim tem de ser idêntico ao de antes,** porque nenhuma xApp desse cenário lê a vazão ou o atraso.
+
+**Resultado do teste (2026-12-28):** as três execuções passaram na primeira tentativa.
+
+| Execução (`B3F`) | Primeira desconexão | Vazão do KPM / fim a fim, sem a correção | Com a correção | Vazão zero falsa |
+| :-- | --: | --: | --: | --: |
+| S6, semente 27000, 1ª vez | 5,4 s | 0,63 | 1,00 | nenhuma |
+| S6, semente 27000, 2ª vez | 5,4 s | 0,63 | 1,00 | nenhuma |
+| S2, semente 29000 | 3,2 s | 0,68 | 0,99 | nenhuma |
+
+Descrição: a razão é medida depois da primeira desconexão. As duas execuções do S6 repetiram a de antes, com o mesmo resultado fim a fim.
+
+- **No S2, só a razão se compara.** A execução sem a correção era do pré-registro 29, com o canal fixo, e a do teste teve o canal sorteado. Por isso o teste não diz se a correção muda os pedidos das xApps no S2.
 
 ### Onde a NLI entra
 
