@@ -144,5 +144,21 @@ São as do [pré-registro 26](26_regra_ajustada_30_sementes.md#regras-de-execuç
 | Item | Valor |
 | :-- | :-- |
 | Commit | anotado ao validar |
-| Emendas | nenhuma |
+| Emendas | 1, abaixo, de 2026-12-28, antes de qualquer execução |
 | Interrupções por causa externa | nenhuma |
+
+### Emenda 1 (2026-12-28, antes de qualquer execução): NORI com duas correções
+
+O NORI do notebook mudou depois do pré-registro 26. As 15 execuções e a validação usam o NORI v3.00 com o que ele já tinha e mais:
+
+| Correção | O que faz | Onde está |
+| :-- | :-- | :-- |
+| patch 0010 | evita a quebra do ns-3 ao encerrar (achado 110) | ramo `fix/nori-quebra-ao-encerrar`, sha256 `f1c620de4833ebbb27aa186ca06ef338e653b486be9dd5555c34c35432140421` |
+| contador do 5G-LENA | o KPM volta a contar a vazão e o atraso do UE que se reconecta (achado 122) | ramo `fix/nori-kpm-reconexao`, commit `bc980ce1`, no `entrypoint.sh` |
+
+Descrição: as duas foram testadas no RIC real antes desta campanha, e o teste do contador terminou em 2026-12-28.
+
+- **Por que não muda a comparação:** os três braços usam o mesmo programa, do começo ao fim. O critério não usa nenhuma execução de outro pré-registro.
+- **Efeito esperado no S7:** nenhum. O achado 122 não apareceu em nenhuma execução local do S7, e a xApp maliciosa segue uma sequência fixa de pedidos.
+- **Cuidado ao comparar com os pré-registros 17, 18 e 26:** eles rodaram sem as correções. Qualquer número lado a lado é só descritivo.
+- **O que não muda:** hipóteses, critério, sementes, braços, cenário e regras de execução.
