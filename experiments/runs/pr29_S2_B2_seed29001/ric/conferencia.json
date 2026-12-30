@@ -1,0 +1,26 @@
+{
+  "run_id": "pr29_S2_B2_seed29001",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "qslice": 4
+  },
+  "janelas_com_acao": 4,
+  "controles": {
+    "PRB_QUOTA": 4
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 4
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 58828,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 0.512,
+    "maximo": 33.708
+  }
+}
