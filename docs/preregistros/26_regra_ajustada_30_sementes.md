@@ -163,6 +163,7 @@ A pedido do autor, os dados de cada cenário sobem quando ele termina, **antes d
 | :-- | --: | :-- |
 | S8D, S8, S8B e S8C | 300 (`B2`, `B3` e `B3F`, 25 sementes cada) | 2026-12-29 |
 | S2 | 50 (`B2` e `B3F`, 25 sementes cada) | 2026-12-29 |
+| S5 | 50 (`B2` e `B3F`, 25 sementes cada) | 2026-12-29 |
 | Validação, S8D `B3F` 26000, fora da comparação | 1 | 2026-12-29 |
 
 Descrição: pastas `experiments/runs/pr26_*`, todas no commit `f000f846` e aprovadas na conferência de validade e em `scripts/validate_provenance.py`.
