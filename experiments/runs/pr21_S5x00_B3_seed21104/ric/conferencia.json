@@ -1,0 +1,26 @@
+{
+  "run_id": "pr21_S5x00_B3_seed21104",
+  "valida": true,
+  "problemas": [],
+  "janelas": 149,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "a3_probe": 24
+  },
+  "janelas_com_acao": 12,
+  "controles": {
+    "A3_OFFSET": 24
+  },
+  "respostas": {
+    "A3_OFFSET:ACK": 24
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 61598,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 3,
+  "decisao_ms": {
+    "mediana": 1.602,
+    "maximo": 40.247
+  }
+}
