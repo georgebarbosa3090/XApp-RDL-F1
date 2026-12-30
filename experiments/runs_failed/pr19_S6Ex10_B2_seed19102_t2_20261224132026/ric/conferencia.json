@@ -1,0 +1,37 @@
+{
+  "run_id": "pr19_S6Ex10_B2_seed19102",
+  "valida": false,
+  "problemas": [
+    "simulação FAILED (código 250)",
+    "simulação sem o resumo da sincronia"
+  ],
+  "janelas": 68,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "embb_throughput": 3,
+    "isac_radar": 12,
+    "cco": 3,
+    "beamformer": 8,
+    "ue_scheduler": 1
+  },
+  "janelas_com_acao": 6,
+  "controles": {
+    "PRB_QUOTA": 12,
+    "TX_POWER": 8,
+    "SCHEDULER_WEIGHT": 1
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 12,
+    "TX_POWER:ACK": 8,
+    "SCHEDULER_WEIGHT:ACK": 1
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54265,
+  "recusas_as_xapps": 6,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.59,
+    "maximo": 28.885
+  }
+}
