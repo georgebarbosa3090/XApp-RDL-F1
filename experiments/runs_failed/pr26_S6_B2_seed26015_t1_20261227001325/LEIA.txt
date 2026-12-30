@@ -1,0 +1,1 @@
+interrompida antes da coleta; os dados estão no pod, em /workspace/runs/pr26_S6_B2_seed26015_t1_20261227001325
