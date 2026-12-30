@@ -1,0 +1,26 @@
+{
+  "run_id": "pr26_S1_B3F_seed26010",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "qslice": 1
+  },
+  "janelas_com_acao": 1,
+  "controles": {
+    "PRB_QUOTA": 1
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 1
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54942,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 1.055,
+    "maximo": 53.375
+  }
+}
