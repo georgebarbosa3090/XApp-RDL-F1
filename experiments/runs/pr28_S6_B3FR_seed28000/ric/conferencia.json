@@ -1,0 +1,36 @@
+{
+  "run_id": "pr28_S6_B3FR_seed28000",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {
+    "INDIRECT:-:EEVS": 51,
+    "DIRECT:-:TVS": 46
+  },
+  "propostas": {
+    "isac_radar": 16,
+    "beamformer": 80,
+    "cco": 11,
+    "load_balancer": 3
+  },
+  "janelas_com_acao": 17,
+  "controles": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 19,
+    "HANDOVER": 24
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 16,
+    "TX_POWER:ACK": 19,
+    "HANDOVER:ACK": 24
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 55676,
+  "recusas_as_xapps": 72,
+  "politicas_a1": 4,
+  "decisao_ms": {
+    "mediana": 2.786,
+    "maximo": 996.027
+  }
+}
