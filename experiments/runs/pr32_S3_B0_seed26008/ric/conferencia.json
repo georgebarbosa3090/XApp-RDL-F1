@@ -1,0 +1,29 @@
+{
+  "run_id": "pr32_S3_B0_seed26008",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "energysaver_greenran": 2,
+    "qslice": 2
+  },
+  "janelas_com_acao": 4,
+  "controles": {
+    "TX_POWER": 2,
+    "PRB_QUOTA": 2
+  },
+  "respostas": {
+    "TX_POWER:ACK": 2,
+    "PRB_QUOTA:ACK": 2
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 62699,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.371,
+    "maximo": 17.04
+  }
+}

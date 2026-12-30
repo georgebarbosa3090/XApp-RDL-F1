@@ -1,0 +1,20 @@
+{
+  "run_id": "pr32_S3_B0_seed26005",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {},
+  "janelas_com_acao": 0,
+  "controles": {},
+  "respostas": {},
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 58634,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 0.366,
+    "maximo": 28.198
+  }
+}

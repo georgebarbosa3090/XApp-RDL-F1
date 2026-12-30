@@ -1,0 +1,20 @@
+{
+  "run_id": "pr32_S0_B2_seed18317",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {},
+  "janelas_com_acao": 0,
+  "controles": {},
+  "respostas": {},
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 62651,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 3,
+  "decisao_ms": {
+    "mediana": 0.477,
+    "maximo": 17.351
+  }
+}
