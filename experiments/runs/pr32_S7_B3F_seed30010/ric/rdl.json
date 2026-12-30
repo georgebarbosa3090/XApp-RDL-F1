@@ -1,0 +1,1 @@
+{"level": "N1", "scenario": "S7", "arm": "B3F", "run_id": "pr32_S7_B3F_seed30010-20261229T052645307315Z", "window_s": 0.2, "proposals": "xapps", "sdl_namespace": "ric-pr32_S7_B3F_seed30010-20261229T052645307315Z", "rdl_n2": null, "engine": "src/closed_loop/window_decision.py WindowBaseline", "finished": true}
