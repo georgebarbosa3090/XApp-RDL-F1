@@ -164,11 +164,13 @@ A pedido do autor, os dados de cada cenário sobem quando ele termina, **antes d
 | S8D, S8, S8B e S8C | 300 (`B2`, `B3` e `B3F`, 25 sementes cada) | 2026-12-29 |
 | S2 | 50 (`B2` e `B3F`, 25 sementes cada) | 2026-12-29 |
 | S5 | 50 (`B2` e `B3F`, 25 sementes cada) | 2026-12-29 |
+| S8E, rodado no notebook | 75 (`B2`, `B3` e `B3F`, 25 sementes cada) | 2026-12-30, no ramo `data/execucoes-notebook` |
 | Validação, S8D `B3F` 26000, fora da comparação | 1 | 2026-12-29 |
 
 Descrição: pastas `experiments/runs/pr26_*`, todas no commit `f000f846` e aprovadas na conferência de validade e em `scripts/validate_provenance.py`.
 
 - **Tentativa sem valor:** o S2 `B2` 26005 terminou com código 250 na primeira vez e foi repetido com a mesma semente, com sucesso. A primeira está em `experiments/runs_failed`.
+- **S8E:** rodou no commit `5d47d46e`. Entre ele e o `f000f846` só mudaram o plano da campanha, o programa de análise e textos; o código que decide, implanta e simula é o mesmo. As 75 foram conferidas aqui: válidas, sem falta de semente e com os hashes corretos.
 - **Hashes completados:** os arquivos gravados depois que o executor do ns-3 fecha a lista, como os da pasta `ric/`, foram acrescentados ao `hashes.sha256` na publicação. Nenhuma linha anterior mudou.
 
 ## Execução
