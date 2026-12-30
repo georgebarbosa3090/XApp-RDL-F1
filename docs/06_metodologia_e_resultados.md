@@ -81,16 +81,16 @@ Descrição: execuções que respondem a uma pergunta específica e não entram 
 | 13, parte B | 30 | 30 | 30 | 0 | 0 | repositório |
 | 17 | 160 | 172 | 160 | 12 | 0 | repositório |
 | 18 | 135 | 136 | 135 | 1 | 0 | repositório |
-| 19 | 40 | 49 | 40 | 9 | 0 | 6 e 12 xApps no repositório; 8 e 10 com o autor |
+| 19 | 40 | 49 | 40 | 9 | 0 | 6 e 12 xApps no repositório; 8 e 10 no ramo `data/execucoes-notebook` |
 | 20 | 10 | 11 | 10 | 1 | 0 | repositório |
 | 22 | 75 | 75 | 75 | 0 | 0 | repositório |
-| 24 | 20 | 21 | 20 | 1 | 0 | com o autor |
-| 26, notebook | 225 | 232 | 220 | 12 | 5 | com o autor |
-| 27 | 60 | 60 | 60 | 0 | 0 | com o autor |
-| 28 | 15 | 15 | 15 | 0 | 0 | com o autor |
-| 29 | 20 | 20 | 20 | 0 | 0 | com o autor |
-| 30, S7 | 15 | 15 | 15 | 0 | 0 | com o autor |
-| 31, B3FRD | 15 | 17 | 15 | 2 | 0 | com o autor |
+| 24 | 20 | 21 | 20 | 1 | 0 | ramo `data/execucoes-notebook` |
+| 26, notebook | 225 | 232 | 220 | 12 | 5 | ramo `data/execucoes-notebook` |
+| 27 | 60 | 60 | 60 | 0 | 0 | ramo `data/execucoes-notebook` |
+| 28 | 15 | 15 | 15 | 0 | 0 | ramo `data/execucoes-notebook` |
+| 29 | 20 | 20 | 20 | 0 | 0 | ramo `data/execucoes-notebook` |
+| 30, S7 | 15 | 15 | 15 | 0 | 0 | ramo `data/execucoes-notebook` |
+| 31, B3FRD | 15 | 17 | 15 | 2 | 0 | ramo `data/execucoes-notebook` |
 | **Total** | **820** | **853** | **815** | **38** | **5** | |
 
 Descrição: uma tentativa é uma simulação iniciada, válida ou não. **Sem valor** é a tentativa reprovada na conferência; ela é repetida com a mesma semente. **Perdida** é a semente que ficou sem nenhuma execução válida. A coluna Dados trata das execuções válidas. Os registros 27, 28, 29 e 31 (B3FRD) estão nos ramos `feat/pr27-s6-sem-srs`, `feat/volta-completa`, `feat/pr29-canal-fixo` e `feat/volta-na-disputa`.
@@ -98,6 +98,30 @@ Descrição: uma tentativa é uma simulação iniciada, válida ou não. **Sem v
 **Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, e 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps.
 
 **Fora desta conta:** as campanhas da RDL hierárquica (pré-registros 14, 15, 16 e 23) somam 165 execuções válidas de 165 previstas. As 25 do B3 nos registros 14 e 15 entram nas tabelas de sementes, porque usam a mesma regra.
+
+### Dados brutos das campanhas do notebook
+
+As execuções que só existiam no notebook foram publicadas em 2026-12-30, em `experiments/runs/` e, as tentativas sem valor, em `experiments/runs_failed/`. Cada cenário de uma campanha em curso sobe quando termina.
+
+| Pré-registro | Pastas | Execuções | Tentativas sem valor |
+| :-- | :-- | --: | --: |
+| 19, 8 e 10 xApps | `pr19_S6Ex08_*` e `pr19_S6Ex10_*` | 21 | 5 |
+| 24 | `pr21_*` | 22 | 1 |
+| 26, notebook | `pr26_*` em S1, S3, S6, S7 e S8E | 222 | 12 |
+| 27 | `pr27_*` | 62 | 1 |
+| 28 | `pr28_*` | 16 | 0 |
+| 29 | `pr29_*` | 22 | 0 |
+| 30, S7 | `pr30_*` | 17 | 0 |
+| 31, B3FRD | `pr31_*` | 16 | 2 |
+| 32, blocos 30, 28 e 31 | `pr32_S7_*` com sementes 30006 a 30030 e `pr32_S6_*` com B3FR e B3FRD | 128 | 0 |
+| 32, bloco 17, em curso | `pr32_*` em S0, S3, S7 e S8 com B0, B1, B2 e B3, menos as sementes 30006 a 30030 | 291 | 1 |
+
+Descrição: execuções aprovadas na conferência de proveniência, com as de validação incluídas; por isso as contagens passam das execuções válidas da tabela anterior.
+
+- **Pastas `pr21_*`:** guardam o número antigo do pré-registro 24.
+- **Hashes completados:** os arquivos gravados depois que o executor do ns-3 fecha a lista, como os da pasta `ric/`, foram acrescentados ao `hashes.sha256` na publicação. Nenhuma linha anterior mudou.
+- **Dados antes da análise:** nos pré-registros 26 e 32 (bloco 17), satisfação, reversões e hipóteses seguem fechadas até o fim da parte do servidor remoto.
+- **Resultados do pré-registro 32:** os arquivos `reports/avaliacao/rdl_n1_pr32_bloco{30,28,31}_resultado_20261229.json` trazem os números dos três blocos já analisados.
 
 ### Por que 38 tentativas ficaram sem valor
 
