@@ -1,0 +1,34 @@
+{
+  "run_id": "pr32_S6_B3FR_seed27005",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {
+    "INDIRECT:-:EEVS": 48,
+    "DIRECT:-:TVS": 68
+  },
+  "propostas": {
+    "isac_radar": 16,
+    "beamformer": 99,
+    "cco": 11,
+    "energysaver_greenran": 1
+  },
+  "janelas_com_acao": 15,
+  "controles": {
+    "PRB_QUOTA": 16,
+    "TX_POWER": 19
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 16,
+    "TX_POWER:ACK": 19
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 55057,
+  "recusas_as_xapps": 92,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 2.278,
+    "maximo": 55.022
+  }
+}
