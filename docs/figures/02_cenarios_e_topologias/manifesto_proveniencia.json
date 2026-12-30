@@ -10,23 +10,13 @@
   "files_sha256": {
     "g1_topologia_fase2_claro.png": "795ad0d8fe84f25be38ff17b521f9948a1a5280ee53705a4f16f0e3a3728120e",
     "g2_topologia_fase2_claro.png": "0fa6bcdb4aae58c9601bbf25e3277cce5cc817769a04f0f4d342af09fca1e68a",
-    "s0_topologia_claro.png": "78708bf1863f8e279ff623df4e9965fae67fa3d6f86aff29bfbbeaadf6ad4871",
     "s10_topologia_fase2_claro.png": "687ef92b6c5bfb6da0ccf6192d56252967f15c9a009de1eb08ee27739a2093a6",
     "s11_topologia_fase2_claro.png": "32d5b7bc49ff68ea316fa829b5f01050e2e4c2972cf6c0679bb1b873ce014f7e",
     "s12_topologia_fase2_claro.png": "c4bc4c3da54ecf228b8ada6be4ce531465537be075c24a90738f98234937ee04",
     "s13_topologia_fase2_claro.png": "056fa094ce8f11f9204732ce54300c2a15eacf34162e36c4893b74412796a56a",
     "s14_topologia_fase2_claro.png": "94394a8eaf13b62bbf178b06642bd7af6cd506aa18625ee8b40d2cb0e6abe065",
     "s15_topologia_fase2_claro.png": "1f4295a53aad024db8ad5ad0283b13ddfaa6b888ef8e7ad4014477b83652b58f",
-    "s1_topologia_claro.png": "9541c28ebfab37691f4604074097a128d59a845484f425ee70379448c5f22ffd",
-    "s2_topologia_claro.png": "554918128743c470ffad623f851faaf81c04d23a250d2b61873ac24a58971edc",
-    "s3_topologia_claro.png": "b8dc269d1a10740f840b7c92b6c9f3ca079db5b25b53a387edb4501cc89f3f20",
-    "s4_topologia_claro.png": "9f3bc654b0b4730de21151a84bb225a6a287ce7d40569245524a9dbfa960badd",
-    "s5_topologia_claro.png": "42e68d28f1af830b6cdd7be6221418667f1f605aff6db2f5f6d482d143b022fc",
-    "s6_topologia_claro.png": "dbda00cc44af126cf0809440a3becfc4bb817cbeeaa3838c15a1c757c79eab11",
-    "s7_topologia_claro.png": "343d9a175c1969a55becf414a2d402a64f598e9b04d6638c5e64205d0bcaa887",
-    "s8_topologia_claro.png": "805043a6001b2aa0b3778da6237f1215493e6250941dbcb51c6ccd22aad00d2b",
     "s9_topologia_fase2_claro.png": "0cb0028c8e4de26ddabeab1fcaf77ad552cb904aacc712dde0d8c6dc1469f024",
-    "topologias_fase2_s9_s15_g1_g2_claro.png": "2068542a080e2acfa5aab3c718f1ba80561bf31be4ef5bd5dd009cc45c942207",
-    "topologias_s0_s8_claro.png": "514ea5e70a581b8e045a72c676b2291ae0054784c7fd6d8b6a9bfacd8421af87"
+    "topologias_fase2_s9_s15_g1_g2_claro.png": "2068542a080e2acfa5aab3c718f1ba80561bf31be4ef5bd5dd009cc45c942207"
   }
 }

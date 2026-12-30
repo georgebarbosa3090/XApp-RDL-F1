@@ -257,6 +257,8 @@ O ajuste vale só na malha fechada (`ns3_args` e `topology` no `closed_loop.json
 | S4 | `scenario_rdl_ts_vs_energy.cc` | `--channel=UMa --heavyIntervalMs=1 --ueRhoMax=170 --simTime=60`; vizinhas | macro sobrecarregada (30 UEs a 1024 B/1 ms), UEs ao alcance da small cell (a 200 m) e tempo para a permanência mínima da EnergySaver |
 | S5 | `scenario_rdl_temporal_pingpong.cc` | `--channel=UMa --udpIntervalMs=1 --ueBoxXmin=20 --ueBoxXmax=90`; vizinhas | 24 UEs a 512 B/1 ms concentrados perto da gNB0 (gNBs em x = 0 e 150 m), para haver desequilíbrio de carga |
 
+S0, S3, S6 e S7 continuaram no canal padrão, sem perda de propagação, também no NORI (achado 123).
+
 O S5 mudou depois: UEs entre x = 10 e 60 m (§10.9), metade andando a 5 m/s e `--handoverAlgo=mro` (§10.15 e §10.17).
 
 ### 10.9 Alvo por UE no handover e segundo ajuste do S5 (2026-11-19)

@@ -44,26 +44,50 @@ Descritas no [doc 02, Parte B](../02_modelo_de_decisao_h_rdl.md#parte-b--governa
 | :-- | :-- |
 | [`01_arquitetura_e_modelagem/nli_no_nori_ns3.svg`](01_arquitetura_e_modelagem/nli_no_nori_ns3.svg) | onde a NLI entra no ns-3: arquivo do cenário, NLI, módulo NR, NORI e o caminho E2 até o RIC ([doc 09](../09_bancada_nori.md#onde-a-nli-entra)) |
 
+## Resultados da campanha 1 (2026-12-29)
+
+[`05_resultados_campanha1/`](05_resultados_campanha1/) traz os gráficos das 160 execuções do pré-registro 17, no RIC real, gerados por [`scripts/figuras_cenarios_pr17.py`](../../scripts/figuras_cenarios_pr17.py) a partir de [`reports/avaliacao/`](../../reports/avaliacao/). As descrições estão em [06 §5.10](../06_metodologia_e_resultados.md).
+
+| Arquivos | Conteúdo |
+| :-- | :-- |
+| [`f01_decisoes.png`](05_resultados_campanha1/f01_decisoes.png) | Quantidade de decisões por cenário |
+| [`f02_destino.png`](05_resultados_campanha1/f02_destino.png) | Destino das propostas, com o motivo da recusa |
+| [`f03_recursos.png`](05_resultados_campanha1/f03_recursos.png) | Recursos solicitados e atendidos |
+| [`f04_etapas_malha.png`](05_resultados_campanha1/f04_etapas_malha.png) | Início e fim de cada etapa da malha fechada, com a RDL fixa |
+| [`f05_tempo_malha.png`](05_resultados_campanha1/f05_tempo_malha.png) | Tempo da malha fechada, do primeiro KPM ao último ACK |
+| [`f06_tempo_decisao.png`](05_resultados_campanha1/f06_tempo_decisao.png) | Tempo de decisão por cenário e regra |
+| [`f07_janela.png`](05_resultados_campanha1/f07_janela.png) | Duração da janela e espera do simulador, com a RDL fixa |
+| [`f08_satisfacao.png`](05_resultados_campanha1/f08_satisfacao.png) | Satisfação por cenário e regra |
+| [`f09_custo.png`](05_resultados_campanha1/f09_custo.png) | Comandos enviados e satisfação, da prioridade estática para a RDL |
+| [`f10_xapps.png`](05_resultados_campanha1/f10_xapps.png) | Pedidos atendidos de cada xApp, com a RDL fixa |
+| [`t_S0.png`](05_resultados_campanha1/t_S0.png) | S0 no tempo: sem conflito |
+| [`t_S1.png`](05_resultados_campanha1/t_S1.png) | S1 no tempo: cota e potência numa célula |
+| [`t_S2.png`](05_resultados_campanha1/t_S2.png) | S2 no tempo: cota e handover |
+| [`t_S3.png`](05_resultados_campanha1/t_S3.png) | S3 no tempo: energia contra URLLC |
+| [`t_S5.png`](05_resultados_campanha1/t_S5.png) | S5 no tempo: handover e margem do A3 |
+| [`t_S6.png`](05_resultados_campanha1/t_S6.png) | S6 no tempo: muitos conflitos |
+| [`t_S7.png`](05_resultados_campanha1/t_S7.png) | S7 no tempo: xApp maliciosa |
+| [`t_S8.png`](05_resultados_campanha1/t_S8.png) | S8 no tempo: disputa de cota na célula saturada |
+
 ## Topologias de cenários
 
-`02_cenarios_e_topologias/` contém as topologias dos cenários, em tema claro, geradas em 2026-12-04 por [`scripts/figuras_topologia_cenarios.py`](../../scripts/figuras_topologia_cenarios.py) a partir da configuração do projeto. Elas substituem as ilustrações antigas, que tinham numeração e temas trocados (o "S2" mostrava o conflito de energia do S3, com gNBs fora das coordenadas do código) e cenas sem relação com a simulação (aviões, drones e xApps que não existem no projeto).
-
-- **gNBs:** coordenadas e alturas do código (`simulations/ns3/scenario_rdl_*.cc` para S0–S7; `--gnbs` do [`catalog.json`](../../simulations/ns3/conflicts/catalog.json) para S9–S15, G1 e G2; `nori-rc-slicing-demo.cc` para o S8).
-- **UEs:** a região onde o ns-3 os posiciona (caixa, disco ou anel), com quantidade e carga. Nenhum ponto é sorteado; no S8 os dois UEs têm posição fixa (20 m e 40 m).
-- **Propostas:** as do catálogo, com setas de handover e um círculo vermelho na célula que uma xApp quer desligar. Em S0–S8, o rodapé traz o Control que o NORI aplicou na campanha de 2/12 (`docs/apresentacao_v5/dados/resumo.json`).
-- Ilustram a configuração; não contêm medidas.
+**S0 a S8 (refeitas em 2026-12-29).** Geradas por [`scripts/figuras_cenarios_ric_real.py`](../../scripts/figuras_cenarios_ric_real.py) a partir dos arquivos que o NORI lê ([`simulations/nori/cenarios/`](../../simulations/nori/cenarios/LEIAME.md)) e dos pedidos que as xApps fizeram na campanha 1. Substituem as de 2026-12-04, que mostravam as propostas do catálogo.
 
 | Arquivo | Conteúdo |
 | :-- | :-- |
-| [`topologias_s0_s8_claro.png`](02_cenarios_e_topologias/topologias_s0_s8_claro.png) | S0–S8 lado a lado: os cenários da campanha avaliada (RIC Release J, 2/12) |
-| `s0_topologia_claro.png` … `s8_topologia_claro.png` | um cenário por figura, com as propostas e o conflito |
-| [`topologias_fase2_s9_s15_g1_g2_claro.png`](02_cenarios_e_topologias/topologias_fase2_s9_s15_g1_g2_claro.png) | S9–S15, G1 e G2: cenários de generalização para a Fase 2 (CA-RDL, hoje RDL-N2), fora da campanha S0–S8 |
-| `s9_topologia_fase2_claro.png` … `s15_…`, `g1_…`, `g2_topologia_fase2_claro.png` | um cenário da Fase 2 por figura |
-| [`manifesto_proveniencia.json`](02_cenarios_e_topologias/manifesto_proveniencia.json) | fontes e SHA-256 das figuras acima |
-| [`ilustracoes/ilustracoes_s0_s8.png`](02_cenarios_e_topologias/ilustracoes/ilustracoes_s0_s8.png), [`ilustracoes/ilustracoes_fase2.png`](02_cenarios_e_topologias/ilustracoes/ilustracoes_fase2.png) e `ilustracoes/<cenário>_ilustracao.png` | ilustrações para entendimento (fora de escala), geradas por [`scripts/ilustracoes_cenarios.py`](../../scripts/ilustracoes_cenarios.py): cena com os nós e UEs da configuração, as propostas do catálogo numeradas e a decisão do motor da RDL-N1 rodado sobre o catálogo (B3 com EEVS aditivo; S8 pelo `decide_catalog` do NORI). Os UEs ficam em posições fixas dentro da área configurada, sem sorteio. Fontes e SHA-256 em `ilustracoes/manifesto_ilustracoes.json` |
-| [`descricoes_para_ilustracao.md`](02_cenarios_e_topologias/descricoes_para_ilustracao.md) | descrição e prompt de cada cenário para gerar ilustrações fiéis à configuração (as ilustrações não substituem as topologias) |
+| [`topologias_s0_s8_claro.png`](02_cenarios_e_topologias/topologias_s0_s8_claro.png) | S0 a S8 lado a lado |
+| `s0_topologia_claro.png` … `s8_topologia_claro.png` | um cenário por figura, com rede, tráfego, xApps e pedidos por execução |
+| [`manifesto_s0_s8.json`](02_cenarios_e_topologias/manifesto_s0_s8.json) | fontes e SHA-256 |
 
-Em S0–S7 a topologia é a da pilha nativa (ns-3.48 + 5G-LENA). No NORI, todos os cenários rodam sobre o mesmo programa de 1 gNB e 2 UEs; o que muda é a origem das propostas ([doc 03, seção 4](../03_cenarios_e_conflitos.md#4-cenários-na-bancada-nori-porte-de-s0s8-com-e2-real)).
+**S9 a S15, G1 e G2 (2026-12-04).** Geradas por [`scripts/figuras_topologia_cenarios.py`](../../scripts/figuras_topologia_cenarios.py) a partir do [`catalog.json`](../../simulations/ns3/conflicts/catalog.json): posições de `--gnbs` e `--ueGroups`, propostas do catálogo, setas de handover e um círculo vermelho na célula que uma xApp quer desligar. Não contêm medidas.
+
+| Arquivo | Conteúdo |
+| :-- | :-- |
+| [`topologias_fase2_s9_s15_g1_g2_claro.png`](02_cenarios_e_topologias/topologias_fase2_s9_s15_g1_g2_claro.png) | S9 a S15, G1 e G2 lado a lado |
+| `s9_topologia_fase2_claro.png` … `s15_…`, `g1_…`, `g2_topologia_fase2_claro.png` | um cenário por figura |
+| [`manifesto_proveniencia.json`](02_cenarios_e_topologias/manifesto_proveniencia.json) | fontes e SHA-256 |
+
+**Ilustrações (2026-12-04).** [`ilustracoes/`](02_cenarios_e_topologias/ilustracoes/) e [`descricoes_para_ilustracao.md`](02_cenarios_e_topologias/descricoes_para_ilustracao.md) são desenhos fora de escala, gerados por [`scripts/ilustracoes_cenarios.py`](../../scripts/ilustracoes_cenarios.py). As de S0 a S8 mostram as propostas do **catálogo**, em malha aberta; não descrevem o que as xApps pedem no RIC real.
 
 ## Gráficos de resultados antigos — não são evidência
 

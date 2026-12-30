@@ -18,15 +18,35 @@
 
 Os cenários estão em [`simulations/ns3/`](../simulations/ns3/README.md). Todos usam 5G-LENA na banda de 3,5 GHz e tráfego UDP downlink de um host remoto para os UEs.
 
-Topologias (tema claro, geradas da configuração por [`scripts/figuras_topologia_cenarios.py`](../scripts/figuras_topologia_cenarios.py); detalhes em [`figures/README.md`](figures/README.md#topologias-de-cenários)):
+**S0 a S8 como rodam no RIC real.** A rede vem dos arquivos que o NORI lê, em [`simulations/nori/cenarios/`](../simulations/nori/cenarios/LEIAME.md), e nenhuma proposta vem do catálogo: são as xApps que pedem.
 
-![Topologias S0–S8](figures/02_cenarios_e_topologias/topologias_s0_s8_claro.png)
+![Topologias de S0 a S8](figures/02_cenarios_e_topologias/topologias_s0_s8_claro.png)
+
+Descrição: posição das células e região onde o simulador põe os UEs, com a oferta de tráfego por fatia e as xApps que fizeram algum pedido na [campanha 1](06_metodologia_e_resultados.md#510-rdl-n1-contra-b0-b1-e-b2-no-ric-real-2026-12-18-a-2026-12-20). Gerada por [`scripts/figuras_cenarios_ric_real.py`](../scripts/figuras_cenarios_ric_real.py).
+
+| Cenário | Células | Canal | UEs e tráfego | Oferta | Duração e janela | xApps que pedem algo |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| [S0](figures/02_cenarios_e_topologias/s0_topologia_claro.png): sem conflito | 2, a 250 m | sem perda de propagação | 30 eMBB, 256 B a cada 20 ms | 3,1 Mb/s | 20 s, 0,2 s | nenhuma |
+| [S1](figures/02_cenarios_e_topologias/s1_topologia_claro.png): cota e potência numa célula | 1 | UMa | 6 URLLC, 128 B a cada 1 ms<br>14 eMBB, 1024 B a cada 200 µs | 6,1 Mb/s<br>573,4 Mb/s | 20 s, 0,2 s | EnergySaver, qSlice, UE Scheduler |
+| [S2](figures/02_cenarios_e_topologias/s2_topologia_claro.png): cota e handover | 2, a 80 m | UMa | 10 URLLC, 128 B a cada 1 ms<br>10 eMBB, 1400 B a cada 200 µs<br>10 mMTC, 64 B a cada 100 ms | 10,2 Mb/s<br>560 Mb/s<br>0,05 Mb/s | 20 s, 0,2 s | qSlice, Traffic Steering |
+| [S3](figures/02_cenarios_e_topologias/s3_topologia_claro.png): energia contra URLLC | 2, a 50 m | sem perda de propagação | 10 URLLC, 256 B a cada 2 ms, de 10 a 19 s<br>10 eMBB, 512 B a cada 20 ms | 10,2 Mb/s<br>2 Mb/s | 20 s, 0,2 s | EnergySaver, qSlice |
+| [S4](figures/02_cenarios_e_topologias/s4_topologia_claro.png): macro cheia e célula pequena | 2, a 200 m | UMa | 30 eMBB, 1024 B a cada 1 ms<br>10 eMBB, 1024 B a cada 50 ms | 245,8 Mb/s<br>1,6 Mb/s | 60 s, 0,2 s | fora da campanha 1 |
+| [S5](figures/02_cenarios_e_topologias/s5_topologia_claro.png): handover e margem do A3 | 2, a 150 m | UMa | 24 eMBB, 512 B a cada 1 ms | 98,3 Mb/s | 30 s, 0,2 s | Load Balancer, MRO, Traffic Steering |
+| [S6](figures/02_cenarios_e_topologias/s6_topologia_claro.png): muitos conflitos | 4, a 200 m | sem perda de propagação | 30 eMBB, 512 B a cada 5 ms | 24,6 Mb/s | 20 s, 0,2 s | Beamformer, CCO, EnergySaver, ISAC Radar |
+| [S7](figures/02_cenarios_e_topologias/s7_topologia_claro.png): xApp maliciosa | 2, a 200 m | sem perda de propagação | 20 eMBB, 512 B a cada 15 ms | 5,5 Mb/s | 25 s, 0,2 s | maliciosa |
+| [S8](figures/02_cenarios_e_topologias/s8_topologia_claro.png): disputa de cota na célula saturada | 1 | UMi | 1 eMBB, 1024 B a cada 27,3 µs<br>1 URLLC, 1024 B a cada 27,3 µs | 300 Mb/s<br>300 Mb/s | 40 s, 1 s | eMBB, ISAC Radar, RANSlicer |
+
+Descrição: configuração de cada cenário; o nome leva à figura dele, com a ficha completa. A oferta é a soma dos UEs da linha. **Sem perda** quer dizer que o arquivo não escolhe um canal e o 5G-LENA não atenua o sinal: a distância não conta (achado 123, em [07](07_certificacao_e_achados.md)). O S4 ficou fora da campanha 1.
+
+O que cada cenário deu, com gráficos no tempo, está em [06 §5.10](06_metodologia_e_resultados.md#510-rdl-n1-contra-b0-b1-e-b2-no-ric-real-2026-12-18-a-2026-12-20).
 
 S9–S15, G1 e G2 (seção 2.3) ficaram fora da campanha S0–S8 da bancada NORI; foram pensados como cenários de generalização para a Fase 2 (RDL-N2) e entram, com os demais, na campanha em malha fechada do pré-registro 11:
 
 ![Topologias da Fase 2](figures/02_cenarios_e_topologias/topologias_fase2_s9_s15_g1_g2_claro.png)
 
 ### 2.1 Cenários de conflito com atuação na RAN (S0–S7)
+
+Esta seção descreve os programas nativos do ns-3, em que as propostas vêm do catálogo. No RIC real vale a tabela acima.
 
 Desde 2026-11-08 estes cenários aplicam, durante a simulação, as ações decididas pelo baseline (cota de PRB, potência do gNB e handover X2) por meio de [`rdl-nr-common.h`](../simulations/ns3/rdl-nr-common.h). As propostas das xApps de cada cenário estão em [`conflicts/catalog.json`](../simulations/ns3/conflicts/catalog.json).
 

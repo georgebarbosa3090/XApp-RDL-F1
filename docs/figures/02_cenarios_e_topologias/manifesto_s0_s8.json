@@ -1,0 +1,20 @@
+{
+  "gerador": "scripts/figuras_cenarios_ric_real.py",
+  "fontes": [
+    "simulations/nori/cenarios/S0.json a S8.json",
+    "reports/avaliacao/rdl_n1_pr17_tempo_*.json.gz"
+  ],
+  "natureza": "configuração lida pelo NORI e contagem de pedidos da campanha 1 (pré-registro 17)",
+  "files_sha256": {
+    "s0_topologia_claro.png": "9e750767ee5d87de08ee449af37ea979bc4689b77156c6b42d68af2043747950",
+    "s1_topologia_claro.png": "66506e19cdbcc9195f4745a5127387f331dfabbc36f6aa291809f9d808cdaa44",
+    "s2_topologia_claro.png": "428b69e864d4039186e3c2bb72656684999ea4bbdb53a18b2813e8d0aeba1f46",
+    "s3_topologia_claro.png": "8e0dba7b8ee3b4b688b858ad94affb2e8eb7c589cc894413cf084c9e30a7bf7e",
+    "s4_topologia_claro.png": "e63d7818a5fe79f93971e05effc58dc4b51b23dc087dac99eb9710cc29fdfa51",
+    "s5_topologia_claro.png": "1066f984dff7fc10adff229fe7b2f05d84681c71d7182af4b5af1391e2e1e0c4",
+    "s6_topologia_claro.png": "75e1a888438919545593be445004e42c415ce96d3a26e930fe8698f74c6e605d",
+    "s7_topologia_claro.png": "d0581d080ebe73880648c957c51db5b0487ba68bf77345cf06aafeb8a3ec08ae",
+    "s8_topologia_claro.png": "4b6ffac2f5c00ceca92ca75131426624ce0f5cea3984733ec7e5b2f90208de81",
+    "topologias_s0_s8_claro.png": "44d0228db8bc9891c0c9d21074e39d2198198be624a66ca7121067c76c65c082"
+  }
+}

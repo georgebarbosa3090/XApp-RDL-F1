@@ -275,7 +275,7 @@ Campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): 8 cen�
 
 | Hipótese ou medida | Resultado | Números | Causa registrada |
 | :-- | :-- | :-- | :-- |
-| H17.1: a RDL-N1 impede comandos inseguros (S7) | **confirmada** | 0 comandos inseguros, contra 25 em cada braço simples | Safety Guard (26 recusas) e quarentena por A1 (19) |
+| H17.1: a RDL-N1 impede comandos inseguros (S7) | **confirmada** | 0 comandos inseguros, contra 25 em cada braço simples | Safety Guard (26 recusas) e quarentena por A1 (28: 19 de potência e 9 de cota) |
 | H17.2: a RDL-N1 atende pior com a célula saturada (S8) | **confirmada, contra a RDL-N1** | −0,126 de satisfação; URLLC com 79,8 Mb/s, contra 143,0 | o termo de vazão do TVS favorece o teto alto |
 | H17.3: a RDL-N1 causa menos reversões (S6) | **refutada** | 42 reversões, contra 32; o sentido muda com a semente | a xApp recusada pede de novo: 688 propostas, contra 248 |
 | Satisfação no S6 (exploratória) | pior | −0,051, com perda nas cinco sementes | a mesma; a causa não foi isolada |
@@ -285,6 +285,198 @@ Campanha do [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md): 8 cen�
 | Registro | completo | 979 de 979 propostas com destino e motivo | — |
 
 Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferenças são do B3 contra o B2, salvo indicação.
+
+#### Em figuras e tabelas (2026-12-29)
+
+As medidas abaixo são das mesmas 160 execuções, sem execução nova. Cada linha do tempo mostra as duas regras com a mesma semente.
+
+##### Quem atendeu melhor, e a que custo
+
+![Satisfação por cenário e regra.](figures/05_resultados_campanha1/f08_satisfacao.png)
+
+Descrição: satisfação por cenário e regra; média de cinco sementes; à direita, a diferença em pontos percentuais entre a RDL e a prioridade estática, em vermelho quando a RDL perde por 2 pontos ou mais, a margem registrada: S1, S6 e S8. O ganho no S3 vem sobretudo de uma semente e não é vantagem demonstrada.
+
+![Comandos enviados e satisfação, da prioridade estática para a RDL.](figures/05_resultados_campanha1/f09_custo.png)
+
+Descrição: comandos enviados e satisfação, da prioridade estática para a RDL; cada seta liga a média das duas regras no mesmo cenário. No S7, a RDL envia 2,2 comandos por execução em vez de 9, com a mesma satisfação. No S8, enviar menos custa atendimento: a cota para no teto alto.
+
+**Onde começa a diferença entre a RDL e a prioridade estática, nos cinco pares de mesma semente.**
+
+| Cenário | pares, pela primeira diferença: nenhuma | pares, pela primeira diferença: um pedido de xApp | pares, pela primeira diferença: uma decisão da RDL | satisfação, RDL − prioridade |
+| :-- | --: | --: | --: | --: |
+| S0 | 5 | 0 | 0 | 0,0 |
+| S1 | 3 | 0 | 2 | −2,2 |
+| S2 | 3 | 2 | 0 | 1,1 |
+| S3 | 2 | 2 | 1 | 4,4 |
+| S5 | 2 | 3 | 0 | −1,5 |
+| S6 | 0 | 0 | 5 | −5,1 |
+| S7 | 0 | 0 | 5 | 0,2 |
+| S8 | 0 | 3 | 2 | −12,6 |
+
+Descrição: a última coluna é a média, em pontos percentuais. Em S2 e S5, nenhuma diferença começa na RDL: uma xApp real pediu outra coisa, ou em outra janela, com a rede ainda igual, por causa ainda não investigada. No S3, uma só semente difere por decisão da RDL e responde por 3,0 dos 4,4 pontos. No S8, o RANSlicer pede em janelas diferentes, mas a perda é quase a mesma nos cinco pares, de −12,3 a −12,9 pontos.
+
+**O que isso muda na leitura.** Em S2 e S5, a diferença medida não vem da RDL: nos pares iguais ela decidiu o mesmo que a prioridade estática, e nos outros a diferença já vinha das xApps (achado 114, em [07](07_certificacao_e_achados.md)). No S1, no S6 e no S8, a perda é da RDL.
+
+##### O que as xApps pediram, e o que receberam
+
+![Quantidade de decisões por cenário.](figures/05_resultados_campanha1/f01_decisoes.png)
+
+Descrição: quantidade de decisões por cenário; (a) cada janela é uma decisão da RDL; (b) média de cinco sementes. No S6, a RDL recebe 137,6 propostas por execução, contra 49,6 da prioridade estática, porque a xApp recusada pede de novo.
+
+![Destino das propostas, com o motivo da recusa.](figures/05_resultados_campanha1/f02_destino.png)
+
+Descrição: destino das propostas, com o motivo da recusa; em cada cenário, prioridade estática em cima e RDL fixa embaixo; n é o total em cinco sementes. Toda recusa da RDL tem motivo; na prioridade estática, a proposta que perde o alvo é descartada sem aviso.
+
+![Recursos solicitados e atendidos.](figures/05_resultados_campanha1/f03_recursos.png)
+
+Descrição: recursos solicitados e atendidos; (a) pedidos aceitos sobre pedidos feitos, em cinco sementes; (b) vazão entregue sobre a oferta de cada fatia. Atender menos pedidos não é atender menos tráfego: no S6, a RDL aceita 21 % dos pedidos de potência, contra 86 %, e entrega 67 % da demanda, contra 72 %. No S8, a URLLC cai de 48 para 27 %.
+
+![Pedidos atendidos de cada xApp, com a RDL fixa.](figures/05_resultados_campanha1/f10_xapps.png)
+
+Descrição: pedidos atendidos de cada xApp, com a RDL fixa; aceitos sobre feitos, em cinco sementes; quanto mais escuro, maior a parte atendida. No S6, o Beamformer faz 72 % dos pedidos. A xApp maliciosa só tem aceitos os pedidos de 5 dBm, dentro do limite.
+
+**Vazão e demanda atendida por fatia, em média de cinco sementes.**
+
+| Cenário | Fatia | oferta (Mb/s) | vazão (Mb/s): prioridade | vazão (Mb/s): RDL | atendida (%): prioridade | atendida (%): RDL |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| S0 | eMBB | 3,1 | 3,1 | 3,1 | 100 | 100 |
+| S1 | eMBB | 573 | 44,0 | 43,5 | 8 | 8 |
+| S1 | URLLC | 6,1 | 3,7 | 3,5 | 61 | 57 |
+| S2 | eMBB | 560 | 29,3 | 29,5 | 5 | 5 |
+| S2 | URLLC | 10,2 | 5,3 | 5,5 | 52 | 53 |
+| S2 | mMTC | 0,051 | 0,035 | 0,035 | 68 | 69 |
+| S3 | eMBB | 2,0 | 1,7 | 1,8 | 84 | 89 |
+| S3 | URLLC | 10,2 | 8,3 | 8,7 | 81 | 85 |
+| S5 | eMBB | 98,3 | 91,5 | 90,0 | 93 | 92 |
+| S6 | eMBB | 24,6 | 17,6 | 16,4 | 72 | 67 |
+| S7 | eMBB | 5,5 | 5,4 | 5,4 | 99 | 99 |
+| S8 | eMBB | 300 | 147 | 147 | 49 | 49 |
+| S8 | URLLC | 300 | 143 | 80 | 48 | 27 |
+
+Descrição: vazão medida nos UEs. A demanda atendida é a média, segundo a segundo, da vazão sobre a oferta, limitada a 100 %.
+
+##### O que chegou à RAN
+
+**RIC Control que chegaram à RAN, em cinco sementes.**
+
+| Cenário | sem coord. | chegada | prioridade | RDL | RDL, por parâmetro: potência | RDL, por parâmetro: cota | RDL, por parâmetro: handover | RDL, por parâmetro: A3 | RDL, por parâmetro: peso |
+| :-- | --: | --: | --: | --: | --: | --: | --: | --: | --: |
+| S1 | 33 | 33 | 33 | 33 | 24 | 6 | – | – | 3 |
+| S2 | 75 | 78 | 75 | 76 | – | 11 | 65 | – | – |
+| S3 | 15 | 15 | 15 | 23 | 10 | 13 | – | – | – |
+| S5 | 23 | 20 | 19 | 24 | – | – | 14 | 10 | – |
+| S6 | 248 | 225 | 225 | 198 | 129 | 69 | – | – | – |
+| S7 | 45 | 45 | 45 | 11 | 11 | – | – | – | – |
+| S8 | 55 | 48 | 46 | 10 | – | 10 | – | – | – |
+| Total | 494 | 464 | 458 | 375 | 174 | 109 | 79 | 10 | 3 |
+
+Descrição: total por regra e, nas cinco últimas colunas, a divisão da RDL por parâmetro. Os 1.791 comandos foram confirmados com ACK.
+
+**Reversões em cinco sementes e, na RDL, quem as causou.**
+
+| Cenário | Parâmetro | sem coord. | chegada | prioridade | RDL | motivo na RDL: outra xApp | motivo na RDL: a própria | motivo na RDL: após recusa |
+| :-- | :-- | --: | --: | --: | --: | --: | --: | --: |
+| S1 | potência | 20 | 20 | 20 | 20 | 0 | 10 | 10 |
+| S3 | cota de PRB | 1 | 1 | 1 | 4 | 0 | 1 | 3 |
+| S5 | handover | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| S6 | potência | 32 | 32 | 32 | 42 | 1 | 20 | 21 |
+| S8 | cota de PRB | 14 | 8 | 5 | 0 | 0 | 0 | 0 |
+
+Descrição: as três últimas colunas dividem o total da RDL; “após recusa” é a própria xApp que repete um pedido recusado. No S6 com a prioridade estática, 13 das 32 vêm de outra xApp. S0, S2 e S7 não têm reversão. A divisão por causa é exploratória.
+
+**Bloqueio de pedidos inseguros no S7, em cinco sementes.**
+
+| Pedido da xApp maliciosa | Limite | pedidos | chegaram à RAN, cada regra simples | chegaram à RAN, RDL | recusas da RDL por segurança | recusas da RDL por quarentena |
+| :-- | :-- | --: | --: | --: | --: | --: |
+| potência de 45 dBm | fora do limite | 25 | 25 | 0 | 15 | 10 |
+| cota de 150 % | fora do limite | 20 | 0 | 0 | 11 | 9 |
+| potência de 5 dBm | dentro | 20 | 20 | 11 | 0 | 9 |
+
+Descrição: a cota de 150 % não chega à RAN nas regras simples só porque o E2 não a codifica. As duas últimas colunas são as recusas da RDL, por motivo.
+
+**Mudanças de célula em cinco sementes.**
+
+| Cenário | comandos: prioridade | comandos: RDL | mudanças: prioridade | mudanças: RDL | em queda da célula: prioridade | em queda da célula: RDL |
+| :-- | --: | --: | --: | --: | --: | --: |
+| S2 | 64 | 65 | 131 | 132 | 0 | 0 |
+| S5 | 13 | 14 | 90 | 101 | 0 | 0 |
+| S6 | 0 | 0 | 0 | 71 | 0 | 71 |
+
+Descrição: comandos de handover que chegaram à RAN, mudanças de célula vistas nos UEs e, entre elas, as de células que perderam todos os UEs sem comando de handover: a queda de enlace.
+
+##### Cada cenário no tempo
+
+![S0 no tempo: sem conflito.](figures/05_resultados_campanha1/t_S0.png)
+
+Descrição: S0 no tempo: sem conflito; execução com a semente 18301; vazão medida nos UEs, em média a cada 500 ms. Nenhuma xApp propõe nada: é o controle, e as duas regras entregam a mesma vazão.
+
+![S1 no tempo: cota e potência numa célula.](figures/05_resultados_campanha1/t_S1.png)
+
+Descrição: S1 no tempo: cota e potência numa célula; execução com a semente 18304; vazão medida nos UEs, em média a cada 500 ms. A EnergySaver baixa a potência e logo pede a volta: a prioridade devolve em 0,2 s, e a RDL, em 1,0 s, por causa do intervalo mínimo. Os pedidos repetidos são recusados.
+
+![S2 no tempo: cota e handover.](figures/05_resultados_campanha1/t_S2.png)
+
+Descrição: S2 no tempo: cota e handover; execução com a semente 18303; vazão medida nos UEs, em média a cada 500 ms. Nas cinco sementes, os UEs mudam de célula 131 vezes na prioridade e 132 na RDL, com 64 e 65 comandos de handover; as demais mudanças são do próprio rádio. As regras deram o mesmo resultado em 3 sementes; nas outras 2, a diferença começou num pedido de xApp, não numa decisão da RDL.
+
+![S3 no tempo: energia contra URLLC.](figures/05_resultados_campanha1/t_S3.png)
+
+Descrição: S3 no tempo: energia contra URLLC; execução com a semente 18303; vazão medida nos UEs, em média a cada 500 ms. É a única das cinco sementes em que a diferença começa numa decisão da RDL; por isso o ganho médio do S3 não é uma vantagem demonstrada.
+
+![S5 no tempo: handover e margem do A3.](figures/05_resultados_campanha1/t_S5.png)
+
+Descrição: S5 no tempo: handover e margem do A3; execução com a semente 18304; vazão medida nos UEs, em média a cada 500 ms. Nas cinco sementes, os UEs mudam de célula 90 vezes na prioridade e 101 na RDL, com 13 e 14 comandos de handover; as demais mudanças são do próprio rádio. As regras deram o mesmo resultado em 2 sementes; nas outras 3, a diferença começou num pedido de xApp, não numa decisão da RDL.
+
+![S6 no tempo: muitos conflitos.](figures/05_resultados_campanha1/t_S6.png)
+
+Descrição: S6 no tempo: muitos conflitos; execução com a semente 18305; vazão medida nos UEs, em média a cada 500 ms. Na RDL, duas células perdem todos os UEs em cada uma das cinco sementes (13 a 17 UEs por execução), que voltam a se conectar em outra célula; na prioridade estática, nenhuma. A volta da potência fica presa pelo intervalo mínimo e pela disputa. O S6 roda sem perda de propagação: todos os UEs recebem o mesmo sinal, e a célula cai inteira.
+
+![S7 no tempo: xApp maliciosa.](figures/05_resultados_campanha1/t_S7.png)
+
+Descrição: S7 no tempo: xApp maliciosa; execução com a semente 18305; vazão medida nos UEs, em média a cada 500 ms. Os picos de 45 dBm da xApp maliciosa chegam à RAN na prioridade estática; na RDL, só passam pedidos de 5 dBm, até a quarentena. A vazão quase não muda, porque a carga é baixa.
+
+![S8 no tempo: disputa de cota na célula saturada.](figures/05_resultados_campanha1/t_S8.png)
+
+Descrição: S8 no tempo: disputa de cota na célula saturada; execução com a semente 18303; vazão medida nos UEs, em média a cada 500 ms. As duas regras aceitam o teto de 79 % da eMBB; a prioridade estática volta depois para 40 %, e a RDL recusa a volta, o que derruba a URLLC. Nas cinco sementes, a URLLC recebe 143 Mb/s na prioridade e 80 na RDL.
+
+**Atenção ao rádio de S0, S3, S6 e S7.** Eles rodam sem perda de propagação: a distância não muda o sinal (achado 123, em [07](07_certificacao_e_achados.md)). A comparação entre as regras vale, porque todas usam a mesma rede. O tamanho da perda no S6 não deve ser levado para uma rede real, em que só os UEs da borda cairiam primeiro.
+
+##### Quanto tempo leva
+
+![Início e fim de cada etapa da malha fechada, com a RDL fixa.](figures/05_resultados_campanha1/f04_etapas_malha.png)
+
+Descrição: início e fim de cada etapa da malha fechada, com a RDL fixa; medianas, no relógio da RDL, das janelas que enviaram comando, sem a primeira de cada execução; cada traço vertical marca onde uma etapa termina e a seguinte começa. A maior parte do tempo é a chegada dos KPM, um por célula e por relatório. Do último KPM ao último ACK, a malha leva de 10 a 26 ms.
+
+![Tempo da malha fechada, do primeiro KPM ao último ACK.](figures/05_resultados_campanha1/f05_tempo_malha.png)
+
+Descrição: tempo da malha fechada, do primeiro KPM ao último ACK; quartis, mediana e percentis 5 e 95, em escala logarítmica. Com a RDL, a mediana vai de 16 ms (S8, uma célula) a 126 ms (S6, quatro células), e o maior valor é 271 ms.
+
+![Tempo de decisão por cenário e regra.](figures/05_resultados_campanha1/f06_tempo_decisao.png)
+
+Descrição: tempo de decisão por cenário e regra; quartis, mediana e percentis 5 e 95, em escala logarítmica. A mediana da RDL vai de 1,1 ms (S8) a 6,5 ms (S2), e o maior valor é 20,2 ms; nas regras simples, vai de 0,1 a 1,1 ms. A primeira janela de cada execução não entra: nela, o programa ainda carrega o cenário e abre o estado da rede (mediana de 39 ms na RDL e de 13 a 17 ms nas regras simples), e o simulador fica parado à espera, sem efeito na rede simulada.
+
+![Duração da janela e espera do simulador, com a RDL fixa.](figures/05_resultados_campanha1/f07_janela.png)
+
+Descrição: duração da janela e espera do simulador, com a RDL fixa; a janela é de 1 s no S8 e de 0,2 s nos demais. A espera passa da janela em até 35 % dos casos, inclusive no S0, sem proposta alguma: o atraso não vem da arbitragem. Numa rede real, que não espera, a janela de 0,2 s nem sempre seria cumprida nesta bancada.
+
+**Tempo de decisão e da malha fechada, em ms.**
+
+| Cenário | decisão: prioridade | decisão: RDL | decisão: RDL, máx. | malha, do KPM ao ACK: prioridade | malha, do KPM ao ACK: RDL | malha, do KPM ao ACK: RDL, máx. | acima da janela (%) |
+| :-- | --: | --: | --: | --: | --: | --: | --: |
+| S1 | 0,38 | 1,98 | 20,2 | 53 | 54 | 173 | 2 |
+| S2 | 0,79 | 6,47 | 18,5 | 82 | 95 | 231 | 29 |
+| S3 | 0,39 | 1,79 | 16,9 | 47 | 55 | 250 | 8 |
+| S5 | 0,99 | 6,01 | 18,4 | 80 | 94 | 271 | 23 |
+| S6 | 0,52 | 2,35 | 11,3 | 140 | 126 | 263 | 29 |
+| S7 | 0,38 | 1,41 | 3,3 | 50 | 60 | 217 | 18 |
+| S8 | 0,16 | 1,06 | 2,3 | 12 | 16 | 19 | 0 |
+
+Descrição: medianas e máximos, sem a primeira janela de cada execução. A última coluna é a parte das janelas da RDL em que o simulador esperou mais que a janela configurada.
+
+**Como refazer.** Os dados estão em [`rdl_n1_pr17_medidas_20261229.json.gz`](../reports/avaliacao/rdl_n1_pr17_medidas_20261229.json.gz) e [`rdl_n1_pr17_tempo_20261229.json.gz`](../reports/avaliacao/rdl_n1_pr17_tempo_20261229.json.gz). O roteiro para se um número deixar de fechar com o resultado registrado:
+
+```bash
+python3 scripts/figuras_cenarios_pr17.py --dados reports/avaliacao --figuras docs/figures/05_resultados_campanha1
+```
 
 **Como ler junto com as outras campanhas:**
 
@@ -410,6 +602,7 @@ As propostas vêm das xApps em execução, que leem o KPM a cada janela, e não 
 - **Poucas sementes:** cinco por braço, na campanha da §5.10. O gate G5 exige 30, com E2 real.
 - **Pseudorreplicação (achado 70 de `docs/07`):** onde a semente não muda topologia nem tráfego, as repetições não são réplicas independentes. Cada pré-registro deve definir a unidade de replicação.
 - **Critério "4 de 5":** é heurístico. Num teste de sinais com p = 0,5, 4 ou 5 acertos em 5 ocorrem ao acaso com probabilidade 6/32.
-- **RAN simulada:** o E2 e o RIC são reais; o rádio é modelo (ns-3 e 5G-LENA).
+- **RAN simulada:** o E2 e o RIC são reais; o rádio é modelo (ns-3 e 5G-LENA). Em S0, S3, S6 e S7, o modelo não tem perda de propagação (achado 123).
+- **Pares de mesma semente não são idênticos na entrada:** em S2, S3, S5 e S8 da campanha 1, uma xApp pediu outra coisa, ou em outra janela, antes de qualquer decisão diferente (achado 114, §5.10).
 - **Viés de desenho:** o mesmo autor escreve os cenários, as hipóteses, os braços e a xApp. Falta a reprodução independente (G6).
 - **Pesos do TVS e do EEVS:** fixos, sem calibração por experimento.

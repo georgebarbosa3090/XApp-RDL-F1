@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Topologias dos cenários S0–S15, G1 e G2 em tema claro, a partir da configuração do projeto.
+"""Topologias dos cenários S9–S15, G1 e G2 em tema claro, a partir da configuração do projeto.
+
+Desde 2026-12-29, as figuras de S0 a S8 saem de ``figuras_cenarios_ric_real.py``, com a configuração que o NORI lê.
+``TOPOLOGIA_NATIVA`` continua aqui porque ``ilustracoes_cenarios.py`` a usa.
 
 Nada é sorteado: os gNBs ficam nas coordenadas do código e os UEs aparecem como a região onde o ns-3 os
 posiciona (caixa, disco ou anel), com a quantidade e a carga. As fontes são:
@@ -11,8 +14,8 @@ posiciona (caixa, disco ou anel), com a quantidade e a carga. As fontes são:
 - S9–S15, G1 e G2: os argumentos ``--gnbs`` e ``--ueGroups`` de ``simulations/ns3/conflicts/catalog.json``;
 - propostas: ``conflicts/catalog.json``; Control aplicado no NORI (S0–S8): ``docs/apresentacao_v5/dados/resumo.json``.
 
-S0–S8 formam a campanha avaliada (RIC Release J, 2/12). S9–S15, G1 e G2 não estão nela: as figuras os marcam como
-cenários de generalização para a Fase 2 (CA-RDL, hoje RDL-N2).
+S9–S15, G1 e G2 estão fora da campanha de S0–S8: as figuras os marcam como cenários de generalização para a Fase 2
+(CA-RDL, hoje RDL-N2).
 
 Uso: python3 scripts/figuras_topologia_cenarios.py [--out docs/figures/02_cenarios_e_topologias]
 """
@@ -92,7 +95,6 @@ TEMA = {"S0": "sem conflito (controle)", "S1": "conflito direto de PRB", "S2": "
         "S14": "ISAC como disputa de recursos", "S15": "xApp maliciosa em NTN",
         "G1": "GreenRAN campus: câmeras × sensores", "G2": "GreenRAN noite: sleep de vizinhas"}
 
-AVALIADOS = [f"S{i}" for i in range(9)]
 FASE_2 = [f"S{i}" for i in range(9, 16)] + ["G1", "G2"]
 
 
@@ -348,19 +350,11 @@ def main():
     cat = json.loads(CATALOGO.read_text(encoding="utf-8"))["scenarios"]
     resumo = json.loads(RESUMO.read_text(encoding="utf-8"))
     topos = {}
-    for cid in AVALIADOS:
-        topos[cid] = TOPOLOGIA_NATIVA[cid]
     for cid in FASE_2:
         topos[cid] = topologia_catalogo(cid, cat[cid])
     gerados = []
-    for cid in AVALIADOS + FASE_2:
+    for cid in FASE_2:
         gerados.append(figura_individual(cid, topos[cid], cat[cid], controle_nori(resumo, cid), out))
-    gerados.append(figura_grade(
-        AVALIADOS, topos, cat, resumo, "Topologias S0–S8: cenários da campanha avaliada (RIC Release J, 2/12)",
-        "▲ gNB; área tracejada: região dos UEs; seta: handover proposto; círculo vermelho: célula que uma xApp quer desligar.\n"
-        "S0–S7: topologia da pilha nativa (ns-3.48 + 5G-LENA), coordenadas do código; no NORI todos rodam sobre "
-        "1 gNB e 2 UEs (S8). UEs: região de posicionamento do ns-3. Control: dados/resumo.json.",
-        "topologias_s0_s8_claro", out, NAVY))
     gerados.append(figura_grade(
         FASE_2, topos, cat, resumo,
         "Fase 2 (CA-RDL / RDL-N2): cenários de generalização S9–S15, G1 e G2, fora da campanha S0–S8",
@@ -374,7 +368,7 @@ def main():
                             "docs/apresentacao_v5/dados/resumo.json"],
                  "natureza": "ilustração da configuração (topologia e propostas); não contém medidas",
                  "files_sha256": {}}
-    for arq in sorted(out.glob("*_claro.*")):
+    for arq in sorted(out.glob("*_fase2_*claro.*")):
         manifesto["files_sha256"][arq.name] = hashlib.sha256(arq.read_bytes()).hexdigest()
     (out / "manifesto_proveniencia.json").write_text(json.dumps(manifesto, ensure_ascii=False, indent=2) + "\n",
                                                      encoding="utf-8")
