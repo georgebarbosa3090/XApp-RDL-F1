@@ -1,0 +1,63 @@
+{
+  "_origem": "simulations/ns3/scenario_rdl_fault_injection.cc",
+  "descricao": "Injeção de falhas: pedidos fora dos limites físicos concorrem com pedidos legítimos.",
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        200,
+        0,
+        25
+      ]
+    }
+  ],
+  "janelaDecisao": 0.2,
+  "nome": "S7",
+  "radio": {
+    "antenaGnb": [
+      1,
+      1
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0
+  },
+  "simTime": 25,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 512,
+              "intervaloUs": 15000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "tipo": "caixa",
+        "x": [
+          0,
+          200
+        ],
+        "y": [
+          -50,
+          50
+        ],
+        "z": 1.5
+      },
+      "quantidade": 20
+    }
+  ]
+}
