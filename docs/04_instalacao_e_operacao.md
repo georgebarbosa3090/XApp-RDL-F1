@@ -469,6 +469,19 @@ A estação de desenvolvimento, com 8 GB de RAM (5 GB para o WSL), parava de res
 | Nós do cluster | 1 | 1 | o RtMgr corrigido e o pacote do TS são montados por `hostPath` |
 | Bancada NORI pronta | Ubuntu 22.04.5, g++ 11.4 da distribuição, os patches do lock aplicados e E2AP v3.01 | igual | sem acesso ao PPA do Launchpad, use `NORI_IMAGE=ubuntu:22.04 NORI_GCC11=distro` (achado 80). Conferir no `BUILD_INFO.json` do pod e com `bash scripts/conferir_patches_nori.sh` |
 
+**Configuração em que a campanha 2 rodou** (servidor remoto, [pré-registro 22](preregistros/22_termo_sla_medido.md), 75 execuções válidas no RIC real):
+
+| Item | Valor |
+| :-- | :-- |
+| Máquina | Lenovo Think 4G |
+| Núcleos | 4 |
+| Memória | 16 GB |
+| Sistema | Ubuntu 24.04 |
+| Cluster | Kubernetes v1.36.7, um nó |
+| Simulador | ns-3.48, 5G-LENA v5.1 e NORI v3.00 |
+
+Descrição: o servidor tem menos núcleos que o mínimo da tabela de requisitos e ainda assim concluiu a campanha, sem execução repetida.
+
 ### A.3 Preparação (uma vez)
 
 Comandos na [Parte B](#parte-b--comandos-para-rodar-no-servidor).
@@ -495,19 +508,6 @@ O TS original (`ric-app-ts` `beb44e0`) roda num pod com um pacote montado por `h
 
 - **Copiar da estação atual** (§B.5). O pacote leva o próprio carregador e serve em qualquer Linux x86_64.
 - **Compilar no servidor:**
-
-**Configuração em que a campanha 2 rodou** (servidor remoto, [pré-registro 22](preregistros/22_termo_sla_medido.md), 75 execuções válidas no RIC real):
-
-| Item | Valor |
-| :-- | :-- |
-| Máquina | Lenovo Think 4G |
-| Núcleos | 4 |
-| Memória | 16 GB, com 9 GB para o WSL2 |
-| Sistema | Ubuntu 24.04 no WSL2 |
-| Cluster | Kubernetes v1.36.7, um nó |
-| Simulador | ns-3.48, 5G-LENA v5.1 e NORI v3.00 |
-
-Descrição: o servidor tem menos núcleos que o mínimo da tabela de requisitos e ainda assim concluiu a campanha, sem execução repetida.
   1. clonar em `~/xapps-originais` o `ric-app-ts` no commit `beb44e0` e as dependências listadas no [docs/08](08_malha_fechada.md) §4.3 (RMR, xapp-frame-cpp, rapidjson, gRPC/protobuf e curl);
   2. rodar `bash xapps-originais/ts/build.sh`;
   3. rodar `bash scripts/build_ts_pod_bundle.sh`.
