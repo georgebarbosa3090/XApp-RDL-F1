@@ -84,3 +84,7 @@ O rádio foi idêntico até 3,7 s, logo depois dos primeiros handovers, que saí
 
 - **C34.1 a C34.3** passam a ser respondidas por R1 a R3. As execuções em malha fechada continuam, como planejado, e são descritivas.
 - **Limite:** na repetição corrigida, os comandos são os que a RDL escolheu vendo os UEs parados. Sem o defeito, ela poderia ter escolhido outros.
+
+### Correção da emenda 1
+
+2026-12-31, antes das repetições. A causa escrita acima está errada para a 27008. A política A1 chegou 0,4 s depois no servidor, mas os comandos de 0,4 a 3,6 s foram os mesmos nas duas máquinas, e os handovers saíram na mesma ordem. O rádio se separou aos 3,7 s: nove UEs que perderam a célula 2 voltaram pela 1 no notebook e pela 3 no servidor. **A causa não foi identificada** ([achado 125](../07_certificacao_e_achados.md)). O plano das repetições não muda; se R1 falhar, a diferença vem do simulador, e não do RIC.
