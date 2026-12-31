@@ -28,16 +28,16 @@ A causa, com a conferência em 100 execuções, está no [pré-registro 32](http
 | Regras | `B2`, `B3F`, `B3FR` e `B3FRD` |
 | Código da RDL | `babb894f`, o do bloco 31, que tem as quatro regras |
 | Simulador | imagem `v3.00-rdl.1`; só o módulo `nr` é recompilado, com o patch 0011 |
-| Onde | servidor remoto, uma semente em cada fila |
+| Onde | servidor remoto, só na fila 1, uma execução por vez |
 
 1. **Controle com o simulador original:** `B3F` e `B3FR`, 4 execuções, prefixo `pr34o`. As execuções publicadas são do notebook, com outra compilação. Isto mostra se o servidor repete os mesmos números.
 2. **Simulador corrigido:** as quatro regras, 8 execuções, prefixo `pr34c`.
 3. **Volta ao simulador original,** conferida por hash, antes de o S4 do pré-registro 26 continuar.
 
-**O S4 do pré-registro 26 espera.** As sementes que ainda não começaram ficam para depois. Dois fatos de 2026-12-31, da preparação deste registro:
+**O S4 do pré-registro 26 cede a fila 1** e segue na fila 2. As duas filas têm RIC, xApps e simulador próprios. Dois fatos de 2026-12-31, da preparação deste registro:
 
 - **26015 (`B2`)** ficou sem valor às 08:52: a compilação sobrecarregou a máquina, e a RDL não respondeu a uma janela. Será repetida, como o pré-registro 26 prevê.
-- **26017 (`B2`)** começou no instante da pausa e foi interrompida com menos de 2 min. Roda inteira depois e não conta como tentativa.
+- **26017 (`B2`)** começou na fila 1 no instante da pausa e foi interrompida com menos de 2 min. Roda inteira depois e não conta como tentativa.
 
 ## O que confirma a correção
 

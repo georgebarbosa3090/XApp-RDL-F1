@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Troca o módulo nr do NORI da imagem pelo corrigido (patch 0011), ou volta ao original, nas duas filas (pré-registro 34).
+# Troca o módulo nr do NORI da imagem pelo corrigido (patch 0011), ou volta ao original, na fila 1 (pré-registro 34).
 # Uso: bash scripts/trocar_nr.sh <corrigido|original> <pasta com libns3.48-nr.so, BUILD_INFO.json e o patch>
 # O módulo entra como arquivo montado sobre o da imagem; a imagem não muda. O manifesto de cada execução grava o patch.
 set -euo pipefail
@@ -7,7 +7,7 @@ MODO="$1"; A="$2"; export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}"
 LIB=/workspace/ns-3-dev/build/lib/libns3.48-nr.so; INFO=/workspace/BUILD_INFO.json; P=0011-nr-preambulo-fora-da-reserva.patch
 [[ "$MODO" =~ ^(corrigido|original)$ ]] || exit 64
 no() { kubectl -n "$1" exec -i deploy/nori3 -- "${@:2}"; }
-for ns in ricsim ricsim2; do
+for ns in ${NS:-ricsim}; do
   if no "$ns" pgrep -f '[n]ori-nli' > /dev/null < /dev/null; then echo "$ns: há simulação rodando" >&2; exit 8; fi
   if [ "$MODO" = corrigido ]; then
     no "$ns" mkdir -p /workspace/logs/pr34 < /dev/null
@@ -23,7 +23,7 @@ for ns in ricsim ricsim2; do
   fi
   kubectl -n "$ns" patch deploy nori3 -p "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"rdl/nr\":\"$MODO\"}},\"spec\":{\"containers\":[{\"name\":\"workbench\",\"volumeMounts\":$M}]}}}}"
 done
-for ns in ricsim ricsim2; do
+for ns in ${NS:-ricsim}; do
   kubectl -n "$ns" rollout status deploy/nori3 --timeout=300s
   quer="$(cut -d' ' -f1 "$A/$MODO.sha256")"; tem="$(no "$ns" sha256sum "$LIB" < /dev/null | cut -c1-64)"
   [ "$quer" = "$tem" ] || { echo "$ns: módulo nr $tem, esperado $quer" >&2; exit 1; }
