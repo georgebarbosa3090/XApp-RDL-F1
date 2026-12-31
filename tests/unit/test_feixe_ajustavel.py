@@ -3,6 +3,7 @@
 """Feixe ajustável (docs/07, achado 124; docs/08 §4.4): largura por célula (BEAM_COLUMNS) e feixe da grade por UE
 (BEAM_INDEX), do cenário e do KPM à guarda, à percepção e ao RIC Control."""
 
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -158,3 +159,12 @@ def test_the_beam_control_goes_to_one_ue():
         codec.build_rdl_control(Fake(), "BEAM_INDEX", 6, b"\x00\xf1\x10", 1)
     with pytest.raises(codec.ValueNotEncodable):
         codec.build_rdl_control(Fake(), "BEAM_INDEX", 256, b"\x00\xf1\x10", 1, ue_id=3)
+
+
+@pytest.mark.parametrize("name", ["S6Fx06", "S6Gx06"])
+def test_helm_values_start_the_six_xapps_of_the_beam_scenarios(name):
+    spec = importlib.util.spec_from_file_location("valores_ric", ROOT / "scripts/closed_loop/valores_ric.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    assert "beamformer" in {x["name"] for x in mod.values(name, "xapps")["xapps"]} and mod.values(name, "assinaturas") == 7
+    assert mod.values(name, "sonda")["rc"]["scenario"] == name[:3]
