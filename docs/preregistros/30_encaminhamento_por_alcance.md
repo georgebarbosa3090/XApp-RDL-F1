@@ -69,3 +69,11 @@ Se a H30.1 for confirmada nos três degraus, o N12A não é adotado: ele custari
 2. Execução inválida é guardada e repetida uma vez. Cinco falhas param a campanha.
 3. A conferência reprova a execução do N12A sem o critério de alcance ligado, e a do N12 com ele.
 4. A análise é `scripts/closed_loop/comparar_pr30.py`, só depois da última execução.
+
+## Nota de 2026-12-31: versão da Beamformer
+
+Escrita antes da primeira execução. O plano e os critérios não mudam.
+
+- Esta campanha usa a Beamformer que ajusta a **potência**, como nas campanhas S6E anteriores e na coleta que treinou a RDL-N2.
+- O ramo `feat/beamformer-feixes` traz outra versão, que ajusta os feixes. No S6E ela não faria pedidos, porque a antena da gNB tem um só elemento. Ela fica para os próximos cenários S6.
+- **Limitação conhecida:** a versão usada aqui lê a falta de medida como sinal ruim até cerca de 1,2 s e pede aumento de potência sem precisar (achado 126 daquele ramo). Isso vale para todos os braços. Os resultados precisam citar essa limitação.
