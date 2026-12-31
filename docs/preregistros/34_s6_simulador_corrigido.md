@@ -149,3 +149,23 @@ Descrição: uma linha por execução, com reversões, comandos, handovers e tem
 **De onde vem a diferença entre as máquinas.** Os comandos eram os mesmos, e não havia RIC. Logo, ela vem do simulador. Na 27008, nove UEs perdem a célula 2 aos 3,6 s; no notebook voltam pela 1, e aqui, sempre pela 3. As duas compilações diferem no perfil e no conjunto de patches, e não sei qual dos dois pesa.
 
 Dados: `experiments/runs/pr34*`, `experiments/repeticoes/pr34/` e `experiments/campanhas_nori3/pr34/`.
+
+## Resultado no S2 e emenda 3 (2026-12-31)
+
+| | Resultado |
+| :-: | :-- |
+| P1 | **falhou nas duas:** a repetição sem o RIC se separa da execução ao vivo aos 1,1 s, com o mesmo simulador (mesmos hashes) e o mesmo cenário |
+| P2 | **sem valor como prova:** a medida não separa o defeito |
+| P3 | o original e o corrigido só se separam aos 7,7 s (26009) e aos 8,1 s (26001) |
+
+**Por que a P2 não serve.** No S2, de 16 a 22 dos 30 UEs passam 1 s ou mais sem dados em qualquer rodada, com ou sem a correção. Coincidir com um UE previsto, então, não mostra que a causa foi o defeito.
+
+**A prova passa a ser direta.** O programa de teste ganha duas linhas de registro, sem mudar decisões: o UE escreve o número com que entra e o tipo da entrada (comum ou por handover); a célula escreve se o número já estava reservado.
+
+| | Esperado | Medida |
+| :-: | :-- | :-- |
+| D1 | com o original, entradas comuns usam números de 52 a 63 e a célula entrega a identidade reservada a outro UE | pelo menos um caso por execução |
+| D2 | com o corrigido, nenhuma entrada comum passa de 51 | zero casos |
+| D3 | com o corrigido, as entradas por handover seguem com números de 52 a 63 | todas |
+
+São as mesmas duas execuções do S2. A correção só é dada como comprovada se D1, D2 e D3 valerem nas duas.
