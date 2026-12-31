@@ -10,6 +10,7 @@ As xApps são as da malha nativa: os papéis do catálogo mais os ``extra_roles`
     python scripts/closed_loop/valores_ric.py S5 xapps  > valores-xapps.yaml   # chart xapps-proponentes
     python scripts/closed_loop/valores_ric.py S5 sonda  > valores-sonda.yaml   # chart xapp-kpm-probe
     python scripts/closed_loop/valores_ric.py S5 assinaturas                   # --assinaturas do nori-nli
+    python scripts/closed_loop/valores_ric.py S6Gx06 xapps beamformer.bf_beam_margin_db=1000   # muda um parâmetro da xApp
 
 Cenário com ``_xapps`` no próprio arquivo (S6E) tem a lista de papéis em ordem e os degraus de escala: ``S6Ex04`` é o
 S6E com as 4 primeiras xApps. A rede e o tráfego são os mesmos em todos os degraus. ``variantes`` traz as xApps acima de 12:
@@ -109,6 +110,20 @@ def catalog_neighbors(scenario: str) -> Dict[str, List[str]]:
     return {k: sorted(v) for k, v in sorted(out.items())}
 
 
+def set_params(vals: Dict[str, Any], scenario: str, items: List[str]) -> Dict[str, Any]:
+    """``papel.parâmetro=valor`` nos valores do chart das xApps. O pod grava em cada execução os parâmetros que usou."""
+    pods = {r: (p, getattr(importlib.import_module(m), c)) for (r, m, c), p in zip(scenario_xapps(scenario), vals["xapps"])}
+    for item in items:
+        key, _, value = item.partition("=")
+        role, _, param = key.partition(".")
+        if role not in pods or param not in pods[role][1].DEFAULTS:
+            raise SystemExit(f"{scenario}: {key} não é parâmetro de uma xApp do cenário")
+        pod, cls = pods[role]
+        pod.setdefault("xappId", cls.XAPP_ID)
+        pod["params"] = {**pod.get("params", {}), param: json.loads(value)}
+    return vals
+
+
 def values(scenario: str, chart: str) -> Any:
     cfg = _load("ns3", "conflicts", "closed_loop.json")
     base, spec, _ = scale(scenario)
@@ -139,6 +154,7 @@ def values(scenario: str, chart: str) -> Any:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) < 3 or (len(sys.argv) > 3 and sys.argv[2] != "xapps"):
         raise SystemExit(__doc__)
-    print(json.dumps(values(sys.argv[1], sys.argv[2]), ensure_ascii=False, indent=2))
+    saida = values(sys.argv[1], sys.argv[2])
+    print(json.dumps(set_params(saida, sys.argv[1], sys.argv[3:]) if sys.argv[3:] else saida, ensure_ascii=False, indent=2))
