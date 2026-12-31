@@ -1,0 +1,11 @@
+{
+ "tipo": "repetição sem RIC dos comandos gravados",
+ "execucao_de_origem": "pr32_S6_B3FRD_seed27008",
+ "modulo_nr": "original",
+ "sha256_modulo_nr": "6f1fc8f5e018db5e74de15b269fa4bb22bc89266ba6e7efa05a71d9042558b9a",
+ "seed": 27008,
+ "exit_code": 0,
+ "command": "nori-nli --execucao=27008 --e2=false --arquivo=/tmp/S6.json --comandos=/tmp/rep/pr34r_original_pr32_S6_B3FRD_seed27008/comandos.txt",
+ "inicio_utc": "2026-12-31T12:50:53Z",
+ "fim_utc": "2026-12-31T12:54:32Z"
+}

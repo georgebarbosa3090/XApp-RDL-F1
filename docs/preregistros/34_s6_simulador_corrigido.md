@@ -111,3 +111,41 @@ O rádio foi idêntico até 3,7 s, logo depois dos primeiros handovers, que saí
 | P3 | até a primeira colisão, a correção não muda nada | instante da primeira diferença |
 
 A correção só é dada como comprovada se P1 e P2 valerem nas duas. Só os UEs parados são contados: a satisfação do pré-registro 26 segue fechada até o fim dele.
+
+## Resultado no S6 (2026-12-31)
+
+Foram 12 execuções em malha fechada, todas válidas, e 16 repetições sem o RIC. **Nenhum UE terminou sem dados em nenhuma das 28.** Como isso também vale para o simulador original, o S6 não prova a correção.
+
+### Refeitas em malha fechada
+
+Satisfação e, entre parênteses, UEs sem dados no fim.
+
+| Semente | Regra | Publicada (notebook) | Refeita, simulador original | Refeita, simulador corrigido |
+| :-- | :-- | --: | --: | --: |
+| 27008 | `B2` | 0,735 (0) | – | 0,735 (0) |
+| 27008 | `B3F` | **0,589 (12)** | 0,755 (0) | 0,753 (0) |
+| 27008 | `B3FR` | 0,687 (0) | 0,738 (0) | 0,738 (0) |
+| 27008 | `B3FRD` | 0,698 (0) | – | 0,762 (0) |
+| 27018 | `B2` | 0,721 (0) | – | 0,721 (0) |
+| 27018 | `B3F` | 0,710 (0) | 0,706 (0) | 0,712 (0) |
+| 27018 | `B3FR` | **0,690 (10)** | 0,705 (0) | 0,698 (0) |
+| 27018 | `B3FRD` | 0,716 (0) | – | 0,716 (0) |
+
+Descrição: uma linha por execução, com reversões, comandos, handovers e tempo de decisão, em [`rdl_n1_pr34_execucoes_20261231.csv`](../../reports/avaliacao/rdl_n1_pr34_execucoes_20261231.csv).
+
+- **Dentro do mesmo simulador, a correção quase não muda a nota:** no máximo 0,008 de diferença entre o original e o corrigido.
+- **A diferença grande é entre o notebook e o servidor,** e não entre o original e o corrigido. Ela não pode ser creditada à correção.
+- **Na 27008, a `B3F` fica acima da `B2`** neste simulador (+0,019). Na publicada, com os 12 UEs parados, ficava abaixo (−0,145).
+- São duas sementes escolhidas por terem o defeito. Os resultados publicados do pré-registro 32 não mudam.
+
+### Repetição dos comandos gravados
+
+| | Resultado |
+| :-: | :-- |
+| R1 | **falhou:** três das oito repetem o notebook byte a byte; as cinco restantes se separam entre 3,7 e 18,5 s |
+| R2 | sem valor como prova: o original também não teve UE parado |
+| R3 | o módulo corrigido dá o mesmo resultado em cinco das oito; nas outras três (`B3F` 27008, `B3F` 27018 e `B3FR` 27018), todas com handovers, a diferença aparece a partir de 10,3 s e muda a nota em até 0,009 |
+
+**De onde vem a diferença entre as máquinas.** Os comandos eram os mesmos, e não havia RIC. Logo, ela vem do simulador. Na 27008, nove UEs perdem a célula 2 aos 3,6 s; no notebook voltam pela 1, e aqui, sempre pela 3. As duas compilações diferem no perfil e no conjunto de patches, e não sei qual dos dois pesa.
+
+Dados: `experiments/runs/pr34*`, `experiments/repeticoes/pr34/` e `experiments/campanhas_nori3/pr34/`.

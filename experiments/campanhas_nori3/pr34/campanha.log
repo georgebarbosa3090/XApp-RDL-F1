@@ -1,0 +1,50 @@
+[31/12 08:57:43] pré-registro 34 armado: espera a compilação do módulo corrigido
+[31/12 09:01:34] pré-registro 34, controle: B3F B3FR, sementes 27008 e 27018, commit 3463022e
+[31/12 09:03:16] pr34o_S6_B3F_seed27008 (tentativa 1)
+[31/12 09:10:00] pr34o_S6_B3F_seed27008 terminou com código 0
+[31/12 09:10:12] pr34o_S6_B3F_seed27018 (tentativa 1)
+[31/12 09:13:16] vigia trocado: depois do controle, repetição dos comandos gravados
+[31/12 09:17:05] pr34o_S6_B3F_seed27018 terminou com código 0
+[31/12 09:17:17] pr34o_S6_B3FR_seed27008 (tentativa 1)
+[31/12 09:23:32] pr34o_S6_B3FR_seed27008 terminou com código 0
+[31/12 09:23:47] pr34o_S6_B3FR_seed27018 (tentativa 1)
+[31/12 09:31:22] pr34o_S6_B3FR_seed27018 terminou com código 0
+[31/12 09:31:22] FIM controle
+[31/12 09:31:25] fila 1 livre: compilando a repetição de comandos
+[31/12 09:35:44] repetição original pr27_S6_B3F_seed27008 terminou com código 0
+[31/12 09:35:44] repetição corrigido pr27_S6_B3F_seed27008 terminou com código 0
+[31/12 09:40:37] repetição original pr32_S6_B3FR_seed27018 terminou com código 0
+[31/12 09:40:38] repetição corrigido pr32_S6_B3FR_seed27018 terminou com código 0
+[31/12 09:45:29] repetição corrigido pr27_S6_B2_seed27008 terminou com código 0
+[31/12 09:45:30] repetição original pr27_S6_B2_seed27008 terminou com código 0
+[31/12 09:50:53] repetição corrigido pr27_S6_B2_seed27018 terminou com código 0
+[31/12 09:50:53] repetição original pr27_S6_B2_seed27018 terminou com código 0
+[31/12 09:54:32] repetição original pr32_S6_B3FRD_seed27008 terminou com código 0
+[31/12 09:54:33] repetição corrigido pr32_S6_B3FRD_seed27008 terminou com código 0
+[31/12 09:59:50] repetição corrigido pr32_S6_B3FRD_seed27018 terminou com código 0
+[31/12 09:59:53] repetição original pr32_S6_B3FRD_seed27018 terminou com código 0
+[31/12 10:03:50] repetição original pr27_S6_B3F_seed27018 terminou com código 0
+[31/12 10:03:51] repetição corrigido pr27_S6_B3F_seed27018 terminou com código 0
+[31/12 10:06:50] repetição original pr32_S6_B3FR_seed27008 terminou com código 0
+[31/12 10:06:51] repetição corrigido pr32_S6_B3FR_seed27008 terminou com código 0
+[31/12 10:06:51] pré-registro 34, corrigido: B3F B3FR B2 B3FRD, sementes 27008 e 27018, commit 3463022e
+[31/12 10:07:49] pr34c_S6_B3F_seed27008 (tentativa 1)
+[31/12 10:13:52] pr34c_S6_B3F_seed27008 terminou com código 0
+[31/12 10:14:03] pr34c_S6_B3F_seed27018 (tentativa 1)
+[31/12 10:20:54] pr34c_S6_B3F_seed27018 terminou com código 0
+[31/12 10:21:05] pr34c_S6_B3FR_seed27008 (tentativa 1)
+[31/12 10:27:15] pr34c_S6_B3FR_seed27008 terminou com código 0
+[31/12 10:27:27] pr34c_S6_B3FR_seed27018 (tentativa 1)
+[31/12 10:34:55] pr34c_S6_B3FR_seed27018 terminou com código 0
+[31/12 10:35:05] pr34c_S6_B2_seed27008 (tentativa 1)
+[31/12 10:42:24] pr34c_S6_B2_seed27008 terminou com código 0
+[31/12 10:42:34] pr34c_S6_B2_seed27018 (tentativa 1)
+[31/12 10:50:22] pr34c_S6_B2_seed27018 terminou com código 0
+[31/12 10:50:33] pr34c_S6_B3FRD_seed27008 (tentativa 1)
+[31/12 10:57:05] pr34c_S6_B3FRD_seed27008 terminou com código 0
+[31/12 10:57:15] pr34c_S6_B3FRD_seed27018 (tentativa 1)
+[31/12 11:05:11] pr34c_S6_B3FRD_seed27018 terminou com código 0
+[31/12 11:05:11] FIM corrigido
+[31/12 11:05:11] devolvendo a fila 1 ao S4 do pré-registro 26
+[31/12 11:07:12] S4 retomado na fila 1
+[31/12 11:07:12] ROTEIRO ENCERRADO código 0
