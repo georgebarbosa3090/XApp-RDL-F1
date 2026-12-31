@@ -5,15 +5,21 @@
 # probabilidade registrada nas execuções válidas, ou quando as sementes acabam; o que já começou termina.
 # Execução inválida vai para experiments/runs_failed e é repetida uma vez. Cinco falhas param a coleta.
 # Uso (Ubuntu do WSL): bash scripts/coleta_n12x.sh <validar|coletar|contar>
-#   validar: S2, sementes 9959 (fila 1) e 9960 (fila 2), fora do treino; coletar: a coleta; contar: decisões por família
+#   validar: primeiro cenário, sementes 9959 (fila 1) e 9960 (fila 2), fora do treino; coletar: a coleta; contar: decisões por família
+# Parte 4, só a família M: PARES="S5:M" NOME=coleta_n12x_m VAL=val_n12x_p4 F2_COMMIT=<commit da Fase 2>
+# Plano fechado (pré-registro 33): bash scripts/campanha_pr33.sh. Com PLANO="<cenário>:<primeira>-<última semente> ...", roda
+#   todas as sementes de cada cenário, sem parar por número de decisões. A semente que falha duas vezes dá lugar à próxima da
+#   RESERVA, no mesmo cenário. FILAS=1 usa só a primeira fila.
 # Registro: experiments/campanhas_nori3/coleta_n12x/ (rodar de novo retoma de onde parou)
 set -uo pipefail
 MODO="${1:-}"; [[ "$MODO" =~ ^(validar|coletar|contar)$ ]] || { grep -m1 '^# Uso' "$0" >&2; exit 64; }
 REPO="$(cd "$(dirname "$0")/.." && pwd)"; cd "$REPO"
 export KUBECONFIG="${KUBECONFIG:-$HOME/.kube/config}" NORI=nori3 RDL_LEVEL=N12 PYTHON="${PYTHON:-python3}"
 export F2_REPO="${F2_REPO:-$REPO/../XApp-RDL-F2}"
-F2_COMMIT=a9498f5064e0838f963f18156093339478722c25   # o mesmo das partes 1 e 2
-ALVO=25; PRE=coleta_n12x; D="experiments/campanhas_nori3/$PRE"; PARES="S2:C S6Ex04:D S5:M"
+F2_COMMIT="${F2_COMMIT:-a9498f5064e0838f963f18156093339478722c25}"   # padrão: o mesmo das partes 1 e 2
+ALVO=25; PRE="${PREFIXO:-coleta_n12x}"; PLANO="${PLANO:-}"; RESERVA="${RESERVA:-}"; FILAS="${FILAS:-2}"; read -r VS1 VS2 <<<"${SEM_VAL:-9959 9960}"
+D="experiments/campanhas_nori3/${NOME:-$PRE}"; PARES="${PARES:-S2:C S6Ex04:D S5:M}"; VAL="${VAL:-val_n12x_p3}"
+[ -z "$PLANO" ] || { PARES=""; for p in $PLANO; do PARES+="${p%:*}:* "; done; }
 mkdir -p "$D/valores" experiments/runs experiments/runs_failed
 
 contar() {  # contar <cenário> <família> [prefixo]
@@ -21,7 +27,7 @@ contar() {  # contar <cenário> <família> [prefixo]
 import glob, gzip, json, sys
 cenario, familia, prefixo = sys.argv[1:]
 n = 0
-for d in glob.glob(f"experiments/runs/{prefixo}_{cenario}_N12X_seed99*"):
+for d in glob.glob(f"experiments/runs/{prefixo}_{cenario}_N12X_seed*"):
     try:
         if not json.load(open(d + "/ric/conferencia.json"))["valida"]:
             continue
@@ -29,7 +35,7 @@ for d in glob.glob(f"experiments/runs/{prefixo}_{cenario}_N12X_seed99*"):
             for linha in f:
                 if '"window_decision"' in linha:
                     for r in (json.loads(linha).get("decision") or {}).get("resolutions") or []:
-                        n += r.get("family") == familia and r.get("propensity") is not None
+                        n += familia in ("*", r.get("family")) and r.get("propensity") is not None
     except (OSError, KeyError, ValueError):
         continue
 print(n)
@@ -52,7 +58,8 @@ sufixo() { [ "$1" = 1 ] || echo "$1"; }
 no_pod() { local x; x="$(sufixo "$1")"; shift; kubectl -n "ricsim$x" exec deploy/nori3 -- "$@" < /dev/null; }
 imagem() { kubectl -n "ricsim$(sufixo "$1")" get pod -l app.kubernetes.io/name=nori3 \
   -o jsonpath='{.items[0].status.containerStatuses[0].imageID}'; }
-[ -n "$(imagem 1)" ] && [ "$(imagem 1)" = "$(imagem 2)" ] || para "as duas filas não usam a mesma imagem do NORI"
+[ -n "$(imagem 1)" ] || para "a fila 1 não tem o NORI implantado"
+[ "$FILAS" = 1 ] || [ "$(imagem 1)" = "$(imagem 2)" ] || para "as duas filas não usam a mesma imagem do NORI"
 
 arquivos_submgr() { kubectl -n "ricplt$(sufixo "$1")" exec deploy/deployment-ricplt-submgr -- \
   sh -c 'ls /proc/1/fd | wc -l' 2>/dev/null | tr -d '[:space:]'; }
@@ -68,7 +75,8 @@ em_ordem() {  # em_ordem <fila>; o SubMgr perde arquivos abertos a cada execuç�
   done
   FILA=$f bash scripts/bancada_ordem.sh verificar > "$D/ordem$f.txt" 2>&1
 }
-isoladas() { bash scripts/fila_nori3.sh conferir 2 > "$D/isolamento.txt" 2>&1; }
+filas_em_ordem() { local f; for f in $(seq "$FILAS"); do em_ordem "$f" || para "fila $f fora de ordem"; done; }
+isoladas() { [ "$FILAS" = 1 ] || bash scripts/fila_nori3.sh conferir 2 > "$D/isolamento.txt" 2>&1; }
 
 prepara() {  # prepara <cenário>: implanta na fila 1, copia para a 2 e confere portas, rotas e endereços
   local v="$D/valores"
@@ -79,7 +87,7 @@ prepara() {  # prepara <cenário>: implanta na fila 1, copia para a 2 e confere 
     -f deploy/helm/xapp-kpm-probe/values-window.yaml -f "$v/$1-sonda.yaml" --set rdl.familiaA=modelo || return 1
   bash scripts/deploy_xapps.sh -f "$v/$1-xapps.yaml" || return 1
   bash scripts/deploy_rapps.sh -f deploy/helm/rapps/values-window.yaml || return 1
-  bash scripts/fila_nori3.sh apps 2
+  [ "$FILAS" = 1 ] || bash scripts/fila_nori3.sh apps 2
 }
 
 valida() { "$PYTHON" -c 'import json,sys; sys.exit(not json.load(open(sys.argv[1]))["valida"])' \
@@ -108,16 +116,46 @@ executa() {  # executa <fila> <cenário> <semente> <prefixo>
 
 say "$MODO: commit ${COMMIT:0:8}, Fase 2 ${F2_COMMIT:0:8}, NORI $(imagem 1 | grep -o 'sha256:.\{12\}')"
 if [ "$MODO" = validar ]; then
-  say "S2: implantando nas duas filas"; prepara S2 > "$D/prepara_S2.log" 2>&1 || para "implantação do S2 (prepara_S2.log)"
-  em_ordem 1 || para "fila 1 fora de ordem"; em_ordem 2 || para "fila 2 fora de ordem"
+  sc="${PARES%%:*}"; say "$sc: implantando nas duas filas"; prepara "$sc" > "$D/prepara_$sc.log" 2>&1 || para "implantação do $sc (prepara_$sc.log)"
+  filas_em_ordem
   isoladas || para "as filas não estão isoladas (isolamento.txt)"
-  executa 1 S2 9959 val_n12x_p3 & a=$!; executa 2 S2 9960 val_n12x_p3 & b=$!
-  wait "$a"; ra=$?; wait "$b"; rb=$?
-  [ "$ra$rb" = 00 ] || para "validação sem as duas execuções válidas"
+  executa 1 "$sc" "$VS1" "$VAL" & a=$!
+  if [ "$FILAS" = 1 ]; then rb=0; else executa 2 "$sc" "$VS2" "$VAL" & b=$!; wait "$b"; rb=$?; fi
+  wait "$a"; ra=$?
+  [ "$ra$rb" = 00 ] || para "validação sem as $FILAS execuções válidas"
   isoladas || para "as filas se misturaram durante a validação (isolamento.txt)"
-  n="$(contar S2 C val_n12x_p3)"; say "validação: 2 execuções válidas, $n decisões da família C com probabilidade"
+  n="$(contar "$sc" "*" "$VAL")"; say "validação: $FILAS execuções válidas, $n decisões com probabilidade, $(contar "$sc" "${PARES#*:}" "$VAL") da família procurada"
   [ "$n" -gt 0 ] || para "nenhuma decisão com probabilidade registrada"
   say "FIM validar"; exit 0
+fi
+
+faltam() {  # faltam <cenário> <primeira> <última>: quantas execuções válidas faltam, contando as da reserva
+  local s n=$(($3 - $2 + 1)); for s in $(seq "$2" "$3") $(seq ${RESERVA/-/ }); do valida "${PRE}_$1_N12X_seed$s" && n=$((n - 1)); done; echo "$n"
+}
+if [ -n "$PLANO" ]; then
+  for par in $PLANO; do
+    sc="${par%:*}"; de="${par#*:}"; ate="${de#*-}"; de="${de%-*}"
+    if [ "$(faltam "$sc" "$de" "$ate")" -gt 0 ]; then
+      say "$sc: implantando nas filas (${de} a ${ate})"
+      prepara "$sc" > "$D/prepara_$sc.log" 2>&1 || para "implantação do $sc (prepara_$sc.log)"
+      filas_em_ordem; isoladas || para "as filas não estão isoladas (isolamento.txt)"
+      for f in $(seq "$FILAS"); do
+        ( for s in $(seq $((de + f - 1)) "$FILAS" "$ate"); do [ -e "$D/parar" ] && exit 1; executa "$f" "$sc" "$s" "$PRE"; done ) &
+      done
+      wait $(jobs -p)
+      [ -e "$D/parar" ] && exit 1
+      for s in $(seq ${RESERVA/-/ }); do   # semente que falhou duas vezes: a próxima da reserva, ainda não usada
+        [ "$(faltam "$sc" "$de" "$ate")" -gt 0 ] || break
+        compgen -G "experiments/runs*/${PRE}_*_N12X_seed${s}*" > /dev/null && continue
+        say "$sc: a semente de reserva $s entra no lugar de uma que falhou"; executa 1 "$sc" "$s" "$PRE"
+        [ -e "$D/parar" ] && exit 1
+      done
+      isoladas || para "as filas se misturaram no $sc (isolamento.txt)"
+      [ "$(faltam "$sc" "$de" "$ate")" -le 0 ] || para "$sc: faltam execuções e a reserva acabou"
+    fi
+    say "$sc: completo, $(contar "$sc" B) decisões da família B e $(contar "$sc" E) da E"
+  done
+  say "FIM coletar"; exit 0
 fi
 
 for par in $PARES; do
@@ -125,7 +163,7 @@ for par in $PARES; do
   if [ "$(contar "$sc" "$fam")" -lt "$ALVO" ]; then
     say "$sc: implantando nas duas filas"
     prepara "$sc" > "$D/prepara_$sc.log" 2>&1 || para "implantação do $sc (prepara_$sc.log)"
-    em_ordem 1 || para "fila 1 fora de ordem"; em_ordem 2 || para "fila 2 fora de ordem"
+    filas_em_ordem
     isoladas || para "as filas não estão isoladas (isolamento.txt)"
     for f in 1 2; do
       ( for s in $(seq $((9960 + f)) 2 9984); do
