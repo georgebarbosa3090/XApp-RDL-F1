@@ -186,6 +186,21 @@ Descrição: **conclusão: manter o `B3F`.** O `B3FRD` evita quase toda a perda 
 
 **Reversões.** O `B3FRD` reverte tanto quanto o `B3F` (+0,5, inconclusivo) e menos que o `B2` nas sementes novas (−3,9, "melhor"). Com as 30, a diferença para o `B2` fica inconclusiva.
 
+**Nota de 2026-12-31: em 27014 e 27020, quem mudou foi o `B3F`** (descritivo, visto depois dos dados; nenhum veredito muda). O texto acima chama os dois casos de quedas, mas o `B3FRD` ficou no nível do `B2` (0,716 nas duas). O `B3F` é que subiu, para 0,884 e 0,800. As células dele perderam os UEs, uma depois da outra, até os 30 ficarem numa só. As quatro usam a mesma frequência: com três vazias, a interferência some, e a carga do cenário cabe numa célula.
+
+| Execução | Satisfação | Todos numa célula | Atendido antes → depois | SINR mediano (dB) | UEs sem tráfego no fim |
+| :-- | --: | :-- | --: | --: | --: |
+| `B3F` 27014 | 0,884 | de 8,7 s ao fim | 68 % → 100 % | −8 → 93 | 0 |
+| `B3F` 27020 | 0,800 | de 13,7 s ao fim | 69 % → 100 % | −7 → 93 | 0 |
+| `B3F` 27008 | 0,589 | de 16,5 s ao fim | 58 % → 61 % | −5 → 99 | 12 |
+| `B3FR` 27018 | 0,690 | de 18,7 s ao fim | 69 % → 64 % | −9 → 96 | 10 |
+
+Descrição: as quatro execuções, entre as 100 das sementes 27001 a 27025, em que os 30 UEs acabaram na mesma célula. Não houve nenhuma no `B2` nem no `B3FRD`. "Atendido" é a vazão entregue sobre a oferta, e "no fim" são os últimos 2 s, ou desde a concentração, se ela durou menos. Conta em [`concentracao_ues.py`](../../scripts/closed_loop/concentracao_ues.py), com os [valores por semente](../../reports/avaliacao/rdl_n1_pr32_concentracao_ues_20261231.json).
+
+- **Não é mérito do `B3F`.** O ganho vem da perda de células, e nas outras duas execuções parte dos UEs ficou sem receber dados. A causa disso não foi investigada.
+- **O `B3FRD` varia menos.** A satisfação vai de 0,698 a 0,803 entre as sementes, e a do `B3F`, de 0,589 a 0,884.
+- **Como ler o S6.** A satisfação média precisa vir junto com a perda de célula: uma rede que perdeu três células pode pontuar mais que uma estável.
+
 ### Bloco 17
 
 Na fila. Só é analisado depois do resultado do servidor remoto.
