@@ -1,0 +1,253 @@
+{
+  "_origem": "S6F.json; as 8 colunas da antena ligadas e grade de 4 x 8 feixes fixos no lugar da largura ajustável (docs/08, §4.4). Não é comparável com o S6, o S6E nem o S6F: o ganho da antena muda a SINR.",
+  "_xapps": {
+    "degraus": [
+      6
+    ],
+    "ordem": [
+      "xslice",
+      "energy_saving",
+      "load_balancer",
+      "cco",
+      "beamformer",
+      "isac_radar"
+    ],
+    "topology": {
+      "neighbors": {
+        "gnb_0": [
+          "gnb_1",
+          "gnb_2"
+        ],
+        "gnb_1": [
+          "gnb_0",
+          "gnb_3"
+        ],
+        "gnb_2": [
+          "gnb_0",
+          "gnb_3"
+        ],
+        "gnb_3": [
+          "gnb_1",
+          "gnb_2"
+        ]
+      }
+    }
+  },
+  "descricao": "S6 com grade de feixes: as seis xApps do S6, com a Beamformer escolhendo o feixe de cada UE.",
+  "escalonador": {
+    "tipo": "ns3::NoriRdlSchedulerOfdma"
+  },
+  "fatiamento": {
+    "1": 80,
+    "2": 20,
+    "3": 100
+  },
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        200,
+        0,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        0,
+        200,
+        25
+      ]
+    },
+    {
+      "posicao": [
+        200,
+        200,
+        25
+      ]
+    }
+  ],
+  "handover": {
+    "tipo": "ns3::NoriRdlMroHandoverAlgorithm"
+  },
+  "janelaDecisao": 0.2,
+  "nome": "S6G",
+  "radio": {
+    "antenaGnb": [
+      4,
+      8
+    ],
+    "antenaUe": [
+      1,
+      1
+    ],
+    "canal": "UMa",
+    "frequenciaHz": 3500000000.0,
+    "gradeFeixes": [
+      4,
+      8
+    ],
+    "larguraHz": 100000000.0,
+    "srs": false
+  },
+  "simTime": 15,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 128,
+              "fim": 29,
+              "intervaloUs": 1000
+            }
+          ]
+        },
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1400,
+              "fim": 29,
+              "inicio": 1.5,
+              "intervaloUs": 200
+            }
+          ]
+        },
+        {
+          "sst": 3,
+          "trafego": [
+            {
+              "bytes": 64,
+              "fim": 29,
+              "intervaloUs": 100000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "tipo": "caixa",
+        "x": [
+          10,
+          60
+        ],
+        "y": [
+          -30,
+          30
+        ],
+        "z": 1.5
+      },
+      "quantidade": 12
+    },
+    {
+      "mobilidade": {
+        "fracao": 1,
+        "velocidade": 5,
+        "x": [
+          10,
+          190
+        ]
+      },
+      "perfis": [
+        {
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 128,
+              "fim": 29,
+              "intervaloUs": 1000
+            }
+          ]
+        },
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1400,
+              "fim": 29,
+              "inicio": 1.5,
+              "intervaloUs": 200
+            }
+          ]
+        },
+        {
+          "sst": 3,
+          "trafego": [
+            {
+              "bytes": 64,
+              "fim": 29,
+              "intervaloUs": 100000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "tipo": "caixa",
+        "x": [
+          10,
+          190
+        ],
+        "y": [
+          -30,
+          30
+        ],
+        "z": 1.5
+      },
+      "quantidade": 6
+    },
+    {
+      "perfis": [
+        {
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 128,
+              "fim": 29,
+              "intervaloUs": 1000
+            }
+          ]
+        },
+        {
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1400,
+              "fim": 29,
+              "inicio": 1.5,
+              "intervaloUs": 200
+            }
+          ]
+        },
+        {
+          "sst": 3,
+          "trafego": [
+            {
+              "bytes": 64,
+              "fim": 29,
+              "intervaloUs": 100000
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "tipo": "caixa",
+        "x": [
+          -20,
+          220
+        ],
+        "y": [
+          -20,
+          220
+        ],
+        "z": 1.5
+      },
+      "quantidade": 12
+    }
+  ]
+}
