@@ -1,0 +1,32 @@
+{
+  "run_id": "pr32_S1_B0_seed26008",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "qslice": 1,
+    "ue_scheduler": 1,
+    "energysaver_greenran": 12
+  },
+  "janelas_com_acao": 14,
+  "controles": {
+    "PRB_QUOTA": 1,
+    "SCHEDULER_WEIGHT": 1,
+    "TX_POWER": 12
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 1,
+    "SCHEDULER_WEIGHT:ACK": 1,
+    "TX_POWER:ACK": 12
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54866,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.348,
+    "maximo": 8.038
+  }
+}
