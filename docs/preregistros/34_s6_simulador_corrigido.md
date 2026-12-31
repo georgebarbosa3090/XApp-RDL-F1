@@ -88,3 +88,26 @@ O rádio foi idêntico até 3,7 s, logo depois dos primeiros handovers, que saí
 ### Correção da emenda 1
 
 2026-12-31, antes das repetições. A causa escrita acima está errada para a 27008. A política A1 chegou 0,4 s depois no servidor, mas os comandos de 0,4 a 3,6 s foram os mesmos nas duas máquinas, e os handovers saíram na mesma ordem. O rádio se separou aos 3,7 s: nove UEs que perderam a célula 2 voltaram pela 1 no notebook e pela 3 no servidor. **A causa não foi identificada** ([achado 125](../07_certificacao_e_achados.md)). O plano das repetições não muda; se R1 falhar, a diferença vem do simulador, e não do RIC.
+
+## Emenda 2
+
+2026-12-31, depois das 16 repetições do S6 e antes das do S2.
+
+**R1 falhou nas duas execuções que tinham o defeito.** Com os mesmos comandos e o módulo original, a 27008 `B3F` e a 27018 `B3FR` não repetiram o notebook, e o defeito não apareceu. Como não apareceu sem a correção, a ausência dele com a correção não prova nada.
+
+**O que se soube no caminho.** Três rodadas de 4 s da 27008 `B3F` deram o mesmo resultado, byte a byte. O simulador se repete na mesma máquina e na mesma compilação; entre a do notebook e a da imagem, não.
+
+**A prova passa para execuções feitas neste servidor, com o mesmo simulador.** Entre as que têm o defeito previsto e UEs parados, entram duas do S2 do pré-registro 26:
+
+| Execução | UEs previstos | Previstos e parados | Primeiro instante |
+| :-- | --: | --: | --: |
+| `pr26_S2_B2_seed26009` | 8 | 6 | 11,9 s |
+| `pr26_S2_B2_seed26001` | 3 | 3 | 12,5 s |
+
+| | Esperado | Medida |
+| :-: | :-- | :-- |
+| P1 | o módulo original repete a execução | mesmo hash de `rdl_kpi_por_ue.csv` |
+| P2 | com o corrigido, os UEs previstos deixam de parar pelo defeito | UEs parados nas duas rodadas |
+| P3 | até a primeira colisão, a correção não muda nada | instante da primeira diferença |
+
+A correção só é dada como comprovada se P1 e P2 valerem nas duas. Só os UEs parados são contados: a satisfação do pré-registro 26 segue fechada até o fim dele.
