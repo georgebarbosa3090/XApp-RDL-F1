@@ -1,0 +1,38 @@
+{
+  "run_id": "pr32_S6_B3_seed26011",
+  "valida": false,
+  "problemas": [
+    "simulação FAILED (código 250)",
+    "simulação sem o resumo da sincronia"
+  ],
+  "janelas": 28,
+  "rdl_n2": null,
+  "conflitos": {
+    "INDIRECT:-:EEVS": 38
+  },
+  "propostas": {
+    "isac_radar": 8,
+    "beamformer": 31,
+    "cco": 5,
+    "load_balancer": 2
+  },
+  "janelas_com_acao": 7,
+  "controles": {
+    "PRB_QUOTA": 7,
+    "TX_POWER": 10,
+    "HANDOVER": 21
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 7,
+    "TX_POWER:ACK": 10,
+    "HANDOVER:ACK": 21
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 57018,
+  "recusas_as_xapps": 27,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 2.291,
+    "maximo": 61.153
+  }
+}
