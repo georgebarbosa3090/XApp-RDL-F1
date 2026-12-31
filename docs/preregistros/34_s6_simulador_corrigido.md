@@ -95,7 +95,7 @@ O rádio foi idêntico até 3,7 s, logo depois dos primeiros handovers, que saí
 
 **R1 falhou nas duas execuções que tinham o defeito.** Com os mesmos comandos e o módulo original, a 27008 `B3F` e a 27018 `B3FR` não repetiram o notebook, e o defeito não apareceu. Como não apareceu sem a correção, a ausência dele com a correção não prova nada.
 
-**O que se soube no caminho.** Três rodadas de 4 s da 27008 `B3F` deram o mesmo resultado, byte a byte. O simulador se repete na mesma máquina e na mesma compilação; entre a do notebook e a da imagem, não.
+**O que se soube no caminho.** Quatro rodadas de 4 s da 27008 `B3F` deram o mesmo resultado, byte a byte. O simulador se repete na mesma máquina e na mesma compilação; entre a do notebook e a da imagem, não.
 
 **A prova passa para execuções feitas neste servidor, com o mesmo simulador.** Entre as que têm o defeito previsto e UEs parados, entram duas do S2 do pré-registro 26:
 
