@@ -31,7 +31,7 @@ from typing import Any, Dict, IO, List, Optional, Tuple
 RAN_FUNCTION_KPM, RAN_FUNCTION_RC = 2, 3
 RDL_REQUESTOR_ID = 1
 RC_PARAMETERS = ("PRB_QUOTA", "TX_POWER", "HANDOVER", "CELL_STATE", "SCHEDULER_WEIGHT", "A3_OFFSET",
-                 "BEAM_COLUMNS")
+                 "BEAM_COLUMNS", "BEAM_INDEX")
 ACK_STATUSES = {"APPLIED", "NO_EFFECT"}
 CHAIN_ROLES = ("e2_setup", "subscription", "kpm_t0", "control_request", "control_ack", "kpm_t1")
 
@@ -200,6 +200,9 @@ class E2Chain:
             return obs, obs is not None and abs(float(obs) - v) <= 0.05
         if p == "BEAM_COLUMNS":
             obs = cell.get("beam_columns")
+            return obs, obs is not None and int(obs) == int(v)
+        if p == "BEAM_INDEX":
+            obs = next((u.get("beam_index") for u in kpm.get("ues", []) if u.get("ue") == ctl.get("ue", -1)), None)
             return obs, obs is not None and int(obs) == int(v)
         if p == "HANDOVER":
             target = self.nodes.get(int(v))

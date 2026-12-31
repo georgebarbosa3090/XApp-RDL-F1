@@ -21,7 +21,8 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
 | 0009 — Posições geográficas na NLI | 2026-12-23 | Validado com o RIC em 2026-12-25 (S9 e S15, uma execução cada) | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
-| 0012 — Feixe ajustável | 2026-12-31 | Escrito; **não compilar antes de corrigir o achado 125**; falta validar (ramo `feat/beamformer-feixes`) | Com `radio.colunasAtivas`, a largura do feixe de cada gNB muda pelo RIC Control, e o feixe é calculado para todos os pares gNB e UE. Sem o campo, nada muda. |
+| 0012 — Feixe ajustável | 2026-12-31 | Compila e roda sem o RIC; falta validar (ramo `feat/beamformer-feixes`) | Com `radio.colunasAtivas`, a largura do feixe de cada gNB muda pelo RIC Control. O UE que chega por handover recebe o feixe certo ([achado 125](07_certificacao_e_achados.md)). Sem o campo, nada muda. |
+| 0013 — Grade de feixes | 2026-12-31 | Compila e roda sem o RIC; falta validar (ramo `feat/beamformer-feixes`) | Com `radio.gradeFeixes`, cada UE é atendido por um feixe fixo de uma grade, que o RIC escolhe. O KPM traz as medidas por feixe. Depende do 0012. Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
@@ -73,6 +74,7 @@ Descrição: as regras entre células da RDL-N1 e o conhecimento que cada uma us
 | 0008 | espera as rotas do RIC antes de começar |
 | 0009 | aceita posições em latitude, longitude e altitude, exigidas pelo canal de satélite |
 | 0012 | dá à gNB um feixe de largura ajustável pelo RIC (a validar) |
+| 0013 | dá à gNB uma grade de feixes, com o feixe de cada UE escolhido pelo RIC (a validar) |
 | Código da RDL ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), emenda 2) | leva a vizinhança às xApps e injeta a falha de célula do S13 |
 
 Descrição: o que cada atualização acrescenta.
@@ -441,8 +443,9 @@ Problemas no KPM:
 | Offset A3 | estilo 3, ação 65001 | extensão própria |
 | Peso do escalonador | estilo 2, ação 65002 | extensão própria |
 | Colunas de antena ligadas (largura do feixe) | estilo 2, ação 65004 | extensão própria (patch 0012) |
+| Feixe da grade para um UE | estilo 2, ação 65005, UE no cabeçalho | extensão própria (patch 0013) |
 
-**Desvio principal:** o NORI escolhe o tipo de controle pelo `ricRequestorID` (`RAN_SLICING = 1003`, `RDL_HANDOVER = 1004`, `RDL_A3_OFFSET = 1005`, `RDL_SCHEDULER_WEIGHT = 1006`, `RDL_BEAM_COLUMNS = 1010`, além dos 1001 e 1002 herdados) e só depois confere o estilo e a ação do cabeçalho E2SM-RC. Pela O-RAN, o `ricRequestorID` identifica quem pede, e o tipo de controle vem do estilo e da ação. Uma xApp do O-RAN SC que mande "estilo 2, ação 6" com outro requestor não tem a cota aplicada.
+**Desvio principal:** o NORI escolhe o tipo de controle pelo `ricRequestorID` (`RAN_SLICING = 1003`, `RDL_HANDOVER = 1004`, `RDL_A3_OFFSET = 1005`, `RDL_SCHEDULER_WEIGHT = 1006`, `RDL_BEAM_COLUMNS = 1010`, `RDL_BEAM_INDEX = 1011`, além dos 1001 e 1002 herdados) e só depois confere o estilo e a ação do cabeçalho E2SM-RC. Pela O-RAN, o `ricRequestorID` identifica quem pede, e o tipo de controle vem do estilo e da ação. Uma xApp do O-RAN SC que mande "estilo 2, ação 6" com outro requestor não tem a cota aplicada.
 
 Além disso, a cota de PRB (`--scheduler=rl`) e o peso do escalonador (`--scheduler=pf`) exigem escalonadores diferentes e não convivem na mesma execução.
 

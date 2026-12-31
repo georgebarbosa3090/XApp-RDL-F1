@@ -155,7 +155,8 @@ class Refinement:
             return False, f"{action.parameter} value must be finite"
         if isinstance(action.priority, bool) or not isinstance(action.priority, int) or not 0 <= action.priority <= 100:
             return False, "Action priority must be an integer in [0, 100]"
-        if action.parameter in ("PRB_QUOTA", "SCHEDULER_WEIGHT", "HANDOVER", "CELL_STATE", "BEAM_COLUMNS") and not value.is_integer():
+        if action.parameter in ("PRB_QUOTA", "SCHEDULER_WEIGHT", "HANDOVER", "CELL_STATE", "BEAM_COLUMNS",
+                                "BEAM_INDEX") and not value.is_integer():
             return False, f"{action.parameter} value must be an integer"
         if action.parameter in ("TX_POWER", "A3_OFFSET") and not (value * 10).is_integer():
             return False, f"{action.parameter} supports at most one decimal place"

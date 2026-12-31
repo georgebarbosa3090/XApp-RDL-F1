@@ -55,6 +55,9 @@ class UeKpi:
     rsrp_dbm: Dict[str, float] = field(default_factory=dict)
     thp_mbps: float = 0.0
     sst: Optional[int] = None     # fatia do UE, quando o KPM a traz (DRB.NetworkSlicing.SST)
+    # grade de feixes (radio.gradeFeixes; docs/08 §4.4): feixe em uso e potência recebida em cada feixe medido
+    beam_index: Optional[int] = None
+    beam_rsrp_dbm: Dict[int, float] = field(default_factory=dict)
 
 
 @dataclass

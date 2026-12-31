@@ -1,0 +1,409 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0013, local; depende do 0012).
+
+Grade de feixes: com radio.gradeFeixes = [vertical, horizontal] no cenário, a gNB atende cada UE por um feixe fixo de uma
+grade, e não por um feixe apontado para ele. O RIC escolhe o feixe de cada UE (E2SM-RC estilo 2, ação 65005, UE no
+cabeçalho; extensão do projeto). O KPM por UE leva o feixe em uso (RF.serving.BeamIndex) e a potência recebida nos melhores
+feixes (RF.L1RSRP.beam.<índice>). Sem radio.gradeFeixes, nada muda.
+
+diff -Naur a/examples/nori-nli.cc b/examples/nori-nli.cc
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -368,7 +368,8 @@
+     Conferir(radio,
+              "radio",
+              {"frequenciaHz", "larguraHz", "numerologia", "canal", "condicao", "modeloCanal", "srs", "antenaGnb",
+-              "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas", "colunasAtivas"});
++              "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas", "colunasAtivas",
++              "gradeFeixes"});
+     const json escalonador = c.value("escalonador", json::object());
+     Conferir(escalonador, "escalonador", {"tipo", "atributos"});
+     const json handover = c.value("handover", json::object());
+@@ -459,9 +460,22 @@
+         NS_ABORT_MSG_UNLESS(radio.value("antenaUe", json()) == json::array({1, 1}),
+                             "radio.colunasAtivas exige antenaUe [1, 1]");
+     }
++    // [xapp-rdl 0013] "gradeFeixes": [na vertical, na horizontal]. O feixe de cada UE sai da grade (BEAM_INDEX)
++    const bool grade = radio.contains("gradeFeixes");
++    if (grade)
++    {
++        const auto n = radio.at("gradeFeixes").get<std::vector<uint32_t>>();
++        NS_ABORT_MSG_IF(colunasAtivas, "radio: use colunasAtivas ou gradeFeixes, não os dois");
++        NS_ABORT_MSG_UNLESS(n.size() == 2 && n[0] >= 1 && n[1] >= 1 && n[0] * n[1] >= 2 && n[0] * n[1] <= 256,
++                            "radio.gradeFeixes: [na vertical, na horizontal], de 2 a 256 feixes");
++        NS_ABORT_MSG_UNLESS(radio.value("antenaUe", json()) == json::array({1, 1}),
++                            "radio.gradeFeixes exige antenaUe [1, 1]");
++        NoriRdlBeamforming::SetGrid(n[0], n[1]);
++    }
++    const bool feixeAjustavel = colunasAtivas || grade;
+     feixe->SetAttribute("BeamformingMethod",
+-                        TypeIdValue(colunasAtivas ? NoriRdlBeamforming::GetTypeId()
+-                                                  : DirectPathBeamforming::GetTypeId()));
++                        TypeIdValue(feixeAjustavel ? NoriRdlBeamforming::GetTypeId()
++                                                   : DirectPathBeamforming::GetTypeId()));
+     auto nr = CreateObject<NrHelper>();
+     nr->SetBeamformingHelper(feixe);
+     nr->SetEpcHelper(epc);
+@@ -577,9 +591,12 @@
+     {
+         nr->AddX2Interface(gnbNodes);
+     }
+-    for (uint32_t g = 0; colunasAtivas && g < gnbNodes.GetN(); ++g)
++    for (uint32_t g = 0; feixeAjustavel && g < gnbNodes.GetN(); ++g)
+     {
+-        NoriRdlBeamforming::SetColumns(gnbNodes.Get(g)->GetId(), colunasAtivas);
++        if (colunasAtivas)
++        {
++            NoriRdlBeamforming::SetColumns(gnbNodes.Get(g)->GetId(), colunasAtivas);
++        }
+         // Depois do handover, a nova gNB precisa ter o UE na lista dela para usar o feixe dele
+         auto gnb = DynamicCast<NrGnbNetDevice>(gnbDevs.Get(g));
+         Ptr<NetDevice> dev = gnb;
+@@ -587,14 +604,14 @@
+                                                   MakeBoundCallback(&NoriRdlBeamManager::UeInCell, dev));
+         gnb->GetRrc()->TraceConnectWithoutContext("HandoverEndOk", MakeBoundCallback(&NoriRdlBeamManager::UeInCell, dev));
+     }
+-    if (colunasAtivas)
++    if (feixeAjustavel)
+     {
+         NoriRdlBeamManager::Install(gnbDevs);
+     }
+     nr->AttachToClosestGnb(ueDevs, gnbDevs);
+     // [xapp-rdl 0012] O 5G-LENA só calcula o feixe da gNB em que o UE se conecta: depois do handover, a nova gNB
+     // não teria feixe para o UE. Aqui todos os pares são calculados.
+-    for (uint32_t g = 0; colunasAtivas && g < gnbDevs.GetN(); ++g)
++    for (uint32_t g = 0; feixeAjustavel && g < gnbDevs.GetN(); ++g)
+     {
+         for (uint32_t u = 0; u < ueDevs.GetN(); ++u)
+         {
+diff -Naur a/model/E2-interface.cc b/model/E2-interface.cc
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -1477,6 +1477,7 @@
+     case RicControlMessage::RDL_A3_OFFSET:
+     case RicControlMessage::RDL_DECISION_END: // [xapp-rdl 0007]
+     case RicControlMessage::RDL_BEAM_COLUMNS: // [xapp-rdl 0012]
++    case RicControlMessage::RDL_BEAM_INDEX: // [xapp-rdl 0013]
+     case RicControlMessage::RDL_SCHEDULER_WEIGHT: {
+         // [xapp-rdl 0002] Decodificado aqui (o PDU não sobrevive ao retorno) e posto na fila da v3.00:
+         // aplicado na thread da simulação, no tempo simulado corrente, com ACK ou Failure
+@@ -1841,6 +1842,45 @@
+         out.detail = d.str();
+         break;
+     }
++    case RicControlMessage::RDL_BEAM_INDEX: {
++        // [xapp-rdl 0013] Feixe da grade para um UE desta célula. Os feixes são refeitos a cada 100 ms
++        req.kind = "BEAM_INDEX";
++        if (!gnb || !expect(RicControlMessage::kRdlStyleRadioResourceAllocation,
++                            RicControlMessage::kRdlActionBeamIndex))
++        {
++            break;
++        }
++        const uint32_t total = NoriRdlBeamforming::GetGridSize();
++        if (total == 0)
++        {
++            out.cause = CauseRICrequest_action_not_supported;
++            out.detail = "gNB sem grade de feixes (radio.gradeFeixes no cenário)";
++            break;
++        }
++        auto p = params.find(1);
++        if (p == params.end() || p->second < 0 || p->second >= static_cast<long>(total))
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "parâmetro 1 (feixe) ausente ou fora de 0.." + std::to_string(total - 1);
++            break;
++        }
++        XappRdlLoadTopology();
++        auto ue = g_xappRdlUes.find(ueId);
++        if (ue == g_xappRdlUes.end() || ue->second->GetCellId() != gnb->GetCellId())
++        {
++            out.cause = CauseRICrequest_control_failed_to_execute;
++            out.detail = "UE IMSI " + std::to_string(ueId) + " não é servido por esta célula";
++            break;
++        }
++        const uint32_t gnbNode = gnb->GetNode()->GetId();
++        const uint32_t ueNode = ue->second->GetNode()->GetId();
++        const int32_t before = NoriRdlBeamforming::GetBeam(gnbNode, ueNode);
++        NoriRdlBeamforming::SetBeam(gnbNode, ueNode, static_cast<uint32_t>(p->second));
++        out.ok = true;
++        d << "UE IMSI " << ueId << ": feixe " << before << " -> " << p->second << " de " << total;
++        out.detail = d.str();
++        break;
++    }
+     default:
+         out.cause = CauseRICrequest_action_not_supported;
+         out.detail = "tipo de controle sem atuação";
+@@ -2596,6 +2636,28 @@
+             {
+                 helper->AddUeMeasurementReal("RF.serving.RSRP", serving->second);
+                 helper->AddUeMeasurementReal("RF.serving.RSRQ", rsrq);
++                // [xapp-rdl 0013] RSRP de L1 por feixe, em dBm: o feixe em uso e os 4 melhores da grade
++                if (auto self = DynamicCast<NrGnbNetDevice>(m_netDev); self && NoriRdlBeamforming::GetGridSize() > 0)
++                {
++                    auto dev = g_xappRdlUes.at(imsi);
++                    const int32_t beam =
++                        NoriRdlBeamforming::GetBeam(self->GetNode()->GetId(), dev->GetNode()->GetId());
++                    if (beam >= 0)
++                    {
++                        helper->AddUeMeasurementInteger("RF.serving.BeamIndex", static_cast<unsigned long>(beam));
++                    }
++                    int rank = 0;
++                    for (const auto& [index, gainDb] :
++                         NoriRdlBeamforming::GetGains(self->GetPhy(0)->GetSpectrumPhy(),
++                                                      dev->GetPhy(0)->GetSpectrumPhy()))
++                    {
++                        if (rank++ < 4 || static_cast<int32_t>(index) == beam)
++                        {
++                            helper->AddUeMeasurementReal("RF.L1RSRP.beam." + std::to_string(index),
++                                                         serving->second + gainDb);
++                        }
++                    }
++                }
+             }
+         }
+ 
+diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
+--- a/model/nori-rdl-beamforming.cc
++++ b/model/nori-rdl-beamforming.cc
+@@ -1,6 +1,6 @@
+ /*
+  * Autor: George Barbosa
+- * Software próprio do projeto xApp RDL (patch 0012).
++ * Software próprio do projeto xApp RDL (patches 0012 e 0013).
+  *
+  * SPDX-License-Identifier: GPL-2.0-only
+  */
+@@ -17,6 +17,7 @@
+ #include "ns3/nr-ue-phy.h"
+ #include "ns3/uniform-planar-array.h"
+ 
++#include <algorithm>
+ #include <cmath>
+ #include <complex>
+ 
+@@ -27,6 +28,9 @@
+ NS_OBJECT_ENSURE_REGISTERED(NoriRdlBeamManager);
+ 
+ std::map<uint32_t, uint32_t> NoriRdlBeamforming::s_columns;
++uint32_t NoriRdlBeamforming::s_vertical = 0;
++uint32_t NoriRdlBeamforming::s_horizontal = 0;
++std::map<uint32_t, std::pair<uint32_t, uint32_t>> NoriRdlBeamforming::s_beam;
+ 
+ TypeId
+ NoriRdlBeamforming::GetTypeId()
+@@ -50,6 +54,75 @@
+     return it == s_columns.end() ? 0 : it->second;
+ }
+ 
++void
++NoriRdlBeamforming::SetGrid(uint32_t vertical, uint32_t horizontal)
++{
++    s_vertical = vertical;
++    s_horizontal = horizontal;
++    s_beam.clear();
++}
++
++uint32_t
++NoriRdlBeamforming::GetGridSize()
++{
++    return s_vertical * s_horizontal;
++}
++
++int32_t
++NoriRdlBeamforming::GetBeam(uint32_t gnbNodeId, uint32_t ueNodeId)
++{
++    auto it = s_beam.find(ueNodeId);
++    return it != s_beam.end() && it->second.first == gnbNodeId ? static_cast<int32_t>(it->second.second) : -1;
++}
++
++void
++NoriRdlBeamforming::SetBeam(uint32_t gnbNodeId, uint32_t ueNodeId, uint32_t beam)
++{
++    s_beam[ueNodeId] = {gnbNodeId, beam};
++}
++
++PhasedArrayModel::ComplexVector
++NoriRdlBeamforming::GridWeights(const Ptr<const UniformPlanarArray>& antenna, uint32_t beam)
++{
++    const uint32_t columns = antenna->GetNumColumns();
++    const size_t elements = antenna->GetNumElemsPerPort();
++    NS_ABORT_MSG_UNLESS(elements == static_cast<size_t>(columns) * antenna->GetNumRows(),
++                        "grade de feixes: a antena da gNB precisa ter uma porta e uma polarização");
++    const double kv = beam / s_horizontal;
++    const double kh = beam % s_horizontal;
++    PhasedArrayModel::ComplexVector w(elements);
++    for (size_t i = 0; i < elements; ++i)
++    {
++        const double phase = -2.0 * M_PI * (kh * (i % columns) / s_horizontal + kv * (i / columns) / s_vertical);
++        w[i] = std::polar(1.0 / std::sqrt(static_cast<double>(elements)), phase);
++    }
++    return w;
++}
++
++std::vector<std::pair<uint32_t, double>>
++NoriRdlBeamforming::GetGains(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy, const Ptr<NrSpectrumPhy>& ueSpectrumPhy)
++{
++    auto antenna = gnbSpectrumPhy->GetAntenna()->GetObject<UniformPlanarArray>();
++    // O feixe apontado ao UE tem o conjugado da resposta da antena naquela direção, com norma 1: o ganho de outro
++    // vetor w sobre um elemento é N * |<w, apontado>|^2
++    const auto pointed = CreateObject<DirectPathBeamforming>()
++                             ->GetBeamformingVectors(gnbSpectrumPhy, ueSpectrumPhy)
++                             .first.first;
++    std::vector<std::pair<uint32_t, double>> gains;
++    for (uint32_t beam = 0; beam < GetGridSize(); ++beam)
++    {
++        const auto w = GridWeights(antenna, beam);
++        std::complex<double> sum(0.0, 0.0);
++        for (size_t i = 0; i < w.GetSize(); ++i)
++        {
++            sum += w[i] * std::conj(pointed[i]);
++        }
++        gains.emplace_back(beam, 10.0 * std::log10(std::max(1e-6, w.GetSize() * std::norm(sum))));
++    }
++    std::stable_sort(gains.begin(), gains.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
++    return gains;
++}
++
+ BeamformingVectorPair
+ NoriRdlBeamforming::GetBeamformingVectors(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy,
+                                           const Ptr<NrSpectrumPhy>& ueSpectrumPhy) const
+@@ -57,6 +130,27 @@
+     BeamformingVectorPair pair = DirectPathBeamforming::GetBeamformingVectors(gnbSpectrumPhy, ueSpectrumPhy);
+     // Um BeamId por UE: o nó mais 1, porque (0, 0) é o feixe vazio
+     pair.first.second = BeamId(static_cast<uint16_t>(ueSpectrumPhy->GetDevice()->GetNode()->GetId() + 1), 0.0);
++    if (GetGridSize() > 0)
++    {
++        auto gnb = DynamicCast<NrGnbNetDevice>(gnbSpectrumPhy->GetDevice());
++        auto ue = DynamicCast<NrUeNetDevice>(ueSpectrumPhy->GetDevice());
++        const uint32_t gnbNode = gnb->GetNode()->GetId();
++        const uint32_t ueNode = ue->GetNode()->GetId();
++        int32_t beam = GetBeam(gnbNode, ueNode);
++        if (beam < 0)
++        {
++            // Sem feixe nesta célula: o melhor. Na servidora ele fica fixo até o próximo pedido ou handover
++            beam = GetGains(gnbSpectrumPhy, ueSpectrumPhy).front().first;
++            if (ue->GetCellId() == gnb->GetCellId())
++            {
++                SetBeam(gnbNode, ueNode, beam);
++            }
++        }
++        pair.first.first = GridWeights(gnbSpectrumPhy->GetAntenna()->GetObject<UniformPlanarArray>(), beam);
++        // O mesmo BeamId para os UEs do mesmo feixe: o escalonador pode atendê-los no mesmo símbolo
++        pair.first.second = BeamId(static_cast<uint16_t>(beam + 1), 0.0);
++        return pair;
++    }
+     const uint32_t active = GetColumns(gnbSpectrumPhy->GetDevice()->GetNode()->GetId());
+     const uint32_t columns = gnbSpectrumPhy->GetAntenna()->GetObject<UniformPlanarArray>()->GetNumColumns();
+     if (active == 0 || active >= columns)
+diff -Naur a/model/nori-rdl-beamforming.h b/model/nori-rdl-beamforming.h
+--- a/model/nori-rdl-beamforming.h
++++ b/model/nori-rdl-beamforming.h
+@@ -1,6 +1,6 @@
+ /*
+  * Autor: George Barbosa
+- * Software próprio do projeto xApp RDL (patch 0012).
++ * Software próprio do projeto xApp RDL (patches 0012 e 0013).
+  *
+  * SPDX-License-Identifier: GPL-2.0-only
+  */
+@@ -13,6 +13,8 @@
+ 
+ #include <cstdint>
+ #include <map>
++#include <utility>
++#include <vector>
+ 
+ namespace ns3
+ {
+@@ -40,8 +42,36 @@
+     /** Colunas ligadas; 0 se a célula não tem feixe ajustável. */
+     static uint32_t GetColumns(uint32_t gnbNodeId);
+ 
++    /**
++     * [0013] Troca o feixe apontado ao UE por uma grade de feixes fixos (radio.gradeFeixes), igual para todas as gNBs.
++     * O feixe (kv, kh) tem fase -2*pi*(kh*coluna/horizontal + kv*linha/vertical), como nos vetores DFT do livro de
++     * códigos Tipo I do TS 38.214 (5.2.2.2.1); índice = kv*horizontal + kh. 0 e 0 desligam a grade.
++     */
++    static void SetGrid(uint32_t vertical, uint32_t horizontal);
++
++    /** Número de feixes da grade; 0 sem grade. */
++    static uint32_t GetGridSize();
++
++    /** Feixe do UE na célula em que ele está, ou -1. */
++    static int32_t GetBeam(uint32_t gnbNodeId, uint32_t ueNodeId);
++
++    /** Escolhe o feixe do UE (BEAM_INDEX). Vale no próximo cálculo dos feixes (100 ms). */
++    static void SetBeam(uint32_t gnbNodeId, uint32_t ueNodeId, uint32_t beam);
++
++    /**
++     * Ganho de cada feixe da grade na direção do UE, em dB sobre um elemento, do maior para o menor. Só o caminho
++     * direto: é a medida ideal de um sinal de referência por feixe, sem desvanecimento nem erro.
++     */
++    static std::vector<std::pair<uint32_t, double>> GetGains(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy,
++                                                             const Ptr<NrSpectrumPhy>& ueSpectrumPhy);
++
+   private:
++    static PhasedArrayModel::ComplexVector GridWeights(const Ptr<const UniformPlanarArray>& antenna, uint32_t beam);
++
+     static std::map<uint32_t, uint32_t> s_columns; //!< nó da gNB -> colunas ligadas
++    static uint32_t s_vertical;                    //!< feixes da grade na vertical
++    static uint32_t s_horizontal;                  //!< feixes da grade na horizontal
++    static std::map<uint32_t, std::pair<uint32_t, uint32_t>> s_beam; //!< nó do UE -> (nó da gNB servidora, feixe)
+ };
+ 
+ /**
+diff -Naur a/model/ric-control-function-description.cc b/model/ric-control-function-description.cc
+--- a/model/ric-control-function-description.cc
++++ b/model/ric-control-function-description.cc
+@@ -195,6 +195,7 @@
+     newAction(controlStyle2, 65002, "x-rdl Scheduler weight", {{1, "Scheduler weight"}});
+     newAction(controlStyle2, 65003, "x-rdl Decision end", {{1, "Window time (ms)"}}); // [xapp-rdl 0007]
+     newAction(controlStyle2, 65004, "x-rdl Beam columns", {{1, "Active antenna columns"}}); // [xapp-rdl 0012]
++    newAction(controlStyle2, 65005, "x-rdl Beam index", {{1, "Grid beam index"}}); // [xapp-rdl 0013]
+     auto* controlStyle3 = newStyle(3, "Connected Mode Mobility Control");
+     newAction(controlStyle3,
+               1,
+diff -Naur a/model/ric-control-message.cc b/model/ric-control-message.cc
+--- a/model/ric-control-message.cc
++++ b/model/ric-control-message.cc
+@@ -456,6 +456,11 @@
+             {
+                 m_requestType = ControlMessageRequestIdType::RDL_BEAM_COLUMNS;
+             }
++            else if (m_ricStyleType == kRdlStyleRadioResourceAllocation &&
++                     m_ricControlActionId == kRdlActionBeamIndex) // [xapp-rdl 0013]
++            {
++                m_requestType = ControlMessageRequestIdType::RDL_BEAM_INDEX;
++            }
+             else if (m_ricControlActionId == RC_CONTROL_ACTION_SLICE_PRB_QUOTA)
+             {
+                 // E2SM-RC v03.00 section 7.6.3: Slice-level PRB quota is Control Action 6 of
+@@ -535,6 +540,7 @@
+                     // [xapp-rdl 0002] Handover, A3 e peso têm leiaute próprio: não passam pelo leitor de cotas
+                     if (m_requestType == ControlMessageRequestIdType::RDL_HANDOVER ||
+                         m_requestType == ControlMessageRequestIdType::RDL_BEAM_COLUMNS ||
++                        m_requestType == ControlMessageRequestIdType::RDL_BEAM_INDEX ||
+                         m_requestType == ControlMessageRequestIdType::RDL_A3_OFFSET ||
+                         m_requestType == ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT ||
+                         m_requestType == ControlMessageRequestIdType::RDL_DECISION_END)
+diff -Naur a/model/ric-control-message.h b/model/ric-control-message.h
+--- a/model/ric-control-message.h
++++ b/model/ric-control-message.h
+@@ -76,7 +76,8 @@
+         RDL_A3_OFFSET = 1005,       // E2SM-RC estilo 3, ação 65001 (extensão do projeto)
+         RDL_SCHEDULER_WEIGHT = 1006, // E2SM-RC estilo 2, ação 65002 (extensão do projeto)
+         RDL_DECISION_END = 1007,    // [xapp-rdl 0007] E2SM-RC estilo 2, ação 65003 (extensão do projeto)
+-        RDL_BEAM_COLUMNS = 1010     // [xapp-rdl 0012] E2SM-RC estilo 2, ação 65004 (extensão do projeto)
++        RDL_BEAM_COLUMNS = 1010,    // [xapp-rdl 0012] E2SM-RC estilo 2, ação 65004 (extensão do projeto)
++        RDL_BEAM_INDEX = 1011       // [xapp-rdl 0013] E2SM-RC estilo 2, ação 65005 (extensão do projeto)
+     };
+ 
+     // [xapp-rdl 0002] Identificadores E2SM-RC dos controles da RDL
+@@ -87,6 +88,7 @@
+     static constexpr long kRdlActionSchedulerWeight = 65002; // extensão do projeto
+     static constexpr long kRdlActionDecisionEnd = 65003;     // [xapp-rdl 0007] fim de decisão da janela
+     static constexpr long kRdlActionBeamColumns = 65004;     // [xapp-rdl 0012] colunas de antena ligadas
++    static constexpr long kRdlActionBeamIndex = 65005;       // [xapp-rdl 0013] feixe da grade para um UE
+ 
+     /** ID da célula NR de destino (NR CGI do parâmetro 1 > 2 > 3 > 4 do Handover Control), ou -1 */
+     long GetTargetNrCellId() const

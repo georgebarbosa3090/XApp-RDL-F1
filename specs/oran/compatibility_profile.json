@@ -63,7 +63,8 @@
         "TX_POWER": {"id": 3, "scale": 10, "unit": "dBm_x10", "bounds": [-100, 430]},
         "HANDOVER": {"id": 4, "scale": 1, "unit": "cell_id", "bounds": [0, 65535]},
         "A3_OFFSET": {"id": 5, "scale": 100, "unit": "centi_dB", "bounds": [-1000, 1000]},
-        "BEAM_COLUMNS": {"id": 7, "scale": 1, "unit": "columns", "bounds": [1, 32]}
+        "BEAM_COLUMNS": {"id": 7, "scale": 1, "unit": "columns", "bounds": [1, 32]},
+        "BEAM_INDEX": {"id": 8, "scale": 1, "unit": "beam", "bounds": [0, 255]}
       }
     }
   },

@@ -102,7 +102,7 @@ A Rogue, a 12ª xApp, é a única não legítima: é um teste de segurança. A p
 
 #### S6F: o S6 com feixes
 
-O S6F existe para a Beamformer ter um feixe para ajustar. **Ainda não rodou no RIC real:** depende do patch 0012 do NORI.
+O S6F existe para a Beamformer ter um feixe para ajustar. **Ainda não rodou no RIC real:** depende do patch 0012 do NORI, que já compila.
 
 | Item | S6E | S6F |
 | :-- | :-- | :-- |
@@ -114,6 +114,20 @@ O S6F existe para a Beamformer ter um feixe para ajustar. **Ainda não rodou no 
 - **Conflitos esperados:** Beamformer contra CCO e contra EnergySaver, indiretos, pela SINR. Se não ocorrerem, isso é o resultado.
 - **Não é comparável com o S6 nem com o S6E:** o ganho da antena muda a SINR de todos os UEs.
 - **Antes de qualquer campanha:** validar no RIC real e escrever o pré-registro.
+
+#### S6G: o S6 com grade de feixes
+
+O S6G é o S6F com o feixe escolhido por UE, e não por célula. **Ainda não rodou no RIC real:** depende dos patches 0012 e 0013.
+
+| Item | S6F | S6G |
+| :-- | :-- | :-- |
+| Colunas ligadas | 2 no início, de 1 a 8 | as 8, sempre |
+| Feixe de cada UE | apontado para o UE | um dos 32 feixes fixos de uma grade de 4 por 8 |
+| O que a Beamformer pede | `BEAM_COLUMNS`, por célula | `BEAM_INDEX`, por UE |
+| xApps | as seis do S6 (`S6Fx06`) | as mesmas (`S6Gx06`) |
+
+- **Quem deve gerar pedidos:** os 6 UEs que andam. Um UE parado já começa no melhor feixe.
+- **Conflitos esperados:** Beamformer contra CCO e EnergySaver, pela SINR, e contra o Load Balancer, no handover do mesmo UE.
 
 São 30 UEs, 10 por fatia, em quatro células a 200 m:
 

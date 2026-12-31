@@ -93,6 +93,7 @@ from src.e2.e2ap.constants import (
 from src.conflict_types import (
     XAppAction,
     target_parameter,
+    UE_PARAMETERS,
     KPMReport,
     ConflictEvent,
     ConflictSeverity,
@@ -1228,12 +1229,12 @@ class RDLxApp:
             members = list(conflict.involved_xapps)
             for target in dict.fromkeys(target_of(act) for act in conflict.involved_xapps):
                 # Ação em vigor que a percepção deixou fora do evento, porque o alvo tem proposta. Entre células, só
-                # entra se ela própria violar a regra; handover confirmado é evento passado, não conflito indireto
+                # entra se ela própria violar a regra; handover ou feixe de UE confirmado não é conflito indireto
                 act = representative.get(target)
                 if act is None or not is_incumbent(act) or any(m is act for m in members):
                     continue
                 if conflict.conflict_type == ConflictType.INDIRECT:
-                    opposes = act.parameter != "HANDOVER"
+                    opposes = act.parameter not in UE_PARAMETERS
                 else:
                     opposes = any(self.perception.inter_cell_rules.pair_conflict(act, m, check_time=True) == conflict.rule
                                   for m in conflict.involved_xapps if target_of(m) != target)

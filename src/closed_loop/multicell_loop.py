@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, Sequence
 
-ACTUABLE = ("PRB_QUOTA", "HANDOVER", "TX_POWER", "CELL_STATE", "A3_OFFSET", "SCHEDULER_WEIGHT", "BEAM_COLUMNS")
+ACTUABLE = ("PRB_QUOTA", "HANDOVER", "TX_POWER", "CELL_STATE", "A3_OFFSET", "SCHEDULER_WEIGHT", "BEAM_COLUMNS", "BEAM_INDEX")
 
 
 def cell_of_meid(meid: str) -> Optional[int]:
@@ -68,7 +68,7 @@ def parse_fixed_actions(text: str) -> List[Dict[str, Any]]:
 def expand_actions(actions: Sequence[Dict[str, Any]], nodes: Dict[int, str],
                    last_kpm: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
     """Ações por gNB -> controles por nó E2. HANDOVER: um controle por UE (o E2SM-RC é por UE), com os UEs
-    do último KPM por UE do nó de origem. Devolve ``controls`` e ``not_actuated`` (com o motivo)."""
+    do último KPM por UE do nó de origem; BEAM_INDEX: só para o UE da proposta. Devolve ``controls`` e ``not_actuated`` (com o motivo)."""
     controls: List[Dict[str, Any]] = []
     not_actuated: List[Dict[str, Any]] = []
     for a in actions:
@@ -80,6 +80,12 @@ def expand_actions(actions: Sequence[Dict[str, Any]], nodes: Dict[int, str],
             not_actuated.append({**base, "reason": f"gNB {gnb} sem nó E2 conectado"})
             continue
         base.update(meid=meid, cell_id=cell_of_gnb_index(gnb))
+        if a["parameter"] == "BEAM_INDEX":
+            if int(a.get("ue_id", -1)) < 0:
+                not_actuated.append({**base, "reason": "BEAM_INDEX sem o UE"})
+            else:
+                controls.append({**base, "ue_id": int(a["ue_id"])})
+            continue
         if a["parameter"] != "HANDOVER":
             controls.append(base)
             continue

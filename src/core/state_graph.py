@@ -83,7 +83,7 @@ class StateGraph:
             for ue in sample.ues:
                 uid = f"{sid}/ue{ue.ue_id}"
                 nodes.append({"id": uid, "kind": "ue_state", "ue": str(ue.ue_id),
-                              **_attrs(sst=ue.sst, sinr_db=ue.sinr_db, thp_mbps=ue.thp_mbps,
+                              **_attrs(sst=ue.sst, sinr_db=ue.sinr_db, thp_mbps=ue.thp_mbps, beam_index=ue.beam_index,
                                        delay_ms=(ue_delay_ms or {}).get(str(ue.ue_id)))})
                 edge(uid, "CONNECTED_TO", cid)
                 if ue.sst in sample.slices:

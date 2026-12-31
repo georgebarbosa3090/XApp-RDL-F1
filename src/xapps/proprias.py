@@ -12,7 +12,8 @@ xApps próprias para os papéis do catálogo sem original público (docs/08, dec
   por ``lb_ttt_s`` (tempo de disparo, como no evento A3). O ramo que abre a cota de PRB com desequilíbrio
   moderado fica desligado por padrão (``lb_open_cap_enabled``; docs/08 §10.16).
 - ``Beamformer``: se o SINR médio dos UEs da célula cai abaixo de ``bf_min_sinr_db``, propõe estreitar o feixe,
-  dobrando as colunas ligadas da antena (``BEAM_COLUMNS``); com SINR folgado, propõe voltar à largura inicial.
+  dobrando as colunas ligadas da antena (``BEAM_COLUMNS``); com SINR folgado, propõe voltar à largura inicial. Se a
+  célula tem grade de feixes, propõe o feixe de cada UE (``BEAM_INDEX``).
   Até 2026-12-31 ajustava a potência (docs/07, achado 124).
 - ``IsacRadar``: reserva recursos de sensoriamento: em intervalos de ``isac_period_s``, propõe a cota de
   PRB ``isac_sensing_cap_pct`` na célula de sensoriamento, exceto quando a carga passa de
@@ -120,26 +121,55 @@ class LoadBalancer(_Kpm):
 
 
 class Beamformer(_Kpm):
-    """Largura do feixe de cada célula (docs/08 §4.4; docs/07, achado 124).
+    """Feixes de cada célula (docs/08 §4.4; docs/07, achado 124). O cenário decide o que ela ajusta:
 
-    A antena da gNB aponta um feixe para cada UE, e a xApp escolhe quantas colunas dela transmitem. A potência total não
-    muda: dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho. A largura inicial é a primeira medida.
-    Sem feixe ajustável no cenário (``beam_columns`` ausente), a xApp não propõe. Ela não mexe na potência, que fica
-    com a CCO e com a EnergySaver; o conflito com as duas é indireto, porque todas mudam a SINR."""
+    - largura (``radio.colunasAtivas``): a gNB aponta um feixe para cada UE, e a xApp escolhe quantas colunas da antena
+      transmitem. A potência total não muda: dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho. A
+      largura inicial é a primeira medida;
+    - feixe por UE (``radio.gradeFeixes``): a gNB tem uma grade de feixes fixos, e cada UE é atendido por um deles. A xApp
+      propõe a troca quando outro feixe chega ao UE com ``bf_beam_margin_db`` a mais por ``bf_beam_ttt_s``.
+
+    Sem nenhum dos dois, a xApp não propõe. Ela não mexe na potência, que fica com a CCO e com a EnergySaver; o conflito
+    com as duas é indireto, porque todas mudam a SINR."""
 
     XAPP_ID = "beamformer"
     A1_TYPE = ""
     # bf_period_s: a gNB refaz os feixes a cada 100 ms; o intervalo deixa o KPM mostrar o efeito do pedido anterior
-    DEFAULTS: Dict[str, Any] = {"bf_min_sinr_db": 10.0, "bf_ok_sinr_db": 20.0, "bf_period_s": 1.0, "bf_priority": 70}
+    DEFAULTS: Dict[str, Any] = {"bf_min_sinr_db": 10.0, "bf_ok_sinr_db": 20.0, "bf_period_s": 1.0, "bf_priority": 70,
+                                # 3 dB, como a margem do A3 e a dos UEs do LoadBalancer; duas janelas de 200 ms
+                                "bf_beam_margin_db": 3.0, "bf_beam_ttt_s": 0.4}
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
         self.nominal: Dict[str, int] = {}
         self.last_t: Dict[str, float] = {}
+        self.better_since: Dict[Tuple[str, str], Tuple[int, float]] = {}   # (célula, UE) -> feixe em uso e desde quando
+
+    def _beam_per_ue(self, cell: str, s: Any, pol: Dict[str, Any], now: float) -> List[Dict[str, Any]]:
+        out = []
+        for ue in s.ues:
+            key, current = (cell, ue.ue_id), ue.beam_rsrp_dbm.get(ue.beam_index)
+            if current is None:
+                continue
+            best = max(sorted(ue.beam_rsrp_dbm), key=ue.beam_rsrp_dbm.get)
+            if ue.beam_rsrp_dbm[best] - current < float(pol["bf_beam_margin_db"]):
+                self.better_since.pop(key, None)
+                continue
+            beam, since = self.better_since.get(key, (ue.beam_index, now))
+            if beam != ue.beam_index:             # o feixe em uso mudou: a contagem recomeça
+                since = now
+            self.better_since[key] = (ue.beam_index, since)
+            if now - since < float(pol["bf_beam_ttt_s"]) - 1e-9 \
+                    or now - self.last_t.get(f"{cell}/{ue.ue_id}", float("-inf")) < float(pol["bf_period_s"]):
+                continue
+            self.last_t[f"{cell}/{ue.ue_id}"] = now
+            out.append(self._proposal(cell, "BEAM_INDEX", best, pol["bf_priority"], ue=int(ue.ue_id)))
+        return out
 
     def decide(self, now: float) -> List[Dict[str, Any]]:
         pol, out = self.policy(), []
         for cell, s in sorted(self.samples.items()):
+            out += self._beam_per_ue(cell, s, pol, now)
             if s.beam_columns is None or s.beam_columns_max is None:      # sem feixe ajustável, ou célula desligada
                 continue
             cur, top = int(s.beam_columns), int(s.beam_columns_max)

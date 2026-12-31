@@ -249,6 +249,21 @@ def test_beamformer_adjusts_the_beam_and_never_the_power():
     assert pedidos == [[(b, 4.0)], [], [(b, 8.0)], [], [], [(b, 2.0)], [], []]
 
 
+def test_beamformer_picks_the_beam_of_each_ue():
+    """Grade de feixes (docs/08 §4.4): propõe o melhor feixe do UE se ele supera o em uso em 3 dB por 0,4 s; espera
+    ``bf_period_s`` entre dois pedidos do mesmo UE; a contagem recomeça quando o feixe em uso muda."""
+    bf = Beamformer(transport=_T())
+    pedidos = []
+    for t, em_uso, medidas in ((0.0, 4, {4: -80.0, 5: -77.5}), (0.2, 4, {4: -80.0, 5: -76.0}), (0.4, 4, {4: -80.0, 5: -76.0}),
+                               (0.6, 4, {4: -80.0, 5: -76.0}), (0.8, 4, {4: -80.0, 5: -76.0}), (1.0, 5, {5: -80.0, 6: -70.0}),
+                               (1.4, 5, {5: -80.0, 6: -70.0}), (1.6, 5, {5: -80.0, 6: -70.0}), (1.8, 6, {6: -70.0, 5: -80.0})):
+        s = CellSample("gnb_0", t, tx_power_dbm=4.0)
+        s.ues = [UeKpi("3", "gnb_0", 15.0, {}, beam_index=em_uso, beam_rsrp_dbm=medidas), UeKpi("4", "gnb_0", 2.0, {})]
+        bf.observe(s)
+        pedidos.append([(p["parameter"], p["value"], p["ue"]) for p in bf.decide(t)])
+    assert pedidos == [[], [], [], [("BEAM_INDEX", 5.0, 3)], [], [], [], [("BEAM_INDEX", 6.0, 3)], []]
+
+
 def test_energysaver_never_raises_power_when_it_reduces():
     """docs/08 §10.16: com a gNB a 4 dBm, a "redução" fixa para 30 dBm era um aumento de 26 dB. Com a potência no
     KPM, o alvo fica ao menos 3 dB abaixo dela; uma recusa desfaz a marcação e a xApp volta a propor."""

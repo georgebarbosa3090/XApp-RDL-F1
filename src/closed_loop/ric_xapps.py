@@ -21,6 +21,7 @@ from src.closed_loop.multicell_loop import cell_of_meid, gnb_index_of_cell
 from src.greenran.common import CellSample, SliceKpi, UeKpi
 
 RSRP_PREFIX = "RF.RSRP.cell."
+BEAM_PREFIX = "RF.L1RSRP.beam."      # potência recebida nos melhores feixes da grade e no em uso (patch 0013)
 MRO_ALGORITHM = "ns3::NoriRdlMroHandoverAlgorithm"
 DEFAULT_A3_DB = 3.0        # OffsetDb padrão do NoriRdlMroHandoverAlgorithm (patch 0002)
 DEFAULT_TX_DBM = 4.0       # TxPower padrão do NrGnbPhy (5G-LENA), impresso pelo nori-nli
@@ -63,9 +64,13 @@ def samples_from_nori(kpm: Dict[str, Dict[str, Any]], t_s: float,
                 cell = key[len(RSRP_PREFIX):] if key.startswith(RSRP_PREFIX) else ""
                 if cell.isdigit() and int(cell) in by_cell and _num(value) is not None:
                     rsrp[by_cell[int(cell)]] = float(value)
+            beam = _num(meas.get("RF.serving.BeamIndex"))
+            beams = {int(k[len(BEAM_PREFIX):]): float(v) for k, v in meas.items()
+                     if k.startswith(BEAM_PREFIX) and k[len(BEAM_PREFIX):].isdigit() and _num(v) is not None}
             thp = (_num(meas.get("DRB.UEThpDl")) or 0.0) / 1000.0
             sst = int(_num(meas.get("DRB.NetworkSlicing.SST")) or 1)
-            sample.ues.append(UeKpi(str(ue["ue_id"]), name, _num(meas.get("RF.serving.RSSINR")), rsrp, thp, sst))
+            sample.ues.append(UeKpi(str(ue["ue_id"]), name, _num(meas.get("RF.serving.RSSINR")), rsrp, thp, sst,
+                                    None if beam is None else int(beam), beams))
             s = sample.slices.setdefault(sst, SliceKpi())
             s.ues += 1
             s.thp_mbps += thp
@@ -185,7 +190,9 @@ class NativeKpm:
                              "sst": int(_num(meas.get("DRB.NetworkSlicing.SST")) or 1),
                              "thp_mbps": (_num(meas.get("DRB.UEThpDl")) or 0.0) / 1000.0 * scale,
                              "delay_ms": ue_delay_ms(meas), "sinr_db": _num(meas.get("RF.serving.RSSINR")),
-                             "rsrp_dbm": rsrp})
+                             "rsrp_dbm": rsrp,
+                             **({"beam_index": int(meas["RF.serving.BeamIndex"])}
+                                if _num(meas.get("RF.serving.BeamIndex")) is not None else {})})
             ues.update({u["ue"]: u for u in here})
             load = _num((kpm[meid].get("node") or {}).get("RRU.PrbTotDl"))
             timed = [(u["delay_ms"], u["thp_mbps"]) for u in here if u["delay_ms"] is not None and u["thp_mbps"] > 0]

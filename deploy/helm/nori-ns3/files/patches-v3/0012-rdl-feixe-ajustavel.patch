@@ -5,6 +5,9 @@ A Beamformer só ajustava a potência, porque a rede não tinha feixe para ajust
 radio.colunasAtivas no cenário, cada gNB aponta um feixe para cada UE usando só parte das colunas da antena, e o RIC muda
 esse número (E2SM-RC estilo 2, ação 65004, extensão do projeto; valor em vigor em x-rdl-beamColumns no relatório E2SM-CCC).
 O feixe é calculado para todos os pares gNB e UE, porque o 5G-LENA só o calcula para a gNB da conexão inicial.
+
+Duas correções do achado 125 (docs/07). Cada UE tem o seu BeamId, para o escalonador não pôr no mesmo símbolo dois UEs de
+feixes diferentes. NoriRdlBeamManager, no lugar do gerenciador de feixes do 5G-LENA, reconhece o UE que chegou por handover.
 Sem radio.colunasAtivas, nada muda.
 
 diff -Naur a/CMakeLists.txt b/CMakeLists.txt
@@ -68,17 +71,27 @@ diff -Naur a/examples/nori-nli.cc b/examples/nori-nli.cc
      auto nr = CreateObject<NrHelper>();
      nr->SetBeamformingHelper(feixe);
      nr->SetEpcHelper(epc);
-@@ -563,7 +577,21 @@
+@@ -563,7 +577,31 @@
      {
          nr->AddX2Interface(gnbNodes);
      }
 +    for (uint32_t g = 0; colunasAtivas && g < gnbNodes.GetN(); ++g)
 +    {
 +        NoriRdlBeamforming::SetColumns(gnbNodes.Get(g)->GetId(), colunasAtivas);
++        // Depois do handover, a nova gNB precisa ter o UE na lista dela para usar o feixe dele
++        auto gnb = DynamicCast<NrGnbNetDevice>(gnbDevs.Get(g));
++        Ptr<NetDevice> dev = gnb;
++        gnb->GetRrc()->TraceConnectWithoutContext("ConnectionEstablished",
++                                                  MakeBoundCallback(&NoriRdlBeamManager::UeInCell, dev));
++        gnb->GetRrc()->TraceConnectWithoutContext("HandoverEndOk", MakeBoundCallback(&NoriRdlBeamManager::UeInCell, dev));
++    }
++    if (colunasAtivas)
++    {
++        NoriRdlBeamManager::Install(gnbDevs);
 +    }
      nr->AttachToClosestGnb(ueDevs, gnbDevs);
 +    // [xapp-rdl 0012] O 5G-LENA só calcula o feixe da gNB em que o UE se conecta: depois do handover, a nova gNB
-+    // transmitiria sem feixe. Aqui todos os pares são calculados.
++    // não teria feixe para o UE. Aqui todos os pares são calculados.
 +    for (uint32_t g = 0; colunasAtivas && g < gnbDevs.GetN(); ++g)
 +    {
 +        for (uint32_t u = 0; u < ueDevs.GetN(); ++u)
@@ -168,7 +181,7 @@ diff -Naur a/model/E2-interface.cc b/model/E2-interface.cc
 diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
 --- /dev/null
 +++ b/model/nori-rdl-beamforming.cc
-@@ -0,0 +1,68 @@
+@@ -0,0 +1,170 @@
 +/*
 + * Autor: George Barbosa
 + * Software próprio do projeto xApp RDL (patch 0012).
@@ -179,8 +192,13 @@ diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
 +#include "nori-rdl-beamforming.h"
 +
 +#include "ns3/net-device.h"
++#include "ns3/node-list.h"
 +#include "ns3/node.h"
++#include "ns3/nr-gnb-net-device.h"
++#include "ns3/nr-gnb-phy.h"
 +#include "ns3/nr-spectrum-phy.h"
++#include "ns3/nr-ue-net-device.h"
++#include "ns3/nr-ue-phy.h"
 +#include "ns3/uniform-planar-array.h"
 +
 +#include <cmath>
@@ -190,6 +208,7 @@ diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
 +{
 +
 +NS_OBJECT_ENSURE_REGISTERED(NoriRdlBeamforming);
++NS_OBJECT_ENSURE_REGISTERED(NoriRdlBeamManager);
 +
 +std::map<uint32_t, uint32_t> NoriRdlBeamforming::s_columns;
 +
@@ -220,6 +239,8 @@ diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
 +                                          const Ptr<NrSpectrumPhy>& ueSpectrumPhy) const
 +{
 +    BeamformingVectorPair pair = DirectPathBeamforming::GetBeamformingVectors(gnbSpectrumPhy, ueSpectrumPhy);
++    // Um BeamId por UE: o nó mais 1, porque (0, 0) é o feixe vazio
++    pair.first.second = BeamId(static_cast<uint16_t>(ueSpectrumPhy->GetDevice()->GetNode()->GetId() + 1), 0.0);
 +    const uint32_t active = GetColumns(gnbSpectrumPhy->GetDevice()->GetNode()->GetId());
 +    const uint32_t columns = gnbSpectrumPhy->GetAntenna()->GetObject<UniformPlanarArray>()->GetNumColumns();
 +    if (active == 0 || active >= columns)
@@ -236,11 +257,105 @@ diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
 +    return pair;
 +}
 +
++TypeId
++NoriRdlBeamManager::GetTypeId()
++{
++    static TypeId tid =
++        TypeId("ns3::NoriRdlBeamManager").SetParent<BeamManager>().AddConstructor<NoriRdlBeamManager>();
++    return tid;
++}
++
++void
++NoriRdlBeamManager::DoDispose()
++{
++    m_gnb = nullptr;
++    BeamManager::DoDispose();
++}
++
++void
++NoriRdlBeamManager::Install(const NetDeviceContainer& gnbs)
++{
++    for (auto it = gnbs.Begin(); it != gnbs.End(); ++it)
++    {
++        auto gnb = DynamicCast<NrGnbNetDevice>(*it);
++        NS_ABORT_MSG_UNLESS(gnb, "NoriRdlBeamManager: o dispositivo não é uma gNB");
++        for (uint32_t b = 0; b < gnb->GetCcMapSize(); ++b)
++        {
++            auto spectrum = gnb->GetPhy(b)->GetSpectrumPhy();
++            auto manager = CreateObject<NoriRdlBeamManager>();
++            manager->Configure(spectrum->GetAntenna()->GetObject<UniformPlanarArray>());
++            manager->m_gnb = gnb;
++            manager->m_bwp = b;
++            spectrum->SetBeamManager(manager);
++        }
++    }
++}
++
++void
++NoriRdlBeamManager::UeInCell(Ptr<NetDevice> gnb, uint64_t imsi, uint16_t, uint16_t)
++{
++    auto cell = DynamicCast<NrGnbNetDevice>(gnb);
++    for (uint32_t n = 0; n < NodeList::GetNNodes(); ++n)
++    {
++        Ptr<Node> node = NodeList::GetNode(n);
++        for (uint32_t k = 0; k < node->GetNDevices(); ++k)
++        {
++            auto ue = DynamicCast<NrUeNetDevice>(node->GetDevice(k));
++            if (ue && ue->GetImsi() == imsi)
++            {
++                for (uint32_t b = 0; b < cell->GetCcMapSize(); ++b)
++                {
++                    cell->GetPhy(b)->RegisterUe(imsi, ue); // já registrado: não muda nada
++                }
++                return;
++            }
++        }
++    }
++}
++
++Ptr<NetDevice>
++NoriRdlBeamManager::Resolve(const Ptr<const NetDevice>& device) const
++{
++    auto listed = DynamicCast<NrUeNetDevice>(ConstCast<NetDevice>(device));
++    const uint16_t cellId = DynamicCast<NrGnbNetDevice>(m_gnb)->GetCellId();
++    if (!listed || listed->GetCellId() == cellId)
++    {
++        return listed;
++    }
++    const uint16_t rnti = listed->GetPhy(m_bwp)->GetRnti();
++    for (uint32_t n = 0; n < NodeList::GetNNodes(); ++n)
++    {
++        Ptr<Node> node = NodeList::GetNode(n);
++        for (uint32_t k = 0; k < node->GetNDevices(); ++k)
++        {
++            auto ue = DynamicCast<NrUeNetDevice>(node->GetDevice(k));
++            if (ue && ue->GetCellId() == cellId && ue->GetPhy(m_bwp)->GetRnti() == rnti)
++            {
++                return ue;
++            }
++        }
++    }
++    return nullptr;
++}
++
++void
++NoriRdlBeamManager::ChangeBeamformingVector(const Ptr<const NetDevice>& device)
++{
++    BeamManager::ChangeBeamformingVector(Resolve(device));
++}
++
++BeamId
++NoriRdlBeamManager::GetBeamId(const Ptr<NetDevice>& device) const
++{
++    Ptr<NetDevice> ue = Resolve(device);
++    return ue ? BeamManager::GetBeamId(ue) : BeamId::GetEmptyBeamId();
++}
++
 +} // namespace ns3
 diff -Naur a/model/nori-rdl-beamforming.h b/model/nori-rdl-beamforming.h
 --- /dev/null
 +++ b/model/nori-rdl-beamforming.h
-@@ -0,0 +1,41 @@
+@@ -0,0 +1,78 @@
 +/*
 + * Autor: George Barbosa
 + * Software próprio do projeto xApp RDL (patch 0012).
@@ -250,7 +365,9 @@ diff -Naur a/model/nori-rdl-beamforming.h b/model/nori-rdl-beamforming.h
 +
 +#pragma once
 +
++#include "ns3/beam-manager.h"
 +#include "ns3/ideal-beamforming-algorithm.h"
++#include "ns3/net-device-container.h"
 +
 +#include <cstdint>
 +#include <map>
@@ -262,6 +379,10 @@ diff -Naur a/model/nori-rdl-beamforming.h b/model/nori-rdl-beamforming.h
 + * Feixe apontado para o UE, como no DirectPathBeamforming do 5G-LENA, com a largura ajustável por célula durante a
 + * simulação (BEAM_COLUMNS). Só as primeiras colunas da antena da gNB transmitem, e a potência total não muda: ela se
 + * divide entre os elementos ligados. Dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho.
++ *
++ * Cada UE tem o seu BeamId. A célula usa um feixe por instante, e o escalonador só separa em símbolos diferentes os
++ * UEs com BeamId diferente: com o BeamId vazio do DirectPathBeamforming, dois UEs atendidos no mesmo símbolo
++ * receberiam o feixe apontado para um deles.
 + */
 +class NoriRdlBeamforming : public DirectPathBeamforming
 +{
@@ -279,6 +400,37 @@ diff -Naur a/model/nori-rdl-beamforming.h b/model/nori-rdl-beamforming.h
 +
 +  private:
 +    static std::map<uint32_t, uint32_t> s_columns; //!< nó da gNB -> colunas ligadas
++};
++
++/**
++ * Gerenciador de feixes da gNB que reconhece o UE que chegou por handover.
++ *
++ * O NrGnbPhy procura o UE numa lista própria, só pelo RNTI, e a lista só cresce. O RNTI se repete entre células: a
++ * lista pode devolver um UE que já saiu. Aqui, se o UE devolvido não é desta célula, vale o que está nela com o mesmo
++ * RNTI; sem nenhum, o feixe é o quase omnidirecional, como no 5G-LENA.
++ */
++class NoriRdlBeamManager : public BeamManager
++{
++  public:
++    static TypeId GetTypeId();
++
++    void ChangeBeamformingVector(const Ptr<const NetDevice>& device) override;
++    BeamId GetBeamId(const Ptr<NetDevice>& device) const override;
++
++    /** Põe este gerenciador em todas as portadoras de cada gNB. Chamar antes de conectar os UEs. */
++    static void Install(const NetDeviceContainer& gnbs);
++
++    /** Conclusão do acesso ou do handover (ConnectionEstablished, HandoverEndOk): põe o UE na lista da gNB. */
++    static void UeInCell(Ptr<NetDevice> gnb, uint64_t imsi, uint16_t cellId, uint16_t rnti);
++
++  protected:
++    void DoDispose() override;
++
++  private:
++    Ptr<NetDevice> Resolve(const Ptr<const NetDevice>& device) const;
++
++    Ptr<NetDevice> m_gnb; //!< gNB dona da antena
++    uint32_t m_bwp{0};    //!< portadora da antena
 +};
 +
 +} // namespace ns3

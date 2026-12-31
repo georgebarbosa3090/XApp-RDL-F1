@@ -1,7 +1,7 @@
 import time
 from typing import Callable, Dict, List, Optional, Tuple
 from src.conflict_types import (XAppAction, ConflictEvent, ConflictType, ConflictSeverity, KPMReport,
-                                base_parameter, target_parameter)
+                                UE_PARAMETERS, base_parameter, other_ue, target_parameter)
 from src.core.inter_cell import HANDOVER_INTO_REDUCED_CELL, LEARNED_NEIGHBOR_EFFECT, InterCellRules
 from src.core.knowledge_graph import KnowledgeGraph
 
@@ -40,6 +40,8 @@ class Perception:
             "A3_OFFSET": ["DRB.UEThpDl", "RRU.PrbUsedDl"],
             # Beamformer (docs/08 §4.4): a largura do feixe muda a SINR, como a potência
             "BEAM_COLUMNS": ["L1M.DL-sinr", "DRB.UEThpDl"],
+            # Beamformer com grade: o feixe de um UE muda a SINR dele
+            "BEAM_INDEX": ["L1M.DL-sinr", "DRB.UEThpDl"],
         }
         for parameter, kpis in self.kpi_dependency_graph.items():
             self.knowledge_graph.add_parameter(parameter, kpis)
@@ -138,14 +140,17 @@ class Perception:
                         continue
                     if base_parameter(param_a) == base_parameter(param_b):
                         continue  # handovers de UEs diferentes são alvos independentes (docs/08 §10.9)
+                    if other_ue(param_a, param_b):
+                        continue  # o feixe de um UE e o handover de outro
                     common_kpis = set(self.kpi_dependency_graph.get(base_parameter(param_a), [])).intersection(
                         self.kpi_dependency_graph.get(base_parameter(param_b), [])
                     )
                     if not common_kpis:
                         continue
                     # Um handover já confirmado é um evento passado, não um estado do nó: só entra nas regras
-                    # entre células (ping-pong, célula reduzida), não em conflito indireto (docs/08 §10.10)
-                    if any(p not in candidates and base_parameter(p) == "HANDOVER" for p in (param_a, param_b)):
+                    # entre células (ping-pong, célula reduzida), não em conflito indireto (docs/08 §10.10). O feixe
+                    # confirmado de um UE também não é estado do nó
+                    if any(p not in candidates and base_parameter(p) in UE_PARAMETERS for p in (param_a, param_b)):
                         continue
                     members_a = candidates.get(param_a) or [committed[param_a]]
                     members_b = candidates.get(param_b) or [committed[param_b]]

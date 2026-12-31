@@ -79,21 +79,30 @@ class XAppAction:
 
 
 UE_TARGET_SEP = "#ue"
+# Controles por UE: cada UE é um alvo, e o valor confirmado não é estado do nó
+UE_PARAMETERS = ("HANDOVER", "BEAM_INDEX")
 
 
 def target_parameter(action: "XAppAction") -> str:
     """Parâmetro do alvo (nó, parâmetro) da arbitragem. O handover de um UE identificado é um alvo próprio
     (``HANDOVER#ue<i>``): dois UEs da mesma célula não disputam o mesmo controle, como já tratam o B1 e o B2
-    (docs/08 §10.9). Sem UE (catálogo, ``ue_id`` None ou negativo), o alvo é o parâmetro, como antes."""
+    (docs/08 §10.9). O feixe da grade (``BEAM_INDEX``) segue a mesma regra. Sem UE (catálogo, ``ue_id`` None ou
+    negativo), o alvo é o parâmetro, como antes."""
     ue = getattr(action, "ue_id", None)
-    if action.parameter == "HANDOVER" and ue is not None and int(ue) >= 0:
-        return f"HANDOVER{UE_TARGET_SEP}{int(ue)}"
+    if action.parameter in UE_PARAMETERS and ue is not None and int(ue) >= 0:
+        return f"{action.parameter}{UE_TARGET_SEP}{int(ue)}"
     return action.parameter
 
 
 def base_parameter(key: str) -> str:
-    """Parâmetro de RAN de uma chave de alvo (tira o UE do handover)."""
+    """Parâmetro de RAN de uma chave de alvo (tira o UE)."""
     return key.split(UE_TARGET_SEP, 1)[0]
+
+
+def other_ue(key_a: str, key_b: str) -> bool:
+    """Os dois alvos são de UEs identificados e diferentes: um controle não alcança o UE do outro."""
+    ue_a, ue_b = key_a.partition(UE_TARGET_SEP)[2], key_b.partition(UE_TARGET_SEP)[2]
+    return bool(ue_a and ue_b) and ue_a != ue_b
 
 
 @dataclass

@@ -215,10 +215,13 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 | `TX_POWER` | `L1M.DL-sinr`, `DRB.UEThpDl` |
 | `HANDOVER` | `DRB.UEThpDl`, `RRU.PrbUsedDl` |
 | `BEAM_COLUMNS` (largura do feixe, [08](08_malha_fechada.md) §4.4) | `L1M.DL-sinr`, `DRB.UEThpDl` |
+| `BEAM_INDEX` (feixe de um UE, [08](08_malha_fechada.md) §4.4) | `L1M.DL-sinr`, `DRB.UEThpDl` |
 | `VERTICAL_DOWNTILT`, `BEAM_WEIGHTS` | `L1M.DL-sinr`, `DRB.UEThpDl` |
 | `SENSING_RATIO`, `LOAD_THRESHOLD` | `RRU.PrbUsedDl`, `DRB.UEThpDl` |
 | `PING_INTERVAL` | `DRB.RlcSduDelayDl` |
 | `CELL_STATE` | `DRB.UEThpDl`, `RRU.PrbUsedDl`, `L1M.DL-sinr` |
+
+`HANDOVER` e `BEAM_INDEX` são controles por UE. Pedidos para UEs diferentes não disputam entre si, e um valor já confirmado não entra em conflito indireto depois.
 
 **Conflitos entre células** (`ConflictType.INTER_CELL`, desde 2026-11-10; regras em `src/core/inter_cell.py`). Os conflitos acima são agrupados por `node_id`; os entre células são detectados à parte, indexando só as ações relevantes (`HANDOVER`, `CELL_STATE` e `TX_POWER` abaixo do limiar) e gerando um evento por (regra, par de nós). Só valem entre xApps diferentes e nós diferentes:
 

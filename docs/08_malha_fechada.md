@@ -91,9 +91,11 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 - **Load Balancer, Beamformer, ISAC Radar, eMBB Throughput** (D2); **CCO, escalonador por UE e MRO** (§10.17).
 - **A3Probe** não é xApp de cenário: é a de teste do [pré-registro 24](preregistros/24_margem_a3.md), que baixa a margem do A3 em instantes sorteados. Roda sozinha, em `S5x00` e `S6Ex00`.
 
-> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso. Até esta data ela só ajustava a potência. A mudança está no ramo `feat/beamformer-feixes`, para não afetar as campanhas em andamento, e **ainda não foi compilada nem validada no RIC real**.
+> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso. Até esta data ela só ajustava a potência. A mudança está no ramo `feat/beamformer-feixes`, para não afetar as campanhas em andamento. O simulador já compila com ela, mas **ainda não foi validada no RIC real**.
 
-**O que a Beamformer passa a fazer:**
+O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o feixe de cada UE (S6G).
+
+**Largura do feixe, por célula:**
 - **O que ela muda:** a largura do feixe de cada célula, pelo número de colunas da antena que transmitem (`BEAM_COLUMNS`). A potência total não muda. Dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho.
 - **Regra:** SINR médio dos UEs abaixo de 10 dB, dobra as colunas, até o total da antena. Acima de 20 dB, volta à largura inicial. Espera 1 s entre dois pedidos da mesma célula, porque os feixes são refeitos a cada 100 ms.
 - **Sem feixe ajustável no cenário, ela não propõe.** Isso vale para o S6, o S6E e a malha nativa: neles a antena tem um elemento só.
@@ -104,20 +106,34 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 
 | Item | Situação |
 | :-- | :-- |
-| Direção do feixe | o 5G-LENA já aponta um feixe para cada UE e o refaz a cada 100 ms; a RDL não decide a direção |
+| Direção do feixe | sem grade, o 5G-LENA aponta um feixe para cada UE e o refaz a cada 100 ms. Com a grade (patch 0013), a RDL escolhe o feixe de cada UE |
 | Largura do feixe | ajustável pelo RIC com o patch 0012 do NORI |
-| Handover | **aberto (achado 125):** o 0012 calcula o feixe de todos os pares, mas a nova gNB não o usa depois do handover |
-| Feixes ao mesmo tempo | um por vez em cada portadora; MU-MIMO e mais de um feixe simultâneo não são simulados |
-| Norma | o E2SM-RC v03.01 do NORI não tem controle de feixe; a ação 65004 (estilo 2) é extensão do projeto, como a da margem do A3 |
+| Handover | a nova gNB usa o feixe certo para o UE que chega (achado 125, corrigido no 0012) |
+| Feixes ao mesmo tempo | um por vez em cada portadora; MU-MIMO e mais de um feixe simultâneo não são simulados. UEs de feixes diferentes recebem símbolos diferentes |
+| Teto de PRB por fatia | vale dentro dos símbolos de cada feixe, e não na célula inteira |
+| Norma | o E2SM-RC v03.01 do NORI não tem controle de feixe; as ações 65004 e 65005 (estilo 2) são extensões do projeto, como a da margem do A3 |
 
 - **Nome do mecanismo na norma:** ligar e desligar elementos da antena é a adaptação no domínio espacial do 3GPP Release 18 (economia de energia da rede). Aqui a potência total é mantida, e o objetivo é a cobertura.
-- **Antes de compilar o 0012:** corrigir os dois defeitos do [achado 125](07_certificacao_e_achados.md).
 
-**Próximo passo, ainda não escrito: escolher o feixe de cada UE numa grade.**
-- **Grade:** feixes fixos (DFT) sobre a antena de 4 por 8 elementos, em linhas e colunas.
-- **Medida:** o KPM de cada UE traz os 4 melhores feixes e o feixe em uso, com a potência recebida de cada um.
-- **Pedido:** `BEAM_INDEX` por UE. A xApp troca o feixe quando outro é pelo menos 3 dB melhor.
-- **Conflito:** com o handover do mesmo UE, pela vazão. Pedidos para UEs diferentes não disputam entre si.
+**Feixe de cada UE, numa grade (`BEAM_INDEX`):**
+- **Grade:** feixes fixos (DFT) sobre a antena de 4 por 8 elementos, 4 na vertical e 8 na horizontal. O índice é `linha × 8 + coluna`.
+- **Início:** no acesso e no handover, a gNB dá ao UE o melhor feixe da grade. Depois disso, o feixe só muda por pedido.
+- **Medida:** o KPM de cada UE traz o feixe em uso (`RF.serving.BeamIndex`) e a potência recebida nos 4 melhores e no em uso (`RF.L1RSRP.beam.<índice>`). É uma medida ideal: só o caminho direto, sem desvanecimento nem erro.
+- **Regra da xApp:** pede a troca quando outro feixe chega ao UE com pelo menos 3 dB a mais por 0,4 s. Espera 1 s entre dois pedidos do mesmo UE.
+- **Controle:** vai para um UE, pelo IMSI, como o handover. A gNB recusa feixe fora da grade e UE de outra célula.
+- **Conflitos:** com a CCO e a EnergySaver, pela SINR, e com o handover do mesmo UE, pela vazão. Pedidos para UEs diferentes não disputam entre si.
+- **Cenário:** S6G ([03](03_cenarios_e_conflitos.md#s6g-o-s6-com-grade-de-feixes)).
+
+**Testes do simulador sem o RIC (2026-12-31):**
+
+| Teste | Resultado |
+| :-- | :-- |
+| S6E, 2,4 s, programa em uso contra o novo | os cinco arquivos de saída são idênticos |
+| S6F e S6G, 2,4 s | terminam sem erro |
+| Dois UEs trocam de célula, feixe do 5G-LENA | um deles fica em cerca de 0,5 Mb/s na nova célula |
+| O mesmo, com a largura de 8 colunas ou com a grade | os dois chegam aos 14 Mb/s oferecidos na nova célula |
+
+Falta testar os controles e as medidas pelo E2, o que exige o RIC real.
 
 - **Limite:** o RSRP que decide o handover não inclui o ganho do feixe ([09](09_bancada_nori.md)). Estreitar o feixe muda a SINR e a vazão, e não a escolha da célula.
 
@@ -132,7 +148,7 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 | `rogue_xapp` | S7, S15 | Rogue (teste de segurança) | vários, fora dos limites |
 | `fault_injector` | S13 | evento do cenário, não é xApp | `CELL_STATE` |
 | `load_balancer` | S5, S6, S11 | própria | `HANDOVER` |
-| `beamformer` | S6, S6F | própria | `BEAM_COLUMNS` no S6F; `TX_POWER` nas execuções até 2026-12-31 (§4.4) |
+| `beamformer` | S6, S6F, S6G | própria | `BEAM_COLUMNS` no S6F; `BEAM_INDEX` no S6G; `TX_POWER` nas execuções até 2026-12-31 (§4.4) |
 | `isac_radar` | S6, S14 | própria | `PRB_QUOTA` |
 | `embb_throughput` | S8 | própria | `PRB_QUOTA` |
 | `cco` (só malha fechada) | S4, S6 | própria | `TX_POWER` |

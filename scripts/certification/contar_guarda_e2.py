@@ -119,13 +119,14 @@ def decode_value(pdu: bytes) -> Dict[str, Any]:
         return {**out, "parameter": "PRB_QUOTA", "value": embb, "cotas": quotas}
     if (style, action) == (v3.RC_STYLE_CONNECTED_MODE_MOBILITY, v3.RC_ACTION_HANDOVER):
         return {**out, "parameter": "HANDOVER", "value": _CODEC.rc_decode_handover_target(message)["nr_cell_identity"]}
-    if action in (v3.RC_ACTION_A3_OFFSET, v3.RC_ACTION_SCHEDULER_WEIGHT, v3.RC_ACTION_BEAM_COLUMNS):
+    if action in (v3.RC_ACTION_A3_OFFSET, v3.RC_ACTION_SCHEDULER_WEIGHT, v3.RC_ACTION_BEAM_COLUMNS,
+                  v3.RC_ACTION_BEAM_INDEX):
         _, body = _CODEC.rc.decode("E2SM-RC-ControlMessage", message)["ric-controlMessage-formats"]
         raw = body["ranP-List"][0]["ranParameter-valueType"][1]["ranParameter-value"][1]
         if action == v3.RC_ACTION_A3_OFFSET:
             return {**out, "parameter": "A3_OFFSET", "value": raw / 2.0}     # passos de 0,5 dB
-        return {**out, "parameter": "BEAM_COLUMNS" if action == v3.RC_ACTION_BEAM_COLUMNS else "SCHEDULER_WEIGHT",
-                "value": float(raw)}
+        names = {v3.RC_ACTION_BEAM_COLUMNS: "BEAM_COLUMNS", v3.RC_ACTION_BEAM_INDEX: "BEAM_INDEX"}
+        return {**out, "parameter": names.get(action, "SCHEDULER_WEIGHT"), "value": float(raw)}
     return {**out, "erro": f"estilo {style}, ação {action} sem leitura conhecida"}
 
 
