@@ -91,13 +91,13 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 - **Load Balancer, Beamformer, ISAC Radar, eMBB Throughput** (D2); **CCO, escalonador por UE e MRO** (§10.17).
 - **A3Probe** não é xApp de cenário: é a de teste do [pré-registro 24](preregistros/24_margem_a3.md), que baixa a margem do A3 em instantes sorteados. Roda sozinha, em `S5x00` e `S6Ex00`.
 
-> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso. Até esta data ela só ajustava a potência. A mudança está no ramo `feat/beamformer-feixes`, para não afetar as campanhas em andamento. O simulador já compila com ela, mas **ainda não foi validada no RIC real**.
+> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso. Até esta data ela só ajustava a potência. A mudança está no ramo `feat/beamformer-feixes`, para não afetar as campanhas em andamento. O controle e as medidas de feixe foram validados no RIC real em 2026-12-31, uma execução por cenário.
 
 O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o feixe de cada UE (S6G).
 
 **Largura do feixe, por célula:**
 - **O que ela muda:** a largura do feixe de cada célula, pelo número de colunas da antena que transmitem (`BEAM_COLUMNS`). A potência total não muda. Dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho.
-- **Regra:** SINR médio dos UEs abaixo de 10 dB, dobra as colunas, até o total da antena. Acima de 20 dB, volta à largura inicial. Espera 1 s entre dois pedidos da mesma célula, porque os feixes são refeitos a cada 100 ms.
+- **Regra:** SINR médio dos UEs já medidos abaixo de 10 dB, dobra as colunas, até o total da antena. Acima de 20 dB, volta à largura inicial. Espera 1 s entre dois pedidos da mesma célula, porque os feixes são refeitos a cada 100 ms.
 - **Sem feixe ajustável no cenário, ela não propõe.** Isso vale para o S6, o S6E e a malha nativa: neles a antena tem um elemento só.
 - **Conflito com a CCO e a EnergySaver:** deixa de ser direto (mesmo parâmetro) e passa a ser indireto. As três mudam a SINR, por parâmetros diferentes.
 - **Cenário:** S6F ([03](03_cenarios_e_conflitos.md#s6f-o-s6-com-feixes)).
@@ -133,7 +133,22 @@ O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o fei
 | Dois UEs trocam de célula, feixe do 5G-LENA | um deles fica em cerca de 0,5 Mb/s na nova célula |
 | O mesmo, com a largura de 8 colunas ou com a grade | os dois chegam aos 14 Mb/s oferecidos na nova célula |
 
-Falta testar os controles e as medidas pelo E2, o que exige o RIC real.
+**Validação no RIC real (2026-12-31):** uma execução de 15 s simulados por cenário, semente 34000, RDL-N1 e RDL-N2 (N12), seis xApps, commit `424e5ff2`. Fica fora de qualquer comparação.
+
+| Medida | S6F | S6G |
+| :-- | --: | --: |
+| Execução válida, na primeira tentativa | sim | sim |
+| Janelas decididas | 74 | 74 |
+| Controles de feixe pedidos, aceitos e confirmados pela gNB | 8 | 10 |
+| Controles de feixe aplicados pelo simulador | 8 | 10 |
+| Feixe pedido visto no KPM em até 0,4 s | não se aplica | 10 |
+| Comandos de ação no PCAP iguais ao registro da RDL | 41 de 41 | 44 de 44 |
+| Conflitos indiretos com pedido de feixe, decididos na RDL-N1 | 39 | 20 |
+| Tempo de decisão, mediana | 2,4 ms | 2,6 ms |
+
+- **S6F:** os 8 pedidos vieram de um defeito da Beamformer, e não de cobertura ruim (achado 126). O controle funciona, mas depois da primeira medida o SINR médio por célula ficou entre 10,6 e 35,2 dB, acima do limite de 10 dB.
+- **S6G:** os 10 pedidos são de UEs que andam, e em todos o feixe novo chegava pelo menos 3 dB mais forte. Mesmo assim, o SINR 0,4 s depois caiu em 6 das 9 trocas que tinham medida antes. É uma execução só e não mostra a causa; a campanha precisa medir o efeito no SINR e na vazão.
+- **Decisão mais lenta:** a da primeira janela, com 5,5 s no S6F e 6,1 s no S6G. A simulação espera a RDL, então isso não atrasa a rede simulada.
 
 - **Limite:** o RSRP que decide o handover não inclui o ganho do feixe ([09](09_bancada_nori.md)). Estreitar o feixe muda a SINR e a vazão, e não a escolha da célula.
 

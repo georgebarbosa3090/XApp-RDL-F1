@@ -174,7 +174,8 @@ class Beamformer(_Kpm):
                 continue
             cur, top = int(s.beam_columns), int(s.beam_columns_max)
             nominal = self.nominal.setdefault(cell, cur)
-            sinrs = [u.sinr_db for u in s.ues if u.sinr_db is not None]
+            # o NORI informa SINR 0 até a primeira medida do UE (cerca de 1 s): não é cobertura ruim (docs/07, achado 126)
+            sinrs = [u.sinr_db for u in s.ues if u.sinr_db not in (None, 0.0)]
             if not sinrs or now - self.last_t.get(cell, float("-inf")) < float(pol["bf_period_s"]):
                 continue
             mean = sum(sinrs) / len(sinrs)

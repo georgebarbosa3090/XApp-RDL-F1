@@ -249,6 +249,18 @@ def test_beamformer_adjusts_the_beam_and_never_the_power():
     assert pedidos == [[(b, 4.0)], [], [(b, 8.0)], [], [], [(b, 2.0)], [], []]
 
 
+def test_beamformer_waits_for_the_first_sinr():
+    """docs/07, achado 126: o NORI informa SINR 0 até a primeira medida do UE. O zero não é cobertura ruim e não entra na
+    média; com a medida baixa, a xApp propõe."""
+    bf, pedidos = Beamformer(transport=_T()), []
+    for t, sinrs in ((0.2, (0.0, 0.0)), (1.2, (0.0, 15.0)), (1.4, (12.0, 15.0)), (1.6, (4.0, 5.0))):
+        s = CellSample("gnb_0", t, tx_power_dbm=4.0, beam_columns=2, beam_columns_max=8.0)
+        s.ues = [UeKpi(str(i), "gnb_0", v, {}) for i, v in enumerate(sinrs)]
+        bf.observe(s)
+        pedidos.append([(p["parameter"], p["value"]) for p in bf.decide(t)])
+    assert pedidos == [[], [], [], [("BEAM_COLUMNS", 4.0)]]
+
+
 def test_beamformer_picks_the_beam_of_each_ue():
     """Grade de feixes (docs/08 §4.4): propõe o melhor feixe do UE se ele supera o em uso em 3 dB por 0,4 s; espera
     ``bf_period_s`` entre dois pedidos do mesmo UE; a contagem recomeça quando o feixe em uso muda."""
