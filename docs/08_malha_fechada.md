@@ -106,11 +106,19 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 | :-- | :-- |
 | Direção do feixe | o 5G-LENA já aponta um feixe para cada UE e o refaz a cada 100 ms; a RDL não decide a direção |
 | Largura do feixe | ajustável pelo RIC com o patch 0012 do NORI |
-| Handover | sem o 0012, o 5G-LENA só calcula o feixe da gNB em que o UE se conectou; com ele, o de todos os pares |
+| Handover | **aberto (achado 125):** o 0012 calcula o feixe de todos os pares, mas a nova gNB não o usa depois do handover |
 | Feixes ao mesmo tempo | um por vez em cada portadora; MU-MIMO e mais de um feixe simultâneo não são simulados |
 | Norma | o E2SM-RC v03.01 do NORI não tem controle de feixe; a ação 65004 (estilo 2) é extensão do projeto, como a da margem do A3 |
 
 - **Nome do mecanismo na norma:** ligar e desligar elementos da antena é a adaptação no domínio espacial do 3GPP Release 18 (economia de energia da rede). Aqui a potência total é mantida, e o objetivo é a cobertura.
+- **Antes de compilar o 0012:** corrigir os dois defeitos do [achado 125](07_certificacao_e_achados.md).
+
+**Próximo passo, ainda não escrito: escolher o feixe de cada UE numa grade.**
+- **Grade:** feixes fixos (DFT) sobre a antena de 4 por 8 elementos, em linhas e colunas.
+- **Medida:** o KPM de cada UE traz os 4 melhores feixes e o feixe em uso, com a potência recebida de cada um.
+- **Pedido:** `BEAM_INDEX` por UE. A xApp troca o feixe quando outro é pelo menos 3 dB melhor.
+- **Conflito:** com o handover do mesmo UE, pela vazão. Pedidos para UEs diferentes não disputam entre si.
+
 - **Limite:** o RSRP que decide o handover não inclui o ganho do feixe ([09](09_bancada_nori.md)). Estreitar o feixe muda a SINR e a vazão, e não a escolha da célula.
 
 ## 5. Mapeamento dos `xapp_id` do catálogo

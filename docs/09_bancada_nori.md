@@ -21,7 +21,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0007 — Simulação espera a RDL | 2026-12-15 | Escrito; em validação | A cada janela, a simulação para até a RDL terminar a decisão e os controles serem aplicados. |
 | 0008 — Espera as rotas RMR | 2026-12-16 | Validado no S5, braço N12 (9 execuções válidas, sementes 17101 a 17105) | Depois das assinaturas, a simulação espera 10 s no relógio de parede, com o relógio simulado parado, para o RtMgr entregar as rotas ao E2Term ([achado 103](07_certificacao_e_achados.md)). |
 | 0009 — Posições geográficas na NLI | 2026-12-23 | Validado com o RIC em 2026-12-25 (S9 e S15, uma execução cada) | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
-| 0012 — Feixe ajustável | 2026-12-31 | Escrito; falta compilar e validar (ramo `feat/beamformer-feixes`) | Com `radio.colunasAtivas`, a largura do feixe de cada gNB muda pelo RIC Control, e o feixe é calculado para todos os pares gNB e UE. Sem o campo, nada muda. |
+| 0012 — Feixe ajustável | 2026-12-31 | Escrito; **não compilar antes de corrigir o achado 125**; falta validar (ramo `feat/beamformer-feixes`) | Com `radio.colunasAtivas`, a largura do feixe de cada gNB muda pelo RIC Control, e o feixe é calculado para todos os pares gNB e UE. Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
