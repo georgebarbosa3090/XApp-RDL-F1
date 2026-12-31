@@ -127,8 +127,8 @@ No notebook, o roteiro local `cluster-leve/campanha_ate30.sh` segue este plano, 
 | :-- | :-- |
 | Emendas | nenhuma |
 | Decisões refeitas para o pareamento | 2026-12-29: 86 execuções, todas repetem o gravado e nenhuma decisão muda. São as 31 do `B3F` do pré-registro 27, nos commits `a3ad9f14` e `babb894f`, e 55 do `B3` dos registros 17 (30) e 18 (25), no commit `5d47d46e`. O código de `B0`, `B1` e `B2` é o mesmo |
-| Validação | semente 32000, em 2026-12-29: blocos 30 (`B2V`, S7), 28 (`B3FR`, S6) e 31 (`B3FRD`, S6) válidos. O 17 ainda não começou |
-| Interrupções por causa externa | nenhuma |
+| Validação | semente 32000, em 2026-12-29: blocos 30 (`B2V`, S7), 28 (`B3FR`, S6) e 31 (`B3FRD`, S6) válidos. O 17 (`B3`, S7) também, no mesmo dia |
+| Interrupções por causa externa | no bloco 17, três partidas com a bancada fora de ordem, sem simulação e repetidas (S3 `B1` 26019, S0 `B2` 18311 e S6 `B0` 26017), e três paradas da campanha por falta de espaço no `C:`, em 2026-12-30 |
 
 ## Resultados
 
@@ -249,4 +249,20 @@ Descrição: as duas últimas linhas são uma execução cada, em que a perda é
 
 ### Bloco 17
 
-Na fila. Só é analisado depois do resultado do servidor remoto.
+**Executado de 2026-12-29 a 2026-12-31: 421 de 425 válidas. Ainda sem análise.** Ela espera o servidor remoto terminar o pré-registro 26, como manda este registro. Satisfação e reversões não foram olhadas.
+
+| Cenário | `B0` | `B1` | `B2` | `B3` | Válidas | Perdidas |
+| :-- | --: | --: | --: | --: | --: | --: |
+| S7 | 25 | 25 | | 20 | 70 de 70 | 0 |
+| S8 | 25 | 25 | | | 50 de 50 | 0 |
+| S3 | 25 | 25 | | 20 | 70 de 70 | 0 |
+| S0 | 25 | 25 | 25 | 25 | 100 de 100 | 0 |
+| S6 | 25 | 25 | | 16 | 66 de 70 | 4 |
+| S1 | 25 | 25 | | 15 | 65 de 65 | 0 |
+| **Total** | **150** | **150** | **25** | **96** | **421 de 425** | **4** |
+
+Descrição: execuções novas aprovadas na conferência de validade. Onde a célula está vazia, a regra vem de outra campanha, com as mesmas sementes. Os dados brutos estão no ramo [`dados-brutos`](https://github.com/georgebarbosa3090/XApp-RDL-F1/tree/dados-brutos), com as nove tentativas sem valor.
+
+- **Perdidas:** `B3` no S6, sementes 26001, 26011, 26013 e 26020. O 5G-LENA abortou nas duas tentativas de cada uma, por sinais sobrepostos no rádio. São as mesmas quatro sementes que o `B3F` perdeu no pré-registro 26.
+- **Outra tentativa sem valor:** S3 `B1` 26009, com 8 janelas decididas sem o aviso de todas as xApps. A segunda foi válida.
+- **Efeito na análise do S6:** restam 16 das 20 sementes novas do `B3`, exatamente os 80 % exigidos. O veredito de H32.10 sai com o aviso de perda desigual, porque `B0` e `B1` não perderam nenhuma.

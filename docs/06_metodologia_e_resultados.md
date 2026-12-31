@@ -20,26 +20,26 @@ Descrição: o que ficou e por quê. A cópia completa está com o autor, fora d
 
 ## Sementes e execuções por cenário
 
-Contagem de 2026-12-29, só com execuções no RIC real e no NORI v3.00, em malha fechada. Conta a execução aprovada na conferência de validade. Ficam fora a validação (sementes terminadas em 00), o diagnóstico e a coleta de treino.
+Contagem de 2026-12-31, só com execuções no RIC real e no NORI v3.00, em malha fechada. Conta a execução aprovada na conferência de validade. Ficam fora a validação (sementes terminadas em 00), o diagnóstico e a coleta de treino.
 
 ### Sementes por cenário e regra
 
 | Cenário | B0 | B1 | B2 | B3 | B3F | Falta |
 | :-- | --: | --: | --: | --: | --: | :-- |
-| S0 | 5 | 5 | 5 | 5 | 0 | 25 em B0, B1, B2 e B3 |
-| S1 | 5 | 5 | 30 | 15 | 15 | 25 em B0 e B1; 15 no B3 |
+| S0 | 30 | 30 | 30 | 30 | 0 | nada |
+| S1 | 30 | 30 | 30 | 30 | 15 | nada |
 | S2 | 5 | 5 | 5 | 5 | 0 | 25 em B0, B1, B2, B3 e B3F |
-| S3 | 5 | 5 | 30 | 10 | 20 | 25 em B0 e B1; 20 no B3 |
+| S3 | 30 | 30 | 30 | 30 | 20 | nada |
 | S4 | 0 | 0 | 0 | 0 | 0 | 30 em B2 e B3F |
 | S5 | 5 | 5 | 5 | 5 | 0 | 25 em B0, B1, B2, B3 e B3F |
-| S6 | 5 | 5 | 29 | 10 | 16 | 25 em B0 e B1; 20 no B3; perdidas: 1 no B2 e 4 no B3F |
-| S7 | 5 | 5 | 60 | 10 | 50 | 25 em B0 e B1; 20 no B3 |
-| S8 | 5 | 5 | 15 | 25 | 5 | 25 em B0, B1, B2, B3 e B3F |
+| S6 | 30 | 30 | 29 | 26 | 16 | nada; perdidas: 1 no B2, 4 no B3 e 4 no B3F |
+| S7 | 30 | 30 | 60 | 30 | 50 | nada |
+| S8 | 30 | 30 | 15 | 25 | 5 | 25 em B2, B3 e B3F |
 
-Descrição: sementes válidas de cada regra. B0 aplica tudo, B1 atende quem chega primeiro, B2 usa prioridade fixa, B3 é a RDL-N1 e B3F é a RDL-N1 com a regra ajustada à rede. O que falta vem de duas campanhas. No servidor remoto, o [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): B2 e B3F no S2, no S4 e no S5, e B2, B3 e B3F no S8, ainda sem resultado recebido. No notebook, o [pré-registro 32](preregistros/32_ate_30_sementes.md): as demais, com S2 e S5 no fim da agenda. As sementes vêm de campanhas e commits diferentes; cada comparação usa só as que o pré-registro dela define.
+Descrição: sementes válidas de cada regra. B0 aplica tudo, B1 atende quem chega primeiro, B2 usa prioridade fixa, B3 é a RDL-N1 e B3F é a RDL-N1 com a regra ajustada à rede. O que falta vem de duas campanhas. No servidor remoto, o [pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): B2 e B3F no S2, no S4 e no S5, e B2, B3 e B3F no S8, ainda sem resultado recebido. No notebook, só B0, B1 e B3 no S2 e no S5, no fim da agenda; o resto terminou em 2026-12-31, com o [pré-registro 32](preregistros/32_ate_30_sementes.md). As sementes vêm de campanhas e commits diferentes; cada comparação usa só as que o pré-registro dela define.
 
 - **S4 sem nenhuma semente:** o cenário ficou fora da campanha dos quatro baselines.
-- **B0 e B1 têm 5:** só rodaram no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md). O 32 leva os dois a 30.
+- **B0 e B1 têm 5 no S2 e no S5:** ali só rodaram no [pré-registro 17](preregistros/17_rdl_n1_b0_b3_ric_real.md). Nos outros seis cenários, o 32 levou os dois a 30.
 
 ### Variações dos cenários
 
@@ -81,46 +81,47 @@ Descrição: execuções que respondem a uma pergunta específica e não entram 
 | 13, parte B | 30 | 30 | 30 | 0 | 0 | repositório |
 | 17 | 160 | 172 | 160 | 12 | 0 | repositório |
 | 18 | 135 | 136 | 135 | 1 | 0 | repositório |
-| 19 | 40 | 49 | 40 | 9 | 0 | 6 e 12 xApps no repositório; 8 e 10 com o autor |
+| 19 | 40 | 49 | 40 | 9 | 0 | ramo `dados-brutos` |
 | 20 | 10 | 11 | 10 | 1 | 0 | repositório |
 | 22 | 75 | 75 | 75 | 0 | 0 | repositório |
-| 24 | 20 | 21 | 20 | 1 | 0 | com o autor |
-| 26, notebook | 225 | 232 | 220 | 12 | 5 | com o autor |
-| 27 | 60 | 60 | 60 | 0 | 0 | com o autor |
-| 28 | 15 | 15 | 15 | 0 | 0 | com o autor |
-| 29 | 20 | 20 | 20 | 0 | 0 | com o autor |
-| 30, S7 | 15 | 15 | 15 | 0 | 0 | com o autor |
-| 31, B3FRD | 15 | 17 | 15 | 2 | 0 | com o autor |
-| 32, blocos 30, 28 e 31 | 125 | 125 | 125 | 0 | 0 | com o autor |
-| **Total** | **945** | **978** | **940** | **38** | **5** | |
+| 24 | 20 | 21 | 20 | 1 | 0 | ramo `dados-brutos` |
+| 26, notebook | 225 | 232 | 220 | 12 | 5 | ramo `dados-brutos` |
+| 27 | 60 | 60 | 60 | 0 | 0 | ramo `dados-brutos` |
+| 28 | 15 | 15 | 15 | 0 | 0 | ramo `dados-brutos` |
+| 29 | 20 | 20 | 20 | 0 | 0 | ramo `dados-brutos` |
+| 30, S7 | 15 | 15 | 15 | 0 | 0 | ramo `dados-brutos` |
+| 31, B3FRD | 15 | 17 | 15 | 2 | 0 | ramo `dados-brutos` |
+| 32, blocos 30, 28 e 31 | 125 | 125 | 125 | 0 | 0 | ramo `dados-brutos` |
+| 32, bloco 17 | 425 | 430 | 421 | 9 | 4 | ramo `dados-brutos` |
+| **Total** | **1.370** | **1.408** | **1.361** | **47** | **9** | |
 
 Descrição: uma tentativa é uma simulação iniciada, válida ou não. **Sem valor** é a tentativa reprovada na conferência; ela é repetida com a mesma semente. **Perdida** é a semente que ficou sem nenhuma execução válida. A coluna Dados trata das execuções válidas. Os registros 27, 28, 29 e 31 (B3FRD) estão nos ramos `feat/pr27-s6-sem-srs`, `feat/volta-completa`, `feat/pr29-canal-fixo` e `feat/volta-na-disputa`.
 
-**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps, e 425 do [pré-registro 32](preregistros/32_ate_30_sementes.md), no notebook.
+**Ainda não executadas ou sem resultado recebido:** 460 do pré-registro 26, no servidor remoto, e 20 do [pré-registro 31](preregistros/31_s6e_20_e_30_xapps.md), com 20 e 30 xApps.
 
 **Fora desta conta:** as campanhas da RDL hierárquica (pré-registros 14, 15, 16 e 23) somam 165 execuções válidas de 165 previstas. As 25 do B3 nos registros 14 e 15 entram nas tabelas de sementes, porque usam a mesma regra.
 
-### Por que 38 tentativas ficaram sem valor
+### Por que 47 tentativas ficaram sem valor
 
 | Motivo | Tentativas | Onde | Situação |
 | :-- | --: | :-- | :-- |
 | O ns-3 simulou até o fim e quebrou ao encerrar | 16 | 17: 8; 19: 4; 31: 2; 24 e 26: 1 cada | achado 110; corrigido em ramo |
-| O 5G-LENA abortou no meio, por sinais sobrepostos no rádio depois de handovers | 8 | 26, S6 | sem SRS, nenhuma das 60 abortou |
+| O 5G-LENA abortou no meio, por sinais sobrepostos no rádio depois de handovers | 16 | 26 e 32, no S6: 8 cada | sem SRS, nenhuma das 60 abortou |
 | A simulação parou na partida ou na primeira janela | 7 | 17: 4; 18, 19 e 26: 1 cada | no 17, no 19 e no 26, falha de rotas ou de assinaturas KPM; no 18, o ns-3 abortou |
-| Janela decidida sem o aviso de todas as xApps | 4 | 19: 3, com 12 xApps; 26: 1 | repetidas com sucesso |
+| Janela decidida sem o aviso de todas as xApps | 5 | 19: 3, com 12 xApps; 26 e 32: 1 cada | repetidas com sucesso |
 | Queda de energia ou suspensão do notebook | 2 | 19 e 26: 1 cada | causa externa |
 | A simulação parou à espera da decisão | 1 | 20, S11 | causa não isolada |
-| **Total** | **38** | | |
+| **Total** | **47** | | |
 
 Descrição: motivo gravado em cada tentativa ou no resultado do pré-registro. Os números antes dos dois-pontos são os pré-registros.
 
-**As cinco sementes perdidas são todas do S6, no pré-registro 26:**
+**As nove sementes perdidas são todas do S6, com SRS, nos pré-registros 26 e 32:**
 
-- **B3F 26001, 26013 e 26020:** o 5G-LENA abortou nas duas tentativas, ao receber dois sinais de sondagem (SRS) ao mesmo tempo.
-- **B3F 26011:** abortou nas duas tentativas, com `Cannot TX while RX`.
+- **B3F e B3 26001, 26013 e 26020:** o 5G-LENA abortou nas duas tentativas, ao receber dois sinais de sondagem (SRS) ao mesmo tempo.
+- **B3F e B3 26011:** abortou nas duas tentativas, com `Cannot TX while RX`.
 - **B2 26015:** a primeira tentativa foi cortada pela queda de energia; na segunda, faltaram assinaturas KPM.
 
-**Essa perda não é neutra.** Quatro das cinco são do B3F, porque a falha só aparece depois de vários handovers. Por isso o S6 foi repetido sem SRS, com 30 sementes completas nas duas regras (pré-registro 27).
+**Essa perda não é neutra.** Oito das nove são da RDL-N1, nas mesmas quatro sementes com as duas regras de SLA. A falha só aparece depois de vários handovers, e B0 e B1 não perderam nenhuma. Por isso o S6 foi repetido sem SRS, com 30 sementes completas nas duas regras (pré-registro 27).
 
 ## 4. RDL-N1 no RIC real: o que cada parte da decisão muda
 
@@ -308,7 +309,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 10 | [Pré-registro 25](preregistros/25_dependencias_aprendidas_b3l.md), B3L: outra medida das dependências, nas 180 execuções dos pré-registros 17 e 19 | a média da célula esconde dependências? (H25.1 e H25.2) | analisado em 2026-12-25, sem simulação: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta |
 | 11 | [Pré-registro 24](preregistros/24_margem_a3.md): margem do A3 baixada em instantes sorteados, 20 execuções no RIC real | baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s? (H24.1 e H24.2) | concluído em 2026-12-26: as trocas de célula aumentam, mas nenhum dos quatro KPIs muda de forma consistente em 1 s; a tabela fixa fica como está |
 | 12 | [Pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): regra de SLA ajustada à rede até 30 sementes, 525 execuções no notebook (S1, S3, S6, S7 e S8 com quatro cargas) e 160 no servidor remoto (S2, S4 e S5) | as regras decidem melhor quando a RDL sabe como está a rede? (H26.1 a H26.4) | registrado em 2026-12-26, antes de qualquer execução |
-| 13 | [Pré-registro 32](preregistros/32_ate_30_sementes.md): campanhas 30, 28, 31 (B3FRD) e 17 até 30 sementes, 550 execuções no notebook | os resultados de 5 sementes se mantêm com sementes novas? (H32.1 a H32.10) | em andamento. Blocos 30, 28 e 31 concluídos em 2026-12-29, 125 de 125 válidas: H32.1 a H32.3 confirmadas (a validação basta no S7); H32.4 e H32.5 refutadas (o `B3FR` não evita a perda de célula no S6); H32.6 confirmada e H32.7 refutada (o `B3FRD` evita quase toda a perda, sem ganho confirmado de satisfação, e o `B3F` fica) |
+| 13 | [Pré-registro 32](preregistros/32_ate_30_sementes.md): campanhas 30, 28, 31 (B3FRD) e 17 até 30 sementes, 550 execuções no notebook | os resultados de 5 sementes se mantêm com sementes novas? (H32.1 a H32.10) | em andamento. Blocos 30, 28 e 31 concluídos em 2026-12-29, 125 de 125 válidas: H32.1 a H32.3 confirmadas (a validação basta no S7); H32.4 e H32.5 refutadas (o `B3FR` não evita a perda de célula no S6); H32.6 confirmada e H32.7 refutada (o `B3FRD` evita quase toda a perda, sem ganho confirmado de satisfação, e o `B3F` fica). Bloco 17 executado em 2026-12-31, 421 de 425 válidas; a análise espera o servidor remoto terminar o 26 |
 | 14 | Pré-registro 29 até 30 sementes: S2 e S3 com canal fixo, 100 execuções, cerca de 22 h | a mesma pergunta | agendada, depois da 13; falta o registro |
 | 15 | [Pré-registro 24](preregistros/24_margem_a3.md) até 30 sementes: margem do A3, 40 execuções, cerca de 29 h | a mesma pergunta | agendada, depois da 14; falta o registro |
 | 16 | [Pré-registro 19](preregistros/19_s6e_escala_b2_b3.md) até 30 sementes: S6E com 8 e 10 xApps, 100 execuções, cerca de 74 h | a mesma pergunta | agendada, depois da 15; falta o registro |
