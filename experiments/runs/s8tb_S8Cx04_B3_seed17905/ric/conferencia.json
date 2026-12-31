@@ -1,0 +1,29 @@
+{
+  "run_id": "s8tb_S8Cx04_B3_seed17905",
+  "valida": true,
+  "problemas": [],
+  "janelas": 39,
+  "rdl_n2": null,
+  "conflitos": {
+    "DIRECT:-:TVS": 7
+  },
+  "propostas": {
+    "embb_throughput": 1,
+    "isac_radar": 8,
+    "ranslicer_greenran": 5
+  },
+  "janelas_com_acao": 7,
+  "controles": {
+    "PRB_QUOTA": 7
+  },
+  "respostas": {
+    "PRB_QUOTA:ACK": 7
+  },
+  "fila_e2term_livre_min": 82531,
+  "recusas_as_xapps": 7,
+  "politicas_a1": 11,
+  "decisao_ms": {
+    "mediana": 0.559,
+    "maximo": 24.102
+  }
+}

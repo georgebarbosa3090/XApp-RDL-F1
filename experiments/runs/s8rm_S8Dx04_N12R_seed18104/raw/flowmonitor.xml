@@ -1,0 +1,153 @@
+<?xml version="1.0" ?>
+<FlowMonitor>
+  <FlowStats>
+    <Flow flowId="1" timeFirstTxPacket="+1e+09ns" timeFirstRxPacket="+1.00606e+09ns" timeLastTxPacket="+4e+10ns" timeLastRxPacket="+3.99971e+10ns" delaySum="+8.38521e+11ns" jitterSum="+6.22273e+10ns" lastDelay="+2.63228e+06ns" maxDelay="+7.25068e+06ns" minDelay="+2.53417e+06ns" txBytes="400664720" rxBytes="252165452" txPackets="380860" rxPackets="239701" lostPackets="105537" timesForwarded="0">
+      <delayHistogram nBins="8" >
+        <bin index="2" start="0.002" width="0.001" count="125818" />
+        <bin index="3" start="0.003" width="0.001" count="43233" />
+        <bin index="4" start="0.004" width="0.001" count="39551" />
+        <bin index="5" start="0.005" width="0.001" count="30234" />
+        <bin index="6" start="0.006" width="0.001" count="840" />
+        <bin index="7" start="0.007" width="0.001" count="25" />
+      </delayHistogram>
+      <jitterHistogram nBins="5" >
+        <bin index="0" start="0" width="0.001" count="227239" />
+        <bin index="1" start="0.001" width="0.001" count="6838" />
+        <bin index="2" start="0.002" width="0.001" count="5351" />
+        <bin index="3" start="0.003" width="0.001" count="262" />
+        <bin index="4" start="0.004" width="0.001" count="10" />
+      </jitterHistogram>
+      <packetSizeHistogram nBins="53" >
+        <bin index="52" start="1040" width="20" count="239701" />
+      </packetSizeHistogram>
+      <flowInterruptionsHistogram nBins="0" >
+      </flowInterruptionsHistogram>
+    </Flow>
+    <Flow flowId="2" timeFirstTxPacket="+1e+09ns" timeFirstRxPacket="+1.00606e+09ns" timeLastTxPacket="+4e+10ns" timeLastRxPacket="+3.99996e+10ns" delaySum="+1.23613e+12ns" jitterSum="+5.48546e+10ns" lastDelay="+5.13228e+06ns" maxDelay="+9.71468e+06ns" minDelay="+2.53497e+06ns" txBytes="400664720" rxBytes="247172660" txPackets="380860" rxPackets="234955" lostPackets="109645" timesForwarded="0">
+      <delayHistogram nBins="10" >
+        <bin index="2" start="0.002" width="0.001" count="8813" />
+        <bin index="3" start="0.003" width="0.001" count="4886" />
+        <bin index="4" start="0.004" width="0.001" count="37282" />
+        <bin index="5" start="0.005" width="0.001" count="163589" />
+        <bin index="6" start="0.006" width="0.001" count="9302" />
+        <bin index="7" start="0.007" width="0.001" count="7379" />
+        <bin index="8" start="0.008" width="0.001" count="3555" />
+        <bin index="9" start="0.009" width="0.001" count="149" />
+      </delayHistogram>
+      <jitterHistogram nBins="6" >
+        <bin index="0" start="0" width="0.001" count="226410" />
+        <bin index="1" start="0.001" width="0.001" count="2763" />
+        <bin index="2" start="0.002" width="0.001" count="5198" />
+        <bin index="3" start="0.003" width="0.001" count="567" />
+        <bin index="4" start="0.004" width="0.001" count="14" />
+        <bin index="5" start="0.005" width="0.001" count="2" />
+      </jitterHistogram>
+      <packetSizeHistogram nBins="53" >
+        <bin index="52" start="1040" width="20" count="234955" />
+      </packetSizeHistogram>
+      <flowInterruptionsHistogram nBins="0" >
+      </flowInterruptionsHistogram>
+    </Flow>
+    <Flow flowId="3" timeFirstTxPacket="+1e+09ns" timeFirstRxPacket="+1.00606e+09ns" timeLastTxPacket="+4e+10ns" timeLastRxPacket="+3.99996e+10ns" delaySum="+1.24709e+12ns" jitterSum="+6.34052e+10ns" lastDelay="+5.13228e+06ns" maxDelay="+1.02651e+07ns" minDelay="+2.57308e+06ns" txBytes="400664720" rxBytes="217363188" txPackets="380860" rxPackets="206619" lostPackets="130392" timesForwarded="0">
+      <delayHistogram nBins="11" >
+        <bin index="2" start="0.002" width="0.001" count="167" />
+        <bin index="3" start="0.003" width="0.001" count="206" />
+        <bin index="4" start="0.004" width="0.001" count="13973" />
+        <bin index="5" start="0.005" width="0.001" count="130706" />
+        <bin index="6" start="0.006" width="0.001" count="12860" />
+        <bin index="7" start="0.007" width="0.001" count="18593" />
+        <bin index="8" start="0.008" width="0.001" count="29185" />
+        <bin index="9" start="0.009" width="0.001" count="916" />
+        <bin index="10" start="0.01" width="0.001" count="13" />
+      </delayHistogram>
+      <jitterHistogram nBins="5" >
+        <bin index="0" start="0" width="0.001" count="194003" />
+        <bin index="1" start="0.001" width="0.001" count="1140" />
+        <bin index="2" start="0.002" width="0.001" count="7636" />
+        <bin index="3" start="0.003" width="0.001" count="3827" />
+        <bin index="4" start="0.004" width="0.001" count="12" />
+      </jitterHistogram>
+      <packetSizeHistogram nBins="53" >
+        <bin index="52" start="1040" width="20" count="206619" />
+      </packetSizeHistogram>
+      <flowInterruptionsHistogram nBins="0" >
+      </flowInterruptionsHistogram>
+    </Flow>
+    <Flow flowId="4" timeFirstTxPacket="+1e+09ns" timeFirstRxPacket="+1.00406e+09ns" timeLastTxPacket="+4e+10ns" timeLastRxPacket="+3.99971e+10ns" delaySum="+6.35226e+11ns" jitterSum="+6.25909e+10ns" lastDelay="+4.46828e+06ns" maxDelay="+8.42744e+06ns" minDelay="+2.5306e+06ns" txBytes="300499592" rxBytes="127974748" txPackets="285646" rxPackets="121649" lostPackets="114889" timesForwarded="0">
+      <delayHistogram nBins="9" >
+        <bin index="2" start="0.002" width="0.001" count="31051" />
+        <bin index="3" start="0.003" width="0.001" count="7175" />
+        <bin index="4" start="0.004" width="0.001" count="20699" />
+        <bin index="5" start="0.005" width="0.001" count="7266" />
+        <bin index="6" start="0.006" width="0.001" count="24321" />
+        <bin index="7" start="0.007" width="0.001" count="31087" />
+        <bin index="8" start="0.008" width="0.001" count="50" />
+      </delayHistogram>
+      <jitterHistogram nBins="4" >
+        <bin index="0" start="0" width="0.001" count="107876" />
+        <bin index="1" start="0.001" width="0.001" count="3109" />
+        <bin index="2" start="0.002" width="0.001" count="10315" />
+        <bin index="3" start="0.003" width="0.001" count="348" />
+      </jitterHistogram>
+      <packetSizeHistogram nBins="53" >
+        <bin index="52" start="1040" width="20" count="121649" />
+      </packetSizeHistogram>
+      <flowInterruptionsHistogram nBins="0" >
+      </flowInterruptionsHistogram>
+    </Flow>
+  </FlowStats>
+  <Ipv4FlowClassifier>
+    <Flow flowId="1" sourceAddress="1.0.0.2" destinationAddress="7.0.0.2" protocol="17" sourcePort="49153" destinationPort="5001">
+      <Dscp value="0x0" packets="380860" />
+    </Flow>
+    <Flow flowId="2" sourceAddress="1.0.0.2" destinationAddress="7.0.0.3" protocol="17" sourcePort="49154" destinationPort="5002">
+      <Dscp value="0x0" packets="380860" />
+    </Flow>
+    <Flow flowId="3" sourceAddress="1.0.0.2" destinationAddress="7.0.0.4" protocol="17" sourcePort="49155" destinationPort="5003">
+      <Dscp value="0x0" packets="380860" />
+    </Flow>
+    <Flow flowId="4" sourceAddress="1.0.0.2" destinationAddress="7.0.0.5" protocol="17" sourcePort="49156" destinationPort="5004">
+      <Dscp value="0x0" packets="285646" />
+    </Flow>
+  </Ipv4FlowClassifier>
+  <Ipv6FlowClassifier>
+  </Ipv6FlowClassifier>
+  <FlowProbes>
+    <FlowProbe index="0">
+      <FlowStats  flowId="1" packets="239701" bytes="252165452" delayFromFirstProbeSum="+8.38521e+11ns" >
+      </FlowStats>
+    </FlowProbe>
+    <FlowProbe index="1">
+    </FlowProbe>
+    <FlowProbe index="2">
+      <FlowStats  flowId="2" packets="234955" bytes="247172660" delayFromFirstProbeSum="+1.23613e+12ns" >
+      </FlowStats>
+    </FlowProbe>
+    <FlowProbe index="3">
+    </FlowProbe>
+    <FlowProbe index="4">
+      <FlowStats  flowId="3" packets="206619" bytes="217363188" delayFromFirstProbeSum="+1.24709e+12ns" >
+      </FlowStats>
+    </FlowProbe>
+    <FlowProbe index="5">
+    </FlowProbe>
+    <FlowProbe index="6">
+      <FlowStats  flowId="4" packets="121649" bytes="127974748" delayFromFirstProbeSum="+6.35226e+11ns" >
+      </FlowStats>
+    </FlowProbe>
+    <FlowProbe index="7">
+    </FlowProbe>
+    <FlowProbe index="8">
+      <FlowStats  flowId="1" packets="380860" bytes="400664720" delayFromFirstProbeSum="+0ns" >
+      </FlowStats>
+      <FlowStats  flowId="2" packets="380860" bytes="400664720" delayFromFirstProbeSum="+0ns" >
+      </FlowStats>
+      <FlowStats  flowId="3" packets="380860" bytes="400664720" delayFromFirstProbeSum="+0ns" >
+      </FlowStats>
+      <FlowStats  flowId="4" packets="285646" bytes="300499592" delayFromFirstProbeSum="+0ns" >
+      </FlowStats>
+    </FlowProbe>
+    <FlowProbe index="9">
+    </FlowProbe>
+  </FlowProbes>
+</FlowMonitor>
