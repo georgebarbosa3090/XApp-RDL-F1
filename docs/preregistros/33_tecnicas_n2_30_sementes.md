@@ -53,3 +53,11 @@ O [critério da Fase 2](https://github.com/georgebarbosa3090/XApp-RDL-F2/blob/18
 - **Defeito do simulador na reconexão.** O 5G-LENA v5.1 pode dar a um UE que se reconecta a identidade de outro que chegou por handover, e parte dos UEs para de receber dados. Isso foi visto no S6 em 3 execuções das campanhas 27 e 32. Ele não depende da técnica, mas pode aumentar a variação. A execução atingida continua valendo e é contada no relato.
 - **Decisões isoladas.** O teste mede cada decisão 1 s depois, e não o efeito de trocar a regra durante a execução inteira.
 - **Mesma rede do treino,** com outras sementes. O resultado não vale para outra rede.
+
+## Nota de 2026-12-31: versão da Beamformer
+
+Escrita antes da primeira execução. O plano e os critérios não mudam.
+
+- Esta campanha usa a Beamformer que ajusta a **potência**, como nas campanhas S6E anteriores e na coleta que treinou a RDL-N2.
+- O ramo `feat/beamformer-feixes` traz outra versão, que ajusta os feixes. No S6E ela não faria pedidos, porque a antena da gNB tem um só elemento. Ela fica para os próximos cenários S6.
+- **Limitação conhecida:** a versão usada aqui lê a falta de medida como sinal ruim até cerca de 1,2 s e pede aumento de potência sem precisar (achado 126 daquele ramo). Isso vale para todos os braços. Os resultados precisam citar essa limitação.
