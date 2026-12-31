@@ -69,7 +69,7 @@ python scripts/certification/certify_chain.py
 | `src/` | xApp RDL: decisão (`core/`), E2 (`e2/`), RMR, SubMgr e SDL (`infrastructure/`) |
 | `scripts/` | experimentos, campanhas, malha fechada e certificação |
 | `simulations/ns3/` | cenários ns-3 e catálogo de conflitos |
-| `experiments/runs/` | evidência por execução: manifesto, logs e hashes |
+| [`experiments/`](experiments/README.md) | dados brutos e resultados das execuções, no ramo [`dados-brutos`](https://github.com/georgebarbosa3090/XApp-RDL-F1/tree/dados-brutos/experiments) |
 | `reports/` | relatórios gerados: certificados e análises |
 | `deploy/` | Helm e Kubernetes |
 | `docs/` | documentação: **comece pelo [índice](docs/README.md)** |

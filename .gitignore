@@ -224,3 +224,7 @@ docs/local/
 !experiments/runs/*/ric/*.log
 !experiments/runs/*/ric/*.gz
 !experiments/runs/*/raw/rdl_sync.csv
+
+# 99. Dados brutos: só no ramo dados-brutos (experiments/README.md). Estas linhas ficam por último: valem sobre as anteriores
+/experiments/*
+!/experiments/README.md

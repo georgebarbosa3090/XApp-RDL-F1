@@ -15,6 +15,11 @@ jobs:
     - uses: actions/setup-python@v5
       with:
         python-version: "3.10"
+    - name: A main não leva dados brutos (ficam no ramo dados-brutos)
+      if: github.ref == 'refs/heads/main' || github.base_ref == 'main'
+      run: |
+        extra="$(git ls-files experiments | grep -v '^experiments/README.md$' || true)"
+        [ -z "$extra" ] || { echo "leve para o ramo dados-brutos:"; echo "$extra" | head -20; exit 1; }
     - name: Ruff (erros de sintaxe e nomes indefinidos)
       run: |
         python -m pip install --upgrade pip
@@ -74,6 +79,7 @@ jobs:
       # SDL real: o DBaaS do O-RAN SC subido no passo abaixo (a RDL não tem armazenamento de reserva)
       DBAAS_SERVICE_HOST: 127.0.0.1
       DBAAS_SERVICE_PORT: "6379"
+      RDL_EXIGE_DADOS: "1"
 
     steps:
     - name: Checkout repository
@@ -134,6 +140,9 @@ jobs:
         python scripts/check_no_synthetic_results.py
 
     # Uma única execução da suíte (codec, unit, integration, interoperability) com cobertura
+    - name: Dados brutos usados pelos testes (ramo dados-brutos)
+      run: bash scripts/baixar_dados_brutos.sh --testes
+
     - name: Run Full Test Suite with Coverage
       run: |
         pytest tests/ --cov=src --cov-config=.coveragerc --cov-branch --cov-report=term-missing --cov-report=xml --cov-fail-under=85 -q --timeout=120

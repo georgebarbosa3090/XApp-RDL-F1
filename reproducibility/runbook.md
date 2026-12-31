@@ -19,7 +19,7 @@ Usa quatro execuções do S7, uma por regra, com a mesma semente. Uma xApp malic
 **1. Baixar só o necessário** (43 MB; o repositório inteiro tem vários GB):
 
 ```bash
-git clone --depth 1 --filter=blob:none --sparse https://github.com/georgebarbosa3090/XApp-RDL-F1.git
+git clone --branch dados-brutos --depth 1 --filter=blob:none --sparse https://github.com/georgebarbosa3090/XApp-RDL-F1.git
 cd XApp-RDL-F1
 git sparse-checkout set --no-cone '/*' '!/experiments/' '!/docs/' '!/reports/' '/experiments/runs/n1sbrc_S7_*_seed18301/'
 ```

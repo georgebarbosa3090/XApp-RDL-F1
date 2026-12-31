@@ -14,9 +14,9 @@ from scripts.closed_loop import refazer_b3f as rf
 from src.closed_loop.window_decision import DEFAULT_ARM, WindowBaseline
 from src.core.reasoning import Reasoning
 from src.core.slice_throughput import SliceThroughput
+from tests.dados_locais import RUNS
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS = ROOT / "experiments/runs"
 PR18 = json.loads((ROOT / "reports/avaliacao/rdl_n1_pr18_resultado_20261224.json").read_text(encoding="utf-8"))["execucoes"]
 
 

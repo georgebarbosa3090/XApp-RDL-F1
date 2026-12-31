@@ -1,0 +1,27 @@
+# Dados brutos que os testes leem, baixados do ramo dados-brutos por scripts/baixar_dados_brutos.sh --testes
+experiments/e2_dissection/nori_S8_B3_xapps_seed9601
+experiments/runs/aq_adqp_S5_N12_completo_seed16801
+experiments/runs/img_S15_B3_seed19100
+experiments/runs/nori_S8_B3_xapps_seed9601
+experiments/runs/pr13b_S11_B3C_seed18001
+experiments/runs/pr13b_S11_B3C_seed18003
+experiments/runs/pr13b_S11_B3C_seed18004
+experiments/runs/pr13b_S11_B3_seed18001
+experiments/runs/pr13b_S11_B3_seed18003
+experiments/runs/pr13b_S11_B3_seed18004
+experiments/runs/pr13b_S13_B3C_seed18001
+experiments/runs/pr13b_S13_B3_seed18001
+experiments/runs/pr18_S1_B3_seed18401
+experiments/runs/pr18_S1_B3_seed18403
+experiments/runs/pr18_S7_B2_seed18401
+experiments/runs/pr18_S7_B2_seed18402
+experiments/runs/pr18_S7_B2_seed18403
+experiments/runs/pr18_S7_B2_seed18404
+experiments/runs/pr18_S7_B2_seed18405
+experiments/runs/pr18_S7_B3_seed18401
+experiments/runs/pr18_S8Cx04_B3_seed18401
+experiments/runs/pr18_S8_B2_seed18401
+experiments/runs/pr18_S8_B3_seed18401
+experiments/runs/pr20r1_S11_B3_seed18001
+experiments/runs/pr23ref_S6Ex12_N12_seed9901
+experiments/xapp_logs/nori_S8_B3_xapps_seed9601

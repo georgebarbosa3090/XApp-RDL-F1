@@ -6,9 +6,9 @@ from pathlib import Path
 import pytest
 
 from scripts.closed_loop import comparar_pr20 as p
+from tests.dados_locais import RUNS
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS = ROOT / "experiments/runs"
 ANALISE = json.loads((ROOT / "reports/avaliacao/ablacao_conhecimento_ric_real_20261223.json").read_text(encoding="utf-8"))
 
 

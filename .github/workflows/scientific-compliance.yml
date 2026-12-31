@@ -26,6 +26,10 @@ jobs:
         python -m pip install --upgrade pip
         pip install ".[test]"
         
+    # As auditorias valem para as execuções baixadas aqui; a conferência de todas é feita ao publicar no ramo dados-brutos
+    - name: Dados brutos (ramo dados-brutos)
+      run: bash scripts/baixar_dados_brutos.sh --testes
+
     - name: Run Zero-Synthetic & Provenance Policy Audits
       run: |
         python scripts/check_no_synthetic_results.py

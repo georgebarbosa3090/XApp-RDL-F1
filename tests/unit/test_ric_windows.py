@@ -27,12 +27,12 @@ import run_conflict_experiment as rce  # noqa: E402
 from scripts.closed_loop.drivers import ReplayDriver  # noqa: E402
 from scripts.closed_loop.orchestrator import F2_ROOT, WindowBaseline  # noqa: E402
 from scripts.closed_loop import registro_nori3  # noqa: E402
-from tests.dados_locais import raiz  # noqa: E402
+from tests.dados_locais import DISSECACAO, RUNS, raiz  # noqa: E402
 
 CATALOG = rce.load_catalog()
 CLOSED_LOOP = json.loads((ROOT / "simulations/ns3/conflicts/closed_loop.json").read_text(encoding="utf-8"))
-NATIVE = ROOT / "experiments/runs/aq_adqp_S5_N12_completo_seed16801/raw/closed_loop_log.jsonl"
-E2_RUN = ROOT / "experiments/e2_dissection/nori_S8_B3_xapps_seed9601"
+NATIVE = "aq_adqp_S5_N12_completo_seed16801"
+E2_RUN = "nori_S8_B3_xapps_seed9601"
 E2_PDUS = ROOT / "tests/fixtures/e2/nori_S8_B3_xapps_seed9601_indications.jsonl"
 
 
@@ -61,7 +61,8 @@ def kpm_of(window) -> dict:
                                                   if u["gnb"] == c["gnb"]]} for c in window["kpm"]["cells"]}
 
 
-def native_windows(path=NATIVE):
+def native_windows(path=None):
+    path = path or RUNS / NATIVE / "raw/closed_loop_log.jsonl"
     with open(path, encoding="utf-8") as fh:
         rows = [json.loads(line) for line in fh]
     return [r for r in rows if r["type"] == "window"]
@@ -416,7 +417,7 @@ def captured():
     """Doze primeiras Indications da subscrição da kpm-probe, extraídas de raw/e2_sctp.pcap da execução gravada; o
     sha256 de cada uma é conferido com o índice da captura versionado em experiments/e2_dissection."""
     index = {}
-    rows = [r.split("\t") for r in (E2_RUN / "messages.tsv").read_text(encoding="utf-8").splitlines()]
+    rows = [r.split("\t") for r in (DISSECACAO / E2_RUN / "messages.tsv").read_text(encoding="utf-8").splitlines()]
     for r in rows[1:]:
         index[int(r[0])] = dict(zip(rows[0], r))
     out = []

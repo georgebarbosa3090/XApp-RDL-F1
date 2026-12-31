@@ -1,1 +1,0 @@
-{"level": "N12", "scenario": "S1", "arm": "B3", "run_id": "n1sbrc_S1_B3_seed18302-20261219T065048039729Z", "window_s": 0.2, "proposals": "xapps", "sdl_namespace": "ric-n1sbrc_S1_B3_seed18302-20261219T065048039729Z", "rdl_n2": null, "engine": "src/closed_loop/window_decision.py WindowBaseline", "finished": true}

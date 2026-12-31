@@ -95,7 +95,7 @@ O desenho permite repetir uma vez só. O autor aprovou **uma tentativa a mais, e
 | S8D | 0,48 (142 / 24) | 0,60 (88 / 45) | melhor (+0,12) | 0,16; 0,15; 0,15; 0,11; 0,02 |
 | S8E | 0,46 (152 / 38) | 0,55 (98 / 62) | melhor (+0,09) | 0,00; 0,17; 0,17; 0,00; 0,10 |
 
-Descrição: satisfação ponderada média das cinco sementes e, entre parênteses, vazão da eMBB / da URLLC em Mb/s. No veredito, a diferença média. Fonte: [`experiments/s8_regra_medidas/resultado.json`](../../experiments/s8_regra_medidas/resultado.json), de `scripts/closed_loop/comparar_s8_regras.py`.
+Descrição: satisfação ponderada média das cinco sementes e, entre parênteses, vazão da eMBB / da URLLC em Mb/s. No veredito, a diferença média. Fonte: [`experiments/s8_regra_medidas/resultado.json`](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/dados-brutos/experiments/s8_regra_medidas/resultado.json), de `scripts/closed_loop/comparar_s8_regras.py`.
 
 | Semente | S8D, em uso | S8D, com medidas | S8E, em uso | S8E, com medidas |
 | :-: | --: | --: | --: | --: |

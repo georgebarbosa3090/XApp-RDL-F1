@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 from scripts.closed_loop import refazer_b3l as rb
+from tests.dados_locais import RUNS
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS = ROOT / "experiments/runs"
 MEDIDAS = ROOT / "reports/avaliacao/rdl_n1_pr21_dependencias_20261224.json"
 
 

@@ -15,6 +15,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.dados_locais import RUNS
+
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -199,7 +201,7 @@ def test_pcapng_is_rejected_explicitly():
 
 
 def test_real_nori_pcap():
-    pcap = ROOT / "experiments" / "runs" / "nori_S8_B3_xapps_seed9601" / "raw" / "e2_sctp.pcap"
+    pcap = RUNS / "nori_S8_B3_xapps_seed9601" / "raw/e2_sctp.pcap"
     result = dis.extract_messages(pcap.read_bytes())
     msgs = result["messages"]
     assert not result["errors"]

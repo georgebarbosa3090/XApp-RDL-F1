@@ -11,10 +11,11 @@ import pytest
 
 from src.closed_loop.ric_windows import RicWindows
 from src.core.inter_cell import InterCellRules
+from tests.dados_locais import RUNS
 from tests.unit.test_ric_windows import CATALOG, CLOSED_LOOP, clean_sdl, kpm_of, meid_of, native_windows  # noqa: F401
 
 ROOT = Path(__file__).resolve().parents[2]
-RUN = ROOT / "experiments/runs/img_S15_B3_seed19100/raw/closed_loop_log.jsonl"
+RUN = "img_S15_B3_seed19100"
 
 
 def nominal_power(scenario):
@@ -36,7 +37,7 @@ def test_only_the_satellite_scenarios_change_the_range():
 
 
 def test_recorded_s15_no_longer_accepts_the_power_that_stopped_the_network():
-    windows = [w for w in native_windows(RUN) if w["proposals"]]
+    windows = [w for w in native_windows(RUNS / RUN / "raw/closed_loop_log.jsonl") if w["proposals"]]
     accepted_before = {(p["xapp_id"], p["value"]) for w in windows for p in w["proposals"]
                        if p["parameter"] == "TX_POWER" and p["id"] in (w["decision"].get("selected") or [])}
     assert accepted_before == {("rogue_xapp", 5.0)}

@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 from scripts.closed_loop import medir_dependencias as md
+from tests.dados_locais import RUNS
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS = ROOT / "experiments/runs"
 S7, S8, S11 = "pr18_S7_B2_seed18401", "pr18_S8_B2_seed18401", "pr20r1_S11_B3_seed18001"
 
 
