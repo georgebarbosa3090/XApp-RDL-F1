@@ -57,3 +57,30 @@ A causa, com a conferência em 100 execuções, está no [pré-registro 32](http
 - As quatro regras rodam, e não só as duas prejudicadas, para que a comparação dentro de cada semente use o mesmo simulador.
 - A conta do bloco 31 com os valores refeitos nas duas sementes é descritiva. São sementes escolhidas por terem o defeito, e não uma amostra nova.
 - Execução inválida é repetida uma vez, com a mesma semente.
+
+## Emenda 1
+
+2026-12-31, depois da primeira execução de controle e antes das outras. O `B3F` 27008, refeito aqui com o simulador **original**, não repetiu o notebook: satisfação de 0,755, e não de 0,589, com nenhum UE parado.
+
+**Causa.** Em malha fechada, a mesma semente não garante a mesma execução. As políticas A1 dos rApps chegam no tempo do relógio, e não no da simulação. Aos 1,6 s, os pesos já eram outros:
+
+| Aos 1,6 s | Peso do SLA | Peso da energia |
+| :-- | --: | --: |
+| Notebook | 0,75 | 0,10 |
+| Servidor | 0,35 | 0,45 |
+
+O rádio foi idêntico até 3,7 s, logo depois dos primeiros handovers, que saíram em ordem um pouco diferente.
+
+**O que muda.** Só as execuções em malha fechada não provam a correção: um resultado melhor pode vir de outra sequência de decisões. Entra uma **repetição sem RIC**:
+
+- Os comandos gravados de cada execução publicada são reaplicados no mesmo instante e na mesma ordem.
+- Cada uma das 8 execuções roda com o módulo original e com o corrigido. A única diferença é o patch 0011.
+
+| | Esperado na repetição | Medida |
+| :-: | :-- | :-- |
+| R1 | o módulo original repete a execução publicada | mesmo hash de `rdl_kpi_por_ue.csv` |
+| R2 | a correção acaba com os UEs parados | nenhum UE sem dados no fim em `B3F` 27008 e `B3FR` 27018 |
+| R3 | a correção não muda as outras seis | mesmo hash com os dois módulos, onde não há previsão de defeito |
+
+- **C34.1 a C34.3** passam a ser respondidas por R1 a R3. As execuções em malha fechada continuam, como planejado, e são descritivas.
+- **Limite:** na repetição corrigida, os comandos são os que a RDL escolheu vendo os UEs parados. Sem o defeito, ela poderia ter escolhido outros.

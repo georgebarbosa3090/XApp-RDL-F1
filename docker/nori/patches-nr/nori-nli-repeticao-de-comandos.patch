@@ -1,0 +1,136 @@
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -321,9 +321,102 @@
+ 
+ } // namespace
+ 
++// Repetição (pré-registro 34): aplica os comandos gravados de uma execução, no mesmo instante e na mesma ordem, sem RIC.
++struct ComandoGravado
++{
++    double t;
++    uint16_t celula;
++    std::string tipo;
++    double a; // TX_POWER: dBm; PRB_QUOTA: teto em %; HANDOVER: IMSI
++    double b; // HANDOVER: célula de destino
++};
++
++Ptr<NrGnbNetDevice>
++CelulaDe(const NetDeviceContainer& gnbs, uint16_t id)
++{
++    for (uint32_t g = 0; g < gnbs.GetN(); ++g)
++    {
++        auto d = DynamicCast<NrGnbNetDevice>(gnbs.Get(g));
++        if (d->GetCellId() == id)
++        {
++            return d;
++        }
++    }
++    NS_ABORT_MSG("célula " << id << " não existe");
++}
++
++Ptr<NrUeManager>
++UeLigado(Ptr<NrGnbNetDevice> gnb, uint64_t imsi)
++{
++    ObjectMapValue m;
++    gnb->GetRrc()->GetAttribute("UeMap", m);
++    for (auto it = m.Begin(); it != m.End(); ++it)
++    {
++        auto ue = DynamicCast<NrUeManager>(it->second);
++        if (ue && ue->GetImsi() == imsi && ue->GetState() == NrUeManager::CONNECTED_NORMALLY)
++        {
++            return ue;
++        }
++    }
++    return nullptr;
++}
++
++void
++HandoverGravado(Ptr<NrGnbNetDevice> gnb, uint64_t imsi, uint16_t destino)
++{
++    auto ue = UeLigado(gnb, imsi);
++    if (ue)
++    {
++        gnb->GetRrc()->SendHandoverRequest(ue->GetRnti(), destino);
++    }
++    std::cout << "[REPETE] t=" << Simulator::Now().GetSeconds() << "s célula " << gnb->GetCellId() << " HANDOVER UE IMSI "
++              << imsi << " -> " << destino << (ue ? " pedido" : " sem efeito: o UE não está ligado a esta célula")
++              << std::endl;
++}
++
++void
++AplicarGravados(NetDeviceContainer gnbs, std::vector<ComandoGravado> lote)
++{
++    static Time proximo; // um handover a cada 10 ms, como no patch 0006
++    for (const auto& k : lote)
++    {
++        auto gnb = CelulaDe(gnbs, k.celula);
++        for (uint32_t b = 0; b < gnb->GetCcMapSize() && k.tipo == "TX_POWER"; ++b)
++        {
++            gnb->GetPhy(b)->SetTxPower(k.a);
++        }
++        for (uint32_t b = 0; b < gnb->GetCcMapSize() && k.tipo == "PRB_QUOTA"; ++b)
++        {
++            const uint32_t n = gnb->GetPhy(b)->GetRbNum() / gnb->GetMac(b)->GetNumRbPerRbg();
++            const auto livre = std::min<uint32_t>(n, std::max<uint32_t>(1, std::lround(k.a / 100.0 * n)));
++            std::vector<bool> mascara(n, false);
++            std::fill(mascara.begin(), mascara.begin() + livre, true);
++            DynamicCast<NrMacSchedulerNs3>(gnb->GetScheduler(b))->SetDlNotchedRbgMask(mascara);
++        }
++        if (k.tipo == "HANDOVER")
++        {
++            const Time inicio = std::max(Simulator::Now(), proximo);
++            proximo = inicio + MilliSeconds(10);
++            Simulator::Schedule(inicio - Simulator::Now(), &HandoverGravado, gnb, uint64_t(k.a), uint16_t(k.b));
++        }
++        else
++        {
++            std::cout << "[REPETE] t=" << Simulator::Now().GetSeconds() << "s célula " << k.celula << " " << k.tipo << " "
++                      << k.a << std::endl;
++        }
++    }
++}
++
++void
++MarcarGravados(NetDeviceContainer gnbs, std::vector<ComandoGravado> lote)
++{
++    Simulator::ScheduleNow(&AplicarGravados, gnbs, lote); // depois dos eventos já marcados para o instante, como no patch 0007
++}
++
+ int
+ main(int argc, char* argv[])
+ {
++    std::string comandos;
+     std::string arquivo;
+     std::string ajustes;
+     uint32_t semente = 1;
+@@ -349,6 +442,7 @@
+     cmd.AddValue("janela", "Janela de decisão (s): a simulação espera a RDL; 0 não espera; -1 usa o arquivo", janela);
+     cmd.AddValue("assinaturas", "Assinaturas KPM por gNB exigidas antes de começar", assinaturas);
+     cmd.AddValue("limiteDecisao", "Maximum wall-clock wait (s) for the decision end", limiteDecisao);
++    cmd.AddValue("comandos", "Arquivo com comandos gravados: t célula tipo a b, um por linha", comandos);
+     cmd.AddValue("validar", "Só lê e confere o arquivo, sem simular", validar);
+     cmd.Parse(argc, argv);
+ 
+@@ -639,6 +733,22 @@
+         }
+     }
+ 
++    if (!comandos.empty())
++    {
++        std::ifstream f(comandos);
++        NS_ABORT_MSG_UNLESS(f.good() && !e2, "repetição: arquivo ilegível, ou falta --e2=false");
++        std::map<double, std::vector<ComandoGravado>> lotes;
++        for (ComandoGravado k; f >> k.t >> k.celula >> k.tipo >> k.a >> k.b;)
++        {
++            NS_ABORT_MSG_UNLESS(k.tipo == "TX_POWER" || k.tipo == "PRB_QUOTA" || k.tipo == "HANDOVER", "tipo " << k.tipo);
++            lotes[k.t].push_back(k);
++        }
++        for (const auto& [t, lote] : lotes)
++        {
++            Simulator::Schedule(Seconds(t), &MarcarGravados, gnbDevs, lote);
++        }
++    }
++
+     // 7. Medidas e execução
+     Amostrador amostrador(ueDevs, c.value("periodoKpi", 0.1), simTime);
+     FlowMonitorHelper fluxo;
