@@ -147,6 +147,7 @@ O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o fei
 | Tempo de decisão, mediana | 2,4 ms | 2,6 ms |
 
 - **S6F:** os 8 pedidos vieram de um defeito da Beamformer, e não de cobertura ruim (achado 126). O controle funciona, mas depois da primeira medida o SINR médio por célula ficou entre 10,6 e 35,2 dB, acima do limite de 10 dB.
+- **S6F repetido com a correção** (mesma semente, commit `c829334e`): válido, com 74 janelas e 33 de 33 comandos iguais no PCAP. A Beamformer não pediu nenhuma mudança, porque o SINR médio dos UEs medidos nunca ficou abaixo de 12,2 dB em nenhuma célula. **Do jeito que está, o S6F não gera conflito de feixe.**
 - **S6G:** os 10 pedidos são de UEs que andam, e em todos o feixe novo chegava pelo menos 3 dB mais forte. Mesmo assim, o SINR 0,4 s depois caiu em 6 das 9 trocas que tinham medida antes. É uma execução só e não mostra a causa; a campanha precisa medir o efeito no SINR e na vazão.
 - **Decisão mais lenta:** a da primeira janela, com 5,5 s no S6F e 6,1 s no S6G. A simulação espera a RDL, então isso não atrasa a rede simulada.
 

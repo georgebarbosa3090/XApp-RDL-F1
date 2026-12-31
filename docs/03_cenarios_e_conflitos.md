@@ -111,7 +111,7 @@ O S6F existe para a Beamformer ter um feixe para ajustar. Rodou no RIC real em 2
 | xApps | de 2 a 30 | as seis do S6 (`S6Fx06`) |
 | Rede, tráfego, canal, mobilidade e handover | os do S6E | os mesmos |
 
-- **Conflitos esperados:** Beamformer contra CCO e contra EnergySaver, indiretos, pela SINR. Se não ocorrerem, isso é o resultado.
+- **Conflitos esperados:** Beamformer contra CCO e contra EnergySaver, indiretos, pela SINR. **Na validação não ocorreu nenhum:** com a xApp corrigida (achado 126), a cobertura é boa demais para ela pedir outra largura. Para estudar conflito de feixe, use o S6G ou redesenhe o S6F.
 - **Não é comparável com o S6 nem com o S6E:** o ganho da antena muda a SINR de todos os UEs.
 - **Antes de qualquer campanha:** escrever o pré-registro.
 
