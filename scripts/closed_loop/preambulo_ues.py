@@ -34,8 +34,9 @@ def ler(run: Path):
     return ue, ho
 
 
-def prever(ue, ho):
-    """UEs que perdem a identidade, com o instante, e quantas entradas comuns houve."""
+def prever(ue, ho, desvio=0):
+    """UEs que perdem a identidade e UEs que entram com ela, com o instante, e quantas entradas comuns houve. ``desvio``:
+    erro suposto na contagem, porque a ordem dentro de 0,1 s não é conhecida."""
     fim, entradas = max(t for t, _ in ue), []
     for u in {k[1] for k in ue}:
         antes = None
@@ -45,22 +46,22 @@ def prever(ue, ho):
                 veio = antes is not None and any(x[1] == c and 0 <= t / 10 - x[0] <= 0.35 for x in ho.get(u, []))
                 entradas.append((t, not veio, u, c))
             antes = c
-    contador, reservas, vitimas = 0, defaultdict(dict), {}
+    contador, reservas, vitimas, novos = 0, defaultdict(dict), {}, {}
     for t, comum, u, c in sorted(entradas):
         for celula, m in reservas.items():               # quem sai da célula libera a reserva
             for p in [p for p, x in m.items() if x[0] == u and celula != c]:
                 del m[p]
         m = reservas[c]
         if comum:
-            dono = m.pop(contador % 255, None)
+            dono = m.pop((contador + desvio) % 255, None)
             contador += 1
             if dono and dono[0] != u:
-                vitimas[dono[0]] = t / 10
+                vitimas[dono[0]] = novos[u] = t / 10
         else:
             livre = [p for p in RESERVADOS if p not in m or (t - m[p][1]) / 10 > REUSO_S]
             if livre:
                 m[livre[0]] = (u, t)
-    return vitimas, contador
+    return vitimas, novos, contador
 
 
 def parados(ue):
@@ -84,7 +85,7 @@ def main() -> int:
     linhas = {}
     for run in a.execucoes:
         ue, ho = ler(run)
-        prev, n = prever(ue, ho)
+        prev, _, n = prever(ue, ho)
         par = parados(ue)
         linhas[run.name] = {"handovers": sum(map(len, ho.values())), "entradas_comuns": n,
                             "previstos": {str(u): t for u, t in sorted(prev.items())},

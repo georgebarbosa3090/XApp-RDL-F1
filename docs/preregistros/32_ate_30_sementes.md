@@ -218,9 +218,34 @@ Descrição: "parou" é ficar 1 s ou mais sem receber nada. Os dois não previst
 
 - **O que não foi visto diretamente:** o instante em que a célula deixa de atender o UE antigo. O código mostra a identidade repetida, e a previsão acerta quem para.
 - **A quem prejudicou aqui:** ao `B3F` em 27008 e ao `B3FR` em 27018. As duas execuções continuam valendo.
-- **Fora daqui, o caso a medir é o S2.** A mesma sequência aparece nas cinco sementes do S2 do pré-registro 17, nas quatro regras, em 20 de 25 execuções do `B2` e em 18 de 25 do `B3F` no 26, e em 2 de 5 de cada regra no 29. Lá a maioria dos UEs segue recebendo ou volta em até 4 s, e poucos param. O efeito na satisfação do S2 não foi medido.
+- **No S2, o efeito foi medido e é quase nulo.** Veja a nota seguinte.
 - **S1 e S3 não têm handover** e não são atingidos.
 - **O simulador não foi alterado.** A correção seria limitar o contador a 51 e apagar a reserva no fim do handover.
+
+**Nota de 2026-12-31: o defeito quase não muda a satisfação do S2** (descritivo; nenhum veredito muda). A mesma sequência aparece nas cinco sementes do S2 do pré-registro 17, em todas as regras, e em duas das cinco do 29. A satisfação foi refeita de três formas para os UEs atingidos:
+
+- **Provável:** enquanto o UE fica em zero, a partir da colisão, recebe a vazão que tinha nos 2 s anteriores.
+- **Alta:** da colisão ao fim, ele nunca recebe menos do que recebia antes.
+- **Teto:** ele recebe toda a oferta, da colisão ao fim. A rede não teria como entregar isso; é só um limite.
+
+| Média das 5 sementes | Publicada | Provável | Alta | Teto |
+| :-- | --: | --: | --: | --: |
+| 17, `B0` | 0,3301 | 0,3303 | 0,3401 | 0,3825 |
+| 17, `B1` | 0,3263 | 0,3264 | 0,3356 | 0,3792 |
+| 17, `B2` | 0,3301 | 0,3303 | 0,3401 | 0,3825 |
+| 17, `B3` | 0,3415 | 0,3416 | 0,3514 | 0,3997 |
+| 29, `B2` | 0,4843 | 0,4843 | 0,4849 | 0,5038 |
+| 29, `B3F` | 0,4861 | 0,4861 | 0,4866 | 0,5055 |
+| Controle, S6 `B3F` 27008 | 0,589 | 0,707 | 0,753 | 0,818 |
+| Controle, S6 `B3FR` 27018 | 0,690 | 0,713 | 0,715 | 0,722 |
+
+Descrição: as duas últimas linhas são uma execução cada, em que a perda é conhecida; servem para mostrar que a conta a encontra. Conta em [`efeito_preambulo.py`](../../scripts/closed_loop/efeito_preambulo.py), com os [valores por execução](../../reports/avaliacao/rdl_n1_s2_efeito_preambulo_20261231.json).
+
+- **Por que é pequeno:** quase todos os UEs atingidos no S2 já recebiam pouco ou nada antes da colisão, por sinal fraco. A fatia de sensores também não entra na satisfação.
+- **A diferença entre as regras não se mexe.** O `B3` menos o `B2` era +0,0114 e fica em +0,0113, na forma provável e na alta. O veredito continua "igual".
+- **Onde mudaria:** só no teto, contra o `B1` (+0,0205, "melhor" por 0,0005), ou se a forma alta valesse para o `B3` e não para as outras. As duas são situações extremas.
+- **Limites:** a previsão de quem é atingido é menos certa no S2, porque os UEs trocam muito de célula. Por isso a alta e o teto usam o pior caso entre erros de até 5 entradas na contagem. A conta também não inclui o que os outros UEs ganhariam ou perderiam.
+- **Pré-registro 26:** o S2 dele também tem a sequência. A satisfação não foi calculada aqui, porque a análise dele é uma só, no fim.
 
 ### Bloco 17
 
