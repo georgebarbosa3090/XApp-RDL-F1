@@ -69,6 +69,9 @@ class CellSample:
     tx_power_dbm: Optional[float] = None
     # margem do A3 em vigor (dB), com handover automático ajustável (RdlMroHandoverAlgorithm; docs/08 §10.17)
     a3_offset_db: Optional[float] = None
+    # colunas ligadas da antena e o total dela, com feixe ajustável no cenário (BEAM_COLUMNS; docs/08 §4.4)
+    beam_columns: Optional[float] = None
+    beam_columns_max: Optional[float] = None
 
     @property
     def total_ues(self) -> int:

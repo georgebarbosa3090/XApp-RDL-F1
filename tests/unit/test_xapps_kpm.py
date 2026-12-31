@@ -79,12 +79,12 @@ def test_load_balancer_beamformer_isac_embb():
     assert [(p["node_id"], p["parameter"], p["value"]) for p in lb.decide(1)] == [("gnb_0", "HANDOVER", 1.0)]
 
     bf = Beamformer(transport=_T(), )
-    s = CellSample("gnb_0", 0)
+    s = CellSample("gnb_0", 0, tx_power_dbm=37.0)
     s.ues = [UeKpi("1", "gnb_0", 4.0, {})]
     bf.observe(s)
-    assert bf.decide(0) == []              # sem a potência medida, espera (docs/07, achado 100)
-    s.tx_power_dbm = 37.0
-    assert [p["value"] for p in bf.decide(1)] == [40.0]
+    assert bf.decide(0) == []              # sem feixe ajustável no cenário, não propõe (docs/07, achado 124)
+    s.beam_columns, s.beam_columns_max = 2.0, 8.0
+    assert [(p["parameter"], p["value"]) for p in bf.decide(1)] == [("BEAM_COLUMNS", 4.0)]
 
     isac = IsacRadar(transport=_T())
     isac.observe(CellSample("gnb_0", 0, load_pct=30))
@@ -234,36 +234,19 @@ def test_load_balancer_prb_branch_is_off_by_default():
     assert [(p["parameter"], p["value"]) for p in lb.decide(2.0)] == [("PRB_QUOTA", 90.0)]
 
 
-def test_beamformer_waits_for_the_first_power_measurement():
-    """docs/07, achado 100: na 1ª janela da bancada NORI a potência ainda não chegou à xApp, que supunha 37 dBm e
-    levava células de 4 dBm a 40 dBm. Agora ela espera e fica no máximo 6 dB acima da inicial."""
+def test_beamformer_adjusts_the_beam_and_never_the_power():
+    """docs/07, achado 124: com SINR baixo, dobra as colunas ligadas até o total da antena; com SINR folgado, volta à
+    largura inicial; espera ``bf_period_s`` entre dois pedidos da mesma célula; não repete o valor em vigor."""
     bf = Beamformer(transport=_T())
     pedidos = []
-    for i, power in enumerate((None, 4.0, 7.0, 10.0, None)):
-        s = CellSample("gnb_0", i, tx_power_dbm=power)
-        s.ues = [UeKpi("1", "gnb_0", 4.0, {})]
+    for t, columns, sinr in ((0, 2, 4.0), (0.2, 2, 4.0), (1, 4, 4.0), (2, 8, 4.0), (3, 8, 15.0), (4, 8, 25.0),
+                             (5, 2, 25.0), (6, None, 4.0)):
+        s = CellSample("gnb_0", t, tx_power_dbm=4.0, beam_columns=columns, beam_columns_max=8.0)
+        s.ues = [UeKpi("1", "gnb_0", sinr, {})]
         bf.observe(s)
-        pedidos.append([p["value"] for p in bf.decide(i)])
-    assert pedidos == [[], [7.0], [10.0], [], []]
-
-
-def test_beamformer_uses_the_power_measured_in_the_kpm():
-    """docs/08 §10.16: nos cenários do ns-3 a gNB transmite com 4 dBm (padrão do 5G-LENA). Com SINR baixo, o
-    Beamformer sobe a partir da potência medida, até a nominal mais 6 dB; com nominal e máximo iguais (antes), nunca
-    propunha."""
-    bf = Beamformer(transport=_T())
-    s = CellSample("gnb_0", 0, tx_power_dbm=4.0)
-    s.ues = [UeKpi("1", "gnb_0", 2.0, {})]
-    bf.observe(s)
-    assert [p["value"] for p in bf.decide(1)] == [7.0]
-    s2 = CellSample("gnb_0", 1, tx_power_dbm=9.0)
-    s2.ues = [UeKpi("1", "gnb_0", 2.0, {})]
-    bf.observe(s2)
-    assert [p["value"] for p in bf.decide(2)] == [10.0]       # nominal 4 + 6 dB
-    s3 = CellSample("gnb_0", 2, tx_power_dbm=10.0)
-    s3.ues = [UeKpi("1", "gnb_0", 25.0, {})]
-    bf.observe(s3)
-    assert [p["value"] for p in bf.decide(3)] == [4.0]        # SINR folgado: volta à nominal
+        pedidos.append([(p["parameter"], p["value"]) for p in bf.decide(t)])
+    b = "BEAM_COLUMNS"
+    assert pedidos == [[(b, 4.0)], [], [(b, 8.0)], [], [], [(b, 2.0)], [], []]
 
 
 def test_energysaver_never_raises_power_when_it_reduces():

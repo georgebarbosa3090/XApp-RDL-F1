@@ -98,6 +98,23 @@ O S6E mede como a RDL se comporta quando o número de xApps cresce. O S6 de refe
 
 A Rogue, a 12ª xApp, é a única não legítima: é um teste de segurança. A partir do degrau 12, separe as recusas dela das demais.
 
+**Beamformer no S6 e no S6E:** nas execuções até 2026-12-31 ela disputa a potência. No código do ramo `feat/beamformer-feixes` ela só atua em feixes e não propõe nesses cenários ([achado 124](07_certificacao_e_achados.md)).
+
+#### S6F: o S6 com feixes
+
+O S6F existe para a Beamformer ter um feixe para ajustar. **Ainda não rodou no RIC real:** depende do patch 0012 do NORI.
+
+| Item | S6E | S6F |
+| :-- | :-- | :-- |
+| Antena da gNB | 1 elemento | 4 linhas por 8 colunas, com 2 colunas ligadas no início |
+| Largura do feixe | não há feixe | ajustável pelo RIC, de 1 a 8 colunas |
+| xApps | de 2 a 30 | as seis do S6 (`S6Fx06`) |
+| Rede, tráfego, canal, mobilidade e handover | os do S6E | os mesmos |
+
+- **Conflitos esperados:** Beamformer contra CCO e contra EnergySaver, indiretos, pela SINR. Se não ocorrerem, isso é o resultado.
+- **Não é comparável com o S6 nem com o S6E:** o ganho da antena muda a SINR de todos os UEs.
+- **Antes de qualquer campanha:** validar no RIC real e escrever o pré-registro.
+
 São 30 UEs, 10 por fatia, em quatro células a 200 m:
 
 | Fatia | Tráfego por UE | Oferta por UE |

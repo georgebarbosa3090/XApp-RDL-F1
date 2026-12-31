@@ -11,9 +11,9 @@ xApps próprias para os papéis do catálogo sem original público (docs/08, dec
   no KPM, propõe o handover da célula, como antes. Cada UE só é transferido depois de cumprir a condição
   por ``lb_ttt_s`` (tempo de disparo, como no evento A3). O ramo que abre a cota de PRB com desequilíbrio
   moderado fica desligado por padrão (``lb_open_cap_enabled``; docs/08 §10.16).
-- ``Beamformer``: se o SINR médio dos UEs da célula cai abaixo de ``bf_min_sinr_db``, propõe subir a
-  potência em ``bf_step_db`` (até a nominal medida mais ``bf_max_boost_db``, e no máximo ``bf_max_tx_dbm``);
-  com SINR folgado, propõe voltar à nominal. A potência em vigor vem do KPM quando ele a traz.
+- ``Beamformer``: se o SINR médio dos UEs da célula cai abaixo de ``bf_min_sinr_db``, propõe estreitar o feixe,
+  dobrando as colunas ligadas da antena (``BEAM_COLUMNS``); com SINR folgado, propõe voltar à largura inicial.
+  Até 2026-12-31 ajustava a potência (docs/07, achado 124).
 - ``IsacRadar``: reserva recursos de sensoriamento: em intervalos de ``isac_period_s``, propõe a cota de
   PRB ``isac_sensing_cap_pct`` na célula de sensoriamento, exceto quando a carga passa de
   ``isac_max_load_pct`` (cede ao tráfego).
@@ -120,41 +120,42 @@ class LoadBalancer(_Kpm):
 
 
 class Beamformer(_Kpm):
+    """Largura do feixe de cada célula (docs/08 §4.4; docs/07, achado 124).
+
+    A antena da gNB aponta um feixe para cada UE, e a xApp escolhe quantas colunas dela transmitem. A potência total não
+    muda: dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho. A largura inicial é a primeira medida.
+    Sem feixe ajustável no cenário (``beam_columns`` ausente), a xApp não propõe. Ela não mexe na potência, que fica
+    com a CCO e com a EnergySaver; o conflito com as duas é indireto, porque todas mudam a SINR."""
+
     XAPP_ID = "beamformer"
     A1_TYPE = ""
-    """Potência de referência (docs/08 §10.16): a nominal é a primeira potência medida da célula, e o máximo é a
-    nominal mais ``bf_max_boost_db``, limitado a ``bf_max_tx_dbm``. Sem a potência medida a xApp não propõe
-    (docs/07, achado 100): supor 37 dBm levou células de 4 dBm a 40 dBm na primeira janela da bancada NORI.
-    Antes, nominal e máximo eram ambos 43 dBm e a potência de referência começava na nominal: nenhuma das duas
-    condições podia ser verdadeira e a xApp nunca propunha (S6, docs/08 §10.7)."""
-
-    DEFAULTS: Dict[str, Any] = {"bf_min_sinr_db": 10.0, "bf_ok_sinr_db": 20.0, "bf_step_db": 3.0,
-                                "bf_max_tx_dbm": 43.0, "bf_max_boost_db": 6.0,
-                                "bf_priority": 70}
+    # bf_period_s: a gNB refaz os feixes a cada 100 ms; o intervalo deixa o KPM mostrar o efeito do pedido anterior
+    DEFAULTS: Dict[str, Any] = {"bf_min_sinr_db": 10.0, "bf_ok_sinr_db": 20.0, "bf_period_s": 1.0, "bf_priority": 70}
 
     def __init__(self, *a, **k):
         super().__init__(*a, **k)
-        self.nominal: Dict[str, float] = {}
+        self.nominal: Dict[str, int] = {}
+        self.last_t: Dict[str, float] = {}
 
     def decide(self, now: float) -> List[Dict[str, Any]]:
         pol, out = self.policy(), []
         for cell, s in sorted(self.samples.items()):
-            if s.tx_power_dbm is None:          # ainda não medida, ou célula desligada
+            if s.beam_columns is None or s.beam_columns_max is None:      # sem feixe ajustável, ou célula desligada
                 continue
+            cur, top = int(s.beam_columns), int(s.beam_columns_max)
+            nominal = self.nominal.setdefault(cell, cur)
             sinrs = [u.sinr_db for u in s.ues if u.sinr_db is not None]
-            if not sinrs:
+            if not sinrs or now - self.last_t.get(cell, float("-inf")) < float(pol["bf_period_s"]):
                 continue
             mean = sum(sinrs) / len(sinrs)
-            cur = float(s.tx_power_dbm)
-            nominal = self.nominal.setdefault(cell, cur)
-            top = min(nominal + float(pol["bf_max_boost_db"]), float(pol["bf_max_tx_dbm"]))
             if mean < float(pol["bf_min_sinr_db"]) and cur < top:
-                new = min(cur + float(pol["bf_step_db"]), top)
+                new = min(2 * cur, top)
             elif mean > float(pol["bf_ok_sinr_db"]) and cur > nominal:
                 new = nominal
             else:
                 continue
-            out.append(self._proposal(cell, "TX_POWER", new, pol["bf_priority"]))
+            self.last_t[cell] = now
+            out.append(self._proposal(cell, "BEAM_COLUMNS", new, pol["bf_priority"]))
         return out
 
 

@@ -1,0 +1,339 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0012, local).
+
+A Beamformer só ajustava a potência, porque a rede não tinha feixe para ajustar (docs/07, achado 124). Com
+radio.colunasAtivas no cenário, cada gNB aponta um feixe para cada UE usando só parte das colunas da antena, e o RIC muda
+esse número (E2SM-RC estilo 2, ação 65004, extensão do projeto; valor em vigor em x-rdl-beamColumns no relatório E2SM-CCC).
+O feixe é calculado para todos os pares gNB e UE, porque o 5G-LENA só o calcula para a gNB da conexão inicial.
+Sem radio.colunasAtivas, nada muda.
+
+diff -Naur a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -11,6 +11,7 @@
+     model/nori-rdl-scheduler-ofdma.cc
+     model/nori-rdl-sync.cc
+     model/nori-rdl-mro-handover-algorithm.cc
++    model/nori-rdl-beamforming.cc
+     model/ric-control-function-description.cc
+     model/ric-control-message.cc
+     model/ccc-indication-message.cc
+@@ -47,6 +48,7 @@
+     model/nori-rdl-scheduler-ofdma.h
+     model/nori-rdl-sync.h
+     model/nori-rdl-mro-handover-algorithm.h
++    model/nori-rdl-beamforming.h
+     model/ccc-function-description.h
+     model/ccc-indication-message.h
+     model/ccc-control-message.h
+diff -Naur a/examples/nori-nli.cc b/examples/nori-nli.cc
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -27,6 +27,7 @@
+ #include "ns3/internet-module.h"
+ #include "ns3/mobility-module.h"
+ #include "ns3/network-module.h"
++#include "ns3/nori-rdl-beamforming.h"
+ #include "ns3/nori-rdl-mro-handover-algorithm.h"
+ #include "ns3/nori-rdl-scheduler-ofdma.h"
+ #include "ns3/nori-rdl-sync.h"
+@@ -367,7 +368,7 @@
+     Conferir(radio,
+              "radio",
+              {"frequenciaHz", "larguraHz", "numerologia", "canal", "condicao", "modeloCanal", "srs", "antenaGnb",
+-              "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas"});
++              "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas", "colunasAtivas"});
+     const json escalonador = c.value("escalonador", json::object());
+     Conferir(escalonador, "escalonador", {"tipo", "atributos"});
+     const json handover = c.value("handover", json::object());
+@@ -447,7 +448,20 @@
+     // 3. Rede NR
+     auto epc = CreateObject<NrPointToPointEpcHelper>();
+     auto feixe = CreateObject<IdealBeamformingHelper>();
+-    feixe->SetAttribute("BeamformingMethod", TypeIdValue(DirectPathBeamforming::GetTypeId()));
++    // [xapp-rdl 0012] Com "colunasAtivas", a largura do feixe de cada gNB pode mudar pelo RIC Control (BEAM_COLUMNS)
++    const uint32_t colunasAtivas = radio.value("colunasAtivas", 0U);
++    if (radio.contains("colunasAtivas"))
++    {
++        const json gnbAnt = radio.value("antenaGnb", json::array({1, 1}));
++        NS_ABORT_MSG_UNLESS(colunasAtivas >= 1 && colunasAtivas <= gnbAnt.at(1).get<uint32_t>(),
++                            "radio.colunasAtivas deve ir de 1 ao número de colunas de antenaGnb");
++        // Um feixe por par gNB e UE: com mais de um elemento, o UE apontaria para a última gNB calculada
++        NS_ABORT_MSG_UNLESS(radio.value("antenaUe", json()) == json::array({1, 1}),
++                            "radio.colunasAtivas exige antenaUe [1, 1]");
++    }
++    feixe->SetAttribute("BeamformingMethod",
++                        TypeIdValue(colunasAtivas ? NoriRdlBeamforming::GetTypeId()
++                                                  : DirectPathBeamforming::GetTypeId()));
+     auto nr = CreateObject<NrHelper>();
+     nr->SetBeamformingHelper(feixe);
+     nr->SetEpcHelper(epc);
+@@ -563,7 +577,21 @@
+     {
+         nr->AddX2Interface(gnbNodes);
+     }
++    for (uint32_t g = 0; colunasAtivas && g < gnbNodes.GetN(); ++g)
++    {
++        NoriRdlBeamforming::SetColumns(gnbNodes.Get(g)->GetId(), colunasAtivas);
++    }
+     nr->AttachToClosestGnb(ueDevs, gnbDevs);
++    // [xapp-rdl 0012] O 5G-LENA só calcula o feixe da gNB em que o UE se conecta: depois do handover, a nova gNB
++    // transmitiria sem feixe. Aqui todos os pares são calculados.
++    for (uint32_t g = 0; colunasAtivas && g < gnbDevs.GetN(); ++g)
++    {
++        for (uint32_t u = 0; u < ueDevs.GetN(); ++u)
++        {
++            feixe->AddBeamformingTask(DynamicCast<NrGnbNetDevice>(gnbDevs.Get(g)),
++                                      DynamicCast<NrUeNetDevice>(ueDevs.Get(u)));
++        }
++    }
+ 
+     Ptr<Node> remoto = CreateObject<Node>();
+     internet.Install(remoto);
+diff -Naur a/model/E2-interface.cc b/model/E2-interface.cc
+--- a/model/E2-interface.cc
++++ b/model/E2-interface.cc
+@@ -37,6 +37,7 @@
+ #include "ns3/string.h"
+ #include "ns3/type-id.h"
+ #include "ns3/uinteger.h"
++#include "ns3/uniform-planar-array.h"
+ #include "ccc-data-models.h"
+ #include "ccc-control-message.h"
+ #include "ccc-indication-message.h"
+@@ -46,6 +47,7 @@
+ #include "ns3/nr-pm-search.h"
+ #include "ns3/nr-handover-algorithm.h"
+ #include "ns3/mobility-model.h"
++#include "ns3/nori-rdl-beamforming.h"
+ #include "ns3/nr-spectrum-phy.h"
+ #include "ns3/propagation-loss-model.h"
+ #include "ns3/spectrum-channel.h"
+@@ -1390,6 +1392,10 @@
+         {
+             j["x-rdl-a3OffsetDb"] = v.Get();
+         }
++        if (const uint32_t columns = NoriRdlBeamforming::GetColumns(gnbNode->GetNode()->GetId())) // [xapp-rdl 0012]
++        {
++            j["x-rdl-beamColumns"] = columns;
++        }
+         payload = j.dump();
+     }
+     std::string header = "CCC";
+@@ -1470,6 +1476,7 @@
+     case RicControlMessage::RDL_HANDOVER:
+     case RicControlMessage::RDL_A3_OFFSET:
+     case RicControlMessage::RDL_DECISION_END: // [xapp-rdl 0007]
++    case RicControlMessage::RDL_BEAM_COLUMNS: // [xapp-rdl 0012]
+     case RicControlMessage::RDL_SCHEDULER_WEIGHT: {
+         // [xapp-rdl 0002] Decodificado aqui (o PDU não sobrevive ao retorno) e posto na fila da v3.00:
+         // aplicado na thread da simulação, no tempo simulado corrente, com ACK ou Failure
+@@ -1804,6 +1811,36 @@
+         out.detail = "janela " + std::to_string(p->second) + " ms";
+         break;
+     }
++    case RicControlMessage::RDL_BEAM_COLUMNS: {
++        // [xapp-rdl 0012] Largura do feixe: colunas da antena que transmitem. Os feixes são refeitos a cada 100 ms
++        req.kind = "BEAM_COLUMNS";
++        if (!gnb || !expect(RicControlMessage::kRdlStyleRadioResourceAllocation,
++                            RicControlMessage::kRdlActionBeamColumns))
++        {
++            break;
++        }
++        const uint32_t nodeId = gnb->GetNode()->GetId();
++        if (NoriRdlBeamforming::GetColumns(nodeId) == 0)
++        {
++            out.cause = CauseRICrequest_action_not_supported;
++            out.detail = "gNB sem feixe ajustável (radio.colunasAtivas no cenário)";
++            break;
++        }
++        const long total =
++            gnb->GetPhy(0)->GetSpectrumPhy()->GetAntenna()->GetObject<UniformPlanarArray>()->GetNumColumns();
++        auto p = params.find(1);
++        if (p == params.end() || p->second < 1 || p->second > total)
++        {
++            out.cause = CauseRICrequest_control_message_invalid;
++            out.detail = "parâmetro 1 (colunas ligadas) ausente ou fora de 1.." + std::to_string(total);
++            break;
++        }
++        NoriRdlBeamforming::SetColumns(nodeId, static_cast<uint32_t>(p->second));
++        out.ok = true;
++        d << "colunas ligadas=" << p->second << " de " << total;
++        out.detail = d.str();
++        break;
++    }
+     default:
+         out.cause = CauseRICrequest_action_not_supported;
+         out.detail = "tipo de controle sem atuação";
+diff -Naur a/model/nori-rdl-beamforming.cc b/model/nori-rdl-beamforming.cc
+--- /dev/null
++++ b/model/nori-rdl-beamforming.cc
+@@ -0,0 +1,68 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0012).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#include "nori-rdl-beamforming.h"
++
++#include "ns3/net-device.h"
++#include "ns3/node.h"
++#include "ns3/nr-spectrum-phy.h"
++#include "ns3/uniform-planar-array.h"
++
++#include <cmath>
++#include <complex>
++
++namespace ns3
++{
++
++NS_OBJECT_ENSURE_REGISTERED(NoriRdlBeamforming);
++
++std::map<uint32_t, uint32_t> NoriRdlBeamforming::s_columns;
++
++TypeId
++NoriRdlBeamforming::GetTypeId()
++{
++    static TypeId tid = TypeId("ns3::NoriRdlBeamforming")
++                            .SetParent<DirectPathBeamforming>()
++                            .AddConstructor<NoriRdlBeamforming>();
++    return tid;
++}
++
++void
++NoriRdlBeamforming::SetColumns(uint32_t gnbNodeId, uint32_t columns)
++{
++    s_columns[gnbNodeId] = columns;
++}
++
++uint32_t
++NoriRdlBeamforming::GetColumns(uint32_t gnbNodeId)
++{
++    auto it = s_columns.find(gnbNodeId);
++    return it == s_columns.end() ? 0 : it->second;
++}
++
++BeamformingVectorPair
++NoriRdlBeamforming::GetBeamformingVectors(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy,
++                                          const Ptr<NrSpectrumPhy>& ueSpectrumPhy) const
++{
++    BeamformingVectorPair pair = DirectPathBeamforming::GetBeamformingVectors(gnbSpectrumPhy, ueSpectrumPhy);
++    const uint32_t active = GetColumns(gnbSpectrumPhy->GetDevice()->GetNode()->GetId());
++    const uint32_t columns = gnbSpectrumPhy->GetAntenna()->GetObject<UniformPlanarArray>()->GetNumColumns();
++    if (active == 0 || active >= columns)
++    {
++        return pair;
++    }
++    // Elemento i na coluna i % columns (UniformPlanarArray::GetElementLocation). O vetor mantém norma 1.
++    auto& weights = pair.first.first;
++    const double scale = std::sqrt(static_cast<double>(columns) / active);
++    for (size_t i = 0; i < weights.GetSize(); ++i)
++    {
++        weights[i] = i % columns < active ? weights[i] * scale : std::complex<double>(0.0, 0.0);
++    }
++    return pair;
++}
++
++} // namespace ns3
+diff -Naur a/model/nori-rdl-beamforming.h b/model/nori-rdl-beamforming.h
+--- /dev/null
++++ b/model/nori-rdl-beamforming.h
+@@ -0,0 +1,41 @@
++/*
++ * Autor: George Barbosa
++ * Software próprio do projeto xApp RDL (patch 0012).
++ *
++ * SPDX-License-Identifier: GPL-2.0-only
++ */
++
++#pragma once
++
++#include "ns3/ideal-beamforming-algorithm.h"
++
++#include <cstdint>
++#include <map>
++
++namespace ns3
++{
++
++/**
++ * Feixe apontado para o UE, como no DirectPathBeamforming do 5G-LENA, com a largura ajustável por célula durante a
++ * simulação (BEAM_COLUMNS). Só as primeiras colunas da antena da gNB transmitem, e a potência total não muda: ela se
++ * divide entre os elementos ligados. Dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho.
++ */
++class NoriRdlBeamforming : public DirectPathBeamforming
++{
++  public:
++    static TypeId GetTypeId();
++
++    BeamformingVectorPair GetBeamformingVectors(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy,
++                                                const Ptr<NrSpectrumPhy>& ueSpectrumPhy) const override;
++
++    /** Colunas ligadas na antena da gNB. Vale no próximo cálculo dos feixes (IdealBeamformingHelper, 100 ms). */
++    static void SetColumns(uint32_t gnbNodeId, uint32_t columns);
++
++    /** Colunas ligadas; 0 se a célula não tem feixe ajustável. */
++    static uint32_t GetColumns(uint32_t gnbNodeId);
++
++  private:
++    static std::map<uint32_t, uint32_t> s_columns; //!< nó da gNB -> colunas ligadas
++};
++
++} // namespace ns3
+diff -Naur a/model/ric-control-function-description.cc b/model/ric-control-function-description.cc
+--- a/model/ric-control-function-description.cc
++++ b/model/ric-control-function-description.cc
+@@ -194,6 +194,7 @@
+     // O estilo 2 já existe na v3.00 (cota de PRB por fatia): recebe mais uma ação
+     newAction(controlStyle2, 65002, "x-rdl Scheduler weight", {{1, "Scheduler weight"}});
+     newAction(controlStyle2, 65003, "x-rdl Decision end", {{1, "Window time (ms)"}}); // [xapp-rdl 0007]
++    newAction(controlStyle2, 65004, "x-rdl Beam columns", {{1, "Active antenna columns"}}); // [xapp-rdl 0012]
+     auto* controlStyle3 = newStyle(3, "Connected Mode Mobility Control");
+     newAction(controlStyle3,
+               1,
+diff -Naur a/model/ric-control-message.cc b/model/ric-control-message.cc
+--- a/model/ric-control-message.cc
++++ b/model/ric-control-message.cc
+@@ -451,6 +451,11 @@
+             {
+                 m_requestType = ControlMessageRequestIdType::RDL_DECISION_END;
+             }
++            else if (m_ricStyleType == kRdlStyleRadioResourceAllocation &&
++                     m_ricControlActionId == kRdlActionBeamColumns) // [xapp-rdl 0012]
++            {
++                m_requestType = ControlMessageRequestIdType::RDL_BEAM_COLUMNS;
++            }
+             else if (m_ricControlActionId == RC_CONTROL_ACTION_SLICE_PRB_QUOTA)
+             {
+                 // E2SM-RC v03.00 section 7.6.3: Slice-level PRB quota is Control Action 6 of
+@@ -529,6 +534,7 @@
+                 {
+                     // [xapp-rdl 0002] Handover, A3 e peso têm leiaute próprio: não passam pelo leitor de cotas
+                     if (m_requestType == ControlMessageRequestIdType::RDL_HANDOVER ||
++                        m_requestType == ControlMessageRequestIdType::RDL_BEAM_COLUMNS ||
+                         m_requestType == ControlMessageRequestIdType::RDL_A3_OFFSET ||
+                         m_requestType == ControlMessageRequestIdType::RDL_SCHEDULER_WEIGHT ||
+                         m_requestType == ControlMessageRequestIdType::RDL_DECISION_END)
+diff -Naur a/model/ric-control-message.h b/model/ric-control-message.h
+--- a/model/ric-control-message.h
++++ b/model/ric-control-message.h
+@@ -75,7 +75,8 @@
+         RDL_HANDOVER = 1004,        // E2SM-RC estilo 3, ação 1 (Handover Control)
+         RDL_A3_OFFSET = 1005,       // E2SM-RC estilo 3, ação 65001 (extensão do projeto)
+         RDL_SCHEDULER_WEIGHT = 1006, // E2SM-RC estilo 2, ação 65002 (extensão do projeto)
+-        RDL_DECISION_END = 1007     // [xapp-rdl 0007] E2SM-RC estilo 2, ação 65003 (extensão do projeto)
++        RDL_DECISION_END = 1007,    // [xapp-rdl 0007] E2SM-RC estilo 2, ação 65003 (extensão do projeto)
++        RDL_BEAM_COLUMNS = 1010     // [xapp-rdl 0012] E2SM-RC estilo 2, ação 65004 (extensão do projeto)
+     };
+ 
+     // [xapp-rdl 0002] Identificadores E2SM-RC dos controles da RDL
+@@ -85,6 +86,7 @@
+     static constexpr long kRdlActionA3Offset = 65001;        // extensão do projeto
+     static constexpr long kRdlActionSchedulerWeight = 65002; // extensão do projeto
+     static constexpr long kRdlActionDecisionEnd = 65003;     // [xapp-rdl 0007] fim de decisão da janela
++    static constexpr long kRdlActionBeamColumns = 65004;     // [xapp-rdl 0012] colunas de antena ligadas
+ 
+     /** ID da célula NR de destino (NR CGI do parâmetro 1 > 2 > 3 > 4 do Handover Control), ou -1 */
+     long GetTargetNrCellId() const

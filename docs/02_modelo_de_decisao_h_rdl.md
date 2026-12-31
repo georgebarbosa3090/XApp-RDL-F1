@@ -214,6 +214,7 @@ Motivo: antes desse passo, uma ação insegura que conflitasse com uma legítima
 | `SCHEDULER_WEIGHT` | `DRB.UEThpDl`, `DRB.RlcSduDelayDl` |
 | `TX_POWER` | `L1M.DL-sinr`, `DRB.UEThpDl` |
 | `HANDOVER` | `DRB.UEThpDl`, `RRU.PrbUsedDl` |
+| `BEAM_COLUMNS` (largura do feixe, [08](08_malha_fechada.md) §4.4) | `L1M.DL-sinr`, `DRB.UEThpDl` |
 | `VERTICAL_DOWNTILT`, `BEAM_WEIGHTS` | `L1M.DL-sinr`, `DRB.UEThpDl` |
 | `SENSING_RATIO`, `LOAD_THRESHOLD` | `RRU.PrbUsedDl`, `DRB.UEThpDl` |
 | `PING_INTERVAL` | `DRB.RlcSduDelayDl` |

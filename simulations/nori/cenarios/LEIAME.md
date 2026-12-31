@@ -8,6 +8,7 @@ Cada arquivo JSON descreve uma rede e o tráfego dela. O componente `nori-nli` (
 - **S11, S13 e G2:** são os argumentos do catálogo para o programa `scenario_rdl_multicell.cc` ([pré-registro 13, emenda 2](../../../docs/preregistros/13_ablacao_conhecimento_rdl_n1.md)).
 - **S9, S10, S12, S14 e S15:** também são os argumentos do catálogo para o `scenario_rdl_multicell.cc`. Ainda não foram validados no RIC real. S9 e S15 usam satélite e exigem o patch 0009.
 - **S6E:** escala do S6, só para o RIC. Usa a grade de gNBs do S6, as fatias e o tráfego do S2 e o canal, a mobilidade e o handover ajustável do S5. O campo `_xapps` traz a ordem de entrada das xApps e os degraus (2 a 12).
+- **S6F:** o S6E com feixes, para a Beamformer: antena de 4 por 8 elementos e as seis xApps do S6 (`S6Fx06`). Exige o patch 0012; ainda não validado no RIC real ([docs/03](../../../docs/03_cenarios_e_conflitos.md#s6f-o-s6-com-feixes)).
 - **S8:** vem do exemplo `nori-rc-slicing-demo` do próprio NORI, com 300 Mb/s por UE.
 - **S8B, S8C e S8D:** o S8 com outras cargas, só para o RIC ([pré-registro 15](../../../docs/preregistros/15_s8_tres_bracos.md)). Usam as quatro xApps do S8, num degrau só (`S8Bx04`, `S8Cx04` e `S8Dx04`).
 
@@ -22,6 +23,7 @@ Os parâmetros são iguais aos da simulação nativa, mas o sorteio não: as pos
 | `janelaDecisao` | a cada tantos segundos a simulação para e espera a RDL; 0 não espera | 0 |
 | `periodoKpi` | período da série de KPIs gravada em CSV, em s | ver o programa |
 | `radio` | `frequenciaHz`, `larguraHz`, `numerologia`, `canal`, `condicao`, `modeloCanal`, `srs`, `antenaGnb` e `antenaUe` (linhas, colunas), `elementoIsotropico`, `potenciaDbm`, `coordenadas` (`metros` ou `geograficas`) | os do 5G-LENA |
+| `radio.colunasAtivas` | colunas da antena da gNB ligadas no início; com ele, o RIC pode mudar a largura do feixe (`BEAM_COLUMNS`). Vai de 1 às colunas de `antenaGnb` e exige `antenaUe` [1, 1] (patch 0012) | sem feixe ajustável |
 | `escalonador`, `handover` | `tipo` (classe do ns-3) e `atributos` | os do 5G-LENA |
 | `fatiamento` | divide os PRBs da célula entre as fatias dos UEs; exige o `NoriRdlSchedulerOfdma`. `true`: cada fatia pode usar até 100 %, e com a célula cheia a de menor SST leva tudo. `{"1": 80, "2": 20}`: teto inicial de cada SST, em %, até o primeiro controle | falso |
 | `gnbs` | lista com `posicao` [x, y, z], em m, e `potenciaDbm` | |

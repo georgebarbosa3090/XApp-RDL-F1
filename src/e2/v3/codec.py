@@ -75,6 +75,7 @@ RC_ACTION_A3_OFFSET = 65001          # extensão do projeto
 RC_ACTION_SCHEDULER_WEIGHT = 65002   # extensão do projeto
 RC_ACTION_DECISION_END = 65003       # extensão do projeto: fim de decisão da janela (patch 0007 do NORI v3.00)
 DECISION_END_REQUESTOR = 1009
+RC_ACTION_BEAM_COLUMNS = 65004       # extensão do projeto: colunas de antena ligadas (patch 0012 do NORI v3.00)
 RC_PARAM_TARGET_PRIMARY_CELL, RC_PARAM_CHOICE_TARGET_CELL, RC_PARAM_NR_CELL, RC_PARAM_NR_CGI = 1, 2, 3, 4
 CCC_RAN_FUNCTION_ID = 4
 CCC_STYLE_CELL_CONFIGURATION = 2
@@ -88,6 +89,8 @@ RDL_CONTROLS: Dict[str, Dict[str, Any]] = {
                   "style": RC_STYLE_CONNECTED_MODE_MOBILITY, "action": RC_ACTION_A3_OFFSET},
     "SCHEDULER_WEIGHT": {"service_model": "E2SM-RC", "ran_function_id": 300, "requestor": 1006,
                          "style": RC_STYLE_RADIO_RESOURCE_ALLOCATION, "action": RC_ACTION_SCHEDULER_WEIGHT},
+    "BEAM_COLUMNS": {"service_model": "E2SM-RC", "ran_function_id": 300, "requestor": 1010,
+                     "style": RC_STYLE_RADIO_RESOURCE_ALLOCATION, "action": RC_ACTION_BEAM_COLUMNS},
     "TX_POWER": {"service_model": "E2SM-CCC", "ran_function_id": CCC_RAN_FUNCTION_ID, "requestor": 1007,
                  "style": CCC_STYLE_CELL_CONFIGURATION, "action": None},
     "CELL_STATE": {"service_model": "E2SM-CCC", "ran_function_id": CCC_RAN_FUNCTION_ID, "requestor": 1008,
@@ -483,7 +486,7 @@ class E2smCodec:
                               {"ric-controlMessage-formats": ("controlMessage-Format1", {"ranP-List": [top]})})
 
     def rc_int_param_message(self, param_id: int, value: int) -> bytes:
-        """Control Message Format 1 com um único parâmetro inteiro (A3_OFFSET, SCHEDULER_WEIGHT)."""
+        """Control Message Format 1 com um único parâmetro inteiro (A3_OFFSET, SCHEDULER_WEIGHT, BEAM_COLUMNS)."""
         item = {"ranParameter-ID": param_id,
                 "ranParameter-valueType": ("ranP-Choice-ElementFalse", {"ranParameter-value": ("valueInt", int(value))})}
         return self.rc.encode("E2SM-RC-ControlMessage",
@@ -651,6 +654,12 @@ def build_rdl_control(codec: E2smCodec, parameter: str, value: float, plmn: byte
             raise ValueNotEncodable(f"SCHEDULER_WEIGHT fora de [1, 100]: {value}")
         header = codec.rc_control_header(spec["style"], spec["action"], plmn)
         message = codec.rc_int_param_message(1, weight)
+    elif parameter == "BEAM_COLUMNS":
+        columns = int(round(float(value)))
+        if not 1 <= columns <= 32:
+            raise ValueNotEncodable(f"BEAM_COLUMNS fora de [1, 32]: {value}")
+        header = codec.rc_control_header(spec["style"], spec["action"], plmn)
+        message = codec.rc_int_param_message(1, columns)
     elif parameter == "TX_POWER":
         header = ccc_control_header(spec["style"])
         message = ccc_cell_du_message(cell_id, tx_power_dbm=float(value))

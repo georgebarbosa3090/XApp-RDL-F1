@@ -834,6 +834,7 @@ ns-3 + 5G-LENA + NORI (pod nori-ns3)          Near-RT RIC J (ricplt)            
 | `CELL_STATE` | sim | novo | E2SM-CCC (estado administrativo da célula) |
 | `A3_OFFSET` | sim | novo | E2SM-RC, estilo 3 (parâmetros de mobilidade) |
 | `SCHEDULER_WEIGHT` | sim | novo | E2SM-RC, estilo 2 |
+| `BEAM_COLUMNS` | não | patch 0012, a validar | E2SM-RC, estilo 2 (extensão do projeto) |
 
 Os identificadores de estilo, ação e parâmetro de cada linha nova são conferidos contra o ASN.1 do E2SM-RC v3.01 e do E2SM-CCC antes de codificar.
 

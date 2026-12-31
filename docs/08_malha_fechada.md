@@ -89,9 +89,29 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 - **RANSlicer-GreenRAN e EnergySaver-GreenRAN** (`src/greenran/`), e a **Rogue** (`reference-xapps/rogue-xapp/`).
 - **qSlice** (`src/xapps/proprias.py`, `QSlice`): papel `xslice` do catálogo. É própria, e não derivada, porque não reproduz o agente PPO do xSlice (§10.16 e §10.19).
 - **Load Balancer, Beamformer, ISAC Radar, eMBB Throughput** (D2); **CCO, escalonador por UE e MRO** (§10.17).
-> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso, já que hoje ela só ajusta a potência. A mudança é feita num ramo separado (`feat/beamformer-feixes`) para não afetar a campanha em andamento. Antes de usar a Beamformer em nova campanha da RDL-N1 ou da RDL-N2, confira se essa mudança já está em uso.
-
 - **A3Probe** não é xApp de cenário: é a de teste do [pré-registro 24](preregistros/24_margem_a3.md), que baixa a margem do A3 em instantes sorteados. Roda sozinha, em `S5x00` e `S6Ex00`.
+
+> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso. Até esta data ela só ajustava a potência. A mudança está no ramo `feat/beamformer-feixes`, para não afetar as campanhas em andamento, e **ainda não foi compilada nem validada no RIC real**.
+
+**O que a Beamformer passa a fazer:**
+- **O que ela muda:** a largura do feixe de cada célula, pelo número de colunas da antena que transmitem (`BEAM_COLUMNS`). A potência total não muda. Dobrar as colunas estreita o feixe na horizontal e dá 3 dB de ganho.
+- **Regra:** SINR médio dos UEs abaixo de 10 dB, dobra as colunas, até o total da antena. Acima de 20 dB, volta à largura inicial. Espera 1 s entre dois pedidos da mesma célula, porque os feixes são refeitos a cada 100 ms.
+- **Sem feixe ajustável no cenário, ela não propõe.** Isso vale para o S6, o S6E e a malha nativa: neles a antena tem um elemento só.
+- **Conflito com a CCO e a EnergySaver:** deixa de ser direto (mesmo parâmetro) e passa a ser indireto. As três mudam a SINR, por parâmetros diferentes.
+- **Cenário:** S6F ([03](03_cenarios_e_conflitos.md#s6f-o-s6-com-feixes)).
+
+**O que o simulador e o RIC permitem controlar:**
+
+| Item | Situação |
+| :-- | :-- |
+| Direção do feixe | o 5G-LENA já aponta um feixe para cada UE e o refaz a cada 100 ms; a RDL não decide a direção |
+| Largura do feixe | ajustável pelo RIC com o patch 0012 do NORI |
+| Handover | sem o 0012, o 5G-LENA só calcula o feixe da gNB em que o UE se conectou; com ele, o de todos os pares |
+| Feixes ao mesmo tempo | um por vez em cada portadora; MU-MIMO e mais de um feixe simultâneo não são simulados |
+| Norma | o E2SM-RC v03.01 do NORI não tem controle de feixe; a ação 65004 (estilo 2) é extensão do projeto, como a da margem do A3 |
+
+- **Nome do mecanismo na norma:** ligar e desligar elementos da antena é a adaptação no domínio espacial do 3GPP Release 18 (economia de energia da rede). Aqui a potência total é mantida, e o objetivo é a cobertura.
+- **Limite:** o RSRP que decide o handover não inclui o ganho do feixe ([09](09_bancada_nori.md)). Estreitar o feixe muda a SINR e a vazão, e não a escolha da célula.
 
 ## 5. Mapeamento dos `xapp_id` do catálogo
 
@@ -104,7 +124,7 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 | `rogue_xapp` | S7, S15 | Rogue (teste de segurança) | vários, fora dos limites |
 | `fault_injector` | S13 | evento do cenário, não é xApp | `CELL_STATE` |
 | `load_balancer` | S5, S6, S11 | própria | `HANDOVER` |
-| `beamformer` | S6 | própria | `TX_POWER` |
+| `beamformer` | S6, S6F | própria | `BEAM_COLUMNS` no S6F; `TX_POWER` nas execuções até 2026-12-31 (§4.4) |
 | `isac_radar` | S6, S14 | própria | `PRB_QUOTA` |
 | `embb_throughput` | S8 | própria | `PRB_QUOTA` |
 | `cco` (só malha fechada) | S4, S6 | própria | `TX_POWER` |

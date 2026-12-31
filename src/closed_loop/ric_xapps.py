@@ -53,7 +53,9 @@ def samples_from_nori(kpm: Dict[str, Dict[str, Any]], t_s: float,
         state = (cells or {}).get(name) or {}
         sample = CellSample(name, t_s, load_pct=_num((kpm[meid].get("node") or {}).get("RRU.PrbTotDl")),
                             tx_power_dbm=None if state.get("sleeping") else _num(state.get("tx_power_dbm")),
-                            a3_offset_db=_num(state.get("a3_offset_db")))
+                            a3_offset_db=_num(state.get("a3_offset_db")),
+                            beam_columns=None if state.get("sleeping") else _num(state.get("beam_columns")),
+                            beam_columns_max=_num(state.get("beam_columns_max")))
         for ue in kpm[meid].get("ues") or []:
             meas = ue.get("measurements") or {}
             rsrp = {}
@@ -80,17 +82,21 @@ class RanState:
 
     NAMESPACE = "rdl-ran-state"
     FIELDS = {"A3_OFFSET": "a3_offset_db", "TX_POWER": "tx_power_dbm", "PRB_QUOTA": "prb_quota",
-              "SCHEDULER_WEIGHT": "scheduler_weight"}
+              "SCHEDULER_WEIGHT": "scheduler_weight", "BEAM_COLUMNS": "beam_columns"}
 
     def __init__(self, scenario: Dict[str, Any], repo: Any = None) -> None:
         handover = scenario.get("handover") or {}
         # sem o algoritmo de margem ajustável não há o que a MRO mudar
         a3 = float((handover.get("atributos") or {}).get("OffsetDb", DEFAULT_A3_DB)) \
             if handover.get("tipo") == MRO_ALGORITHM else None
-        power = (scenario.get("radio") or {}).get("potenciaDbm", DEFAULT_TX_DBM)
+        radio = scenario.get("radio") or {}
+        power = radio.get("potenciaDbm", DEFAULT_TX_DBM)
+        # sem radio.colunasAtivas a antena não tem feixe ajustável (patch 0012), e a Beamformer não propõe
+        beam = {"beam_columns": float(radio["colunasAtivas"]), "beam_columns_max": float(radio["antenaGnb"][1])} \
+            if radio.get("colunasAtivas") else {}
         self.cells: Dict[str, Dict[str, Any]] = {
             f"gnb_{i}": {"a3_offset_db": a3, "tx_power_dbm": float(g.get("potenciaDbm", power)), "sleeping": False,
-                         "prb_quota": 100.0, "scheduler_weight": None}      # sem teto e sem peso até o primeiro controle
+                         "prb_quota": 100.0, "scheduler_weight": None, **beam}      # sem teto e sem peso até o primeiro controle
             for i, g in enumerate(scenario["gnbs"])}
         self.repo = repo
         self.save()
@@ -102,7 +108,7 @@ class RanState:
             return False
         key, new = ("sleeping", float(value) == 0.0) if parameter == "CELL_STATE" \
             else (self.FIELDS[parameter], float(value))
-        if parameter == "A3_OFFSET" and cell[key] is None or cell[key] == new:
+        if parameter in ("A3_OFFSET", "BEAM_COLUMNS") and cell.get(key) is None or cell.get(key) == new:
             return False
         cell[key] = new
         self.save()

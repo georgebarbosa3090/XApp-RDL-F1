@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional, Sequence
 
-ACTUABLE = ("PRB_QUOTA", "HANDOVER", "TX_POWER", "CELL_STATE", "A3_OFFSET", "SCHEDULER_WEIGHT")
+ACTUABLE = ("PRB_QUOTA", "HANDOVER", "TX_POWER", "CELL_STATE", "A3_OFFSET", "SCHEDULER_WEIGHT", "BEAM_COLUMNS")
 
 
 def cell_of_meid(meid: str) -> Optional[int]:

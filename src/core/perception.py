@@ -38,6 +38,8 @@ class Perception:
             "CELL_STATE": ["DRB.UEThpDl", "RRU.PrbUsedDl", "L1M.DL-sinr"],
             # MRO (docs/08 §10.17): a margem do A3 muda quem fica na célula, como o HANDOVER
             "A3_OFFSET": ["DRB.UEThpDl", "RRU.PrbUsedDl"],
+            # Beamformer (docs/08 §4.4): a largura do feixe muda a SINR, como a potência
+            "BEAM_COLUMNS": ["L1M.DL-sinr", "DRB.UEThpDl"],
         }
         for parameter, kpis in self.kpi_dependency_graph.items():
             self.knowledge_graph.add_parameter(parameter, kpis)

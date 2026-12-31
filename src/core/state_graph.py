@@ -25,7 +25,7 @@ from collections import OrderedDict
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Tuple
 
 SCHEMA = "xapp-rdl/state-graph/v1"
-CELL_SETTINGS = ("tx_power_dbm", "a3_offset_db", "sleeping", "prb_quota", "scheduler_weight")
+CELL_SETTINGS = ("tx_power_dbm", "a3_offset_db", "sleeping", "prb_quota", "scheduler_weight", "beam_columns")
 
 
 def _attrs(**values: Any) -> Dict[str, Any]:

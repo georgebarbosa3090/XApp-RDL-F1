@@ -673,7 +673,7 @@ def send_multicell(rmr, ctx, trigger_meid: str, trigger_sha: str, trigger_seq: i
 
 
 def _send_rdl_control(rmr, ctx, ctl, decision, source, trigger_sha, trigger_seq, order, total) -> None:
-    """RIC Control de HANDOVER, A3_OFFSET, SCHEDULER_WEIGHT (E2SM-RC) ou TX_POWER, CELL_STATE (E2SM-CCC)."""
+    """RIC Control de HANDOVER, A3_OFFSET, SCHEDULER_WEIGHT, BEAM_COLUMNS (E2SM-RC) ou TX_POWER, CELL_STATE (E2SM-CCC)."""
     _control_seq[0] += 1
     meid = ctl["meid"]
     instance = OWN_SUBID.get(meid)

@@ -77,6 +77,17 @@ RAN_PARAMETERS: Dict[str, RANParameterDefinition] = {
         max_value=10.0,
         unit="dB",
         description="Margem do evento A3 da célula: o UE só muda se a vizinha superar a servidora por este valor"
+    ),
+    # Largura do feixe (Beamformer, docs/08 §4.4): colunas da antena da gNB que transmitem, com a potência total
+    # mantida. Extensão do projeto, sem capacidade padrão registrada (fail-closed num nó real, como o A3_OFFSET).
+    "BEAM_COLUMNS": RANParameterDefinition(
+        param_id=7,
+        param_name="BEAM_COLUMNS",
+        param_type="INTEGER",
+        min_value=1.0,
+        max_value=32.0,
+        unit="columns",
+        description="Colunas ligadas da antena: dobrar estreita o feixe e dá 3 dB de ganho sem subir a potência"
     )
 }
 
@@ -99,7 +110,7 @@ def validate_ran_parameter(param_name: str, value: float) -> Tuple[bool, int, st
         return False, 99, f"Valor não finito para o parâmetro E2SM-RC: {param_name}"
 
     defn = RAN_PARAMETERS[param_name]
-    if param_name in ("PRB_QUOTA", "SCHEDULER_WEIGHT", "HANDOVER", "CELL_STATE") and not numeric_value.is_integer():
+    if param_name in ("PRB_QUOTA", "SCHEDULER_WEIGHT", "HANDOVER", "CELL_STATE", "BEAM_COLUMNS") and not numeric_value.is_integer():
         return False, defn.param_id, f"Valor {numeric_value} deve ser inteiro para {param_name}"
     if param_name in ("TX_POWER", "A3_OFFSET") and not (numeric_value * 10).is_integer():
         return False, defn.param_id, f"{param_name} aceita no máximo uma casa decimal"
