@@ -89,6 +89,8 @@ A repetição com a mesma semente é conferida byte a byte em KPM, propostas, de
 - **RANSlicer-GreenRAN e EnergySaver-GreenRAN** (`src/greenran/`), e a **Rogue** (`reference-xapps/rogue-xapp/`).
 - **qSlice** (`src/xapps/proprias.py`, `QSlice`): papel `xslice` do catálogo. É própria, e não derivada, porque não reproduz o agente PPO do xSlice (§10.16 e §10.19).
 - **Load Balancer, Beamformer, ISAC Radar, eMBB Throughput** (D2); **CCO, escalonador por UE e MRO** (§10.17).
+> **IMPORTANTE (2026-12-31, achado 124).** A Beamformer precisa atuar nos feixes de fato, e o cenário tem de permitir isso, já que hoje ela só ajusta a potência. A mudança é feita num ramo separado (`feat/beamformer-feixes`) para não afetar a campanha em andamento. Antes de usar a Beamformer em nova campanha da RDL-N1 ou da RDL-N2, confira se essa mudança já está em uso.
+
 - **A3Probe** não é xApp de cenário: é a de teste do [pré-registro 24](preregistros/24_margem_a3.md), que baixa a margem do A3 em instantes sorteados. Roda sozinha, em `S5x00` e `S6Ex00`.
 
 ## 5. Mapeamento dos `xapp_id` do catálogo
