@@ -102,9 +102,10 @@ A conta está em `scripts/closed_loop/comparar_pr35.py`, com testes, escrita ant
 
 | Item | Valor |
 | :-- | :-- |
-| Commit da Fase 1 | anotado ao validar |
-| Commit da Fase 2 | anotado ao validar |
-| NORI | anotado ao validar |
+| Commit da Fase 1 | `bec0c228e6516f09068b9e08c2148bf585841b35` |
+| Commit da Fase 2 | `af0a17e65a01c8f4ef6611292dff7d132eb206c5` |
+| NORI | v3.00 com os patches 0002, 0003, 0005 a 0010, 0012 e 0013; começo do sha256 da biblioteca `5cd5ba2c1323df6a` e do programa `49b47e69cbbecb02` |
+| Validação | `pr35f_S6Gx06_N12_seed35000`, válida na primeira tentativa em 2026-12-31: 149 janelas, código de saída 0, 3776 s; satisfação e SINR não foram abertas |
 | Emendas | nenhuma |
 | Interrupções por causa externa | nenhuma |
 
