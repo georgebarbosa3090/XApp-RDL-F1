@@ -152,6 +152,8 @@ Descrição: as cinco primeiras linhas somam as cinco sementes que faltam, todas
 | 27/12, 02:00 a 07:41 | menos de 4 GB livres no `C:` | nenhum; parou entre execuções |
 | 27/12, 18:20 a 19:29 | notebook fora da tomada, em suspensão | o S8E `B3` 26009 levou 4.533 s e passou na conferência de validade |
 | 27/12, 19:52 | parada entre execuções, para aplicar a emenda 1 | nenhum |
+| 31/12, 08:52, servidor | compilação do simulador corrigido ([pré-registro 34](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr34-simulador-corrigido/docs/preregistros/34_s6_simulador_corrigido.md)) sobrecarregou a máquina, e a RDL não respondeu a uma janela | o S4 `B2` 26015 ficou sem valor na primeira tentativa; será repetido com a mesma semente |
+| 31/12, 08:53, servidor | fila 1 cedida ao pré-registro 34, a pedido do autor | o S4 `B2` 26017 foi interrompido com menos de 2 min e não conta como tentativa; a fila 2 seguiu |
 
 Descrição: o E2Term ou o E2Mgr foi recriado depois da queda e da suspensão, com a ordem de subida conferida antes de continuar.
 
