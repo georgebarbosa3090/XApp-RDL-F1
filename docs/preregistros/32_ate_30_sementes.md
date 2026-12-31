@@ -197,9 +197,30 @@ Descrição: **conclusão: manter o `B3F`.** O `B3FRD` evita quase toda a perda 
 
 Descrição: as quatro execuções, entre as 100 das sementes 27001 a 27025, em que os 30 UEs acabaram na mesma célula. Não houve nenhuma no `B2` nem no `B3FRD`. "Atendido" é a vazão entregue sobre a oferta, e "no fim" são os últimos 2 s, ou desde a concentração, se ela durou menos. Conta em [`concentracao_ues.py`](../../scripts/closed_loop/concentracao_ues.py), com os [valores por semente](../../reports/avaliacao/rdl_n1_pr32_concentracao_ues_20261231.json).
 
-- **Não é mérito do `B3F`.** O ganho vem da perda de células, e nas outras duas execuções parte dos UEs ficou sem receber dados. A causa disso não foi investigada.
+- **Não é mérito do `B3F`.** O ganho vem da perda de células, e nas outras duas execuções parte dos UEs ficou sem receber dados. A causa está na nota abaixo.
 - **O `B3FRD` varia menos.** A satisfação vai de 0,698 a 0,803 entre as sementes, e a do `B3F`, de 0,589 a 0,884.
 - **Como ler o S6.** A satisfação média precisa vir junto com a perda de célula: uma rede que perdeu três células pode pontuar mais que uma estável.
+
+**Nota de 2026-12-31: por que 12 e 10 UEs ficaram sem dados em 27008 e 27018** (descritivo, visto depois dos dados; nenhum veredito muda). É um defeito do simulador 5G-LENA v5.1, e não uma decisão da RDL. Dois UEs acabam com a mesma identidade na célula, e o que já estava conectado para de receber.
+
+1. **A reserva não é apagada.** No handover, a célula de destino reserva para o UE um número de acesso de 52 a 63. Quando o handover termina, a reserva fica (`NrGnbMac::DoAllocateNcRaPreamble`).
+2. **O contador invade a faixa reservada.** As entradas comuns deveriam usar de 0 a 51. O contador é um só para a rede e vai até 254 (`NrUeMac::SendRaPreamble`). As 30 conexões da partida gastam 30 números, e cada reconexão gasta mais um.
+3. **Os dois se encontram.** Na concentração, muitos UEs perdem a célula e se reconectam em pouco tempo. O contador chega a 52, e quem entra recebe a identidade do UE que tinha vindo por handover.
+
+| Conferência nas sementes 27001 a 27025, quatro regras | UEs |
+| :-- | --: |
+| previstos pela sequência acima, sem olhar a vazão | 22 |
+| previstos que pararam | 22 |
+| previstos que não pararam | 0 |
+| pararam sem estar previstos | 2 |
+
+Descrição: "parou" é ficar 1 s ou mais sem receber nada. Os dois não previstos são os UEs 31 e 32 de 27008, que tentavam se reconectar e recebiam as identidades ocupadas. Conta em [`preambulo_ues.py`](../../scripts/closed_loop/preambulo_ues.py), com os [valores por execução](../../reports/avaliacao/rdl_n1_pr32_preambulo_ues_20261231.json).
+
+- **O que não foi visto diretamente:** o instante em que a célula deixa de atender o UE antigo. O código mostra a identidade repetida, e a previsão acerta quem para.
+- **A quem prejudicou aqui:** ao `B3F` em 27008 e ao `B3FR` em 27018. As duas execuções continuam valendo.
+- **Fora daqui, o caso a medir é o S2.** A mesma sequência aparece nas cinco sementes do S2 do pré-registro 17, nas quatro regras, em 20 de 25 execuções do `B2` e em 18 de 25 do `B3F` no 26, e em 2 de 5 de cada regra no 29. Lá a maioria dos UEs segue recebendo ou volta em até 4 s, e poucos param. O efeito na satisfação do S2 não foi medido.
+- **S1 e S3 não têm handover** e não são atingidos.
+- **O simulador não foi alterado.** A correção seria limitar o contador a 51 e apagar a reserva no fim do handover.
 
 ### Bloco 17
 
