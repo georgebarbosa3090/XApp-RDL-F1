@@ -114,12 +114,13 @@ As execuções que só existiam no notebook foram publicadas em 2026-12-30, em `
 | 30, S7 | `pr30_*` | 17 | 0 |
 | 31, B3FRD | `pr31_*` | 16 | 2 |
 | 32, blocos 30, 28 e 31 | `pr32_S7_*` com sementes 30006 a 30030 e `pr32_S6_*` com B3FR e B3FRD | 128 | 0 |
-| 32, bloco 17, em curso | `pr32_*` em S0, S3, S7 e S8 com B0, B1, B2 e B3, menos as sementes 30006 a 30030 | 291 | 1 |
+| 32, bloco 17, em curso | `pr32_*` em S0, S3, S6, S7 e S8 com B0, B1, B2 e B3, menos as sementes 30006 a 30030 | 357 | 9 |
 
 Descrição: execuções aprovadas na conferência de proveniência, com as de validação incluídas; por isso as contagens passam das execuções válidas da tabela anterior.
 
 - **Pastas `pr21_*`:** guardam o número antigo do pré-registro 24.
 - **Hashes completados:** os arquivos gravados depois que o executor do ns-3 fecha a lista, como os da pasta `ric/`, foram acrescentados ao `hashes.sha256` na publicação. Nenhuma linha anterior mudou.
+- **S6 do bloco 17:** 66 das 70 execuções são válidas. O B3 perdeu as sementes 26001, 26011, 26013 e 26020, as mesmas que o B3F perdeu no pré-registro 26. O 5G-LENA abortou nas duas tentativas de cada uma, por sinais sobrepostos no rádio. A perda não é neutra: só atingiu o B3.
 - **Dados antes da análise:** nos pré-registros 26 e 32 (bloco 17), satisfação, reversões e hipóteses seguem fechadas até o fim da parte do servidor remoto.
 - **Resultados do pré-registro 32:** os arquivos `reports/avaliacao/rdl_n1_pr32_bloco{30,28,31}_resultado_20261229.json` trazem os números dos três blocos já analisados.
 
