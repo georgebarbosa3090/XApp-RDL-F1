@@ -49,7 +49,7 @@ A causa, com a conferência em 100 execuções, está no [pré-registro 32](http
 
 - **Se C34.1 falhar,** as execuções corrigidas não medem o efeito do patch, e isso é dito.
 - **Se C34.2 falhar,** a correção não serve e não é proposta.
-- **"Parado"** é ficar 1 s ou mais sem receber nada, como em `preambulo_ues.py`.
+- **"Parado"** é ficar 1 s ou mais sem receber nada, como em `preambulo_ues.py`. Conta: `scripts/closed_loop/comparar_pr34.py`, publicado antes das execuções; nas 8 publicadas, ele repete os valores conhecidos (0,589 e 0,690).
 
 ## Como os números entram
 
