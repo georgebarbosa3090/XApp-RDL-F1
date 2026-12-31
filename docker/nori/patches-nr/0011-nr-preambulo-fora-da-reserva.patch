@@ -1,0 +1,17 @@
+--- a/model/nr-ue-mac.cc
++++ b/model/nr-ue-mac.cc
+@@ -1394,10 +1394,10 @@
+     if (contention)
+     {
+         // m_raPreambleId = m_raPreambleUniformVariable->GetInteger (0, 64 - 1);
+-        m_raPreambleId = g_raPreambleId++;
+-        bool preambleOverflow = m_raPreambleId == 255;
+-        m_raPreambleId += preambleOverflow;
+-        g_raPreambleId += preambleOverflow;
++        // [xapp-rdl 0011] Os números a partir de numberOfRaPreambles são reservados ao handover (TS 38.321, 5.1). Sem o
++        // limite, o contador passava por eles, e a gNB entregava ao UE que entra a identidade de quem veio por handover.
++        m_raPreambleId = g_raPreambleId % m_rachConfig.numberOfRaPreambles;
++        g_raPreambleId = (m_raPreambleId + 1) % m_rachConfig.numberOfRaPreambles;
+     }
+     /*raRnti should be subframeNo -1 */
+     m_raRnti = 1;
