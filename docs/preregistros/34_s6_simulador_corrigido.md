@@ -169,3 +169,28 @@ Dados: `experiments/runs/pr34*`, `experiments/repeticoes/pr34/` e `experiments/c
 | D3 | com o corrigido, as entradas por handover seguem com números de 52 a 63 | todas |
 
 São as mesmas duas execuções do S2. A correção só é dada como comprovada se D1, D2 e D3 valerem nas duas.
+
+## Emenda 4 (2026-12-31)
+
+**Por que a P1 falhou: o relatório de medidas do E2 muda a simulação.** Para informar o sinal de cada UE, a terminação E2 consulta o modelo de propagação (`E2Interface::XappRdlUeRadio`, patch 0005). O modelo sorteia quando é consultado. Sem o RIC não há consulta, e os sorteios seguintes mudam.
+
+O teste foi feito na 26009, até 2,7 s:
+
+| Repetição | Linhas diferentes da execução ao vivo |
+| :-- | --: |
+| sem as consultas do E2 | 386 de 780 |
+| com as mesmas consultas, a cada 0,2 s | **0 de 780** |
+
+Outras três rodadas de 1,2 s, com a memória arrumada ou preenchida de outro jeito, saíram iguais à repetição comum. O simulador não depende da posição na memória.
+
+**A prova é refeita com as consultas.** As rodadas da emenda 3 estavam em 1,7 e 3,4 s de 20 s e foram interrompidas, sem uso. Valem agora, nas mesmas duas execuções, com o registro dos acessos:
+
+| | Esperado |
+| :-: | :-- |
+| P1 | o original repete a execução ao vivo: mesmo hash de `rdl_kpi_por_ue.csv` |
+| D1 | com o original, pelo menos uma entrada comum recebe a identidade reservada a outro UE |
+| D2 | com o corrigido, nenhuma entrada comum usa número acima de 51 |
+| D3 | com o corrigido, as entradas por handover seguem com números de 52 a 63 |
+| D4 | os dois só se separam a partir da primeira entrada comum acima de 51 |
+
+A correção só é dada como comprovada se as cinco valerem nas duas execuções.
