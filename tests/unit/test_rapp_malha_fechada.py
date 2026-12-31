@@ -5,15 +5,12 @@ Até 2026-12-15 o orquestrador passava ``thp_mbps``/``delay_ms``, o rApp lia ``e
 relatório da RDL não era entregue: a regra de SLA e as de arbitragem perdida e conflito implícito nunca atuavam.
 """
 import json
-from pathlib import Path
 
 import pytest
 
 from scripts.closed_loop import orchestrator as orc
-from tests.dados_locais import raiz
+from tests.dados_locais import RUNS, raiz
 
-ROOT = Path(__file__).resolve().parents[2]
-RUNS = ROOT / "experiments" / "runs"
 CONGESTIONADO = "aq_adqp_S2_N12_completo_seed16801"
 
 
