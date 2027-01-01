@@ -1,0 +1,11 @@
+{
+ "tipo": "repetição sem RIC dos comandos gravados, com as consultas de medida do E2 e o registro dos acessos",
+ "execucao_de_origem": "pr26_S2_B2_seed26009",
+ "modulo_nr": "corrigido, com registro dos acessos",
+ "sha256_modulo_nr": "a656bb6f03d0c8c866e67eb88d42d65ab8dcdd49c0d9b8a483e65604b626cc4e",
+ "seed": 26009,
+ "exit_code": 0,
+ "command": "nori-nli --execucao=26009 --e2=false --medidas=0.2 --arquivo=/tmp/S2.json --comandos=comandos.txt",
+ "inicio_utc": "2026-12-31T17:44:12Z",
+ "fim_utc": "2026-12-31T18:31:26Z"
+}

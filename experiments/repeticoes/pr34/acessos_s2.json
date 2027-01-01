@@ -1,0 +1,145 @@
+{
+ "26001": {
+  "corrigido": {
+   "comuns": 79,
+   "comuns_acima_de_51": 0,
+   "primeira_comum_acima_de_51_s": null,
+   "maior_numero_comum": 51,
+   "handovers": 7,
+   "numeros_de_handover": [
+    52,
+    53,
+    54,
+    55
+   ],
+   "identidades_tomadas": [],
+   "contra_a_execucao_ao_vivo": {
+    "linhas_diferentes": 3224,
+    "linhas": 5970,
+    "primeira_s": 6.3
+   }
+  },
+  "original": {
+   "comuns": 87,
+   "comuns_acima_de_51": 35,
+   "primeira_comum_acima_de_51_s": 7.856,
+   "maior_numero_comum": 86,
+   "handovers": 8,
+   "numeros_de_handover": [
+    52,
+    53,
+    54,
+    55
+   ],
+   "identidades_tomadas": [
+    {
+     "t_s": 8.256,
+     "ue": 3,
+     "celula": 2,
+     "numero": 55,
+     "rnti": 46
+    }
+   ],
+   "contra_a_execucao_ao_vivo": {
+    "linhas_diferentes": 3274,
+    "linhas": 5970,
+    "primeira_s": 6.3
+   }
+  },
+  "original_x_corrigido": {
+   "linhas_diferentes": 2711,
+   "linhas": 5970,
+   "primeira_s": 8.3
+  },
+  "criterios": {
+   "P1": false,
+   "D1": true,
+   "D2": true,
+   "D3": true,
+   "D4": true
+  }
+ },
+ "26009": {
+  "corrigido": {
+   "comuns": 86,
+   "comuns_acima_de_51": 0,
+   "primeira_comum_acima_de_51_s": null,
+   "maior_numero_comum": 51,
+   "handovers": 33,
+   "numeros_de_handover": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+   ],
+   "identidades_tomadas": [],
+   "contra_a_execucao_ao_vivo": {
+    "linhas_diferentes": 2732,
+    "linhas": 5970,
+    "primeira_s": 8.5
+   }
+  },
+  "original": {
+   "comuns": 81,
+   "comuns_acima_de_51": 29,
+   "primeira_comum_acima_de_51_s": 7.056,
+   "maior_numero_comum": 80,
+   "handovers": 34,
+   "numeros_de_handover": [
+    52,
+    53,
+    54,
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61,
+    62,
+    63
+   ],
+   "identidades_tomadas": [
+    {
+     "t_s": 8.416,
+     "ue": 25,
+     "celula": 2,
+     "numero": 54,
+     "rnti": 52
+    },
+    {
+     "t_s": 8.816,
+     "ue": 25,
+     "celula": 2,
+     "numero": 56,
+     "rnti": 44
+    }
+   ],
+   "contra_a_execucao_ao_vivo": {
+    "linhas_diferentes": 804,
+    "linhas": 5970,
+    "primeira_s": 16.2
+   }
+  },
+  "original_x_corrigido": {
+   "linhas_diferentes": 2762,
+   "linhas": 5970,
+   "primeira_s": 8.5
+  },
+  "criterios": {
+   "P1": false,
+   "D1": true,
+   "D2": true,
+   "D3": true,
+   "D4": true
+  }
+ }
+}

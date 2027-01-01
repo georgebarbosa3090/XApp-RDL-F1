@@ -1,0 +1,11 @@
+{
+ "tipo": "repetição sem RIC dos comandos gravados",
+ "execucao_de_origem": "pr26_S2_B2_seed26001",
+ "modulo_nr": "corrigido",
+ "sha256_modulo_nr": "f13368ef2cc2eb361f5cc45978f65ad24dbde76f5a8f9e40e84887a002505bf2",
+ "seed": 26001,
+ "exit_code": 0,
+ "command": "nori-nli --execucao=26001 --e2=false --arquivo=/tmp/S2.json --comandos=/tmp/rep/pr34r_corrigido_pr26_S2_B2_seed26001/comandos.txt",
+ "inicio_utc": "2026-12-31T16:23:33Z",
+ "fim_utc": "2026-12-31T16:51:11Z"
+}

@@ -1,0 +1,38 @@
+--- a/model/nr-ue-mac.cc
++++ b/model/nr-ue-mac.cc
+@@ -11,6 +11,8 @@
+ 
+ #include "nr-ue-mac.h"
+ 
++#include <iostream>
++
+ #include "nr-control-messages.h"
+ #include "nr-mac-header-vs.h"
+ #include "nr-mac-short-bsr-ce.h"
+@@ -1399,6 +1401,7 @@
+         m_raPreambleId = g_raPreambleId % m_rachConfig.numberOfRaPreambles;
+         g_raPreambleId = (m_raPreambleId + 1) % m_rachConfig.numberOfRaPreambles;
+     }
++    std::cout << "[ACESSO] t=" << Simulator::Now().GetSeconds() << " UE IMSI " << m_imsi << " célula " << GetCellId() << " número " << +m_raPreambleId << (contention ? " comum" : " handover") << std::endl;
+     /*raRnti should be subframeNo -1 */
+     m_raRnti = 1;
+ 
+--- a/model/nr-gnb-mac.cc
++++ b/model/nr-gnb-mac.cc
+@@ -10,6 +10,8 @@
+ 
+ #include "nr-gnb-mac.h"
+ 
++#include <iostream>
++
+ #include "beam-id.h"
+ #include "nr-common.h"
+ #include "nr-control-messages.h"
+@@ -726,6 +728,7 @@
+ 
+             NS_LOG_INFO("Informing MAC scheduler of the RACH preamble for "
+                         << static_cast<uint16_t>(it->first) << " in slot " << sfnSf);
++            std::cout << "[ACESSO-GNB] t=" << Simulator::Now().GetSeconds() << " célula " << GetCellId() << " número " << +it->first << " RNTI " << rnti << (jt != m_allocatedNcRaPreambleMap.end() ? " reservado" : " novo") << std::endl;
+             nr::RachListElement_s rachLe;
+             rachLe.m_rnti = rnti;
+             rachLe.m_estimatedSize = 144; // to be confirmed

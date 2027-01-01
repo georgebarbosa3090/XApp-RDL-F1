@@ -194,3 +194,24 @@ Outras três rodadas de 1,2 s, com a memória arrumada ou preenchida de outro je
 | D4 | os dois só se separam a partir da primeira entrada comum acima de 51 |
 
 A correção só é dada como comprovada se as cinco valerem nas duas execuções.
+
+## Resultado da emenda 4 (2026-12-31)
+
+**Pelo critério registrado, a correção não é dada como comprovada:** a P1 falhou nas duas execuções. As quatro verificações diretas valeram nas duas.
+
+| | S2 `B2` 26009 | S2 `B2` 26001 |
+| :-: | :-- | :-- |
+| P1 | **falhou:** igual à execução ao vivo até 16,2 s; 804 de 5.970 linhas diferentes | **falhou:** igual até 6,3 s; 3.274 de 5.970 |
+| D1 | vale: 2 identidades reservadas entregues a outro UE, aos 8,4 e 8,8 s | vale: 1, aos 8,3 s |
+| D2 | vale: 0 de 86 entradas comuns acima de 51 (no original, 29 de 81) | vale: 0 de 79 (no original, 35 de 87) |
+| D3 | vale: 33 handovers, com números de 52 a 63 | vale: 7 handovers, de 52 a 55 |
+| D4 | vale: primeira entrada comum acima de 51 aos 7,1 s; separação aos 8,5 s | vale: aos 7,9 s; separação aos 8,3 s |
+
+- **O que fica mostrado:** neste cenário, o simulador original entrega a um UE a identidade reservada a outro, e o corrigido não fez isso em nenhuma das duas rodadas.
+- **O que não fica mostrado:** a repetição não é cópia exata da execução publicada, e a causa da diferença que sobra não é conhecida. Na 26009, os casos ocorrem antes de 16,2 s, quando as duas ainda são iguais; na 26001, ocorrem depois da separação.
+- O critério não foi mudado depois dos dados. Adotar a correção na imagem das campanhas é outra decisão, ainda não tomada.
+- As duas rodadas da 26001 ficaram em pausa enquanto a campanha ocupava a máquina, e a conexão do `kubectl` caiu após 4 h. Os processos seguiam vivos e foram retomados do mesmo ponto.
+
+**Controle no S6.** As duas execuções da `B3F` refeitas neste servidor com o simulador original foram repetidas sem o RIC. O resultado foi idêntico nas duas (mesmo hash). O S6 não configura o canal, e por isso as medidas do E2 não o alteram.
+
+Dados: `experiments/repeticoes/pr34/pr34m_*` e [`acessos_s2.json`](../../experiments/repeticoes/pr34/acessos_s2.json), com o avaliador [`acessos_pr34.py`](../../scripts/closed_loop/acessos_pr34.py). O programa de teste usa [`nori-nli-medidas-do-e2.patch`](../../docker/nori/patches-nr/nori-nli-medidas-do-e2.patch) e [`nr-registro-dos-acessos.patch`](../../docker/nori/patches-nr/nr-registro-dos-acessos.patch), que não entram na imagem das campanhas.

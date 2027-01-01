@@ -1,0 +1,220 @@
+[NLI] S2: 2 gNB(s), 30 UE(s), 20 s, semente 1, execução 26001
+[NLI] gNB 0: célula 1 em 0:0:25, 4 dBm
+[NLI] gNB 1: célula 2 em 80:0:25, 4 dBm
+[NLI] UE 0: IMSI 2, SST 2, em 49.3809:70.6897:1.5
+[NLI] UE 1: IMSI 3, SST 1, em 202.384:30.2781:1.5
+[NLI] UE 2: IMSI 4, SST 3, em 169.952:52.4542:1.5
+[NLI] UE 3: IMSI 5, SST 2, em 210.684:32.0045:1.5
+[NLI] UE 4: IMSI 6, SST 1, em 109.931:73.2635:1.5
+[NLI] UE 5: IMSI 7, SST 3, em 217.542:99.0121:1.5
+[NLI] UE 6: IMSI 8, SST 2, em 23.2765:42.6294:1.5
+[NLI] UE 7: IMSI 9, SST 1, em 246.734:4.48752:1.5
+[NLI] UE 8: IMSI 10, SST 3, em 67.3451:29.8658:1.5
+[NLI] UE 9: IMSI 11, SST 2, em 133.735:14.2248:1.5
+[NLI] UE 10: IMSI 12, SST 1, em 35.5604:28.2196:1.5
+[NLI] UE 11: IMSI 13, SST 3, em 180.27:47.9998:1.5
+[NLI] UE 12: IMSI 14, SST 2, em 50.8677:95.3781:1.5
+[NLI] UE 13: IMSI 15, SST 1, em 220.797:86.711:1.5
+[NLI] UE 14: IMSI 16, SST 3, em 141.921:4.79978:1.5
+[NLI] UE 15: IMSI 17, SST 2, em 80.3682:24.0459:1.5
+[NLI] UE 16: IMSI 18, SST 1, em 77.6513:74.8432:1.5
+[NLI] UE 17: IMSI 19, SST 3, em 227.181:79.1545:1.5
+[NLI] UE 18: IMSI 20, SST 2, em 90.1938:103.048:1.5
+[NLI] UE 19: IMSI 21, SST 1, em 253.569:82.594:1.5
+[NLI] UE 20: IMSI 22, SST 3, em 9.61903:104.638:1.5
+[NLI] UE 21: IMSI 23, SST 2, em 266.768:30.4307:1.5
+[NLI] UE 22: IMSI 24, SST 1, em 39.3112:54.6002:1.5
+[NLI] UE 23: IMSI 25, SST 3, em 246.555:32.2066:1.5
+[NLI] UE 24: IMSI 26, SST 2, em 89.1772:113.582:1.5
+[NLI] UE 25: IMSI 27, SST 1, em 240.665:76.0423:1.5
+[NLI] UE 26: IMSI 28, SST 3, em 131.247:100.183:1.5
+[NLI] UE 27: IMSI 29, SST 2, em 166.683:2.24331:1.5
+[NLI] UE 28: IMSI 30, SST 1, em 120.878:68.5244:1.5
+[NLI] UE 29: IMSI 31, SST 3, em 165.471:70.645:1.5
+[ACESSO] t=0.016 UE IMSI 2 célula 2 número 0 comum
+[ACESSO] t=0.016 UE IMSI 3 célula 2 número 1 comum
+[ACESSO] t=0.016 UE IMSI 4 célula 2 número 2 comum
+[ACESSO] t=0.016 UE IMSI 5 célula 2 número 3 comum
+[ACESSO] t=0.016 UE IMSI 6 célula 2 número 4 comum
+[ACESSO] t=0.016 UE IMSI 7 célula 2 número 5 comum
+[ACESSO] t=0.016 UE IMSI 9 célula 2 número 6 comum
+[ACESSO] t=0.016 UE IMSI 10 célula 2 número 7 comum
+[ACESSO] t=0.016 UE IMSI 11 célula 2 número 8 comum
+[ACESSO] t=0.016 UE IMSI 13 célula 2 número 9 comum
+[ACESSO] t=0.016 UE IMSI 14 célula 2 número 10 comum
+[ACESSO] t=0.016 UE IMSI 15 célula 2 número 11 comum
+[ACESSO] t=0.016 UE IMSI 16 célula 2 número 12 comum
+[ACESSO] t=0.016 UE IMSI 17 célula 2 número 13 comum
+[ACESSO] t=0.016 UE IMSI 18 célula 2 número 14 comum
+[ACESSO] t=0.016 UE IMSI 19 célula 2 número 15 comum
+[ACESSO] t=0.016 UE IMSI 20 célula 2 número 16 comum
+[ACESSO] t=0.016 UE IMSI 21 célula 2 número 17 comum
+[ACESSO] t=0.016 UE IMSI 23 célula 2 número 18 comum
+[ACESSO] t=0.016 UE IMSI 25 célula 2 número 19 comum
+[ACESSO] t=0.016 UE IMSI 26 célula 2 número 20 comum
+[ACESSO] t=0.016 UE IMSI 27 célula 2 número 21 comum
+[ACESSO] t=0.016 UE IMSI 28 célula 2 número 22 comum
+[ACESSO] t=0.016 UE IMSI 29 célula 2 número 23 comum
+[ACESSO] t=0.016 UE IMSI 30 célula 2 número 24 comum
+[ACESSO] t=0.016 UE IMSI 31 célula 2 número 25 comum
+[ACESSO] t=0.016 UE IMSI 8 célula 1 número 26 comum
+[ACESSO] t=0.016 UE IMSI 12 célula 1 número 27 comum
+[ACESSO] t=0.016 UE IMSI 22 célula 1 número 28 comum
+[ACESSO] t=0.016 UE IMSI 24 célula 1 número 29 comum
+[ACESSO-GNB] t=0.018 célula 1 número 26 RNTI 1 novo
+[ACESSO-GNB] t=0.018 célula 1 número 27 RNTI 2 novo
+[ACESSO-GNB] t=0.018 célula 1 número 28 RNTI 3 novo
+[ACESSO-GNB] t=0.018 célula 1 número 29 RNTI 4 novo
+[ACESSO-GNB] t=0.018 célula 2 número 0 RNTI 1 novo
+[ACESSO-GNB] t=0.018 célula 2 número 1 RNTI 2 novo
+[ACESSO-GNB] t=0.018 célula 2 número 2 RNTI 3 novo
+[ACESSO-GNB] t=0.018 célula 2 número 3 RNTI 4 novo
+[ACESSO-GNB] t=0.018 célula 2 número 4 RNTI 5 novo
+[ACESSO-GNB] t=0.018 célula 2 número 5 RNTI 6 novo
+[ACESSO-GNB] t=0.018 célula 2 número 6 RNTI 7 novo
+[ACESSO-GNB] t=0.018 célula 2 número 7 RNTI 8 novo
+[ACESSO-GNB] t=0.018 célula 2 número 8 RNTI 9 novo
+[ACESSO-GNB] t=0.018 célula 2 número 9 RNTI 10 novo
+[ACESSO-GNB] t=0.018 célula 2 número 10 RNTI 11 novo
+[ACESSO-GNB] t=0.018 célula 2 número 11 RNTI 12 novo
+[ACESSO-GNB] t=0.018 célula 2 número 12 RNTI 13 novo
+[ACESSO-GNB] t=0.018 célula 2 número 13 RNTI 14 novo
+[ACESSO-GNB] t=0.018 célula 2 número 14 RNTI 15 novo
+[ACESSO-GNB] t=0.018 célula 2 número 15 RNTI 16 novo
+[ACESSO-GNB] t=0.018 célula 2 número 16 RNTI 17 novo
+[ACESSO-GNB] t=0.018 célula 2 número 17 RNTI 18 novo
+[ACESSO-GNB] t=0.018 célula 2 número 18 RNTI 19 novo
+[ACESSO-GNB] t=0.018 célula 2 número 19 RNTI 20 novo
+[ACESSO-GNB] t=0.018 célula 2 número 20 RNTI 21 novo
+[ACESSO-GNB] t=0.018 célula 2 número 21 RNTI 22 novo
+[ACESSO-GNB] t=0.018 célula 2 número 22 RNTI 23 novo
+[ACESSO-GNB] t=0.018 célula 2 número 23 RNTI 24 novo
+[ACESSO-GNB] t=0.018 célula 2 número 24 RNTI 25 novo
+[ACESSO-GNB] t=0.018 célula 2 número 25 RNTI 26 novo
+[ACESSO] t=0.025 UE IMSI 16 célula 2 número 30 comum
+[ACESSO] t=0.025 UE IMSI 17 célula 2 número 31 comum
+[ACESSO] t=0.025 UE IMSI 18 célula 2 número 32 comum
+[ACESSO] t=0.025 UE IMSI 19 célula 2 número 33 comum
+[ACESSO] t=0.025 UE IMSI 20 célula 2 número 34 comum
+[ACESSO] t=0.025 UE IMSI 21 célula 2 número 35 comum
+[ACESSO] t=0.025 UE IMSI 23 célula 2 número 36 comum
+[ACESSO] t=0.025 UE IMSI 25 célula 2 número 37 comum
+[ACESSO] t=0.025 UE IMSI 26 célula 2 número 38 comum
+[ACESSO] t=0.025 UE IMSI 27 célula 2 número 39 comum
+[ACESSO] t=0.025 UE IMSI 28 célula 2 número 40 comum
+[ACESSO] t=0.025 UE IMSI 29 célula 2 número 41 comum
+[ACESSO] t=0.025 UE IMSI 30 célula 2 número 42 comum
+[ACESSO] t=0.025 UE IMSI 31 célula 2 número 43 comum
+[ACESSO-GNB] t=0.026 célula 2 número 30 RNTI 27 novo
+[ACESSO-GNB] t=0.026 célula 2 número 31 RNTI 28 novo
+[ACESSO-GNB] t=0.026 célula 2 número 32 RNTI 29 novo
+[ACESSO-GNB] t=0.026 célula 2 número 33 RNTI 30 novo
+[ACESSO-GNB] t=0.026 célula 2 número 34 RNTI 31 novo
+[ACESSO-GNB] t=0.026 célula 2 número 35 RNTI 32 novo
+[ACESSO-GNB] t=0.026 célula 2 número 36 RNTI 33 novo
+[ACESSO-GNB] t=0.026 célula 2 número 37 RNTI 34 novo
+[ACESSO-GNB] t=0.026 célula 2 número 38 RNTI 35 novo
+[ACESSO-GNB] t=0.026 célula 2 número 39 RNTI 36 novo
+[ACESSO-GNB] t=0.026 célula 2 número 40 RNTI 37 novo
+[ACESSO-GNB] t=0.026 célula 2 número 41 RNTI 38 novo
+[ACESSO-GNB] t=0.026 célula 2 número 42 RNTI 39 novo
+[ACESSO-GNB] t=0.026 célula 2 número 43 RNTI 40 novo
+[ACESSO] t=0.034 UE IMSI 30 célula 2 número 44 comum
+[ACESSO] t=0.034 UE IMSI 31 célula 2 número 45 comum
+[ACESSO-GNB] t=0.035 célula 2 número 44 RNTI 41 novo
+[ACESSO-GNB] t=0.035 célula 2 número 45 RNTI 42 novo
+[REPETE] t=0.4s célula 1 HANDOVER UE IMSI 8 -> 2 pedido
+[ACESSO] t=0.4 UE IMSI 8 célula 2 número 52 handover
+[ACESSO-GNB] t=0.402 célula 2 número 52 RNTI 43 reservado
+[REPETE] t=0.41s célula 1 HANDOVER UE IMSI 12 -> 2 pedido
+[ACESSO] t=0.41 UE IMSI 12 célula 2 número 53 handover
+[ACESSO-GNB] t=0.412 célula 2 número 53 RNTI 44 reservado
+[REPETE] t=0.42s célula 1 HANDOVER UE IMSI 22 -> 2 pedido
+[ACESSO] t=0.42 UE IMSI 22 célula 2 número 54 handover
+[ACESSO-GNB] t=0.422 célula 2 número 54 RNTI 45 reservado
+[REPETE] t=0.43s célula 1 HANDOVER UE IMSI 24 -> 2 pedido
+[ACESSO] t=0.43 UE IMSI 24 célula 2 número 55 handover
+[ACESSO-GNB] t=0.432 célula 2 número 55 RNTI 46 reservado
+[REPETE] t=1.2s célula 2 PRB_QUOTA 25
+[ACESSO] t=3.216 UE IMSI 19 célula 1 número 46 comum
+[ACESSO-GNB] t=3.218 célula 1 número 46 RNTI 5 novo
+[ACESSO] t=4.016 UE IMSI 23 célula 1 número 47 comum
+[ACESSO-GNB] t=4.018 célula 1 número 47 RNTI 6 novo
+[REPETE] t=4.2s célula 1 PRB_QUOTA 25
+[ACESSO] t=5.056 UE IMSI 7 célula 2 número 48 comum
+[ACESSO] t=5.056 UE IMSI 21 célula 1 número 49 comum
+[ACESSO-GNB] t=5.058 célula 1 número 49 RNTI 7 novo
+[ACESSO-GNB] t=5.058 célula 2 número 48 RNTI 47 novo
+[REPETE] t=5.4s célula 1 HANDOVER UE IMSI 19 -> 2 pedido
+[ACESSO] t=5.4 UE IMSI 19 célula 2 número 52 handover
+[ACESSO-GNB] t=5.402 célula 2 número 52 RNTI 48 reservado
+[REPETE] t=5.41s célula 1 HANDOVER UE IMSI 23 -> 2 pedido
+[ACESSO] t=5.41 UE IMSI 23 célula 2 número 53 handover
+[ACESSO-GNB] t=5.412 célula 2 número 53 RNTI 49 reservado
+[REPETE] t=5.42s célula 1 HANDOVER UE IMSI 21 -> 2 pedido
+[ACESSO] t=5.42 UE IMSI 21 célula 2 número 54 handover
+[ACESSO-GNB] t=5.422 célula 2 número 54 RNTI 50 reservado
+[ACESSO] t=5.856 UE IMSI 9 célula 1 número 50 comum
+[ACESSO-GNB] t=5.858 célula 1 número 50 RNTI 8 novo
+[ACESSO] t=7.216 UE IMSI 27 célula 2 número 51 comum
+[ACESSO-GNB] t=7.218 célula 2 número 51 RNTI 51 novo
+[ACESSO] t=7.856 UE IMSI 23 célula 1 número 0 comum
+[ACESSO-GNB] t=7.858 célula 1 número 0 RNTI 9 novo
+[ACESSO] t=8.016 UE IMSI 5 célula 2 número 1 comum
+[ACESSO] t=8.016 UE IMSI 21 célula 2 número 2 comum
+[ACESSO-GNB] t=8.018 célula 2 número 1 RNTI 52 novo
+[ACESSO-GNB] t=8.018 célula 2 número 2 RNTI 53 novo
+[ACESSO] t=8.256 UE IMSI 3 célula 2 número 3 comum
+[ACESSO] t=8.256 UE IMSI 25 célula 2 número 4 comum
+[ACESSO-GNB] t=8.258 célula 2 número 3 RNTI 54 novo
+[ACESSO-GNB] t=8.258 célula 2 número 4 RNTI 55 novo
+[ACESSO] t=8.416 UE IMSI 19 célula 2 número 5 comum
+[ACESSO-GNB] t=8.418 célula 2 número 5 RNTI 56 novo
+[ACESSO] t=9.856 UE IMSI 9 célula 2 número 6 comum
+[ACESSO] t=9.856 UE IMSI 20 célula 1 número 7 comum
+[ACESSO-GNB] t=9.858 célula 1 número 7 RNTI 10 novo
+[ACESSO-GNB] t=9.858 célula 2 número 6 RNTI 57 novo
+[ACESSO] t=10.816 UE IMSI 23 célula 2 número 8 comum
+[ACESSO-GNB] t=10.818 célula 2 número 8 RNTI 58 novo
+[ACESSO] t=11.056 UE IMSI 25 célula 2 número 9 comum
+[ACESSO-GNB] t=11.058 célula 2 número 9 RNTI 59 novo
+[ACESSO] t=11.456 UE IMSI 15 célula 1 número 10 comum
+[ACESSO-GNB] t=11.458 célula 1 número 10 RNTI 11 novo
+[REPETE] t=11.8s célula 1 HANDOVER UE IMSI 7 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=11.81s célula 1 HANDOVER UE IMSI 19 -> 2 sem efeito: o UE não está ligado a esta célula
+[ACESSO] t=11.856 UE IMSI 4 célula 2 número 11 comum
+[ACESSO-GNB] t=11.858 célula 2 número 11 RNTI 60 novo
+[ACESSO] t=13.616 UE IMSI 7 célula 2 número 12 comum
+[ACESSO-GNB] t=13.618 célula 2 número 12 RNTI 61 novo
+[ACESSO] t=13.856 UE IMSI 15 célula 2 número 13 comum
+[ACESSO] t=13.856 UE IMSI 27 célula 1 número 14 comum
+[ACESSO-GNB] t=13.858 célula 1 número 14 RNTI 12 novo
+[ACESSO-GNB] t=13.858 célula 2 número 13 RNTI 62 novo
+[ACESSO] t=14.016 UE IMSI 23 célula 2 número 15 comum
+[ACESSO-GNB] t=14.018 célula 2 número 15 RNTI 63 novo
+[ACESSO] t=15.056 UE IMSI 9 célula 2 número 16 comum
+[ACESSO-GNB] t=15.058 célula 2 número 16 RNTI 64 novo
+[ACESSO] t=16.016 UE IMSI 5 célula 2 número 17 comum
+[ACESSO-GNB] t=16.018 célula 2 número 17 RNTI 65 novo
+[ACESSO] t=16.256 UE IMSI 8 célula 1 número 18 comum
+[ACESSO-GNB] t=16.258 célula 1 número 18 RNTI 13 novo
+[ACESSO] t=16.416 UE IMSI 25 célula 2 número 19 comum
+[ACESSO-GNB] t=16.418 célula 2 número 19 RNTI 66 novo
+[ACESSO] t=16.656 UE IMSI 21 célula 2 número 20 comum
+[ACESSO-GNB] t=16.658 célula 2 número 20 RNTI 67 novo
+[REPETE] t=17.6s célula 1 HANDOVER UE IMSI 22 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=17.61s célula 1 HANDOVER UE IMSI 4 -> 2 sem efeito: o UE não está ligado a esta célula
+[ACESSO] t=17.616 UE IMSI 3 célula 2 número 21 comum
+[ACESSO-GNB] t=17.618 célula 2 número 21 RNTI 68 novo
+[REPETE] t=17.62s célula 1 HANDOVER UE IMSI 9 -> 2 sem efeito: o UE não está ligado a esta célula
+[ACESSO] t=18.416 UE IMSI 9 célula 2 número 22 comum
+[ACESSO-GNB] t=18.418 célula 2 número 22 RNTI 69 novo
+[ACESSO] t=18.656 UE IMSI 15 célula 1 número 23 comum
+[ACESSO-GNB] t=18.658 célula 1 número 23 RNTI 14 novo
+[ACESSO] t=18.816 UE IMSI 25 célula 2 número 24 comum
+[ACESSO-GNB] t=18.818 célula 2 número 24 RNTI 70 novo
+[ACESSO] t=19.056 UE IMSI 19 célula 1 número 25 comum
+[ACESSO-GNB] t=19.058 célula 1 número 25 RNTI 15 novo
+[ACESSO] t=19.856 UE IMSI 27 célula 2 número 26 comum
+[ACESSO-GNB] t=19.858 célula 2 número 26 RNTI 71 novo
+[NLI] fim: 20 s simulados

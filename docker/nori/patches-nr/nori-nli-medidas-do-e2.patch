@@ -1,0 +1,67 @@
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -413,9 +413,45 @@
+     Simulator::ScheduleNow(&AplicarGravados, gnbs, lote); // depois dos eventos já marcados para o instante, como no patch 0007
+ }
+ 
++void
++MedirComoOE2(NetDeviceContainer gnbs, double janela)
++{
++    // As mesmas consultas de E2Interface::XappRdlUeRadio: por célula, por UE ligado a ela, a perda até cada célula
++    Simulator::Schedule(Seconds(janela), &MedirComoOE2, gnbs, janela);
++    for (uint32_t i = 0; i < gnbs.GetN(); ++i)
++    {
++        auto gnb = DynamicCast<NrGnbNetDevice>(gnbs.Get(i));
++        ObjectMapValue m;
++        gnb->GetRrc()->GetAttribute("UeMap", m);
++        for (auto it = m.Begin(); it != m.End(); ++it)
++        {
++            auto ue = DynamicCast<NrUeManager>(it->second);
++            Ptr<MobilityModel> ueMob;
++            for (auto n = NodeList::Begin(); ue && n != NodeList::End() && !ueMob; ++n)
++            {
++                for (uint32_t d = 0; d < (*n)->GetNDevices(); ++d)
++                {
++                    auto dev = DynamicCast<NrUeNetDevice>((*n)->GetDevice(d));
++                    if (dev && dev->GetImsi() == ue->GetImsi())
++                    {
++                        ueMob = (*n)->GetObject<MobilityModel>();
++                    }
++                }
++            }
++            for (uint32_t g = 0; ueMob && g < gnbs.GetN(); ++g)
++            {
++                auto outra = DynamicCast<NrGnbNetDevice>(gnbs.Get(g));
++                outra->GetPhy(0)->GetSpectrumPhy()->GetSpectrumChannel()->GetPropagationLossModel()->CalcRxPower(
++                    0.0, outra->GetNode()->GetObject<MobilityModel>(), ueMob);
++            }
++        }
++    }
++}
++
+ int
+ main(int argc, char* argv[])
+ {
++    double medidas = 0;
+     std::string comandos;
+     std::string arquivo;
+     std::string ajustes;
+@@ -435,6 +471,7 @@
+     cmd.AddValue("ajustes", "Ajustes sobre o arquivo: /caminho=valorJSON, separados por ;", ajustes);
+     cmd.AddValue("semente", "Semente do gerador do ns-3", semente);
+     cmd.AddValue("execucao", "Índice da repetição (RngRun)", execucao);
++    cmd.AddValue("medidas", "Repete as consultas de medida do E2 a cada N segundos", medidas);
+     cmd.AddValue("e2", "Instala a terminação E2 em cada gNB", e2);
+     cmd.AddValue("ricIp", "Endereço IP do E2 termination do Near-RT RIC", ricIp);
+     cmd.AddValue("ricPorta", "Porta SCTP do E2 termination", ricPorta);
+@@ -749,6 +786,10 @@
+         }
+     }
+ 
++    if (medidas > 0)
++    {
++        Simulator::Schedule(Seconds(medidas), &MedirComoOE2, gnbDevs, medidas);
++    }
+     // 7. Medidas e execução
+     Amostrador amostrador(ueDevs, c.value("periodoKpi", 0.1), simTime);
+     FlowMonitorHelper fluxo;

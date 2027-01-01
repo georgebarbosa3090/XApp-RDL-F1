@@ -1,0 +1,92 @@
+[NLI] S2: 2 gNB(s), 30 UE(s), 20 s, semente 1, execução 26009
+[NLI] gNB 0: célula 1 em 0:0:25, 4 dBm
+[NLI] gNB 1: célula 2 em 80:0:25, 4 dBm
+[NLI] UE 0: IMSI 2, SST 2, em 31.848:50.9502:1.5
+[NLI] UE 1: IMSI 3, SST 1, em 113.084:98.3531:1.5
+[NLI] UE 2: IMSI 4, SST 3, em 84.3584:75.5183:1.5
+[NLI] UE 3: IMSI 5, SST 2, em 255.432:53.0507:1.5
+[NLI] UE 4: IMSI 6, SST 1, em 20.7593:9.98561:1.5
+[NLI] UE 5: IMSI 7, SST 3, em 184.671:104.131:1.5
+[NLI] UE 6: IMSI 8, SST 2, em 0.163555:27.6291:1.5
+[NLI] UE 7: IMSI 9, SST 1, em 116.074:53.6467:1.5
+[NLI] UE 8: IMSI 10, SST 3, em 23.7938:32.4039:1.5
+[NLI] UE 9: IMSI 11, SST 2, em 86.664:72.4663:1.5
+[NLI] UE 10: IMSI 12, SST 1, em 148.582:21.0074:1.5
+[NLI] UE 11: IMSI 13, SST 3, em 98.8246:44.9272:1.5
+[NLI] UE 12: IMSI 14, SST 2, em 66.4632:13.3864:1.5
+[NLI] UE 13: IMSI 15, SST 1, em 266.057:53.768:1.5
+[NLI] UE 14: IMSI 16, SST 3, em 156.951:42.1834:1.5
+[NLI] UE 15: IMSI 17, SST 2, em 153.123:42.0983:1.5
+[NLI] UE 16: IMSI 18, SST 1, em 74.3313:90.8181:1.5
+[NLI] UE 17: IMSI 19, SST 3, em 131.76:55.5905:1.5
+[NLI] UE 18: IMSI 20, SST 2, em 117.686:112.756:1.5
+[NLI] UE 19: IMSI 21, SST 1, em 109.627:38.4057:1.5
+[NLI] UE 20: IMSI 22, SST 3, em 191.704:66.8488:1.5
+[NLI] UE 21: IMSI 23, SST 2, em 190.16:59.306:1.5
+[NLI] UE 22: IMSI 24, SST 1, em 9.59622:109.297:1.5
+[NLI] UE 23: IMSI 25, SST 3, em 271.949:0.608687:1.5
+[NLI] UE 24: IMSI 26, SST 2, em 83.24:112.371:1.5
+[NLI] UE 25: IMSI 27, SST 1, em 109.797:37.3382:1.5
+[NLI] UE 26: IMSI 28, SST 3, em 70.8737:98.1264:1.5
+[NLI] UE 27: IMSI 29, SST 2, em 275.78:79.9119:1.5
+[NLI] UE 28: IMSI 30, SST 1, em 167.692:81.1965:1.5
+[NLI] UE 29: IMSI 31, SST 3, em 165.541:113.686:1.5
+[REPETE] t=1.2s célula 2 PRB_QUOTA 25
+[REPETE] t=2.6s célula 1 HANDOVER UE IMSI 2 -> 2 pedido
+[REPETE] t=2.61s célula 1 HANDOVER UE IMSI 6 -> 2 pedido
+[REPETE] t=2.62s célula 1 HANDOVER UE IMSI 8 -> 2 pedido
+[REPETE] t=2.63s célula 1 HANDOVER UE IMSI 10 -> 2 pedido
+[REPETE] t=2.64s célula 1 HANDOVER UE IMSI 24 -> 2 pedido
+[REPETE] t=6.6s célula 1 PRB_QUOTA 25
+[REPETE] t=7.8s célula 1 HANDOVER UE IMSI 29 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=7.81s célula 1 HANDOVER UE IMSI 22 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=7.82s célula 1 HANDOVER UE IMSI 15 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=7.83s célula 1 HANDOVER UE IMSI 6 -> 2 pedido
+[REPETE] t=9s célula 1 PRB_QUOTA 80
+[REPETE] t=10.4s célula 2 HANDOVER UE IMSI 3 -> 1 pedido
+[REPETE] t=10.41s célula 2 HANDOVER UE IMSI 4 -> 1 pedido
+[REPETE] t=10.42s célula 2 HANDOVER UE IMSI 9 -> 1 pedido
+[REPETE] t=10.43s célula 2 HANDOVER UE IMSI 11 -> 1 pedido
+[REPETE] t=10.44s célula 2 HANDOVER UE IMSI 12 -> 1 pedido
+[REPETE] t=10.45s célula 2 HANDOVER UE IMSI 13 -> 1 pedido
+[REPETE] t=10.46s célula 2 HANDOVER UE IMSI 14 -> 1 pedido
+[REPETE] t=10.47s célula 2 HANDOVER UE IMSI 16 -> 1 pedido
+[REPETE] t=10.48s célula 2 HANDOVER UE IMSI 17 -> 1 pedido
+[REPETE] t=10.49s célula 2 HANDOVER UE IMSI 18 -> 1 pedido
+[REPETE] t=10.5s célula 2 HANDOVER UE IMSI 19 -> 1 pedido
+[REPETE] t=10.51s célula 2 HANDOVER UE IMSI 20 -> 1 pedido
+[REPETE] t=10.52s célula 2 HANDOVER UE IMSI 21 -> 1 pedido
+[REPETE] t=10.53s célula 2 HANDOVER UE IMSI 26 -> 1 pedido
+[REPETE] t=10.54s célula 2 HANDOVER UE IMSI 27 -> 1 pedido
+[REPETE] t=10.55s célula 2 HANDOVER UE IMSI 28 -> 1 pedido
+[REPETE] t=10.56s célula 2 HANDOVER UE IMSI 30 -> 1 pedido
+[REPETE] t=10.57s célula 2 HANDOVER UE IMSI 2 -> 1 pedido
+[REPETE] t=10.58s célula 2 HANDOVER UE IMSI 7 -> 1 pedido
+[REPETE] t=10.59s célula 2 HANDOVER UE IMSI 23 -> 1 pedido
+[REPETE] t=10.6s célula 2 HANDOVER UE IMSI 29 -> 1 pedido
+[REPETE] t=10.6s célula 1 PRB_QUOTA 25
+[REPETE] t=10.61s célula 2 HANDOVER UE IMSI 6 -> 1 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=10.62s célula 2 HANDOVER UE IMSI 5 -> 1 pedido
+[REPETE] t=10.63s célula 2 HANDOVER UE IMSI 25 -> 1 pedido
+[REPETE] t=10.64s célula 2 HANDOVER UE IMSI 15 -> 1 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.8s célula 1 HANDOVER UE IMSI 8 -> 2 pedido
+[REPETE] t=12.81s célula 1 HANDOVER UE IMSI 10 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.82s célula 1 HANDOVER UE IMSI 24 -> 2 pedido
+[REPETE] t=12.83s célula 1 HANDOVER UE IMSI 3 -> 2 pedido
+[REPETE] t=12.84s célula 1 HANDOVER UE IMSI 4 -> 2 pedido
+[REPETE] t=12.85s célula 1 HANDOVER UE IMSI 9 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.86s célula 1 HANDOVER UE IMSI 11 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.87s célula 1 HANDOVER UE IMSI 13 -> 2 pedido
+[REPETE] t=12.88s célula 1 HANDOVER UE IMSI 14 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.89s célula 1 HANDOVER UE IMSI 16 -> 2 pedido
+[REPETE] t=12.9s célula 1 HANDOVER UE IMSI 17 -> 2 pedido
+[REPETE] t=12.91s célula 1 HANDOVER UE IMSI 18 -> 2 pedido
+[REPETE] t=12.92s célula 1 HANDOVER UE IMSI 20 -> 2 pedido
+[REPETE] t=12.93s célula 1 HANDOVER UE IMSI 6 -> 2 pedido
+[REPETE] t=12.94s célula 1 HANDOVER UE IMSI 31 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.95s célula 1 HANDOVER UE IMSI 29 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=12.96s célula 1 HANDOVER UE IMSI 23 -> 2 pedido
+[REPETE] t=17.6s célula 1 PRB_QUOTA 80
+[REPETE] t=17.8s célula 1 HANDOVER UE IMSI 6 -> 2 sem efeito: o UE não está ligado a esta célula
+[REPETE] t=17.81s célula 1 HANDOVER UE IMSI 29 -> 2 pedido
+[NLI] fim: 20 s simulados
