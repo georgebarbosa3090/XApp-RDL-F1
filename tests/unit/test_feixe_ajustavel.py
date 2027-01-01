@@ -106,6 +106,16 @@ def test_channel_follows_the_ue_wherever_a_beam_points_to_a_moving_ue():
             assert 0 < max(moving) * c["radio"]["atualizacaoCanalMs"] / 1000 <= 1, path.name
 
 
+def test_the_beam_measure_comes_from_the_simulated_channel():
+    """docs/07, achado 129: só com a direção do UE, a medida aponta o feixe errado para UE sem visada."""
+    text = (PATCHES / "0015-rdl-medida-de-feixe-pelo-canal.patch").read_text(encoding="utf-8")
+    gains = text[text.index(" NoriRdlBeamforming::GetGains("):text.index("--- a/model/nori-rdl-beamforming.h")]
+    removed = "\n".join(line for line in gains.splitlines() if line.startswith("-"))
+    added = "\n".join(line for line in gains.splitlines() if line.startswith("+"))
+    assert "CreateObject<DirectPathBeamforming>()" in removed and "DirectPathBeamforming" not in added
+    assert "->GetChannel(" in added and "IsReverse(" in added
+
+
 def test_beams_of_the_ue_come_from_the_kpm():
     kpm = {MEID: {"node": {}, "ues": [
         {"ue_id": 3, "measurements": {"RF.serving.BeamIndex": 5, "RF.L1RSRP.beam.5": -80.5, "RF.L1RSRP.beam.6": -75.0}},

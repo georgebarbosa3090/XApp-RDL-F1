@@ -163,7 +163,7 @@ Médias das cinco execuções de cada braço, só informadas:
 
 **O que isso permite concluir:**
 - A campanha não mede quanto vale trocar o feixe de um UE que anda. Para isso, o canal do S6G precisa acompanhar o movimento.
-- Se a troca ajuda com o canal atualizado, só outra campanha responde, com pré-registro e sementes novas. O canal foi corrigido e testado sem o RIC no mesmo dia ([08](../08_malha_fechada.md) §4.4): a troca passou a melhorar o sinal dos UEs com visada, e continua piorando o dos UEs sem visada.
+- Se a troca ajuda com o canal atualizado, só outra campanha responde, com pré-registro e sementes novas. O canal e a medida de feixe foram corrigidos e testados sem o RIC no mesmo dia ([08](../08_malha_fechada.md) §4.4, achados 128 e 129): a troca passou a melhorar o sinal dos UEs com e sem visada.
 - Nenhuma outra campanha tem esse defeito: fora do S6F e do S6G, os cenários com UEs que andam usam antena de um elemento.
 
 Conta: `scripts/closed_loop/conferir_ganho_do_feixe.py`.

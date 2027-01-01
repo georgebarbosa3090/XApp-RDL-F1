@@ -1,0 +1,97 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0015, local; depende do 0013).
+
+A medida por feixe (RF.L1RSRP.beam.<índice>) usa o canal simulado, com os caminhos refletidos, e não só a direção do UE
+(docs/07, achado 129). A mesma medida escolhe o feixe inicial e o do handover. Só vale com radio.gradeFeixes.
+
+--- a/model/nori-rdl-beamforming.cc
++++ b/model/nori-rdl-beamforming.cc
+@@ -1,12 +1,13 @@
+ /*
+  * Autor: George Barbosa
+- * Software próprio do projeto xApp RDL (patches 0012 e 0013).
++ * Software próprio do projeto xApp RDL (patches 0012, 0013 e 0015).
+  *
+  * SPDX-License-Identifier: GPL-2.0-only
+  */
+ 
+ #include "nori-rdl-beamforming.h"
+ 
++#include "ns3/mobility-model.h"
+ #include "ns3/net-device.h"
+ #include "ns3/node-list.h"
+ #include "ns3/node.h"
+@@ -15,6 +16,8 @@
+ #include "ns3/nr-spectrum-phy.h"
+ #include "ns3/nr-ue-net-device.h"
+ #include "ns3/nr-ue-phy.h"
++#include "ns3/spectrum-channel.h"
++#include "ns3/three-gpp-spectrum-propagation-loss-model.h"
+ #include "ns3/uniform-planar-array.h"
+ 
+ #include <algorithm>
+@@ -103,21 +106,33 @@
+ NoriRdlBeamforming::GetGains(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy, const Ptr<NrSpectrumPhy>& ueSpectrumPhy)
+ {
+     auto antenna = gnbSpectrumPhy->GetAntenna()->GetObject<UniformPlanarArray>();
+-    // O feixe apontado ao UE tem o conjugado da resposta da antena naquela direção, com norma 1: o ganho de outro
+-    // vetor w sobre um elemento é N * |<w, apontado>|^2
+-    const auto pointed = CreateObject<DirectPathBeamforming>()
+-                             ->GetBeamformingVectors(gnbSpectrumPhy, ueSpectrumPhy)
+-                             .first.first;
++    auto ueAntenna = ueSpectrumPhy->GetAntenna()->GetObject<PhasedArrayModel>();
++    // [0015] A matriz do canal simulado, e não a direção do UE: sem visada, o sinal chega por reflexões
++    auto loss = DynamicCast<ThreeGppSpectrumPropagationLossModel>(
++        gnbSpectrumPhy->GetSpectrumChannel()->GetPhasedArraySpectrumPropagationLossModel());
++    NS_ABORT_MSG_UNLESS(loss, "grade de feixes: a medida por feixe exige o modelo de canal ThreeGpp");
++    const auto channel =
++        loss->GetChannelModel()->GetChannel(gnbSpectrumPhy->GetDevice()->GetNode()->GetObject<MobilityModel>(),
++                                            ueSpectrumPhy->GetDevice()->GetNode()->GetObject<MobilityModel>(),
++                                            antenna,
++                                            ueAntenna);
++    // Matriz gerada com o UE como transmissor: o ns-3 aplica o conjugado do feixe da gNB (CalculateLongTermComponent)
++    const bool reverse = channel->IsReverse(antenna->GetId(), ueAntenna->GetId());
+     std::vector<std::pair<uint32_t, double>> gains;
+     for (uint32_t beam = 0; beam < GetGridSize(); ++beam)
+     {
+         const auto w = GridWeights(antenna, beam);
+-        std::complex<double> sum(0.0, 0.0);
+-        for (size_t i = 0; i < w.GetSize(); ++i)
++        double power = 0.0;
++        for (size_t c = 0; c < channel->m_channel.GetNumPages(); ++c)
+         {
+-            sum += w[i] * std::conj(pointed[i]);
++            std::complex<double> sum(0.0, 0.0);
++            for (size_t i = 0; i < w.GetSize(); ++i)
++            {
++                sum += reverse ? std::conj(w[i]) * channel->m_channel(i, 0, c) : w[i] * channel->m_channel(0, i, c);
++            }
++            power += std::norm(sum);
+         }
+-        gains.emplace_back(beam, 10.0 * std::log10(std::max(1e-6, w.GetSize() * std::norm(sum))));
++        gains.emplace_back(beam, 10.0 * std::log10(std::max(1e-6, power)));
+     }
+     std::stable_sort(gains.begin(), gains.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+     return gains;
+--- a/model/nori-rdl-beamforming.h
++++ b/model/nori-rdl-beamforming.h
+@@ -1,6 +1,6 @@
+ /*
+  * Autor: George Barbosa
+- * Software próprio do projeto xApp RDL (patches 0012 e 0013).
++ * Software próprio do projeto xApp RDL (patches 0012, 0013 e 0015).
+  *
+  * SPDX-License-Identifier: GPL-2.0-only
+  */
+@@ -59,8 +59,9 @@
+     static void SetBeam(uint32_t gnbNodeId, uint32_t ueNodeId, uint32_t beam);
+ 
+     /**
+-     * Ganho de cada feixe da grade na direção do UE, em dB sobre um elemento, do maior para o menor. Só o caminho
+-     * direto: é a medida ideal de um sinal de referência por feixe, sem desvanecimento nem erro.
++     * [0015] Ganho de cada feixe da grade no canal simulado entre a gNB e o UE, em dB sobre a perda de percurso, do maior
++     * para o menor: a soma das potências dos caminhos do canal (diretos e refletidos). É a medida ideal de um sinal de
++     * referência por feixe na banda toda, sem ruído nem interferência.
+      */
+     static std::vector<std::pair<uint32_t, double>> GetGains(const Ptr<NrSpectrumPhy>& gnbSpectrumPhy,
+                                                              const Ptr<NrSpectrumPhy>& ueSpectrumPhy);

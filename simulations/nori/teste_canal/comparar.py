@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # Autor: George Barbosa
 # Software próprio do projeto xApp RDL. Licença: Apache-2.0 (ver LICENSE e AUTHORS.md).
-"""Resume o teste do canal sem o RIC (docs/07, achado 128; docs/08 §4.4).
+"""Resume o teste do canal e da medida de feixe sem o RIC (docs/07, achados 128 e 129; docs/08 §4.4).
 
     python comparar.py <pasta com as saídas do rodar.sh>
 
-Braços: par (canal parado), atr (só o atributo do ns-3), nov (patch 0014); _f sem troca de feixe, _t com a regra da
+Braços: par (canal parado), atr (só o atributo do ns-3), nov (patch 0014), med (patches 0014 e 0015, com a medida de feixe
+pelo canal simulado); svn e svm são o nov e o med com todos os UEs sem visada; _f sem troca de feixe, _t com a regra da
 Beamformer dentro do simulador; F_ é o S6F. Ganhos em dB sobre um elemento da antena. Amostras a partir do segundo 2.
 """
 
@@ -42,6 +43,13 @@ def resumo(linhas):
     return out
 
 
+def mesmo_canal(a, b):
+    """% das amostras do mesmo UE, célula e instante em que os dois braços têm o mesmo canal (o melhor ganho possível)."""
+    ref = {(r["t"], r["imsi"], r["cell"]): r["real_max"] for r in b}
+    v = [abs(r["real_max"] - x) < 1e-3 for r in a if (x := ref.get((r["t"], r["imsi"], r["cell"]))) is not None]
+    return round(100 * mean(v), 1) if v else None
+
+
 def diferencas(troca, fixo):
     """(ganho prometido, ganho no canal, SINR, visada), troca menos fixo: mesmo UE, célula e instante, feixes diferentes."""
     ref = {(r["t"], r["imsi"]): r for r in fixo}
@@ -64,11 +72,14 @@ def main() -> None:
         if braco and semente.isdigit():
             dados.setdefault(braco, {})[int(semente)] = ler(pasta)
     out = {b: resumo([r for s in d.values() for r in s]) for b, d in dados.items()}
-    for canal in ("par", "nov"):
-        t, f = dados.get(f"{canal}_t", {}), dados.get(f"{canal}_f", {})
+    # Troca menos fixo em cada canal e medida; depois, medida nova (0015) menos antiga, as duas com a troca
+    for nome, a, b in [*((f"troca_menos_fixo_{c}", f"{c}_t", f"{c}_f") for c in ("par", "nov", "med", "svn", "svm")),
+                       ("medida_nova_menos_antiga", "med_t", "nov_t"), ("medida_nova_menos_antiga_sem_visada", "svm_t", "svn_t")]:
+        t, f = dados.get(a, {}), dados.get(b, {})
         por_semente = {s: diferencas(t[s], f[s]) for s in sorted(t.keys() & f.keys())}
         v = [x for d in por_semente.values() for x in d]
-        out[f"troca_menos_fixo_{canal}"] = {
+        out[nome] = {
+            "mesmo_canal_pct_por_semente": {s: mesmo_canal(t[s], f[s]) for s in por_semente},
             "todas": medias(v), "com_visada": medias([x for x in v if x[3]]), "sem_visada": medias([x for x in v if not x[3]]),
             "sinr_db_por_semente": {s: round(mean(x[2] for x in d), 2) if d else None for s, d in por_semente.items()}}
     print(json.dumps(out, ensure_ascii=False, indent=1))

@@ -6,13 +6,14 @@ posição atual a cada período, sempre com a gNB como transmissora (docs/07, ac
 
 --- a/examples/nori-nli.cc
 +++ b/examples/nori-nli.cc
-@@ -224,6 +224,36 @@
+@@ -224,6 +224,37 @@
      no->AggregateObject(wp);
  }
  
 +/**
 + * [xapp-rdl 0014] Refaz os canais na posição atual dos nós, sempre com a gNB como transmissora. Fora deste evento nada
-+ * os refaz. Se um UE os refizesse ao transmitir, o ns-3 aplicaria o conjugado do feixe da gNB
++ * os refaz: o período volta a zero, porque com outro valor o ns-3 sortearia canal novo para os pares de UEs que andaram
++ * mais de 1 m. Se um UE os refizesse ao transmitir, o ns-3 aplicaria o conjugado do feixe da gNB
 + * (CalculateLongTermComponent, em three-gpp-spectrum-propagation-loss-model.cc): direção espelhada.
 + */
 +void
@@ -35,7 +36,7 @@ posição atual a cada período, sempre com a gNB como transmissora (docs/07, ac
 +                              phyGnb->GetAntenna()->GetObject<PhasedArrayModel>(),
 +                              NrHelper::GetUePhy(ue, 0)->GetSpectrumPhy()->GetAntenna()->GetObject<PhasedArrayModel>());
 +        }
-+        canal->SetAttribute("UpdatePeriod", TimeValue(Hours(1)));
++        canal->SetAttribute("UpdatePeriod", TimeValue(Seconds(0)));
 +    }
 +    Simulator::Schedule(periodo, &AtualizarCanal, gnbs, ues, periodo);
 +}
@@ -43,7 +44,7 @@ posição atual a cada período, sempre com a gNB como transmissora (docs/07, ac
  /** Fatia do UE no escalonador da célula, quando a conexão se estabelece ou o handover termina */
  void
  UeNaCelula(Ptr<NoriRdlSchedulerOfdma> escalonador, uint64_t imsi, uint16_t, uint16_t rnti)
-@@ -369,7 +399,7 @@
+@@ -369,7 +400,7 @@
               "radio",
               {"frequenciaHz", "larguraHz", "numerologia", "canal", "condicao", "modeloCanal", "srs", "antenaGnb",
                "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas", "colunasAtivas",
@@ -52,7 +53,7 @@ posição atual a cada período, sempre com a gNB como transmissora (docs/07, ac
      const json escalonador = c.value("escalonador", json::object());
      Conferir(escalonador, "escalonador", {"tipo", "atributos"});
      const json handover = c.value("handover", json::object());
-@@ -406,6 +436,19 @@
+@@ -406,6 +437,19 @@
      NS_ABORT_MSG_IF(posGnb.empty(), "o cenário precisa de ao menos um gNB");
      const std::vector<Ue> ues = ExpandirUes(c.at("ues"), posGnb, geo);
      NS_ABORT_MSG_IF(ues.empty(), "o cenário precisa de ao menos um UE");
@@ -67,12 +68,12 @@ posição atual a cada período, sempre com a gNB como transmissora (docs/07, ac
 +            NS_ABORT_MSG_IF(!ue.mobilidade.is_null() && ue.mobilidade.at("velocidade").get<double>() * canalMs > 1000,
 +                            "radio.atualizacaoCanalMs: um UE anda mais de 1 m entre duas atualizações");
 +        }
-+        Config::SetDefault("ns3::ThreeGppChannelModel::UpdatePeriod", TimeValue(Hours(1)));
++        Config::SetDefault("ns3::ThreeGppChannelModel::UpdatePeriod", TimeValue(Seconds(0)));
 +    }
  
      std::cout << "[NLI] " << c.value("nome", arquivo) << ": " << posGnb.size() << " gNB(s), " << ues.size()
                << " UE(s), " << simTime << " s, semente " << semente << ", execução " << execucao << std::endl;
-@@ -694,6 +737,11 @@
+@@ -694,6 +738,11 @@
          }
      }
  
