@@ -171,7 +171,7 @@ O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o fei
 Descrição: a mudança do SINR é a média do segundo seguinte à troca menos a média das três leituras anteriores, no mesmo UE e na mesma célula.
 
 - **O canal e a medida funcionam com o RIC:** o feixe que a Beamformer pede agora chega mais forte ao UE.
-- **Limite:** é uma execução por versão, com sementes diferentes e sem braço sem a troca. O SINR também muda porque o UE anda. O efeito da troca precisa de campanha própria, com pré-registro e sementes novas.
+- **Limite:** é uma execução por versão, com sementes diferentes e sem braço sem a troca. O SINR também muda porque o UE anda. O efeito da troca será medido no [pré-registro 36](preregistros/36_s6g_troca_canal_corrigido.md), com sementes novas.
 - **Primeira janela:** levou 10,0 s para decidir, com a simulação parada à espera. As 74 janelas foram completas.
 
 **Teste do canal e da medida de feixe, sem o RIC (2027-01-01):** só os 6 UEs que andam, com tráfego leve, 10 s simulados e sementes 1 a 5 (1 a 3 no S6F), 61 simulações. A regra da Beamformer roda dentro do simulador. As amostras são de 200 em 200 ms, a partir do segundo 2. Com a mesma semente, todos os braços têm o mesmo canal. É um teste do simulador, e não evidência da RDL.

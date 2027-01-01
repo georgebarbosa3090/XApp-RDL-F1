@@ -128,7 +128,7 @@ O S6G é o S6F com o feixe escolhido por UE, e não por célula. Rodou no RIC re
 | xApps | as seis do S6 (`S6Fx06`) | as mesmas (`S6Gx06`) |
 
 - **Quem deve gerar pedidos:** os 6 UEs que andam. Um UE parado já começa no melhor feixe.
-- **Campanha feita:** com e sem a troca de feixe, no [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md). A troca piorou o sinal, porque o canal do cenário não acompanha o UE que anda ([achado 128](07_certificacao_e_achados.md)). O canal (patch 0014) e a medida de feixe (patch 0015, achado 129) foram corrigidos em 2027-01-01. No teste sem o RIC, a troca melhorou o sinal dos UEs com e sem visada ([08](08_malha_fechada.md) §4.4). No RIC real, uma execução de validação em 2027-01-01 mostrou o SINR subindo em 7 das 8 trocas. Antes de outra campanha, falta escrever o pré-registro.
+- **Campanha feita:** com e sem a troca de feixe, no [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md). A troca piorou o sinal, porque o canal do cenário não acompanha o UE que anda ([achado 128](07_certificacao_e_achados.md)). O canal (patch 0014) e a medida de feixe (patch 0015, achado 129) foram corrigidos em 2027-01-01. No teste sem o RIC, a troca melhorou o sinal dos UEs com e sem visada ([08](08_malha_fechada.md) §4.4). No RIC real, uma execução de validação em 2027-01-01 mostrou o SINR subindo em 7 das 8 trocas. A repetição da campanha está no [pré-registro 36](preregistros/36_s6g_troca_canal_corrigido.md), ainda sem execuções.
 - **Conflitos esperados:** Beamformer contra CCO e EnergySaver, pela SINR, e contra o Load Balancer, no handover do mesmo UE.
 
 São 30 UEs, 10 por fatia, em quatro células a 200 m:
