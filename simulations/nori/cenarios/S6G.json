@@ -5,7 +5,7 @@
              "topology": {"neighbors": {"gnb_0": ["gnb_1", "gnb_2"], "gnb_1": ["gnb_0", "gnb_3"],
                                         "gnb_2": ["gnb_0", "gnb_3"], "gnb_3": ["gnb_1", "gnb_2"]}}},
   "simTime": 30, "janelaDecisao": 0.2,
-  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMa", "srs": false, "antenaGnb": [4, 8], "gradeFeixes": [4, 8], "antenaUe": [1, 1]},
+  "radio": {"frequenciaHz": 3.5e9, "larguraHz": 100e6, "canal": "UMa", "srs": false, "antenaGnb": [4, 8], "gradeFeixes": [4, 8], "antenaUe": [1, 1], "atualizacaoCanalMs": 100},
   "escalonador": {"tipo": "ns3::NoriRdlSchedulerOfdma"}, "fatiamento": {"1": 80, "2": 20, "3": 100},
   "handover": {"tipo": "ns3::NoriRdlMroHandoverAlgorithm"},
   "gnbs": [{"posicao": [0, 0, 25]}, {"posicao": [200, 0, 25]}, {"posicao": [0, 200, 25]}, {"posicao": [200, 200, 25]}],

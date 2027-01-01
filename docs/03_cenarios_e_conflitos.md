@@ -109,7 +109,8 @@ O S6F existe para a Beamformer ter um feixe para ajustar. Rodou no RIC real em 2
 | Antena da gNB | 1 elemento | 4 linhas por 8 colunas, com 2 colunas ligadas no início |
 | Largura do feixe | não há feixe | ajustável pelo RIC, de 1 a 8 colunas |
 | xApps | de 2 a 30 | as seis do S6 (`S6Fx06`) |
-| Rede, tráfego, canal, mobilidade e handover | os do S6E | os mesmos |
+| Canal | fixo desde o início | refeito a cada 100 ms na posição atual do UE (patch 0014, desde 2027-01-01) |
+| Rede, tráfego, mobilidade e handover | os do S6E | os mesmos |
 
 - **Conflitos esperados:** Beamformer contra CCO e contra EnergySaver, indiretos, pela SINR. **Na validação não ocorreu nenhum:** com a xApp corrigida (achado 126), a cobertura é boa demais para ela pedir outra largura. Para estudar conflito de feixe, use o S6G ou redesenhe o S6F.
 - **Não é comparável com o S6 nem com o S6E:** o ganho da antena muda a SINR de todos os UEs.
@@ -127,7 +128,7 @@ O S6G é o S6F com o feixe escolhido por UE, e não por célula. Rodou no RIC re
 | xApps | as seis do S6 (`S6Fx06`) | as mesmas (`S6Gx06`) |
 
 - **Quem deve gerar pedidos:** os 6 UEs que andam. Um UE parado já começa no melhor feixe.
-- **Campanha feita:** com e sem a troca de feixe, no [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md). A troca piorou o sinal, porque o canal do cenário não acompanha o UE que anda ([achado 128](07_certificacao_e_achados.md)). O S6G precisa dessa correção antes de outra campanha.
+- **Campanha feita:** com e sem a troca de feixe, no [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md). A troca piorou o sinal, porque o canal do cenário não acompanha o UE que anda ([achado 128](07_certificacao_e_achados.md)). A correção está no cenário desde 2027-01-01 (patch 0014) e melhorou o sinal no teste sem o RIC, mas só para UEs com visada ([08](08_malha_fechada.md) §4.4). Antes de outra campanha, falta corrigir a medida de feixe sem visada (achado 129), validar no RIC real e escrever o pré-registro.
 - **Conflitos esperados:** Beamformer contra CCO e EnergySaver, pela SINR, e contra o Load Balancer, no handover do mesmo UE.
 
 São 30 UEs, 10 por fatia, em quatro células a 200 m:

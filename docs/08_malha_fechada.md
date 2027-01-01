@@ -118,7 +118,7 @@ O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o fei
 **Feixe de cada UE, numa grade (`BEAM_INDEX`):**
 - **Grade:** feixes fixos (DFT) sobre a antena de 4 por 8 elementos, 4 na vertical e 8 na horizontal. O índice é `linha × 8 + coluna`.
 - **Início:** no acesso e no handover, a gNB dá ao UE o melhor feixe da grade. Depois disso, o feixe só muda por pedido.
-- **Medida:** o KPM de cada UE traz o feixe em uso (`RF.serving.BeamIndex`) e a potência recebida nos 4 melhores e no em uso (`RF.L1RSRP.beam.<índice>`). É uma medida ideal: só o caminho direto, sem desvanecimento nem erro.
+- **Medida:** o KPM de cada UE traz o feixe em uso (`RF.serving.BeamIndex`) e a potência recebida nos 4 melhores e no em uso (`RF.L1RSRP.beam.<índice>`). É calculada só pelo caminho direto, sem desvanecimento nem erro: vale para UE com visada, e não para UE sem visada ([achado 129](07_certificacao_e_achados.md)).
 - **Regra da xApp:** pede a troca quando outro feixe chega ao UE com pelo menos 3 dB a mais por 0,4 s. Espera 1 s entre dois pedidos do mesmo UE.
 - **Controle:** vai para um UE, pelo IMSI, como o handover. A gNB recusa feixe fora da grade e UE de outra célula.
 - **Conflitos:** com a CCO e a EnergySaver, pela SINR, e com o handover do mesmo UE, pela vazão. Pedidos para UEs diferentes não disputam entre si.
@@ -149,8 +149,32 @@ O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o fei
 - **S6F:** os 8 pedidos vieram de um defeito da Beamformer, e não de cobertura ruim (achado 126). O controle funciona, mas depois da primeira medida o SINR médio por célula ficou entre 10,6 e 35,2 dB, acima do limite de 10 dB.
 - **S6F repetido com a correção** (mesma semente, commit `c829334e`): válido, com 74 janelas e 33 de 33 comandos iguais no PCAP. A Beamformer não pediu nenhuma mudança, porque o SINR médio dos UEs medidos nunca ficou abaixo de 12,2 dB em nenhuma célula. **Do jeito que está, o S6F não gera conflito de feixe.**
 - **S6G:** os 10 pedidos são de UEs que andam, e em todos o feixe novo chegava pelo menos 3 dB mais forte. Mesmo assim, o SINR 0,4 s depois caiu em 6 das 9 trocas que tinham medida antes. É uma execução só e não mostra a causa; a campanha do [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md) mediu o efeito, com e sem a troca.
-- **Campanha do S6G (2027-01-01):** com a troca, o SINR dos UEs que andam caiu 4,6 dB na média de cinco sementes. A causa é o cenário: o canal não acompanha o UE, mas a medida de feixe sim ([achado 128](07_certificacao_e_achados.md)). **Até a correção, o S6F e o S6G não servem para avaliar feixe com UEs que andam.**
+- **Campanha do S6G (2027-01-01):** com a troca, o SINR dos UEs que andam caiu 4,6 dB na média de cinco sementes. A causa é o cenário: o canal não acompanha o UE, mas a medida de feixe sim ([achado 128](07_certificacao_e_achados.md)). **Os dados do S6F e do S6G anteriores à correção não servem para avaliar feixe com UEs que andam.**
+- **Correção do canal:** patch 0014, com o teste abaixo. Falta instalar no NORI em uso e validar no RIC real.
 - **Decisão mais lenta:** a da primeira janela, com 5,5 s no S6F e 6,1 s no S6G. A simulação espera a RDL, então isso não atrasa a rede simulada.
+
+**Teste do canal corrigido, sem o RIC (2027-01-01):** só os 6 UEs que andam, com tráfego leve, 10 s simulados e sementes 1 a 5 (1 a 3 no S6F). A regra da Beamformer roda dentro do simulador. As amostras são de 200 em 200 ms, a partir do segundo 2. É um teste do simulador, e não evidência da RDL.
+
+O feixe que a medida aponta é o melhor no canal? (S6G, sem troca de feixe)
+
+| Canal | Refeito pelo UE | Com visada: acerto | Com visada: perda média | Sem visada: acerto | Sem visada: perda média |
+| :-- | --: | --: | --: | --: | --: |
+| Parado (como no pré-registro 35) | 0 % | 43,7 % | 3,5 dB | 2,9 % | 11,4 dB |
+| Só o atributo do ns-3 | 33,3 % | 67,3 % | 6,5 dB | 2,9 % | 11,4 dB |
+| Patch 0014 | 0 % | 94,5 % | 0,05 dB | 7,5 % | 10,5 dB |
+
+Trocar o feixe ajuda? Diferença entre trocar e não trocar, no mesmo UE, célula e instante, quando os feixes diferem:
+
+| Canal | Amostras | Ganho prometido pela medida | SINR, todas | SINR, com visada | SINR, sem visada |
+| :-- | --: | --: | --: | --: | --: |
+| Parado | 499 | +12,8 dB | −3,9 dB | −6,9 dB | +2,9 dB |
+| Patch 0014 | 491 | +12,8 dB | +5,3 dB | +9,9 dB | −3,2 dB |
+
+- **Com visada, a correção resolve:** a medida acerta o feixe, e a troca melhora o SINR. Por semente, com todas as amostras, a diferença foi −1,1, +7,4, +8,0, +0,5 e +6,7 dB.
+- **Sem visada, trocar ainda piora:** a medida só vê o caminho direto ([achado 129](07_certificacao_e_achados.md)).
+- **S6F:** com visada, o feixe apontado ao UE deveria dar 9,0 dB; dava 6,6 dB com o canal parado e dá 8,5 dB com o patch.
+- **Outros cenários:** sem o campo `atualizacaoCanalMs`, a saída do S6G reduzido foi idêntica à do programa em uso.
+- **Como repetir:** `simulations/nori/teste_canal/rodar.sh`, dentro do pod do NORI.
 
 - **Limite:** o RSRP que decide o handover não inclui o ganho do feixe ([09](09_bancada_nori.md)). Estreitar o feixe muda a SINR e a vazão, e não a escolha da célula.
 

@@ -26,6 +26,7 @@ Os parâmetros são iguais aos da simulação nativa, mas o sorteio não: as pos
 | `radio` | `frequenciaHz`, `larguraHz`, `numerologia`, `canal`, `condicao`, `modeloCanal`, `srs`, `antenaGnb` e `antenaUe` (linhas, colunas), `elementoIsotropico`, `potenciaDbm`, `coordenadas` (`metros` ou `geograficas`) | os do 5G-LENA |
 | `radio.colunasAtivas` | colunas da antena da gNB ligadas no início; com ele, o RIC pode mudar a largura do feixe (`BEAM_COLUMNS`). Vai de 1 às colunas de `antenaGnb` e exige `antenaUe` [1, 1] (patch 0012) | sem feixe ajustável |
 | `radio.gradeFeixes` | feixes da grade [na vertical, na horizontal], de 2 a 256 no total; com ele, o RIC escolhe o feixe de cada UE (`BEAM_INDEX`). Não combina com `colunasAtivas` e exige `antenaUe` [1, 1] (patch 0013) | sem grade |
+| `radio.atualizacaoCanalMs` | a cada tantos ms, refaz o canal de cada par gNB e UE na posição atual. Necessário quando há feixe e UE que anda; o UE não pode andar mais de 1 m por período (patch 0014) | o canal fica com as direções do início |
 | `escalonador`, `handover` | `tipo` (classe do ns-3) e `atributos` | os do 5G-LENA |
 | `fatiamento` | divide os PRBs da célula entre as fatias dos UEs; exige o `NoriRdlSchedulerOfdma`. `true`: cada fatia pode usar até 100 %, e com a célula cheia a de menor SST leva tudo. `{"1": 80, "2": 20}`: teto inicial de cada SST, em %, até o primeiro controle | falso |
 | `gnbs` | lista com `posicao` [x, y, z], em m, e `potenciaDbm` | |

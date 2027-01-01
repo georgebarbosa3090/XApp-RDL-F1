@@ -41,7 +41,8 @@ def test_beam_state_comes_from_the_scenario_and_changes_with_the_ack():
 def test_only_the_beam_changes_from_s6e_to_s6f():
     a, b = scenario("S6E"), scenario("S6F")
     assert {k for k in a if a[k] != b[k]} == {"nome", "descricao", "_origem", "_xapps", "radio"}
-    assert {k for k in b["radio"] if a["radio"].get(k) != b["radio"][k]} == {"antenaGnb", "colunasAtivas"}
+    changed = {k for k in b["radio"] if a["radio"].get(k) != b["radio"][k]}
+    assert changed == {"antenaGnb", "colunasAtivas", "atualizacaoCanalMs"}
     assert "beamformer" in b["_xapps"]["ordem"][:b["_xapps"]["degraus"][0]]
 
 
@@ -93,6 +94,16 @@ def test_only_the_grid_changes_from_s6f_to_s6g():
     v, h = b["radio"]["gradeFeixes"]
     assert 2 <= v * h <= 256 and b["radio"]["antenaUe"] == [1, 1]
     assert "beam_columns" not in RanState(b).cells["gnb_0"]
+
+
+def test_channel_follows_the_ue_wherever_a_beam_points_to_a_moving_ue():
+    """docs/07, achado 128: antena com direção e UE que anda exigem o canal refeito, sem passar de 1 m por vez."""
+    for path in sorted((ROOT / "simulations/nori/cenarios").glob("*.json")):
+        c = json.loads(path.read_text(encoding="utf-8"))
+        moving = [u["mobilidade"]["velocidade"] for u in c.get("ues", []) if "mobilidade" in u]
+        rows, columns = c.get("radio", {}).get("antenaGnb", [1, 1])
+        if moving and rows * columns > 1:
+            assert 0 < max(moving) * c["radio"]["atualizacaoCanalMs"] / 1000 <= 1, path.name
 
 
 def test_beams_of_the_ue_come_from_the_kpm():

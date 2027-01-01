@@ -23,6 +23,7 @@ Avaliação de 2026-12-03, feita sobre o código compilado na bancada (NORI `8a3
 | 0009 — Posições geográficas na NLI | 2026-12-23 | Validado com o RIC em 2026-12-25 (S9 e S15, uma execução cada) | Com `radio.coordenadas` igual a `geograficas`, a NLI lê latitude, longitude e altitude. É o que o canal de satélite exige (S9 e S15). Sem o campo, nada muda. |
 | 0012 — Feixe ajustável | 2026-12-31 | Validado com o RIC em 2026-12-31 (S6F, uma execução; ramo `feat/beamformer-feixes`) | Com `radio.colunasAtivas`, a largura do feixe de cada gNB muda pelo RIC Control. O UE que chega por handover recebe o feixe certo ([achado 125](07_certificacao_e_achados.md)). Sem o campo, nada muda. |
 | 0013 — Grade de feixes | 2026-12-31 | Validado com o RIC em 2026-12-31 (S6G, uma execução; ramo `feat/beamformer-feixes`) | Com `radio.gradeFeixes`, cada UE é atendido por um feixe fixo de uma grade, que o RIC escolhe. O KPM traz as medidas por feixe. Depende do 0012. Sem o campo, nada muda. |
+| 0014 — Canal acompanha o UE | 2027-01-01 | Testado sem o RIC em 2027-01-01 (S6F e S6G); falta instalar e validar com o RIC (ramo `feat/beamformer-feixes`) | Com `radio.atualizacaoCanalMs`, o canal de cada par gNB e UE é refeito a cada período, na posição atual e sempre pela gNB ([achado 128](07_certificacao_e_achados.md)). Sem o campo, nada muda. |
 
 ### Onde a NLI entra
 
@@ -75,6 +76,7 @@ Descrição: as regras entre células da RDL-N1 e o conhecimento que cada uma us
 | 0009 | aceita posições em latitude, longitude e altitude, exigidas pelo canal de satélite |
 | 0012 | dá à gNB um feixe de largura ajustável pelo RIC (a validar) |
 | 0013 | dá à gNB uma grade de feixes, com o feixe de cada UE escolhido pelo RIC (a validar) |
+| 0014 | faz o canal acompanhar o UE que anda, para o feixe apontar para onde o sinal chega (a validar com o RIC) |
 | Código da RDL ([pré-registro 13](preregistros/13_ablacao_conhecimento_rdl_n1.md), emenda 2) | leva a vizinhança às xApps e injeta a falha de célula do S13 |
 
 Descrição: o que cada atualização acrescenta.

@@ -1,0 +1,86 @@
+Autor: George Barbosa
+Software próprio do projeto xApp RDL (patch 0014, local; depende do 0003).
+
+O canal acompanha o UE que anda: com radio.atualizacaoCanalMs no cenário, o canal 3GPP de cada par gNB e UE é refeito na
+posição atual a cada período, sempre com a gNB como transmissora (docs/07, achado 128). Sem o campo, nada muda.
+
+--- a/examples/nori-nli.cc
++++ b/examples/nori-nli.cc
+@@ -224,6 +224,36 @@
+     no->AggregateObject(wp);
+ }
+ 
++/**
++ * [xapp-rdl 0014] Refaz os canais na posição atual dos nós, sempre com a gNB como transmissora. Fora deste evento nada
++ * os refaz. Se um UE os refizesse ao transmitir, o ns-3 aplicaria o conjugado do feixe da gNB
++ * (CalculateLongTermComponent, em three-gpp-spectrum-propagation-loss-model.cc): direção espelhada.
++ */
++void
++AtualizarCanal(NetDeviceContainer gnbs, NetDeviceContainer ues, Time periodo)
++{
++    for (uint32_t g = 0; g < gnbs.GetN(); ++g)
++    {
++        auto gnb = gnbs.Get(g);
++        auto phyGnb = NrHelper::GetGnbPhy(gnb, 0)->GetSpectrumPhy();
++        auto perda = DynamicCast<ThreeGppSpectrumPropagationLossModel>(
++            phyGnb->GetSpectrumChannel()->GetPhasedArraySpectrumPropagationLossModel());
++        NS_ABORT_MSG_UNLESS(perda, "radio.atualizacaoCanalMs exige o modelo de canal ThreeGpp");
++        auto canal = perda->GetChannelModel();
++        canal->SetAttribute("UpdatePeriod", TimeValue(NanoSeconds(1)));
++        for (uint32_t u = 0; u < ues.GetN(); ++u)
++        {
++            auto ue = ues.Get(u);
++            canal->GetChannel(gnb->GetNode()->GetObject<MobilityModel>(),
++                              ue->GetNode()->GetObject<MobilityModel>(),
++                              phyGnb->GetAntenna()->GetObject<PhasedArrayModel>(),
++                              NrHelper::GetUePhy(ue, 0)->GetSpectrumPhy()->GetAntenna()->GetObject<PhasedArrayModel>());
++        }
++        canal->SetAttribute("UpdatePeriod", TimeValue(Hours(1)));
++    }
++    Simulator::Schedule(periodo, &AtualizarCanal, gnbs, ues, periodo);
++}
++
+ /** Fatia do UE no escalonador da célula, quando a conexão se estabelece ou o handover termina */
+ void
+ UeNaCelula(Ptr<NoriRdlSchedulerOfdma> escalonador, uint64_t imsi, uint16_t, uint16_t rnti)
+@@ -369,7 +399,7 @@
+              "radio",
+              {"frequenciaHz", "larguraHz", "numerologia", "canal", "condicao", "modeloCanal", "srs", "antenaGnb",
+               "antenaUe", "elementoIsotropico", "potenciaDbm", "coordenadas", "colunasAtivas",
+-              "gradeFeixes"});
++              "gradeFeixes", "atualizacaoCanalMs"});
+     const json escalonador = c.value("escalonador", json::object());
+     Conferir(escalonador, "escalonador", {"tipo", "atributos"});
+     const json handover = c.value("handover", json::object());
+@@ -406,6 +436,19 @@
+     NS_ABORT_MSG_IF(posGnb.empty(), "o cenário precisa de ao menos um gNB");
+     const std::vector<Ue> ues = ExpandirUes(c.at("ues"), posGnb, geo);
+     NS_ABORT_MSG_IF(ues.empty(), "o cenário precisa de ao menos um UE");
++    // [xapp-rdl 0014] Sem "atualizacaoCanalMs", o canal de cada par gNB e UE fica com as direções do início da simulação
++    const uint32_t canalMs = radio.value("atualizacaoCanalMs", 0U);
++    if (radio.contains("atualizacaoCanalMs"))
++    {
++        NS_ABORT_MSG_IF(canalMs == 0, "radio.atualizacaoCanalMs deve ser maior que zero");
++        for (const auto& ue : ues)
++        {
++            // Acima de 1 m entre atualizações, o ns-3 sorteia um canal novo em vez de continuar o anterior
++            NS_ABORT_MSG_IF(!ue.mobilidade.is_null() && ue.mobilidade.at("velocidade").get<double>() * canalMs > 1000,
++                            "radio.atualizacaoCanalMs: um UE anda mais de 1 m entre duas atualizações");
++        }
++        Config::SetDefault("ns3::ThreeGppChannelModel::UpdatePeriod", TimeValue(Hours(1)));
++    }
+ 
+     std::cout << "[NLI] " << c.value("nome", arquivo) << ": " << posGnb.size() << " gNB(s), " << ues.size()
+               << " UE(s), " << simTime << " s, semente " << semente << ", execução " << execucao << std::endl;
+@@ -694,6 +737,11 @@
+         }
+     }
+ 
++    if (canalMs)
++    {
++        Simulator::Schedule(MilliSeconds(canalMs), &AtualizarCanal, gnbDevs, ueDevs, MilliSeconds(canalMs));
++    }
++
+     // 7. Medidas e execução
+     Amostrador amostrador(ueDevs, c.value("periodoKpi", 0.1), simTime);
+     FlowMonitorHelper fluxo;
