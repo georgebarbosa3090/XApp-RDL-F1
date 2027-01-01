@@ -1,6 +1,6 @@
 # 35. S6G: a troca de feixe ajuda os UEs que andam?
 
-Registrado em 2026-12-31, antes de qualquer execução.
+Registrado em 2026-12-31, antes de qualquer execução. **Concluído em 2027-01-01:** a troca de feixe piorou o sinal, e a causa está no canal do cenário ([resultado](#resultado-2027-01-01)).
 
 **Por que esta campanha.** Desde 2026-12-31 a Beamformer escolhe o feixe de cada UE no S6G ([achado 124](../07_certificacao_e_achados.md)). A [validação](../08_malha_fechada.md#44-xapps-próprias) mostrou que o controle funciona de ponta a ponta, mas não que ele ajuda: o SINR caiu em 6 das 9 trocas que tinham medida antes.
 
@@ -107,7 +107,72 @@ A conta está em `scripts/closed_loop/comparar_pr35.py`, com testes, escrita ant
 | NORI | v3.00 com os patches 0002, 0003, 0005 a 0010, 0012 e 0013; começo do sha256 da biblioteca `5cd5ba2c1323df6a` e do programa `49b47e69cbbecb02` |
 | Validação | `pr35f_S6Gx06_N12_seed35000`, válida na primeira tentativa em 2026-12-31: 149 janelas, código de saída 0, 3776 s; satisfação e SINR não foram abertas |
 | Emendas | nenhuma |
-| Interrupções por causa externa | nenhuma |
+| Interrupções por causa externa | uma, sem execução perdida: em 2027-01-01, às 00:33, a campanha parou entre duas execuções pela regra do disco. Foi retomada à 01:14, depois de o WSL reiniciar. Às 01:50, com os componentes RMR do RIC recriados, começou a execução seguinte |
+| Tentativas sem valor | uma: `pr35t` 35004, tentativa 1. Na janela de 1,4 s, a `isac_radar` avisou 4,2 s depois das outras xApps, e a RDL decidiu sem ela. Todas as xApps receberam todas as medidas. A causa não foi provada; a máquina tinha acabado de recriar o RIC. A tentativa 2 foi válida |
+| Limite do disco | o roteiro arredonda o espaço livre para cima. A última execução começou com 4,0 GB ou um pouco menos |
+
+## Resultado (2027-01-01)
+
+**As 10 execuções são válidas. A troca de feixe piorou o sinal dos UEs que andam em 4,6 dB, na média das cinco sementes.** O controle do método passou: cada execução do braço troca teve de 15 a 19 trocas confirmadas pela gNB.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H35.1 | os UEs que andam têm sinal melhor com a troca | **refutada:** SINR "pior" |
+| H35.2 | a rede atende melhor com a troca | **refutada:** satisfação "misto" |
+| H35.3 | a RDL decide diferente da prioridade estática | **confirmada** nas 5 execuções |
+
+**Decisão, pela segunda linha da tabela:** rever a regra da Beamformer antes de outra campanha com feixes.
+
+| Diferença, troca menos fixo | 35001 | 35002 | 35003 | 35004 | 35005 | Média | IC de 95 % | Veredito |
+| :-- | --: | --: | --: | --: | --: | --: | :-: | :-- |
+| SINR dos UEs que andam (dB) | −6,2 | −4,1 | −8,0 | −4,9 | +0,2 | −4,6 | −8,4 a −0,8 | pior |
+| Satisfação | −0,008 | −0,017 | −0,016 | −0,024 | +0,023 | −0,008 | −0,031 a +0,015 | misto |
+| Reversões | 0 | +1 | 0 | −6 | 0 | −1 | −4,5 a +2,5 | misto |
+
+Médias das cinco execuções de cada braço, só informadas:
+
+| Medida | Troca | Fixo |
+| :-- | --: | --: |
+| Satisfação | 0,774 | 0,782 |
+| Vazão total (Mb/s) | 288 | 297 |
+| Atraso da URLLC (ms) | 8,3 | 7,6 |
+| Atraso da eMBB (ms) | 6,7 | 6,5 |
+
+- **Efeito de cada troca:** 57 das 81 pioraram o SINR no segundo seguinte; a média foi −7,3 dB e a mediana, −6,1 dB.
+- **Volta ao feixe anterior em até 5 s:** 2 casos.
+- **Tempo de decisão, mediana por execução:** de 3,8 a 7,8 ms com a troca e de 4,0 a 15,0 ms sem ela.
+- **Os braços já diferiam antes do primeiro feixe trocado.** Em 4 das 5 sementes, a primeira diferença de tráfego veio de 0,1 a 1,9 s antes da primeira troca; só na 35004 veio depois. Parte da diferença de satisfação, portanto, tem outra causa.
+
+### Por que o feixe "melhor" piorou
+
+**Esta parte é exploração, feita depois de ver o resultado. Não muda os vereditos nem a decisão.**
+
+**A causa está no cenário, e não na regra da xApp: o canal do S6G não acompanha o UE que anda** ([achado 128](../07_certificacao_e_achados.md)).
+
+- **O canal fica parado.** O simulador sorteia as direções do canal uma vez por par de gNB e UE e só as refaz se `ThreeGppChannelModel::UpdatePeriod` for maior que zero. No S6G vale o padrão, zero.
+- **A medida de feixe anda.** O KPM calcula a potência de cada feixe pela posição atual do UE. A Beamformer pede o feixe certo para onde o UE está, mas o sinal ainda chega pela direção do começo.
+
+| Instantes em que os braços usavam feixes diferentes, na mesma célula | Valor |
+| :-- | --: |
+| Amostras | 1785 |
+| Ganho prometido pela medida de feixe | +16,7 dB |
+| Ganho obtido no SINR | −10,0 dB |
+
+- **Com o mesmo feixe nos dois braços,** a diferença média de SINR foi 0,2 dB, em 18520 amostras.
+- **No braço fixo, o feixe em uso não perdeu sinal.** Quando a medida o punha mais de 12 dB atrás do melhor, o SINR mediano era 20,9 dB; quando o punha a menos de 3 dB, 18,5 dB.
+
+**O que isso permite concluir:**
+- A campanha não mede quanto vale trocar o feixe de um UE que anda. Para isso, o canal do S6G precisa acompanhar o movimento.
+- Não foi testado se, com o canal atualizado, a troca ajuda. Isso exige corrigir o cenário, testar sem o RIC e escrever outro pré-registro, com sementes novas.
+- Nenhuma outra campanha tem esse defeito: fora do S6F e do S6G, os cenários com UEs que andam usam antena de um elemento.
+
+Conta: `scripts/closed_loop/conferir_ganho_do_feixe.py`.
+
+### O que se esperava e o que veio
+
+- **H35.1:** esperava-se confirmada, e foi refutada.
+- **H35.2:** esperava-se refutada por "igual", e foi refutada por "misto".
+- **H35.3:** esperava-se refutada, e foi confirmada. A primeira janela diferente veio entre 1,6 e 5,2 s. A validação, com outra semente, não teve nenhuma em 15 s: uma execução só não bastava para prever isso.
 
 ## Execução
 

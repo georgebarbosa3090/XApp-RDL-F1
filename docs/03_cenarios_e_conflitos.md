@@ -127,7 +127,7 @@ O S6G é o S6F com o feixe escolhido por UE, e não por célula. Rodou no RIC re
 | xApps | as seis do S6 (`S6Fx06`) | as mesmas (`S6Gx06`) |
 
 - **Quem deve gerar pedidos:** os 6 UEs que andam. Um UE parado já começa no melhor feixe.
-- **Próxima campanha:** com e sem a troca de feixe, no [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md). Na validação, a RDL aceitou todos os pedidos, e a prioridade estática teria decidido igual; por isso ela não compara regras.
+- **Campanha feita:** com e sem a troca de feixe, no [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md). A troca piorou o sinal, porque o canal do cenário não acompanha o UE que anda ([achado 128](07_certificacao_e_achados.md)). O S6G precisa dessa correção antes de outra campanha.
 - **Conflitos esperados:** Beamformer contra CCO e EnergySaver, pela SINR, e contra o Load Balancer, no handover do mesmo UE.
 
 São 30 UEs, 10 por fatia, em quatro células a 200 m:
