@@ -150,8 +150,29 @@ O cenário decide o que ela ajusta: a largura do feixe da célula (S6F) ou o fei
 - **S6F repetido com a correção** (mesma semente, commit `c829334e`): válido, com 74 janelas e 33 de 33 comandos iguais no PCAP. A Beamformer não pediu nenhuma mudança, porque o SINR médio dos UEs medidos nunca ficou abaixo de 12,2 dB em nenhuma célula. **Do jeito que está, o S6F não gera conflito de feixe.**
 - **S6G:** os 10 pedidos são de UEs que andam, e em todos o feixe novo chegava pelo menos 3 dB mais forte. Mesmo assim, o SINR 0,4 s depois caiu em 6 das 9 trocas que tinham medida antes. É uma execução só e não mostra a causa; a campanha do [pré-registro 35](preregistros/35_s6g_troca_de_feixe.md) mediu o efeito, com e sem a troca.
 - **Campanha do S6G (2027-01-01):** com a troca, o SINR dos UEs que andam caiu 4,6 dB na média de cinco sementes. A causa é o cenário: o canal não acompanha o UE, mas a medida de feixe sim ([achado 128](07_certificacao_e_achados.md)). **Os dados do S6F e do S6G anteriores à correção não servem para avaliar feixe com UEs que andam.**
-- **Correção do canal e da medida:** patches 0014 e 0015, com o teste abaixo. Falta instalar no NORI em uso e validar no RIC real.
+- **Correção do canal e da medida:** patches 0014 e 0015, com a validação e o teste abaixo.
 - **Decisão mais lenta:** a da primeira janela, com 5,5 s no S6F e 6,1 s no S6G. A simulação espera a RDL, então isso não atrasa a rede simulada.
+
+**Validação do canal e da medida corrigidos no RIC real (2027-01-01):** uma execução do S6G, 15 s simulados, semente 34100, RDL-N1 e RDL-N2 (N12), seis xApps, commit `24f812c1`. Fica fora de qualquer comparação entre regras.
+
+| Medida | Canal parado (2026-12-31, semente 34000) | Canal corrigido (semente 34100) |
+| :-- | --: | --: |
+| Execução válida, na primeira tentativa | sim | sim |
+| Janelas decididas | 74 | 74 |
+| Trocas de feixe pedidas, aceitas e confirmadas pela gNB | 10 | 8 |
+| Feixe pedido visto no KPM em até 0,4 s | 10 | 8 |
+| Comandos de ação no PCAP iguais ao registro da RDL | 44 de 44 | 38 de 38 |
+| Trocas com SINR medido antes e depois | 9 | 8 |
+| Trocas em que o SINR subiu | 2 | 7 |
+| Mudança do SINR, média | −3,9 dB | +6,5 dB |
+| Mudança do SINR, mediana | −7,1 dB | +5,2 dB |
+| Tempo de decisão, mediana | 2,6 ms | 3,5 ms |
+
+Descrição: a mudança do SINR é a média do segundo seguinte à troca menos a média das três leituras anteriores, no mesmo UE e na mesma célula.
+
+- **O canal e a medida funcionam com o RIC:** o feixe que a Beamformer pede agora chega mais forte ao UE.
+- **Limite:** é uma execução por versão, com sementes diferentes e sem braço sem a troca. O SINR também muda porque o UE anda. O efeito da troca precisa de campanha própria, com pré-registro e sementes novas.
+- **Primeira janela:** levou 10,0 s para decidir, com a simulação parada à espera. As 74 janelas foram completas.
 
 **Teste do canal e da medida de feixe, sem o RIC (2027-01-01):** só os 6 UEs que andam, com tráfego leve, 10 s simulados e sementes 1 a 5 (1 a 3 no S6F), 61 simulações. A regra da Beamformer roda dentro do simulador. As amostras são de 200 em 200 ms, a partir do segundo 2. Com a mesma semente, todos os braços têm o mesmo canal. É um teste do simulador, e não evidência da RDL.
 
