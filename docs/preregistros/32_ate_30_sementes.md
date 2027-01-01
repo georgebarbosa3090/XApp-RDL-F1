@@ -247,6 +247,8 @@ Descrição: as duas últimas linhas são uma execução cada, em que a perda é
 - **Limites:** a previsão de quem é atingido é menos certa no S2, porque os UEs trocam muito de célula. Por isso a alta e o teto usam o pior caso entre erros de até 5 entradas na contagem. A conta também não inclui o que os outros UEs ganhariam ou perderiam.
 - **Pré-registro 26:** o S2 dele também tem a sequência. A satisfação não foi calculada aqui, porque a análise dele é uma só, no fim.
 
+**Nota de 2026-12-31: a correção do simulador.** O [pré-registro 34](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr34-simulador-corrigido/docs/preregistros/34_s6_simulador_corrigido.md) testou a correção deste defeito em duas repetições do S2. O simulador original entregou 3 identidades reservadas a outro UE, e o corrigido, nenhuma. Pelo critério registrado ela não é dada como comprovada, porque a repetição não saiu idêntica à execução ao vivo. Os resultados deste pré-registro usam o simulador original e não mudam.
+
 ### Bloco 17
 
 **Executado de 2026-12-29 a 2026-12-31: 421 de 425 válidas. Ainda sem análise.** Ela espera o servidor remoto terminar o pré-registro 26, como manda este registro. Satisfação e reversões não foram olhadas.
