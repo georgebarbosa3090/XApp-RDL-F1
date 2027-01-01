@@ -215,3 +215,11 @@ A correção só é dada como comprovada se as cinco valerem nas duas execuçõe
 **Controle no S6.** As duas execuções da `B3F` refeitas neste servidor com o simulador original foram repetidas sem o RIC. O resultado foi idêntico nas duas (mesmo hash). O S6 não configura o canal, e por isso as medidas do E2 não o alteram.
 
 Dados: `experiments/repeticoes/pr34/pr34m_*` e [`acessos_s2.json`](../../experiments/repeticoes/pr34/acessos_s2.json), com o avaliador [`acessos_pr34.py`](../../scripts/closed_loop/acessos_pr34.py). O programa de teste usa [`nori-nli-medidas-do-e2.patch`](../../docker/nori/patches-nr/nori-nli-medidas-do-e2.patch) e [`nr-registro-dos-acessos.patch`](../../docker/nori/patches-nr/nr-registro-dos-acessos.patch), que não entram na imagem das campanhas. Os testes curtos da emenda 4 e as quatro rodadas de 4 s estão em [`pr34_testes_curtos`](../../experiments/repeticoes/pr34_testes_curtos/README.md).
+
+## Decisão do autor (2027-01-01): correção só nas campanhas futuras
+
+- **Entra** em toda campanha ainda não preparada nesta data, em todas as regras comparadas. O pré-registro de cada uma declara o patch 0011 e que ele não foi comprovado pelo critério desta prova.
+- **Não entra** nos pré-registros 26, 30, 31 e 33, já em curso ou armados. Eles seguem com o simulador original, como registrados.
+- **Comparação:** execuções com e sem a correção não entram na mesma comparação entre regras.
+- **Como:** [`trocar_nr.sh`](../../scripts/trocar_nr.sh) põe o módulo corrigido (sha256 `f13368ef…`) antes da campanha, e o manifesto de cada execução grava o patch. A imagem publicada não muda.
+- **Falta:** o módulo foi compilado para a imagem deste servidor. Uma campanha no notebook precisa do patch compilado lá.
