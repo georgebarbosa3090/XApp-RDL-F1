@@ -1,0 +1,1126 @@
+[27/12 21:35:11] campanha pr26: S8Dx04 x 1 sementes, braço B3F, commit f000f846
+[27/12 21:35:11] S8Dx04: implantando nas duas filas
+[27/12 21:38:22] fila 1: pr26_S8Dx04_B3F_seed26000
+[27/12 21:42:50] fila 1: pr26_S8Dx04_B3F_seed26000 terminou com código 0
+[27/12 21:42:54] FIM da campanha pr26
+[27/12 21:42:59] campanha pr26: S8Dx04 x 10 sementes, braço B2, commit f000f846
+[27/12 21:42:59] S8Dx04: implantando nas duas filas
+[27/12 21:43:37] fila 2: pr26_S8Dx04_B2_seed26002
+[27/12 21:43:37] fila 1: pr26_S8Dx04_B2_seed26001
+[27/12 21:48:07] fila 2: pr26_S8Dx04_B2_seed26002 terminou com código 0
+[27/12 21:48:17] fila 2: pr26_S8Dx04_B2_seed26004
+[27/12 21:48:29] fila 1: pr26_S8Dx04_B2_seed26001 terminou com código 0
+[27/12 21:48:36] fila 1: pr26_S8Dx04_B2_seed26003
+[27/12 21:52:47] fila 2: pr26_S8Dx04_B2_seed26004 terminou com código 0
+[27/12 21:53:01] fila 2: pr26_S8Dx04_B2_seed26006
+[27/12 21:53:27] fila 1: pr26_S8Dx04_B2_seed26003 terminou com código 0
+[27/12 21:53:35] fila 1: pr26_S8Dx04_B2_seed26005
+[27/12 21:57:58] fila 2: pr26_S8Dx04_B2_seed26006 terminou com código 0
+[27/12 21:58:12] fila 2: pr26_S8Dx04_B2_seed26008
+[27/12 21:58:32] fila 1: pr26_S8Dx04_B2_seed26005 terminou com código 0
+[27/12 21:58:40] fila 1: pr26_S8Dx04_B2_seed26007
+[27/12 22:02:39] fila 2: pr26_S8Dx04_B2_seed26008 terminou com código 0
+[27/12 22:02:48] fila 2: pr26_S8Dx04_B2_seed26010
+[27/12 22:03:51] fila 1: pr26_S8Dx04_B2_seed26007 terminou com código 0
+[27/12 22:03:58] fila 1: pr26_S8Dx04_B2_seed26009
+[27/12 22:07:10] fila 2: pr26_S8Dx04_B2_seed26010 terminou com código 0
+[27/12 22:08:37] fila 1: pr26_S8Dx04_B2_seed26009 terminou com código 0
+[27/12 22:08:41] FIM da campanha pr26
+[27/12 22:08:47] campanha pr26: S8Dx04 x 10 sementes, braço B3, commit f000f846
+[27/12 22:08:47] S8Dx04: implantando nas duas filas
+[27/12 22:09:24] fila 1: pr26_S8Dx04_B3_seed26001
+[27/12 22:09:24] fila 2: pr26_S8Dx04_B3_seed26002
+[27/12 22:14:57] fila 2: pr26_S8Dx04_B3_seed26002 terminou com código 0
+[27/12 22:15:08] fila 2: pr26_S8Dx04_B3_seed26004
+[27/12 22:15:17] fila 1: pr26_S8Dx04_B3_seed26001 terminou com código 0
+[27/12 22:15:24] fila 1: pr26_S8Dx04_B3_seed26003
+[27/12 22:19:52] fila 2: pr26_S8Dx04_B3_seed26004 terminou com código 0
+[27/12 22:20:09] fila 2: pr26_S8Dx04_B3_seed26006
+[27/12 22:20:30] fila 1: pr26_S8Dx04_B3_seed26003 terminou com código 0
+[27/12 22:20:38] fila 1: pr26_S8Dx04_B3_seed26005
+[27/12 22:25:53] fila 2: pr26_S8Dx04_B3_seed26006 terminou com código 0
+[27/12 22:26:05] fila 2: pr26_S8Dx04_B3_seed26008
+[27/12 22:26:08] fila 1: pr26_S8Dx04_B3_seed26005 terminou com código 0
+[27/12 22:26:18] fila 1: pr26_S8Dx04_B3_seed26007
+[27/12 22:31:00] fila 2: pr26_S8Dx04_B3_seed26008 terminou com código 0
+[27/12 22:31:10] fila 2: pr26_S8Dx04_B3_seed26010
+[27/12 22:32:14] fila 1: pr26_S8Dx04_B3_seed26007 terminou com código 0
+[27/12 22:32:22] fila 1: pr26_S8Dx04_B3_seed26009
+[27/12 22:35:47] fila 2: pr26_S8Dx04_B3_seed26010 terminou com código 0
+[27/12 22:37:18] fila 1: pr26_S8Dx04_B3_seed26009 terminou com código 0
+[27/12 22:37:22] FIM da campanha pr26
+[27/12 22:37:28] campanha pr26: S8Dx04 x 10 sementes, braço B3F, commit f000f846
+[27/12 22:37:28] S8Dx04: implantando nas duas filas
+[27/12 22:38:08] fila 2: pr26_S8Dx04_B3F_seed26002
+[27/12 22:38:08] fila 1: pr26_S8Dx04_B3F_seed26001
+[27/12 22:42:51] fila 2: pr26_S8Dx04_B3F_seed26002 terminou com código 0
+[27/12 22:43:02] fila 2: pr26_S8Dx04_B3F_seed26004
+[27/12 22:43:20] fila 1: pr26_S8Dx04_B3F_seed26001 terminou com código 0
+[27/12 22:43:28] fila 1: pr26_S8Dx04_B3F_seed26003
+[27/12 22:47:41] fila 2: pr26_S8Dx04_B3F_seed26004 terminou com código 0
+[27/12 22:47:54] fila 2: pr26_S8Dx04_B3F_seed26006
+[27/12 22:48:32] fila 1: pr26_S8Dx04_B3F_seed26003 terminou com código 0
+[27/12 22:48:40] fila 1: pr26_S8Dx04_B3F_seed26005
+[27/12 22:53:34] fila 2: pr26_S8Dx04_B3F_seed26006 terminou com código 0
+[27/12 22:53:45] fila 2: pr26_S8Dx04_B3F_seed26008
+[27/12 22:54:03] fila 1: pr26_S8Dx04_B3F_seed26005 terminou com código 0
+[27/12 22:54:13] fila 1: pr26_S8Dx04_B3F_seed26007
+[27/12 22:58:36] fila 2: pr26_S8Dx04_B3F_seed26008 terminou com código 0
+[27/12 22:58:45] fila 2: pr26_S8Dx04_B3F_seed26010
+[27/12 23:00:10] fila 1: pr26_S8Dx04_B3F_seed26007 terminou com código 0
+[27/12 23:00:20] fila 1: pr26_S8Dx04_B3F_seed26009
+[27/12 23:03:27] fila 2: pr26_S8Dx04_B3F_seed26010 terminou com código 0
+[27/12 23:05:14] fila 1: pr26_S8Dx04_B3F_seed26009 terminou com código 0
+[27/12 23:05:20] FIM da campanha pr26
+[27/12 23:05:27] campanha pr26: S8Dx04 x 10 sementes, braço B2, commit f000f846
+[27/12 23:05:27] S8Dx04: implantando nas duas filas
+[27/12 23:06:08] fila 2: pr26_S8Dx04_B2_seed26012
+[27/12 23:06:08] fila 1: pr26_S8Dx04_B2_seed26011
+[27/12 23:10:58] fila 2: pr26_S8Dx04_B2_seed26012 terminou com código 0
+[27/12 23:11:14] fila 2: pr26_S8Dx04_B2_seed26014
+[27/12 23:11:30] fila 1: pr26_S8Dx04_B2_seed26011 terminou com código 0
+[27/12 23:11:40] fila 1: pr26_S8Dx04_B2_seed26013
+[27/12 23:15:54] fila 2: pr26_S8Dx04_B2_seed26014 terminou com código 0
+[27/12 23:16:03] fila 2: pr26_S8Dx04_B2_seed26016
+[27/12 23:16:53] fila 1: pr26_S8Dx04_B2_seed26013 terminou com código 0
+[27/12 23:17:02] fila 1: pr26_S8Dx04_B2_seed26015
+[27/12 23:20:40] fila 2: pr26_S8Dx04_B2_seed26016 terminou com código 0
+[27/12 23:20:50] fila 2: pr26_S8Dx04_B2_seed26018
+[27/12 23:22:04] fila 1: pr26_S8Dx04_B2_seed26015 terminou com código 0
+[27/12 23:22:13] fila 1: pr26_S8Dx04_B2_seed26017
+[27/12 23:25:36] fila 2: pr26_S8Dx04_B2_seed26018 terminou com código 0
+[27/12 23:25:45] fila 2: pr26_S8Dx04_B2_seed26020
+[27/12 23:27:19] fila 1: pr26_S8Dx04_B2_seed26017 terminou com código 0
+[27/12 23:27:29] fila 1: pr26_S8Dx04_B2_seed26019
+[27/12 23:30:14] fila 2: pr26_S8Dx04_B2_seed26020 terminou com código 0
+[27/12 23:32:19] fila 1: pr26_S8Dx04_B2_seed26019 terminou com código 0
+[27/12 23:32:23] FIM da campanha pr26
+[27/12 23:40:36] campanha pr26: S8Dx04 x 10 sementes, braço B3, commit f000f846
+[27/12 23:40:36] S8Dx04: implantando nas duas filas
+[27/12 23:41:23] fila 2: pr26_S8Dx04_B3_seed26012
+[27/12 23:41:23] fila 1: pr26_S8Dx04_B3_seed26011
+[27/12 23:46:37] fila 2: pr26_S8Dx04_B3_seed26012 terminou com código 0
+[27/12 23:46:48] fila 1: pr26_S8Dx04_B3_seed26011 terminou com código 0
+[27/12 23:46:49] fila 2: pr26_S8Dx04_B3_seed26014
+[27/12 23:46:56] fila 1: pr26_S8Dx04_B3_seed26013
+[27/12 23:51:45] fila 2: pr26_S8Dx04_B3_seed26014 terminou com código 0
+[27/12 23:51:57] fila 2: pr26_S8Dx04_B3_seed26016
+[27/12 23:52:19] fila 1: pr26_S8Dx04_B3_seed26013 terminou com código 0
+[27/12 23:52:28] fila 1: pr26_S8Dx04_B3_seed26015
+[28/12 00:00:50] fila 2: pr26_S8Dx04_B3_seed26016 terminou com código 0
+[28/12 00:01:00] fila 2: pr26_S8Dx04_B3_seed26018
+[28/12 00:02:12] fila 1: pr26_S8Dx04_B3_seed26015 terminou com código 0
+[28/12 00:02:21] fila 1: pr26_S8Dx04_B3_seed26017
+[28/12 00:08:05] fila 2: pr26_S8Dx04_B3_seed26018 terminou com código 0
+[28/12 00:08:14] fila 2: pr26_S8Dx04_B3_seed26020
+[28/12 00:09:50] fila 1: pr26_S8Dx04_B3_seed26017 terminou com código 0
+[28/12 00:10:01] fila 1: pr26_S8Dx04_B3_seed26019
+[28/12 00:13:07] fila 2: pr26_S8Dx04_B3_seed26020 terminou com código 0
+[28/12 00:15:12] fila 1: pr26_S8Dx04_B3_seed26019 terminou com código 0
+[28/12 00:15:17] FIM da campanha pr26
+[28/12 00:15:23] campanha pr26: S8Dx04 x 10 sementes, braço B3F, commit f000f846
+[28/12 00:15:23] S8Dx04: implantando nas duas filas
+[28/12 00:16:03] fila 2: pr26_S8Dx04_B3F_seed26012
+[28/12 00:16:04] fila 1: pr26_S8Dx04_B3F_seed26011
+[28/12 00:21:51] fila 2: pr26_S8Dx04_B3F_seed26012 terminou com código 0
+[28/12 00:21:57] fila 1: pr26_S8Dx04_B3F_seed26011 terminou com código 0
+[28/12 00:22:05] fila 2: pr26_S8Dx04_B3F_seed26014
+[28/12 00:22:09] fila 1: pr26_S8Dx04_B3F_seed26013
+[28/12 00:26:49] fila 2: pr26_S8Dx04_B3F_seed26014 terminou com código 0
+[28/12 00:27:09] fila 2: pr26_S8Dx04_B3F_seed26016
+[28/12 00:27:38] fila 1: pr26_S8Dx04_B3F_seed26013 terminou com código 0
+[28/12 00:27:46] fila 1: pr26_S8Dx04_B3F_seed26015
+[28/12 00:31:55] fila 2: pr26_S8Dx04_B3F_seed26016 terminou com código 0
+[28/12 00:32:06] fila 2: pr26_S8Dx04_B3F_seed26018
+[28/12 00:33:06] fila 1: pr26_S8Dx04_B3F_seed26015 terminou com código 0
+[28/12 00:33:14] fila 1: pr26_S8Dx04_B3F_seed26017
+[28/12 00:36:44] fila 2: pr26_S8Dx04_B3F_seed26018 terminou com código 0
+[28/12 00:36:53] fila 2: pr26_S8Dx04_B3F_seed26020
+[28/12 00:38:19] fila 1: pr26_S8Dx04_B3F_seed26017 terminou com código 0
+[28/12 00:38:29] fila 1: pr26_S8Dx04_B3F_seed26019
+[28/12 00:41:45] fila 2: pr26_S8Dx04_B3F_seed26020 terminou com código 0
+[28/12 00:43:26] fila 1: pr26_S8Dx04_B3F_seed26019 terminou com código 0
+[28/12 00:43:31] FIM da campanha pr26
+[28/12 00:43:35] campanha pr26: S8Dx04 x 5 sementes, braço B2, commit f000f846
+[28/12 00:43:35] S8Dx04: implantando nas duas filas
+[28/12 00:44:15] fila 2: pr26_S8Dx04_B2_seed26022
+[28/12 00:44:15] fila 1: pr26_S8Dx04_B2_seed26021
+[28/12 00:49:05] fila 2: pr26_S8Dx04_B2_seed26022 terminou com código 0
+[28/12 00:49:17] fila 2: pr26_S8Dx04_B2_seed26024
+[28/12 00:49:34] fila 1: pr26_S8Dx04_B2_seed26021 terminou com código 0
+[28/12 00:49:42] fila 1: pr26_S8Dx04_B2_seed26023
+[28/12 00:53:52] fila 2: pr26_S8Dx04_B2_seed26024 terminou com código 0
+[28/12 00:55:06] fila 1: pr26_S8Dx04_B2_seed26023 terminou com código 0
+[28/12 00:55:14] fila 1: pr26_S8Dx04_B2_seed26025
+[28/12 00:59:17] fila 1: pr26_S8Dx04_B2_seed26025 terminou com código 0
+[28/12 00:59:22] FIM da campanha pr26
+[28/12 00:59:25] campanha pr26: S8Dx04 x 5 sementes, braço B3, commit f000f846
+[28/12 00:59:25] S8Dx04: implantando nas duas filas
+[28/12 01:00:05] fila 2: pr26_S8Dx04_B3_seed26022
+[28/12 01:00:06] fila 1: pr26_S8Dx04_B3_seed26021
+[28/12 01:05:06] fila 2: pr26_S8Dx04_B3_seed26022 terminou com código 0
+[28/12 01:05:17] fila 2: pr26_S8Dx04_B3_seed26024
+[28/12 01:05:36] fila 1: pr26_S8Dx04_B3_seed26021 terminou com código 0
+[28/12 01:05:44] fila 1: pr26_S8Dx04_B3_seed26023
+[28/12 01:10:29] fila 2: pr26_S8Dx04_B3_seed26024 terminou com código 0
+[28/12 01:11:07] fila 1: pr26_S8Dx04_B3_seed26023 terminou com código 0
+[28/12 01:11:15] fila 1: pr26_S8Dx04_B3_seed26025
+[28/12 01:15:36] fila 1: pr26_S8Dx04_B3_seed26025 terminou com código 0
+[28/12 01:15:41] FIM da campanha pr26
+[28/12 01:15:45] campanha pr26: S8Dx04 x 5 sementes, braço B3F, commit f000f846
+[28/12 01:15:45] S8Dx04: implantando nas duas filas
+[28/12 01:16:24] fila 2: pr26_S8Dx04_B3F_seed26022
+[28/12 01:16:24] fila 1: pr26_S8Dx04_B3F_seed26021
+[28/12 01:21:29] fila 2: pr26_S8Dx04_B3F_seed26022 terminou com código 0
+[28/12 01:21:40] fila 2: pr26_S8Dx04_B3F_seed26024
+[28/12 01:21:55] fila 1: pr26_S8Dx04_B3F_seed26021 terminou com código 0
+[28/12 01:22:03] fila 1: pr26_S8Dx04_B3F_seed26023
+[28/12 01:26:37] fila 2: pr26_S8Dx04_B3F_seed26024 terminou com código 0
+[28/12 01:27:23] fila 1: pr26_S8Dx04_B3F_seed26023 terminou com código 0
+[28/12 01:27:30] fila 1: pr26_S8Dx04_B3F_seed26025
+[28/12 01:31:49] fila 1: pr26_S8Dx04_B3F_seed26025 terminou com código 0
+[28/12 01:31:54] FIM da campanha pr26
+[28/12 01:32:01] campanha pr26: S8 x 10 sementes, braço B2, commit f000f846
+[28/12 01:32:01] S8: implantando nas duas filas
+[28/12 01:33:30] fila 1: pr26_S8_B2_seed26001
+[28/12 01:33:30] fila 2: pr26_S8_B2_seed26002
+[28/12 01:37:58] fila 2: pr26_S8_B2_seed26002 terminou com código 0
+[28/12 01:38:11] fila 2: pr26_S8_B2_seed26004
+[28/12 01:38:21] fila 1: pr26_S8_B2_seed26001 terminou com código 0
+[28/12 01:38:30] fila 1: pr26_S8_B2_seed26003
+[28/12 01:42:28] fila 2: pr26_S8_B2_seed26004 terminou com código 0
+[28/12 01:42:45] fila 2: pr26_S8_B2_seed26006
+[28/12 01:43:16] fila 1: pr26_S8_B2_seed26003 terminou com código 0
+[28/12 01:43:26] fila 1: pr26_S8_B2_seed26005
+[28/12 01:47:02] fila 2: pr26_S8_B2_seed26006 terminou com código 0
+[28/12 01:47:09] fila 2: pr26_S8_B2_seed26008
+[28/12 01:48:03] fila 1: pr26_S8_B2_seed26005 terminou com código 0
+[28/12 01:48:11] fila 1: pr26_S8_B2_seed26007
+[28/12 01:51:29] fila 2: pr26_S8_B2_seed26008 terminou com código 0
+[28/12 01:51:38] fila 2: pr26_S8_B2_seed26010
+[28/12 01:52:44] fila 1: pr26_S8_B2_seed26007 terminou com código 0
+[28/12 01:52:51] fila 1: pr26_S8_B2_seed26009
+[28/12 01:55:54] fila 2: pr26_S8_B2_seed26010 terminou com código 0
+[28/12 01:57:22] fila 1: pr26_S8_B2_seed26009 terminou com código 0
+[28/12 01:57:26] FIM da campanha pr26
+[28/12 01:57:31] campanha pr26: S8 x 10 sementes, braço B3, commit f000f846
+[28/12 01:57:31] S8: implantando nas duas filas
+[28/12 01:58:29] fila 2: pr26_S8_B3_seed26002
+[28/12 01:58:30] fila 1: pr26_S8_B3_seed26001
+[28/12 02:02:49] fila 2: pr26_S8_B3_seed26002 terminou com código 0
+[28/12 02:02:58] fila 2: pr26_S8_B3_seed26004
+[28/12 02:03:09] fila 1: pr26_S8_B3_seed26001 terminou com código 0
+[28/12 02:03:17] fila 1: pr26_S8_B3_seed26003
+[28/12 02:07:00] fila 2: pr26_S8_B3_seed26004 terminou com código 0
+[28/12 02:07:15] fila 2: pr26_S8_B3_seed26006
+[28/12 02:07:41] fila 1: pr26_S8_B3_seed26003 terminou com código 0
+[28/12 02:07:48] fila 1: pr26_S8_B3_seed26005
+[28/12 02:11:19] fila 2: pr26_S8_B3_seed26006 terminou com código 0
+[28/12 02:11:26] fila 2: pr26_S8_B3_seed26008
+[28/12 02:12:13] fila 1: pr26_S8_B3_seed26005 terminou com código 0
+[28/12 02:12:21] fila 1: pr26_S8_B3_seed26007
+[28/12 02:15:34] fila 2: pr26_S8_B3_seed26008 terminou com código 0
+[28/12 02:15:42] fila 2: pr26_S8_B3_seed26010
+[28/12 02:16:40] fila 1: pr26_S8_B3_seed26007 terminou com código 0
+[28/12 02:16:47] fila 1: pr26_S8_B3_seed26009
+[28/12 02:20:34] fila 2: pr26_S8_B3_seed26010 terminou com código 0
+[28/12 02:22:15] fila 1: pr26_S8_B3_seed26009 terminou com código 0
+[28/12 02:22:20] FIM da campanha pr26
+[28/12 02:22:26] campanha pr26: S8 x 10 sementes, braço B3F, commit f000f846
+[28/12 02:22:26] S8: implantando nas duas filas
+[28/12 02:23:09] fila 1: pr26_S8_B3F_seed26001
+[28/12 02:23:10] fila 2: pr26_S8_B3F_seed26002
+[28/12 02:28:18] fila 2: pr26_S8_B3F_seed26002 terminou com código 0
+[28/12 02:28:18] fila 1: pr26_S8_B3F_seed26001 terminou com código 0
+[28/12 02:28:26] fila 2: pr26_S8_B3F_seed26004
+[28/12 02:28:26] fila 1: pr26_S8_B3F_seed26003
+[28/12 02:33:14] fila 2: pr26_S8_B3F_seed26004 terminou com código 0
+[28/12 02:33:23] fila 2: pr26_S8_B3F_seed26006
+[28/12 02:33:26] fila 1: pr26_S8_B3F_seed26003 terminou com código 0
+[28/12 02:33:35] fila 1: pr26_S8_B3F_seed26005
+[28/12 02:37:31] fila 2: pr26_S8_B3F_seed26006 terminou com código 0
+[28/12 02:37:45] fila 2: pr26_S8_B3F_seed26008
+[28/12 02:38:11] fila 1: pr26_S8_B3F_seed26005 terminou com código 0
+[28/12 02:38:18] fila 1: pr26_S8_B3F_seed26007
+[28/12 02:42:18] fila 2: pr26_S8_B3F_seed26008 terminou com código 0
+[28/12 02:42:33] fila 2: pr26_S8_B3F_seed26010
+[28/12 02:43:01] fila 1: pr26_S8_B3F_seed26007 terminou com código 0
+[28/12 02:43:09] fila 1: pr26_S8_B3F_seed26009
+[28/12 02:47:36] fila 2: pr26_S8_B3F_seed26010 terminou com código 0
+[28/12 02:48:36] fila 1: pr26_S8_B3F_seed26009 terminou com código 0
+[28/12 02:48:41] FIM da campanha pr26
+[28/12 02:48:47] campanha pr26: S8 x 10 sementes, braço B2, commit f000f846
+[28/12 02:48:47] S8: implantando nas duas filas
+[28/12 02:49:26] fila 1: pr26_S8_B2_seed26011
+[28/12 02:49:26] fila 2: pr26_S8_B2_seed26012
+[28/12 02:54:11] fila 2: pr26_S8_B2_seed26012 terminou com código 0
+[28/12 02:54:22] fila 2: pr26_S8_B2_seed26014
+[28/12 02:54:30] fila 1: pr26_S8_B2_seed26011 terminou com código 0
+[28/12 02:54:38] fila 1: pr26_S8_B2_seed26013
+[28/12 02:58:44] fila 2: pr26_S8_B2_seed26014 terminou com código 0
+[28/12 02:59:01] fila 2: pr26_S8_B2_seed26016
+[28/12 02:59:24] fila 1: pr26_S8_B2_seed26013 terminou com código 0
+[28/12 02:59:32] fila 1: pr26_S8_B2_seed26015
+[28/12 03:03:31] fila 2: pr26_S8_B2_seed26016 terminou com código 0
+[28/12 03:03:41] fila 2: pr26_S8_B2_seed26018
+[28/12 03:05:06] fila 1: pr26_S8_B2_seed26015 terminou com código 0
+[28/12 03:05:27] fila 1: pr26_S8_B2_seed26017
+[28/12 03:10:25] fila 2: pr26_S8_B2_seed26018 terminou com código 0
+[28/12 03:10:37] fila 2: pr26_S8_B2_seed26020
+[28/12 03:11:55] fila 1: pr26_S8_B2_seed26017 terminou com código 0
+[28/12 03:12:09] fila 1: pr26_S8_B2_seed26019
+[28/12 03:16:34] fila 2: pr26_S8_B2_seed26020 terminou com código 0
+[28/12 03:18:23] fila 1: pr26_S8_B2_seed26019 terminou com código 0
+[28/12 03:18:29] FIM da campanha pr26
+[28/12 03:26:59] campanha pr26: S8 x 10 sementes, braço B3, commit f000f846
+[28/12 03:26:59] S8: implantando nas duas filas
+[28/12 03:28:13] fila 1: pr26_S8_B3_seed26011
+[28/12 03:28:13] fila 2: pr26_S8_B3_seed26012
+[28/12 03:33:29] fila 2: pr26_S8_B3_seed26012 terminou com código 0
+[28/12 03:33:40] fila 2: pr26_S8_B3_seed26014
+[28/12 03:33:51] fila 1: pr26_S8_B3_seed26011 terminou com código 0
+[28/12 03:34:01] fila 1: pr26_S8_B3_seed26013
+[28/12 03:37:48] fila 2: pr26_S8_B3_seed26014 terminou com código 0
+[28/12 03:38:02] fila 2: pr26_S8_B3_seed26016
+[28/12 03:38:48] fila 1: pr26_S8_B3_seed26013 terminou com código 0
+[28/12 03:38:56] fila 1: pr26_S8_B3_seed26015
+[28/12 03:42:30] fila 2: pr26_S8_B3_seed26016 terminou com código 0
+[28/12 03:42:37] fila 2: pr26_S8_B3_seed26018
+[28/12 03:43:33] fila 1: pr26_S8_B3_seed26015 terminou com código 0
+[28/12 03:43:40] fila 1: pr26_S8_B3_seed26017
+[28/12 03:46:46] fila 2: pr26_S8_B3_seed26018 terminou com código 0
+[28/12 03:46:55] fila 2: pr26_S8_B3_seed26020
+[28/12 03:48:13] fila 1: pr26_S8_B3_seed26017 terminou com código 0
+[28/12 03:48:42] fila 1: pr26_S8_B3_seed26019
+[28/12 03:50:55] fila 2: pr26_S8_B3_seed26020 terminou com código 0
+[28/12 03:52:49] fila 1: pr26_S8_B3_seed26019 terminou com código 0
+[28/12 03:52:53] FIM da campanha pr26
+[28/12 03:52:58] campanha pr26: S8 x 10 sementes, braço B3F, commit f000f846
+[28/12 03:52:58] S8: implantando nas duas filas
+[28/12 03:53:36] fila 1: pr26_S8_B3F_seed26011
+[28/12 03:53:36] fila 2: pr26_S8_B3F_seed26012
+[28/12 03:57:49] fila 2: pr26_S8_B3F_seed26012 terminou com código 0
+[28/12 03:57:58] fila 2: pr26_S8_B3F_seed26014
+[28/12 03:58:07] fila 1: pr26_S8_B3F_seed26011 terminou com código 0
+[28/12 03:58:15] fila 1: pr26_S8_B3F_seed26013
+[28/12 04:02:02] fila 2: pr26_S8_B3F_seed26014 terminou com código 0
+[28/12 04:02:20] fila 2: pr26_S8_B3F_seed26016
+[28/12 04:02:43] fila 1: pr26_S8_B3F_seed26013 terminou com código 0
+[28/12 04:02:50] fila 1: pr26_S8_B3F_seed26015
+[28/12 04:06:25] fila 2: pr26_S8_B3F_seed26016 terminou com código 0
+[28/12 04:06:33] fila 2: pr26_S8_B3F_seed26018
+[28/12 04:07:14] fila 1: pr26_S8_B3F_seed26015 terminou com código 0
+[28/12 04:07:23] fila 1: pr26_S8_B3F_seed26017
+[28/12 04:10:41] fila 2: pr26_S8_B3F_seed26018 terminou com código 0
+[28/12 04:11:14] fila 2: fora de ordem; pr26_S8_B3F_seed26020 não rodou
+[28/12 04:11:48] fila 1: pr26_S8_B3F_seed26017 terminou com código 0
+[28/12 04:11:55] fila 1: pr26_S8_B3F_seed26019
+[28/12 04:15:43] fila 1: pr26_S8_B3F_seed26019 terminou com código 0
+[28/12 04:15:47] FIM da campanha pr26
+[28/12 04:15:49] campanha pr26: S8 x 1 sementes, braço B3F, commit f000f846
+[28/12 04:15:49] S8: implantando nas duas filas
+[28/12 04:16:25] fila 1: pr26_S8_B3F_seed26020
+[28/12 04:20:11] fila 1: pr26_S8_B3F_seed26020 terminou com código 0
+[28/12 04:20:16] FIM da campanha pr26
+[28/12 04:20:19] campanha pr26: S8 x 5 sementes, braço B2, commit f000f846
+[28/12 04:20:19] S8: implantando nas duas filas
+[28/12 04:20:55] fila 2: pr26_S8_B2_seed26022
+[28/12 04:20:55] fila 1: pr26_S8_B2_seed26021
+[28/12 04:25:06] fila 2: pr26_S8_B2_seed26022 terminou com código 0
+[28/12 04:25:15] fila 2: pr26_S8_B2_seed26024
+[28/12 04:25:29] fila 1: pr26_S8_B2_seed26021 terminou com código 0
+[28/12 04:25:36] fila 1: pr26_S8_B2_seed26023
+[28/12 04:29:08] fila 2: pr26_S8_B2_seed26024 terminou com código 0
+[28/12 04:29:53] fila 1: pr26_S8_B2_seed26023 terminou com código 0
+[28/12 04:30:00] fila 1: pr26_S8_B2_seed26025
+[28/12 04:33:48] fila 1: pr26_S8_B2_seed26025 terminou com código 0
+[28/12 04:33:52] FIM da campanha pr26
+[28/12 04:33:55] campanha pr26: S8 x 5 sementes, braço B3, commit f000f846
+[28/12 04:33:55] S8: implantando nas duas filas
+[28/12 04:34:30] fila 1: pr26_S8_B3_seed26021
+[28/12 04:34:31] fila 2: pr26_S8_B3_seed26022
+[28/12 04:38:33] fila 2: pr26_S8_B3_seed26022 terminou com código 0
+[28/12 04:38:44] fila 2: pr26_S8_B3_seed26024
+[28/12 04:39:01] fila 1: pr26_S8_B3_seed26021 terminou com código 0
+[28/12 04:39:09] fila 1: pr26_S8_B3_seed26023
+[28/12 04:42:40] fila 2: pr26_S8_B3_seed26024 terminou com código 0
+[28/12 04:43:28] fila 1: pr26_S8_B3_seed26023 terminou com código 0
+[28/12 04:43:35] fila 1: pr26_S8_B3_seed26025
+[28/12 04:47:22] fila 1: pr26_S8_B3_seed26025 terminou com código 0
+[28/12 04:47:26] FIM da campanha pr26
+[28/12 04:47:29] campanha pr26: S8 x 5 sementes, braço B3F, commit f000f846
+[28/12 04:47:29] S8: implantando nas duas filas
+[28/12 04:48:06] fila 1: pr26_S8_B3F_seed26021
+[28/12 04:48:06] fila 2: pr26_S8_B3F_seed26022
+[28/12 04:52:13] fila 2: pr26_S8_B3F_seed26022 terminou com código 0
+[28/12 04:52:23] fila 2: pr26_S8_B3F_seed26024
+[28/12 04:52:39] fila 1: pr26_S8_B3F_seed26021 terminou com código 0
+[28/12 04:52:46] fila 1: pr26_S8_B3F_seed26023
+[28/12 04:56:20] fila 2: pr26_S8_B3F_seed26024 terminou com código 0
+[28/12 04:57:06] fila 1: pr26_S8_B3F_seed26023 terminou com código 0
+[28/12 04:57:13] fila 1: pr26_S8_B3F_seed26025
+[28/12 05:00:58] fila 1: pr26_S8_B3F_seed26025 terminou com código 0
+[28/12 05:01:02] FIM da campanha pr26
+[28/12 05:01:08] campanha pr26: S8Bx04 x 10 sementes, braço B2, commit f000f846
+[28/12 05:01:08] S8Bx04: implantando nas duas filas
+[28/12 05:02:40] fila 1: pr26_S8Bx04_B2_seed26001
+[28/12 05:02:40] fila 2: pr26_S8Bx04_B2_seed26002
+[28/12 05:06:37] fila 2: pr26_S8Bx04_B2_seed26002 terminou com código 0
+[28/12 05:06:54] fila 1: pr26_S8Bx04_B2_seed26001 terminou com código 0
+[28/12 05:07:01] fila 1: pr26_S8Bx04_B2_seed26003
+[28/12 05:10:21] fila 2: fora de ordem; pr26_S8Bx04_B2_seed26004 não rodou
+[28/12 05:10:41] fila 1: pr26_S8Bx04_B2_seed26003 terminou com código 0
+[28/12 05:10:48] fila 1: pr26_S8Bx04_B2_seed26005
+[28/12 05:11:29] fila 2: pr26_S8Bx04_B2_seed26006
+[28/12 05:14:56] fila 1: pr26_S8Bx04_B2_seed26005 terminou com código 0
+[28/12 05:15:06] fila 1: pr26_S8Bx04_B2_seed26007
+[28/12 05:15:14] fila 2: pr26_S8Bx04_B2_seed26006 terminou com código 0
+[28/12 05:15:21] fila 2: pr26_S8Bx04_B2_seed26008
+[28/12 05:19:09] fila 2: pr26_S8Bx04_B2_seed26008 terminou com código 0
+[28/12 05:19:11] fila 1: pr26_S8Bx04_B2_seed26007 terminou com código 0
+[28/12 05:19:18] fila 2: pr26_S8Bx04_B2_seed26010
+[28/12 05:19:19] fila 1: pr26_S8Bx04_B2_seed26009
+[28/12 05:23:16] fila 2: pr26_S8Bx04_B2_seed26010 terminou com código 0
+[28/12 05:23:33] fila 1: pr26_S8Bx04_B2_seed26009 terminou com código 0
+[28/12 05:23:37] FIM da campanha pr26
+[28/12 05:23:42] campanha pr26: S8Bx04 x 10 sementes, braço B3, commit f000f846
+[28/12 05:23:42] S8Bx04: implantando nas duas filas
+[28/12 05:24:20] fila 2: pr26_S8Bx04_B3_seed26002
+[28/12 05:24:20] fila 1: pr26_S8Bx04_B3_seed26001
+[28/12 05:28:10] fila 2: pr26_S8Bx04_B3_seed26002 terminou com código 0
+[28/12 05:28:20] fila 2: pr26_S8Bx04_B3_seed26004
+[28/12 05:28:31] fila 1: pr26_S8Bx04_B3_seed26001 terminou com código 0
+[28/12 05:28:38] fila 1: pr26_S8Bx04_B3_seed26003
+[28/12 05:31:59] fila 2: pr26_S8Bx04_B3_seed26004 terminou com código 0
+[28/12 05:32:12] fila 2: pr26_S8Bx04_B3_seed26006
+[28/12 05:32:39] fila 1: pr26_S8Bx04_B3_seed26003 terminou com código 0
+[28/12 05:32:47] fila 1: pr26_S8Bx04_B3_seed26005
+[28/12 05:35:53] fila 2: pr26_S8Bx04_B3_seed26006 terminou com código 0
+[28/12 05:35:59] fila 2: pr26_S8Bx04_B3_seed26008
+[28/12 05:36:49] fila 1: pr26_S8Bx04_B3_seed26005 terminou com código 0
+[28/12 05:36:56] fila 1: pr26_S8Bx04_B3_seed26007
+[28/12 05:39:40] fila 2: pr26_S8Bx04_B3_seed26008 terminou com código 0
+[28/12 05:39:49] fila 2: pr26_S8Bx04_B3_seed26010
+[28/12 05:40:50] fila 1: pr26_S8Bx04_B3_seed26007 terminou com código 0
+[28/12 05:40:57] fila 1: pr26_S8Bx04_B3_seed26009
+[28/12 05:43:29] fila 2: pr26_S8Bx04_B3_seed26010 terminou com código 0
+[28/12 05:44:47] fila 1: pr26_S8Bx04_B3_seed26009 terminou com código 0
+[28/12 05:44:51] FIM da campanha pr26
+[28/12 05:44:55] campanha pr26: S8Bx04 x 10 sementes, braço B3F, commit f000f846
+[28/12 05:44:55] S8Bx04: implantando nas duas filas
+[28/12 05:45:31] fila 1: pr26_S8Bx04_B3F_seed26001
+[28/12 05:45:31] fila 2: pr26_S8Bx04_B3F_seed26002
+[28/12 05:49:27] fila 2: pr26_S8Bx04_B3F_seed26002 terminou com código 0
+[28/12 05:49:36] fila 2: pr26_S8Bx04_B3F_seed26004
+[28/12 05:49:42] fila 1: pr26_S8Bx04_B3F_seed26001 terminou com código 0
+[28/12 05:49:50] fila 1: pr26_S8Bx04_B3F_seed26003
+[28/12 05:53:24] fila 2: pr26_S8Bx04_B3F_seed26004 terminou com código 0
+[28/12 05:53:36] fila 2: pr26_S8Bx04_B3F_seed26006
+[28/12 05:53:56] fila 1: pr26_S8Bx04_B3F_seed26003 terminou com código 0
+[28/12 05:54:04] fila 1: pr26_S8Bx04_B3F_seed26005
+[28/12 05:57:13] fila 2: pr26_S8Bx04_B3F_seed26006 terminou com código 0
+[28/12 05:57:52] fila 2: pr26_S8Bx04_B3F_seed26008
+[28/12 05:58:08] fila 1: pr26_S8Bx04_B3F_seed26005 terminou com código 0
+[28/12 05:58:15] fila 1: pr26_S8Bx04_B3F_seed26007
+[28/12 06:01:28] fila 2: pr26_S8Bx04_B3F_seed26008 terminou com código 0
+[28/12 06:01:42] fila 2: pr26_S8Bx04_B3F_seed26010
+[28/12 06:02:11] fila 1: pr26_S8Bx04_B3F_seed26007 terminou com código 0
+[28/12 06:02:18] fila 1: pr26_S8Bx04_B3F_seed26009
+[28/12 06:05:29] fila 2: pr26_S8Bx04_B3F_seed26010 terminou com código 0
+[28/12 06:06:16] fila 1: pr26_S8Bx04_B3F_seed26009 terminou com código 0
+[28/12 06:06:19] FIM da campanha pr26
+[28/12 06:06:21] campanha pr26: S8Bx04 x 1 sementes, braço B2, commit f000f846
+[28/12 06:06:21] S8Bx04: implantando nas duas filas
+[28/12 06:06:56] fila 1: pr26_S8Bx04_B2_seed26004
+[28/12 06:10:30] fila 1: pr26_S8Bx04_B2_seed26004 terminou com código 0
+[28/12 06:10:33] FIM da campanha pr26
+[28/12 06:10:39] campanha pr26: S8Bx04 x 10 sementes, braço B2, commit f000f846
+[28/12 06:10:39] S8Bx04: implantando nas duas filas
+[28/12 06:11:16] fila 1: pr26_S8Bx04_B2_seed26011
+[28/12 06:11:16] fila 2: pr26_S8Bx04_B2_seed26012
+[28/12 06:15:05] fila 2: pr26_S8Bx04_B2_seed26012 terminou com código 0
+[28/12 06:15:15] fila 2: pr26_S8Bx04_B2_seed26014
+[28/12 06:15:24] fila 1: pr26_S8Bx04_B2_seed26011 terminou com código 0
+[28/12 06:15:31] fila 1: pr26_S8Bx04_B2_seed26013
+[28/12 06:18:52] fila 2: pr26_S8Bx04_B2_seed26014 terminou com código 0
+[28/12 06:19:05] fila 2: pr26_S8Bx04_B2_seed26016
+[28/12 06:19:32] fila 1: pr26_S8Bx04_B2_seed26013 terminou com código 0
+[28/12 06:19:40] fila 1: pr26_S8Bx04_B2_seed26015
+[28/12 06:22:47] fila 2: pr26_S8Bx04_B2_seed26016 terminou com código 0
+[28/12 06:22:55] fila 2: pr26_S8Bx04_B2_seed26018
+[28/12 06:23:37] fila 1: pr26_S8Bx04_B2_seed26015 terminou com código 0
+[28/12 06:23:46] fila 1: pr26_S8Bx04_B2_seed26017
+[28/12 06:26:44] fila 2: pr26_S8Bx04_B2_seed26018 terminou com código 0
+[28/12 06:26:52] fila 2: pr26_S8Bx04_B2_seed26020
+[28/12 06:27:45] fila 1: pr26_S8Bx04_B2_seed26017 terminou com código 0
+[28/12 06:27:52] fila 1: pr26_S8Bx04_B2_seed26019
+[28/12 06:30:31] fila 2: pr26_S8Bx04_B2_seed26020 terminou com código 0
+[28/12 06:31:46] fila 1: pr26_S8Bx04_B2_seed26019 terminou com código 0
+[28/12 06:31:50] FIM da campanha pr26
+[28/12 06:31:55] campanha pr26: S8Bx04 x 10 sementes, braço B3, commit f000f846
+[28/12 06:31:55] S8Bx04: implantando nas duas filas
+[28/12 06:32:32] fila 1: pr26_S8Bx04_B3_seed26011
+[28/12 06:32:32] fila 2: pr26_S8Bx04_B3_seed26012
+[28/12 06:36:57] fila 2: pr26_S8Bx04_B3_seed26012 terminou com código 0
+[28/12 06:37:10] fila 2: pr26_S8Bx04_B3_seed26014
+[28/12 06:37:12] fila 1: pr26_S8Bx04_B3_seed26011 terminou com código 0
+[28/12 06:37:21] fila 1: pr26_S8Bx04_B3_seed26013
+[28/12 06:40:48] fila 2: pr26_S8Bx04_B3_seed26014 terminou com código 0
+[28/12 06:41:03] fila 2: pr26_S8Bx04_B3_seed26016
+[28/12 06:41:28] fila 1: pr26_S8Bx04_B3_seed26013 terminou com código 0
+[28/12 06:41:37] fila 1: pr26_S8Bx04_B3_seed26015
+[28/12 06:44:48] fila 2: pr26_S8Bx04_B3_seed26016 terminou com código 0
+[28/12 06:44:57] fila 2: pr26_S8Bx04_B3_seed26018
+[28/12 06:45:41] fila 1: pr26_S8Bx04_B3_seed26015 terminou com código 0
+[28/12 06:45:50] fila 1: pr26_S8Bx04_B3_seed26017
+[28/12 06:48:47] fila 2: pr26_S8Bx04_B3_seed26018 terminou com código 0
+[28/12 06:48:55] fila 2: pr26_S8Bx04_B3_seed26020
+[28/12 06:49:55] fila 1: pr26_S8Bx04_B3_seed26017 terminou com código 0
+[28/12 06:50:02] fila 1: pr26_S8Bx04_B3_seed26019
+[28/12 06:52:31] fila 2: pr26_S8Bx04_B3_seed26020 terminou com código 0
+[28/12 06:53:54] fila 1: pr26_S8Bx04_B3_seed26019 terminou com código 0
+[28/12 06:53:58] FIM da campanha pr26
+[28/12 06:54:05] campanha pr26: S8Bx04 x 10 sementes, braço B3F, commit f000f846
+[28/12 06:54:05] S8Bx04: implantando nas duas filas
+[28/12 06:54:41] fila 2: pr26_S8Bx04_B3F_seed26012
+[28/12 06:54:41] fila 1: pr26_S8Bx04_B3F_seed26011
+[28/12 06:58:32] fila 2: pr26_S8Bx04_B3F_seed26012 terminou com código 0
+[28/12 06:58:41] fila 2: pr26_S8Bx04_B3F_seed26014
+[28/12 06:58:52] fila 1: pr26_S8Bx04_B3F_seed26011 terminou com código 0
+[28/12 06:58:59] fila 1: pr26_S8Bx04_B3F_seed26013
+[28/12 07:02:15] fila 2: pr26_S8Bx04_B3F_seed26014 terminou com código 0
+[28/12 07:02:28] fila 2: pr26_S8Bx04_B3F_seed26016
+[28/12 07:02:58] fila 1: pr26_S8Bx04_B3F_seed26013 terminou com código 0
+[28/12 07:03:06] fila 1: pr26_S8Bx04_B3F_seed26015
+[28/12 07:06:16] fila 2: pr26_S8Bx04_B3F_seed26016 terminou com código 0
+[28/12 07:06:23] fila 2: pr26_S8Bx04_B3F_seed26018
+[28/12 07:07:10] fila 1: pr26_S8Bx04_B3F_seed26015 terminou com código 0
+[28/12 07:07:17] fila 1: pr26_S8Bx04_B3F_seed26017
+[28/12 07:10:07] fila 2: pr26_S8Bx04_B3F_seed26018 terminou com código 0
+[28/12 07:10:16] fila 2: pr26_S8Bx04_B3F_seed26020
+[28/12 07:11:18] fila 1: pr26_S8Bx04_B3F_seed26017 terminou com código 0
+[28/12 07:11:25] fila 1: pr26_S8Bx04_B3F_seed26019
+[28/12 07:13:55] fila 2: pr26_S8Bx04_B3F_seed26020 terminou com código 0
+[28/12 07:15:22] fila 1: pr26_S8Bx04_B3F_seed26019 terminou com código 0
+[28/12 07:15:25] FIM da campanha pr26
+[28/12 07:15:29] campanha pr26: S8Bx04 x 5 sementes, braço B2, commit f000f846
+[28/12 07:15:29] S8Bx04: implantando nas duas filas
+[28/12 07:16:07] fila 1: pr26_S8Bx04_B2_seed26021
+[28/12 07:16:07] fila 2: pr26_S8Bx04_B2_seed26022
+[28/12 07:16:15] fila 2: pr26_S8Bx04_B2_seed26022 terminou com código 4
+[28/12 07:16:40] fila 2: pr26_S8Bx04_B2_seed26024
+[28/12 07:20:20] fila 1: pr26_S8Bx04_B2_seed26021 terminou com código 0
+[28/12 07:20:27] fila 2: pr26_S8Bx04_B2_seed26024 terminou com código 0
+[28/12 07:20:28] fila 1: pr26_S8Bx04_B2_seed26023
+[28/12 07:23:58] fila 1: pr26_S8Bx04_B2_seed26023 terminou com código 0
+[28/12 07:24:06] fila 1: pr26_S8Bx04_B2_seed26025
+[28/12 07:27:33] fila 1: pr26_S8Bx04_B2_seed26025 terminou com código 0
+[28/12 07:27:37] FIM da campanha pr26
+[28/12 07:27:40] campanha pr26: S8Bx04 x 5 sementes, braço B3, commit f000f846
+[28/12 07:27:40] S8Bx04: implantando nas duas filas
+[28/12 07:28:21] fila 2: pr26_S8Bx04_B3_seed26022
+[28/12 07:28:21] fila 1: pr26_S8Bx04_B3_seed26021
+[28/12 07:31:59] fila 2: pr26_S8Bx04_B3_seed26022 terminou com código 0
+[28/12 07:32:14] fila 2: pr26_S8Bx04_B3_seed26024
+[28/12 07:32:36] fila 1: pr26_S8Bx04_B3_seed26021 terminou com código 0
+[28/12 07:32:43] fila 1: pr26_S8Bx04_B3_seed26023
+[28/12 07:35:53] fila 2: pr26_S8Bx04_B3_seed26024 terminou com código 0
+[28/12 07:36:40] fila 1: pr26_S8Bx04_B3_seed26023 terminou com código 0
+[28/12 07:36:47] fila 1: pr26_S8Bx04_B3_seed26025
+[28/12 07:40:16] fila 1: pr26_S8Bx04_B3_seed26025 terminou com código 0
+[28/12 07:40:20] FIM da campanha pr26
+[28/12 07:40:23] campanha pr26: S8Bx04 x 5 sementes, braço B3F, commit f000f846
+[28/12 07:40:23] S8Bx04: implantando nas duas filas
+[28/12 07:40:59] fila 1: pr26_S8Bx04_B3F_seed26021
+[28/12 07:40:59] fila 2: pr26_S8Bx04_B3F_seed26022
+[28/12 07:44:45] fila 2: pr26_S8Bx04_B3F_seed26022 terminou com código 0
+[28/12 07:44:55] fila 2: pr26_S8Bx04_B3F_seed26024
+[28/12 07:45:09] fila 1: pr26_S8Bx04_B3F_seed26021 terminou com código 0
+[28/12 07:45:16] fila 1: pr26_S8Bx04_B3F_seed26023
+[28/12 07:48:26] fila 2: pr26_S8Bx04_B3F_seed26024 terminou com código 0
+[28/12 07:49:10] fila 1: pr26_S8Bx04_B3F_seed26023 terminou com código 0
+[28/12 07:49:17] fila 1: pr26_S8Bx04_B3F_seed26025
+[28/12 07:52:48] fila 1: pr26_S8Bx04_B3F_seed26025 terminou com código 0
+[28/12 07:52:52] FIM da campanha pr26
+[28/12 07:52:53] campanha pr26: S8Bx04 x 1 sementes, braço B2, commit f000f846
+[28/12 07:52:53] S8Bx04: implantando nas duas filas
+[28/12 07:53:28] fila 1: pr26_S8Bx04_B2_seed26022
+[28/12 07:57:15] fila 1: pr26_S8Bx04_B2_seed26022 terminou com código 0
+[28/12 07:57:19] FIM da campanha pr26
+[28/12 07:57:24] campanha pr26: S8Cx04 x 10 sementes, braço B2, commit f000f846
+[28/12 07:57:24] S8Cx04: implantando nas duas filas
+[28/12 07:58:32] fila 1: pr26_S8Cx04_B2_seed26001
+[28/12 07:58:32] fila 2: pr26_S8Cx04_B2_seed26002
+[28/12 08:03:37] fila 2: pr26_S8Cx04_B2_seed26002 terminou com código 0
+[28/12 08:03:47] fila 2: pr26_S8Cx04_B2_seed26004
+[28/12 08:04:01] fila 1: pr26_S8Cx04_B2_seed26001 terminou com código 0
+[28/12 08:04:09] fila 1: pr26_S8Cx04_B2_seed26003
+[28/12 08:08:47] fila 2: pr26_S8Cx04_B2_seed26004 terminou com código 0
+[28/12 08:09:02] fila 2: pr26_S8Cx04_B2_seed26006
+[28/12 08:09:33] fila 1: pr26_S8Cx04_B2_seed26003 terminou com código 0
+[28/12 08:09:40] fila 1: pr26_S8Cx04_B2_seed26005
+[28/12 08:14:04] fila 2: pr26_S8Cx04_B2_seed26006 terminou com código 0
+[28/12 08:14:11] fila 2: pr26_S8Cx04_B2_seed26008
+[28/12 08:15:04] fila 1: pr26_S8Cx04_B2_seed26005 terminou com código 0
+[28/12 08:15:12] fila 1: pr26_S8Cx04_B2_seed26007
+[28/12 08:19:08] fila 2: pr26_S8Cx04_B2_seed26008 terminou com código 0
+[28/12 08:19:17] fila 2: pr26_S8Cx04_B2_seed26010
+[28/12 08:20:27] fila 1: pr26_S8Cx04_B2_seed26007 terminou com código 0
+[28/12 08:20:34] fila 1: pr26_S8Cx04_B2_seed26009
+[28/12 08:24:28] fila 2: pr26_S8Cx04_B2_seed26010 terminou com código 0
+[28/12 08:25:46] fila 1: pr26_S8Cx04_B2_seed26009 terminou com código 0
+[28/12 08:25:49] FIM da campanha pr26
+[28/12 08:25:55] campanha pr26: S8Cx04 x 10 sementes, braço B3, commit f000f846
+[28/12 08:25:55] S8Cx04: implantando nas duas filas
+[28/12 08:26:33] fila 2: pr26_S8Cx04_B3_seed26002
+[28/12 08:26:33] fila 1: pr26_S8Cx04_B3_seed26001
+[28/12 08:32:02] fila 2: pr26_S8Cx04_B3_seed26002 terminou com código 0
+[28/12 08:32:15] fila 2: pr26_S8Cx04_B3_seed26004
+[28/12 08:32:26] fila 1: pr26_S8Cx04_B3_seed26001 terminou com código 0
+[28/12 08:36:00] fila 1: fora de ordem; pr26_S8Cx04_B3_seed26003 não rodou
+[28/12 08:36:50] fila 2: pr26_S8Cx04_B3_seed26004 terminou com código 0
+[28/12 08:36:57] fila 2: pr26_S8Cx04_B3_seed26006
+[28/12 08:37:39] fila 1: pr26_S8Cx04_B3_seed26005
+[28/12 08:42:09] fila 2: pr26_S8Cx04_B3_seed26006 terminou com código 0
+[28/12 08:42:19] fila 2: pr26_S8Cx04_B3_seed26008
+[28/12 08:43:22] fila 1: pr26_S8Cx04_B3_seed26005 terminou com código 0
+[28/12 08:43:29] fila 1: pr26_S8Cx04_B3_seed26007
+[28/12 08:47:40] fila 2: pr26_S8Cx04_B3_seed26008 terminou com código 0
+[28/12 08:47:49] fila 2: pr26_S8Cx04_B3_seed26010
+[28/12 08:49:14] fila 1: pr26_S8Cx04_B3_seed26007 terminou com código 0
+[28/12 08:49:26] fila 1: pr26_S8Cx04_B3_seed26009
+[28/12 08:53:31] fila 2: pr26_S8Cx04_B3_seed26010 terminou com código 0
+[28/12 08:54:55] fila 1: pr26_S8Cx04_B3_seed26009 terminou com código 0
+[28/12 08:54:58] FIM da campanha pr26
+[28/12 08:55:03] campanha pr26: S8Cx04 x 10 sementes, braço B3F, commit f000f846
+[28/12 08:55:03] S8Cx04: implantando nas duas filas
+[28/12 08:55:56] fila 2: pr26_S8Cx04_B3F_seed26002
+[28/12 08:55:56] fila 1: pr26_S8Cx04_B3F_seed26001
+[28/12 09:01:19] fila 2: pr26_S8Cx04_B3F_seed26002 terminou com código 0
+[28/12 09:01:28] fila 2: pr26_S8Cx04_B3F_seed26004
+[28/12 09:01:43] fila 1: pr26_S8Cx04_B3F_seed26001 terminou com código 0
+[28/12 09:01:50] fila 1: pr26_S8Cx04_B3F_seed26003
+[28/12 09:06:56] fila 2: pr26_S8Cx04_B3F_seed26004 terminou com código 0
+[28/12 09:07:10] fila 2: pr26_S8Cx04_B3F_seed26006
+[28/12 09:07:34] fila 1: pr26_S8Cx04_B3F_seed26003 terminou com código 0
+[28/12 09:07:41] fila 1: pr26_S8Cx04_B3F_seed26005
+[28/12 09:12:32] fila 2: pr26_S8Cx04_B3F_seed26006 terminou com código 0
+[28/12 09:12:39] fila 2: pr26_S8Cx04_B3F_seed26008
+[28/12 09:13:29] fila 1: pr26_S8Cx04_B3F_seed26005 terminou com código 0
+[28/12 09:13:36] fila 1: pr26_S8Cx04_B3F_seed26007
+[28/12 09:18:01] fila 2: pr26_S8Cx04_B3F_seed26008 terminou com código 0
+[28/12 09:18:10] fila 2: pr26_S8Cx04_B3F_seed26010
+[28/12 09:19:08] fila 1: pr26_S8Cx04_B3F_seed26007 terminou com código 0
+[28/12 09:19:15] fila 1: pr26_S8Cx04_B3F_seed26009
+[28/12 09:23:35] fila 2: pr26_S8Cx04_B3F_seed26010 terminou com código 0
+[28/12 09:24:51] fila 1: pr26_S8Cx04_B3F_seed26009 terminou com código 0
+[28/12 09:24:55] FIM da campanha pr26
+[28/12 09:24:57] campanha pr26: S8Cx04 x 1 sementes, braço B3, commit f000f846
+[28/12 09:24:57] S8Cx04: implantando nas duas filas
+[28/12 09:25:33] fila 1: pr26_S8Cx04_B3_seed26003
+[28/12 09:30:15] fila 1: pr26_S8Cx04_B3_seed26003 terminou com código 0
+[28/12 09:30:19] FIM da campanha pr26
+[28/12 09:30:24] campanha pr26: S8Cx04 x 10 sementes, braço B2, commit f000f846
+[28/12 09:30:24] S8Cx04: implantando nas duas filas
+[28/12 09:30:59] fila 1: pr26_S8Cx04_B2_seed26011
+[28/12 09:30:59] fila 2: pr26_S8Cx04_B2_seed26012
+[28/12 09:36:13] fila 2: pr26_S8Cx04_B2_seed26012 terminou com código 0
+[28/12 09:36:22] fila 2: pr26_S8Cx04_B2_seed26014
+[28/12 09:36:29] fila 1: pr26_S8Cx04_B2_seed26011 terminou com código 0
+[28/12 09:36:37] fila 1: pr26_S8Cx04_B2_seed26013
+[28/12 09:41:25] fila 2: pr26_S8Cx04_B2_seed26014 terminou com código 0
+[28/12 09:41:38] fila 2: pr26_S8Cx04_B2_seed26016
+[28/12 09:42:00] fila 1: pr26_S8Cx04_B2_seed26013 terminou com código 0
+[28/12 09:42:08] fila 1: pr26_S8Cx04_B2_seed26015
+[28/12 09:46:39] fila 2: pr26_S8Cx04_B2_seed26016 terminou com código 0
+[28/12 09:46:48] fila 2: pr26_S8Cx04_B2_seed26018
+[28/12 09:47:29] fila 1: pr26_S8Cx04_B2_seed26015 terminou com código 0
+[28/12 09:47:36] fila 1: pr26_S8Cx04_B2_seed26017
+[28/12 09:52:00] fila 2: pr26_S8Cx04_B2_seed26018 terminou com código 0
+[28/12 09:52:07] fila 2: pr26_S8Cx04_B2_seed26020
+[28/12 09:52:58] fila 1: pr26_S8Cx04_B2_seed26017 terminou com código 0
+[28/12 09:53:06] fila 1: pr26_S8Cx04_B2_seed26019
+[28/12 09:56:37] fila 2: pr26_S8Cx04_B2_seed26020 terminou com código 0
+[28/12 09:58:11] fila 1: pr26_S8Cx04_B2_seed26019 terminou com código 0
+[28/12 09:58:15] FIM da campanha pr26
+[28/12 09:58:20] campanha pr26: S8Cx04 x 10 sementes, braço B3, commit f000f846
+[28/12 09:58:20] S8Cx04: implantando nas duas filas
+[28/12 09:58:57] fila 2: pr26_S8Cx04_B3_seed26012
+[28/12 09:58:57] fila 1: pr26_S8Cx04_B3_seed26011
+[28/12 10:04:32] fila 2: pr26_S8Cx04_B3_seed26012 terminou com código 0
+[28/12 10:04:42] fila 2: pr26_S8Cx04_B3_seed26014
+[28/12 10:04:47] fila 1: pr26_S8Cx04_B3_seed26011 terminou com código 0
+[28/12 10:04:55] fila 1: pr26_S8Cx04_B3_seed26013
+[28/12 10:10:04] fila 2: pr26_S8Cx04_B3_seed26014 terminou com código 0
+[28/12 10:10:18] fila 2: pr26_S8Cx04_B3_seed26016
+[28/12 10:10:36] fila 1: pr26_S8Cx04_B3_seed26013 terminou com código 0
+[28/12 10:10:44] fila 1: pr26_S8Cx04_B3_seed26015
+[28/12 10:15:36] fila 2: pr26_S8Cx04_B3_seed26016 terminou com código 0
+[28/12 10:15:49] fila 2: pr26_S8Cx04_B3_seed26018
+[28/12 10:16:18] fila 1: pr26_S8Cx04_B3_seed26015 terminou com código 0
+[28/12 10:16:26] fila 1: pr26_S8Cx04_B3_seed26017
+[28/12 10:21:12] fila 2: pr26_S8Cx04_B3_seed26018 terminou com código 0
+[28/12 10:21:20] fila 2: pr26_S8Cx04_B3_seed26020
+[28/12 10:22:02] fila 1: pr26_S8Cx04_B3_seed26017 terminou com código 0
+[28/12 10:22:10] fila 1: pr26_S8Cx04_B3_seed26019
+[28/12 10:25:58] fila 2: pr26_S8Cx04_B3_seed26020 terminou com código 0
+[28/12 10:27:36] fila 1: pr26_S8Cx04_B3_seed26019 terminou com código 0
+[28/12 10:27:39] FIM da campanha pr26
+[28/12 10:27:45] campanha pr26: S8Cx04 x 10 sementes, braço B3F, commit f000f846
+[28/12 10:27:45] S8Cx04: implantando nas duas filas
+[28/12 10:28:24] fila 2: pr26_S8Cx04_B3F_seed26012
+[28/12 10:28:24] fila 1: pr26_S8Cx04_B3F_seed26011
+[28/12 10:33:58] fila 2: pr26_S8Cx04_B3F_seed26012 terminou com código 0
+[28/12 10:34:08] fila 2: pr26_S8Cx04_B3F_seed26014
+[28/12 10:34:20] fila 1: pr26_S8Cx04_B3F_seed26011 terminou com código 0
+[28/12 10:34:27] fila 1: pr26_S8Cx04_B3F_seed26013
+[28/12 10:39:23] fila 2: pr26_S8Cx04_B3F_seed26014 terminou com código 0
+[28/12 10:39:38] fila 2: pr26_S8Cx04_B3F_seed26016
+[28/12 10:40:01] fila 1: pr26_S8Cx04_B3F_seed26013 terminou com código 0
+[28/12 10:40:10] fila 1: pr26_S8Cx04_B3F_seed26015
+[28/12 10:45:02] fila 2: pr26_S8Cx04_B3F_seed26016 terminou com código 0
+[28/12 10:45:11] fila 2: pr26_S8Cx04_B3F_seed26018
+[28/12 10:45:50] fila 1: pr26_S8Cx04_B3F_seed26015 terminou com código 0
+[28/12 10:45:58] fila 1: pr26_S8Cx04_B3F_seed26017
+[28/12 10:50:33] fila 2: pr26_S8Cx04_B3F_seed26018 terminou com código 0
+[28/12 10:50:40] fila 2: pr26_S8Cx04_B3F_seed26020
+[28/12 10:51:41] fila 1: pr26_S8Cx04_B3F_seed26017 terminou com código 0
+[28/12 10:51:49] fila 1: pr26_S8Cx04_B3F_seed26019
+[28/12 10:55:09] fila 2: pr26_S8Cx04_B3F_seed26020 terminou com código 0
+[28/12 10:57:05] fila 1: pr26_S8Cx04_B3F_seed26019 terminou com código 0
+[28/12 10:57:09] FIM da campanha pr26
+[28/12 10:57:13] campanha pr26: S8Cx04 x 5 sementes, braço B2, commit f000f846
+[28/12 10:57:13] S8Cx04: implantando nas duas filas
+[28/12 10:57:50] fila 2: pr26_S8Cx04_B2_seed26022
+[28/12 10:57:50] fila 1: pr26_S8Cx04_B2_seed26021
+[28/12 11:02:56] fila 2: pr26_S8Cx04_B2_seed26022 terminou com código 0
+[28/12 11:03:06] fila 2: pr26_S8Cx04_B2_seed26024
+[28/12 11:03:19] fila 1: pr26_S8Cx04_B2_seed26021 terminou com código 0
+[28/12 11:03:27] fila 1: pr26_S8Cx04_B2_seed26023
+[28/12 11:07:57] fila 2: pr26_S8Cx04_B2_seed26024 terminou com código 0
+[28/12 11:08:40] fila 1: pr26_S8Cx04_B2_seed26023 terminou com código 0
+[28/12 11:08:47] fila 1: pr26_S8Cx04_B2_seed26025
+[28/12 11:13:02] fila 1: pr26_S8Cx04_B2_seed26025 terminou com código 0
+[28/12 11:13:06] FIM da campanha pr26
+[28/12 11:13:09] campanha pr26: S8Cx04 x 5 sementes, braço B3, commit f000f846
+[28/12 11:13:09] S8Cx04: implantando nas duas filas
+[28/12 11:13:46] fila 2: pr26_S8Cx04_B3_seed26022
+[28/12 11:13:46] fila 1: pr26_S8Cx04_B3_seed26021
+[28/12 11:19:13] fila 2: pr26_S8Cx04_B3_seed26022 terminou com código 0
+[28/12 11:19:23] fila 2: pr26_S8Cx04_B3_seed26024
+[28/12 11:19:35] fila 1: pr26_S8Cx04_B3_seed26021 terminou com código 0
+[28/12 11:19:42] fila 1: pr26_S8Cx04_B3_seed26023
+[28/12 11:24:27] fila 2: pr26_S8Cx04_B3_seed26024 terminou com código 0
+[28/12 11:25:10] fila 1: pr26_S8Cx04_B3_seed26023 terminou com código 0
+[28/12 11:25:17] fila 1: pr26_S8Cx04_B3_seed26025
+[28/12 11:29:40] fila 1: pr26_S8Cx04_B3_seed26025 terminou com código 0
+[28/12 11:29:44] FIM da campanha pr26
+[28/12 11:29:47] campanha pr26: S8Cx04 x 5 sementes, braço B3F, commit f000f846
+[28/12 11:29:47] S8Cx04: implantando nas duas filas
+[28/12 11:30:24] fila 2: pr26_S8Cx04_B3F_seed26022
+[28/12 11:30:25] fila 1: pr26_S8Cx04_B3F_seed26021
+[28/12 11:35:42] fila 2: pr26_S8Cx04_B3F_seed26022 terminou com código 0
+[28/12 11:35:55] fila 2: pr26_S8Cx04_B3F_seed26024
+[28/12 11:36:12] fila 1: pr26_S8Cx04_B3F_seed26021 terminou com código 0
+[28/12 11:36:19] fila 1: pr26_S8Cx04_B3F_seed26023
+[28/12 11:41:02] fila 2: pr26_S8Cx04_B3F_seed26024 terminou com código 0
+[28/12 11:41:44] fila 1: pr26_S8Cx04_B3F_seed26023 terminou com código 0
+[28/12 11:41:51] fila 1: pr26_S8Cx04_B3F_seed26025
+[28/12 11:46:14] fila 1: pr26_S8Cx04_B3F_seed26025 terminou com código 0
+[28/12 11:46:18] FIM da campanha pr26
+[28/12 11:46:24] campanha pr26: S2 x 10 sementes, braço B2, commit f000f846
+[28/12 11:46:24] S2: implantando nas duas filas
+[28/12 11:47:56] fila 1: pr26_S2_B2_seed26001
+[28/12 11:47:57] fila 2: pr26_S2_B2_seed26002
+[28/12 12:21:08] fila 1: pr26_S2_B2_seed26001 terminou com código 0
+[28/12 12:21:18] fila 1: pr26_S2_B2_seed26003
+[28/12 12:22:23] fila 2: pr26_S2_B2_seed26002 terminou com código 0
+[28/12 12:22:31] fila 2: pr26_S2_B2_seed26004
+[28/12 12:59:26] fila 2: pr26_S2_B2_seed26004 terminou com código 0
+[28/12 12:59:36] fila 1: pr26_S2_B2_seed26003 terminou com código 0
+[28/12 12:59:36] fila 2: pr26_S2_B2_seed26006
+[28/12 12:59:45] fila 1: pr26_S2_B2_seed26005
+[28/12 13:37:33] fila 2: pr26_S2_B2_seed26006 terminou com código 0
+[28/12 13:38:20] fila 2: pr26_S2_B2_seed26008
+[28/12 13:38:26] fila 1: pr26_S2_B2_seed26005 terminou com código 1
+[28/12 13:38:35] fila 1: pr26_S2_B2_seed26007
+[28/12 14:11:38] fila 2: pr26_S2_B2_seed26008 terminou com código 0
+[28/12 14:11:47] fila 1: pr26_S2_B2_seed26007 terminou com código 0
+[28/12 14:11:47] fila 2: pr26_S2_B2_seed26010
+[28/12 14:11:55] fila 1: pr26_S2_B2_seed26009
+[28/12 14:41:32] fila 1: pr26_S2_B2_seed26009 terminou com código 0
+[28/12 14:42:01] fila 2: pr26_S2_B2_seed26010 terminou com código 0
+[28/12 14:42:06] FIM da campanha pr26
+[28/12 14:42:12] campanha pr26: S2 x 10 sementes, braço B3F, commit f000f846
+[28/12 14:42:12] S2: implantando nas duas filas
+[28/12 14:43:02] fila 1: pr26_S2_B3F_seed26001
+[28/12 14:43:02] fila 2: pr26_S2_B3F_seed26002
+[28/12 15:14:53] fila 2: pr26_S2_B3F_seed26002 terminou com código 0
+[28/12 15:14:59] fila 1: pr26_S2_B3F_seed26001 terminou com código 0
+[28/12 15:15:03] fila 2: pr26_S2_B3F_seed26004
+[28/12 15:15:07] fila 1: pr26_S2_B3F_seed26003
+[28/12 15:46:36] fila 2: pr26_S2_B3F_seed26004 terminou com código 0
+[28/12 15:46:46] fila 2: pr26_S2_B3F_seed26006
+[28/12 15:46:48] fila 1: pr26_S2_B3F_seed26003 terminou com código 0
+[28/12 15:46:57] fila 1: pr26_S2_B3F_seed26005
+[28/12 16:17:35] fila 2: pr26_S2_B3F_seed26006 terminou com código 0
+[28/12 16:17:44] fila 2: pr26_S2_B3F_seed26008
+[28/12 16:18:53] fila 1: pr26_S2_B3F_seed26005 terminou com código 0
+[28/12 16:19:01] fila 1: pr26_S2_B3F_seed26007
+[28/12 16:46:40] fila 2: pr26_S2_B3F_seed26008 terminou com código 0
+[28/12 16:46:51] fila 2: pr26_S2_B3F_seed26010
+[28/12 16:47:57] fila 1: pr26_S2_B3F_seed26007 terminou com código 0
+[28/12 16:48:04] fila 1: pr26_S2_B3F_seed26009
+[28/12 17:18:37] fila 1: pr26_S2_B3F_seed26009 terminou com código 0
+[28/12 17:19:31] fila 2: pr26_S2_B3F_seed26010 terminou com código 0
+[28/12 17:19:34] FIM da campanha pr26
+[28/12 17:19:35] campanha pr26: S2 x 1 sementes, braço B2, commit f000f846
+[28/12 17:19:35] S2: implantando nas duas filas
+[28/12 17:20:10] fila 1: pr26_S2_B2_seed26005
+[28/12 17:46:13] fila 1: pr26_S2_B2_seed26005 terminou com código 0
+[28/12 17:46:17] FIM da campanha pr26
+[28/12 17:46:23] campanha pr26: S2 x 10 sementes, braço B2, commit f000f846
+[28/12 17:46:23] S2: implantando nas duas filas
+[28/12 17:46:57] fila 1: pr26_S2_B2_seed26011
+[28/12 17:46:57] fila 2: pr26_S2_B2_seed26012
+[28/12 18:13:43] fila 1: pr26_S2_B2_seed26011 terminou com código 0
+[28/12 18:13:52] fila 1: pr26_S2_B2_seed26013
+[28/12 18:20:12] fila 2: pr26_S2_B2_seed26012 terminou com código 0
+[28/12 18:20:42] fila 2: pr26_S2_B2_seed26014
+[28/12 18:44:53] fila 1: pr26_S2_B2_seed26013 terminou com código 0
+[28/12 18:45:02] fila 1: pr26_S2_B2_seed26015
+[28/12 18:50:21] fila 2: pr26_S2_B2_seed26014 terminou com código 0
+[28/12 18:50:30] fila 2: pr26_S2_B2_seed26016
+[28/12 19:14:40] fila 1: pr26_S2_B2_seed26015 terminou com código 0
+[28/12 19:14:48] fila 1: pr26_S2_B2_seed26017
+[28/12 19:22:02] fila 2: pr26_S2_B2_seed26016 terminou com código 0
+[28/12 19:22:11] fila 2: pr26_S2_B2_seed26018
+[28/12 19:45:14] fila 1: pr26_S2_B2_seed26017 terminou com código 0
+[28/12 19:45:23] fila 1: pr26_S2_B2_seed26019
+[28/12 19:53:30] fila 2: pr26_S2_B2_seed26018 terminou com código 0
+[28/12 19:53:39] fila 2: pr26_S2_B2_seed26020
+[28/12 20:18:31] fila 1: pr26_S2_B2_seed26019 terminou com código 0
+[28/12 20:19:52] fila 2: pr26_S2_B2_seed26020 terminou com código 0
+[28/12 20:19:55] FIM da campanha pr26
+[28/12 20:28:21] campanha pr26: S2 x 10 sementes, braço B3F, commit f000f846
+[28/12 20:28:21] S2: implantando nas duas filas
+[28/12 20:29:25] fila 2: pr26_S2_B3F_seed26012
+[28/12 20:29:25] fila 1: pr26_S2_B3F_seed26011
+[28/12 20:55:39] fila 1: pr26_S2_B3F_seed26011 terminou com código 0
+[28/12 20:55:49] fila 1: pr26_S2_B3F_seed26013
+[28/12 21:02:59] fila 2: pr26_S2_B3F_seed26012 terminou com código 0
+[28/12 21:03:08] fila 2: pr26_S2_B3F_seed26014
+[28/12 21:27:17] fila 1: pr26_S2_B3F_seed26013 terminou com código 0
+[28/12 21:27:27] fila 1: pr26_S2_B3F_seed26015
+[28/12 21:33:25] fila 2: pr26_S2_B3F_seed26014 terminou com código 0
+[28/12 21:33:33] fila 2: pr26_S2_B3F_seed26016
+[28/12 21:58:27] fila 1: pr26_S2_B3F_seed26015 terminou com código 0
+[28/12 21:58:37] fila 1: pr26_S2_B3F_seed26017
+[28/12 22:04:56] fila 2: pr26_S2_B3F_seed26016 terminou com código 0
+[28/12 22:05:04] fila 2: pr26_S2_B3F_seed26018
+[28/12 22:30:18] fila 1: pr26_S2_B3F_seed26017 terminou com código 0
+[28/12 22:30:32] fila 1: pr26_S2_B3F_seed26019
+[28/12 22:36:02] fila 2: pr26_S2_B3F_seed26018 terminou com código 0
+[28/12 22:36:10] fila 2: pr26_S2_B3F_seed26020
+[28/12 23:02:31] fila 1: pr26_S2_B3F_seed26019 terminou com código 0
+[28/12 23:04:10] fila 2: pr26_S2_B3F_seed26020 terminou com código 0
+[28/12 23:04:14] FIM da campanha pr26
+[28/12 23:04:17] campanha pr26: S2 x 5 sementes, braço B2, commit f000f846
+[28/12 23:04:17] S2: implantando nas duas filas
+[28/12 23:04:49] fila 2: pr26_S2_B2_seed26022
+[28/12 23:04:49] fila 1: pr26_S2_B2_seed26021
+[28/12 23:33:05] fila 2: pr26_S2_B2_seed26022 terminou com código 0
+[28/12 23:33:08] fila 1: pr26_S2_B2_seed26021 terminou com código 0
+[28/12 23:33:13] fila 2: pr26_S2_B2_seed26024
+[28/12 23:33:16] fila 1: pr26_S2_B2_seed26023
+[28/12 23:33:21] fila 2: pr26_S2_B2_seed26024 terminou com código 4
+[28/12 23:57:37] fila 1: pr26_S2_B2_seed26023 terminou com código 0
+[28/12 23:57:46] fila 1: pr26_S2_B2_seed26025
+[29/12 00:24:45] fila 1: pr26_S2_B2_seed26025 terminou com código 0
+[29/12 00:24:50] FIM da campanha pr26
+[29/12 00:24:53] campanha pr26: S2 x 5 sementes, braço B3F, commit f000f846
+[29/12 00:24:53] S2: implantando nas duas filas
+[29/12 00:25:32] fila 1: pr26_S2_B3F_seed26021
+[29/12 00:25:32] fila 2: pr26_S2_B3F_seed26022
+[29/12 00:52:21] fila 2: pr26_S2_B3F_seed26022 terminou com código 0
+[29/12 00:52:30] fila 2: pr26_S2_B3F_seed26024
+[29/12 00:54:50] fila 1: pr26_S2_B3F_seed26021 terminou com código 0
+[29/12 00:54:59] fila 1: pr26_S2_B3F_seed26023
+[29/12 01:22:20] fila 2: pr26_S2_B3F_seed26024 terminou com código 0
+[29/12 01:24:28] fila 1: pr26_S2_B3F_seed26023 terminou com código 0
+[29/12 01:24:34] fila 1: pr26_S2_B3F_seed26025
+[29/12 01:49:55] fila 1: pr26_S2_B3F_seed26025 terminou com código 0
+[29/12 01:49:59] FIM da campanha pr26
+[29/12 01:50:00] campanha pr26: S2 x 1 sementes, braço B2, commit f000f846
+[29/12 01:50:00] S2: implantando nas duas filas
+[29/12 01:50:34] fila 1: pr26_S2_B2_seed26024
+[29/12 02:13:54] fila 1: pr26_S2_B2_seed26024 terminou com código 0
+[29/12 02:13:58] FIM da campanha pr26
+[29/12 02:14:04] campanha pr26: S5 x 10 sementes, braço B2, commit f000f846
+[29/12 02:14:04] S5: implantando nas duas filas
+[29/12 02:15:32] fila 2: pr26_S5_B2_seed26002
+[29/12 02:15:32] fila 1: pr26_S5_B2_seed26001
+[29/12 03:00:10] fila 2: pr26_S5_B2_seed26002 terminou com código 0
+[29/12 03:00:19] fila 2: pr26_S5_B2_seed26004
+[29/12 03:06:04] fila 1: pr26_S5_B2_seed26001 terminou com código 0
+[29/12 03:06:13] fila 1: pr26_S5_B2_seed26003
+[29/12 03:50:56] fila 1: pr26_S5_B2_seed26003 terminou com código 0
+[29/12 03:51:05] fila 2: pr26_S5_B2_seed26004 terminou com código 0
+[29/12 03:51:06] fila 1: pr26_S5_B2_seed26005
+[29/12 03:51:13] fila 2: pr26_S5_B2_seed26006
+[29/12 04:42:21] fila 1: pr26_S5_B2_seed26005 terminou com código 0
+[29/12 04:42:29] fila 2: pr26_S5_B2_seed26006 terminou com código 0
+[29/12 04:42:30] fila 1: pr26_S5_B2_seed26007
+[29/12 04:42:37] fila 2: pr26_S5_B2_seed26008
+[29/12 05:28:54] fila 2: pr26_S5_B2_seed26008 terminou com código 0
+[29/12 05:29:03] fila 2: pr26_S5_B2_seed26010
+[29/12 05:34:45] fila 1: pr26_S5_B2_seed26007 terminou com código 0
+[29/12 05:34:55] fila 1: pr26_S5_B2_seed26009
+[29/12 06:16:52] fila 2: pr26_S5_B2_seed26010 terminou com código 0
+[29/12 06:21:52] fila 1: pr26_S5_B2_seed26009 terminou com código 0
+[29/12 06:21:56] FIM da campanha pr26
+[29/12 06:30:21] campanha pr26: S5 x 10 sementes, braço B3F, commit f000f846
+[29/12 06:30:21] S5: implantando nas duas filas
+[29/12 06:31:18] fila 1: pr26_S5_B3F_seed26001
+[29/12 06:31:18] fila 2: pr26_S5_B3F_seed26002
+[29/12 07:15:52] fila 2: pr26_S5_B3F_seed26002 terminou com código 0
+[29/12 07:16:00] fila 2: pr26_S5_B3F_seed26004
+[29/12 07:21:58] fila 1: pr26_S5_B3F_seed26001 terminou com código 0
+[29/12 07:22:07] fila 1: pr26_S5_B3F_seed26003
+[29/12 08:06:09] fila 1: pr26_S5_B3F_seed26003 terminou com código 0
+[29/12 08:06:17] fila 1: pr26_S5_B3F_seed26005
+[29/12 08:07:19] fila 2: pr26_S5_B3F_seed26004 terminou com código 0
+[29/12 08:07:26] fila 2: pr26_S5_B3F_seed26006
+[29/12 08:58:41] fila 1: pr26_S5_B3F_seed26005 terminou com código 0
+[29/12 08:58:50] fila 1: pr26_S5_B3F_seed26007
+[29/12 08:59:43] fila 2: pr26_S5_B3F_seed26006 terminou com código 0
+[29/12 08:59:50] fila 2: pr26_S5_B3F_seed26008
+[29/12 09:47:12] fila 2: pr26_S5_B3F_seed26008 terminou com código 0
+[29/12 09:47:21] fila 2: pr26_S5_B3F_seed26010
+[29/12 09:51:39] fila 1: pr26_S5_B3F_seed26007 terminou com código 0
+[29/12 09:51:48] fila 1: pr26_S5_B3F_seed26009
+[29/12 10:35:54] fila 2: pr26_S5_B3F_seed26010 terminou com código 0
+[29/12 10:39:56] fila 1: pr26_S5_B3F_seed26009 terminou com código 0
+[29/12 10:40:00] FIM da campanha pr26
+[29/12 10:40:07] campanha pr26: S5 x 10 sementes, braço B2, commit f000f846
+[29/12 10:40:07] S5: implantando nas duas filas
+[29/12 10:40:47] fila 2: pr26_S5_B2_seed26012
+[29/12 10:40:48] fila 1: pr26_S5_B2_seed26011
+[29/12 11:30:45] fila 2: pr26_S5_B2_seed26012 terminou com código 0
+[29/12 11:30:54] fila 2: pr26_S5_B2_seed26014
+[29/12 11:33:05] fila 1: pr26_S5_B2_seed26011 terminou com código 0
+[29/12 11:33:19] fila 1: pr26_S5_B2_seed26013
+[29/12 12:24:40] fila 2: pr26_S5_B2_seed26014 terminou com código 0
+[29/12 12:24:47] fila 2: pr26_S5_B2_seed26016
+[29/12 12:25:49] fila 1: pr26_S5_B2_seed26013 terminou com código 0
+[29/12 12:25:56] fila 1: pr26_S5_B2_seed26015
+[29/12 13:11:40] fila 2: pr26_S5_B2_seed26016 terminou com código 0
+[29/12 13:11:51] fila 2: pr26_S5_B2_seed26018
+[29/12 13:18:57] fila 1: pr26_S5_B2_seed26015 terminou com código 0
+[29/12 13:19:07] fila 1: pr26_S5_B2_seed26017
+[29/12 14:01:26] fila 2: pr26_S5_B2_seed26018 terminou com código 0
+[29/12 14:01:35] fila 2: pr26_S5_B2_seed26020
+[29/12 14:09:06] fila 1: pr26_S5_B2_seed26017 terminou com código 0
+[29/12 14:09:15] fila 1: pr26_S5_B2_seed26019
+[29/12 14:52:05] fila 2: pr26_S5_B2_seed26020 terminou com código 0
+[29/12 14:58:14] fila 1: pr26_S5_B2_seed26019 terminou com código 0
+[29/12 14:58:18] FIM da campanha pr26
+[29/12 14:58:23] campanha pr26: S5 x 10 sementes, braço B3F, commit f000f846
+[29/12 14:58:23] S5: implantando nas duas filas
+[29/12 14:58:59] fila 2: pr26_S5_B3F_seed26012
+[29/12 14:58:59] fila 1: pr26_S5_B3F_seed26011
+[29/12 15:48:54] fila 2: pr26_S5_B3F_seed26012 terminou com código 0
+[29/12 15:49:03] fila 2: pr26_S5_B3F_seed26014
+[29/12 15:52:34] fila 1: pr26_S5_B3F_seed26011 terminou com código 0
+[29/12 15:52:44] fila 1: pr26_S5_B3F_seed26013
+[29/12 16:41:24] fila 2: pr26_S5_B3F_seed26014 terminou com código 0
+[29/12 16:41:34] fila 2: pr26_S5_B3F_seed26016
+[29/12 16:42:47] fila 1: pr26_S5_B3F_seed26013 terminou com código 0
+[29/12 16:42:56] fila 1: pr26_S5_B3F_seed26015
+[29/12 17:28:55] fila 2: pr26_S5_B3F_seed26016 terminou com código 0
+[29/12 17:29:04] fila 2: pr26_S5_B3F_seed26018
+[29/12 17:37:21] fila 1: pr26_S5_B3F_seed26015 terminou com código 0
+[29/12 17:37:31] fila 1: pr26_S5_B3F_seed26017
+[29/12 18:18:38] fila 2: pr26_S5_B3F_seed26018 terminou com código 0
+[29/12 18:18:46] fila 2: pr26_S5_B3F_seed26020
+[29/12 18:29:10] fila 1: pr26_S5_B3F_seed26017 terminou com código 0
+[29/12 18:29:19] fila 1: pr26_S5_B3F_seed26019
+[29/12 19:09:20] fila 2: pr26_S5_B3F_seed26020 terminou com código 0
+[29/12 19:17:27] fila 1: pr26_S5_B3F_seed26019 terminou com código 0
+[29/12 19:17:33] FIM da campanha pr26
+[29/12 19:17:36] campanha pr26: S5 x 5 sementes, braço B2, commit f000f846
+[29/12 19:17:36] S5: implantando nas duas filas
+[29/12 19:18:11] fila 2: pr26_S5_B2_seed26022
+[29/12 19:18:11] fila 1: pr26_S5_B2_seed26021
+[29/12 20:05:22] fila 1: pr26_S5_B2_seed26021 terminou com código 0
+[29/12 20:05:32] fila 1: pr26_S5_B2_seed26023
+[29/12 20:07:52] fila 2: pr26_S5_B2_seed26022 terminou com código 0
+[29/12 20:08:01] fila 2: pr26_S5_B2_seed26024
+[29/12 20:54:25] fila 1: pr26_S5_B2_seed26023 terminou com código 0
+[29/12 20:54:33] fila 1: pr26_S5_B2_seed26025
+[29/12 20:56:38] fila 2: pr26_S5_B2_seed26024 terminou com código 0
+[29/12 21:34:01] fila 1: pr26_S5_B2_seed26025 terminou com código 0
+[29/12 21:34:05] FIM da campanha pr26
+[29/12 21:34:08] campanha pr26: S5 x 5 sementes, braço B3F, commit f000f846
+[29/12 21:34:08] S5: implantando nas duas filas
+[29/12 21:34:53] fila 2: pr26_S5_B3F_seed26022
+[29/12 21:34:53] fila 1: pr26_S5_B3F_seed26021
+[29/12 22:22:11] fila 1: pr26_S5_B3F_seed26021 terminou com código 0
+[29/12 22:22:20] fila 1: pr26_S5_B3F_seed26023
+[29/12 22:25:55] fila 2: pr26_S5_B3F_seed26022 terminou com código 0
+[29/12 22:26:04] fila 2: pr26_S5_B3F_seed26024
+[29/12 23:09:09] fila 1: pr26_S5_B3F_seed26023 terminou com código 0
+[29/12 23:09:19] fila 1: pr26_S5_B3F_seed26025
+[29/12 23:12:24] fila 2: pr26_S5_B3F_seed26024 terminou com código 0
+[29/12 23:48:08] fila 1: pr26_S5_B3F_seed26025 terminou com código 0
+[29/12 23:48:12] FIM da campanha pr26
+[29/12 23:48:17] campanha pr26: S4 x 10 sementes, braço B2, commit f000f846
+[29/12 23:48:17] S4: implantando nas duas filas
+[29/12 23:53:04] S4: filas fora de ordem; cenário pulado
+[29/12 23:53:04] FIM da campanha pr26
+[29/12 23:53:12] campanha pr26: S4 x 10 sementes, braço B3F, commit f000f846
+[29/12 23:53:12] S4: implantando nas duas filas
+[29/12 23:53:48] fila 1: pr26_S4_B3F_seed26001
+[29/12 23:53:48] fila 2: pr26_S4_B3F_seed26002
+[30/12 02:05:13] fila 2: pr26_S4_B3F_seed26002 terminou com código 0
+[30/12 02:05:22] fila 2: pr26_S4_B3F_seed26004
+[30/12 02:31:28] fila 1: pr26_S4_B3F_seed26001 terminou com código 0
+[30/12 02:31:38] fila 1: pr26_S4_B3F_seed26003
+[30/12 05:09:44] fila 1: pr26_S4_B3F_seed26003 terminou com código 0
+[30/12 05:09:52] fila 1: pr26_S4_B3F_seed26005
+[30/12 05:12:49] fila 2: pr26_S4_B3F_seed26004 terminou com código 0
+[30/12 05:12:57] fila 2: pr26_S4_B3F_seed26006
+[30/12 07:49:20] fila 1: pr26_S4_B3F_seed26005 terminou com código 0
+[30/12 07:49:28] fila 1: pr26_S4_B3F_seed26007
+[30/12 08:17:39] fila 2: pr26_S4_B3F_seed26006 terminou com código 0
+[30/12 08:17:48] fila 2: pr26_S4_B3F_seed26008
+[30/12 10:23:53] fila 1: pr26_S4_B3F_seed26007 terminou com código 0
+[30/12 10:24:04] fila 1: pr26_S4_B3F_seed26009
+[30/12 10:54:03] fila 2: pr26_S4_B3F_seed26008 terminou com código 0
+[30/12 10:54:12] fila 2: pr26_S4_B3F_seed26010
+[30/12 12:59:55] fila 1: pr26_S4_B3F_seed26009 terminou com código 0
+[30/12 13:09:44] fila 2: pr26_S4_B3F_seed26010 terminou com código 0
+[30/12 13:09:48] FIM da campanha pr26
+[30/12 13:09:54] campanha pr26: S4 x 10 sementes, braço B2, commit f000f846
+[30/12 13:09:54] S4: implantando nas duas filas
+[30/12 13:10:30] fila 1: pr26_S4_B2_seed26001
+[30/12 13:10:30] fila 2: pr26_S4_B2_seed26002
+[30/12 15:25:08] fila 2: pr26_S4_B2_seed26002 terminou com código 0
+[30/12 15:25:18] fila 2: pr26_S4_B2_seed26004
+[30/12 15:49:40] fila 1: pr26_S4_B2_seed26001 terminou com código 0
+[30/12 15:49:49] fila 1: pr26_S4_B2_seed26003
+[30/12 18:35:25] fila 1: pr26_S4_B2_seed26003 terminou com código 0
+[30/12 18:35:34] fila 1: pr26_S4_B2_seed26005
+[30/12 18:38:14] fila 2: pr26_S4_B2_seed26004 terminou com código 0
+[30/12 18:38:23] fila 2: pr26_S4_B2_seed26006
+[30/12 21:09:27] fila 1: pr26_S4_B2_seed26005 terminou com código 0
+[30/12 21:09:37] fila 1: pr26_S4_B2_seed26007
+[30/12 21:39:50] fila 2: pr26_S4_B2_seed26006 terminou com código 0
+[30/12 21:39:59] fila 2: pr26_S4_B2_seed26008
+[30/12 23:40:28] fila 1: pr26_S4_B2_seed26007 terminou com código 0
+[30/12 23:40:36] fila 1: pr26_S4_B2_seed26009
+[31/12 00:13:26] fila 2: pr26_S4_B2_seed26008 terminou com código 0
+[31/12 00:13:35] fila 2: pr26_S4_B2_seed26010
+[31/12 02:12:00] fila 1: pr26_S4_B2_seed26009 terminou com código 0
+[31/12 02:25:28] fila 2: pr26_S4_B2_seed26010 terminou com código 0
+[31/12 02:25:32] FIM da campanha pr26
+[31/12 02:25:37] campanha pr26: S4 x 10 sementes, braço B2, commit f000f846
+[31/12 02:25:37] S4: implantando nas duas filas
+[31/12 02:26:14] fila 2: pr26_S4_B2_seed26012
+[31/12 02:26:14] fila 1: pr26_S4_B2_seed26011
+[31/12 04:29:22] fila 2: pr26_S4_B2_seed26012 terminou com código 0
+[31/12 04:29:57] fila 2: fora de ordem; pr26_S4_B2_seed26014 não rodou
+[31/12 04:30:30] fila 2: pr26_S4_B2_seed26016
+[31/12 04:54:05] fila 1: pr26_S4_B2_seed26011 terminou com código 0
+[31/12 04:54:14] fila 1: pr26_S4_B2_seed26013
+[31/12 07:02:59] fila 1: pr26_S4_B2_seed26013 terminou com código 0
+[31/12 07:03:09] fila 1: pr26_S4_B2_seed26015
+[31/12 07:13:15] fila 2: pr26_S4_B2_seed26016 terminou com código 0
+[31/12 07:13:24] fila 2: pr26_S4_B2_seed26018
+[31/12 08:52:33] fila 1: pr26_S4_B2_seed26015 terminou com código 1
+[31/12 08:52:43] fila 1: pr26_S4_B2_seed26017
+[31/12 10:12:07] fila 2: pr26_S4_B2_seed26018 terminou com código 0
+[31/12 10:12:16] fila 2: pr26_S4_B2_seed26020
+[31/12 11:07:12] fila 1: pr26_S4_B2_seed26017 terminou com código 143
+[31/12 11:07:22] fila 1: pr26_S4_B2_seed26019
+[31/12 13:16:08] fila 2: pr26_S4_B2_seed26020 terminou com código 0
+[31/12 14:15:17] fila 1: pr26_S4_B2_seed26019 terminou com código 0
+[31/12 14:15:22] FIM da campanha pr26
+[31/12 14:15:29] campanha pr26: S4 x 10 sementes, braço B3F, commit f000f846
+[31/12 14:15:29] S4: implantando nas duas filas
+[31/12 14:16:27] fila 2: pr26_S4_B3F_seed26012
+[31/12 14:16:27] fila 1: pr26_S4_B3F_seed26011
+[31/12 16:37:11] fila 2: pr26_S4_B3F_seed26012 terminou com código 0
+[31/12 16:37:20] fila 2: pr26_S4_B3F_seed26014
+[31/12 16:59:35] fila 1: pr26_S4_B3F_seed26011 terminou com código 0
+[31/12 16:59:45] fila 1: pr26_S4_B3F_seed26013
+[31/12 18:39:17] fila 2: pr26_S4_B3F_seed26014 terminou com código 0
+[31/12 18:39:29] fila 2: pr26_S4_B3F_seed26016
+[31/12 19:10:18] fila 1: pr26_S4_B3F_seed26013 terminou com código 0
+[31/12 19:10:29] fila 1: pr26_S4_B3F_seed26015
+[31/12 21:21:01] fila 2: pr26_S4_B3F_seed26016 terminou com código 0
+[31/12 21:21:11] fila 2: pr26_S4_B3F_seed26018
+[31/12 22:02:58] fila 1: pr26_S4_B3F_seed26015 terminou com código 0
+[31/12 22:03:09] fila 1: pr26_S4_B3F_seed26017
+[01/01 00:25:33] fila 2: pr26_S4_B3F_seed26018 terminou com código 0
+[01/01 00:25:44] fila 2: pr26_S4_B3F_seed26020
+[01/01 01:01:23] fila 1: pr26_S4_B3F_seed26017 terminou com código 0
+[01/01 01:01:33] fila 1: pr26_S4_B3F_seed26019
+[01/01 03:02:08] fila 2: pr26_S4_B3F_seed26020 terminou com código 0
+[01/01 03:38:25] fila 1: pr26_S4_B3F_seed26019 terminou com código 0
+[01/01 03:38:29] FIM da campanha pr26
+[01/01 03:46:35] campanha pr26: S4 x 3 sementes, braço B2, commit f000f846
+[01/01 03:46:35] S4: implantando nas duas filas
+[01/01 03:47:34] fila 1: pr26_S4_B2_seed26014
+[01/01 03:47:34] fila 2: pr26_S4_B2_seed26015
+[01/01 05:45:42] fila 1: pr26_S4_B2_seed26014 terminou com código 0
+[01/01 05:45:53] fila 1: pr26_S4_B2_seed26017
+[01/01 06:43:06] fila 2: pr26_S4_B2_seed26015 terminou com código 0
+[01/01 08:03:02] fila 1: pr26_S4_B2_seed26017 terminou com código 0
+[01/01 08:03:07] FIM da campanha pr26
+[01/01 08:03:12] campanha pr26: S4 x 10 sementes, braço B2, commit f000f846
+[01/01 08:03:12] S4: implantando nas duas filas
+[01/01 08:03:48] fila 1: pr26_S4_B2_seed26021
+[01/01 08:03:48] fila 2: pr26_S4_B2_seed26022
+[01/01 10:08:59] fila 2: pr26_S4_B2_seed26022 terminou com código 0
+[01/01 10:09:08] fila 2: pr26_S4_B2_seed26024
+[01/01 10:46:50] fila 1: pr26_S4_B2_seed26021 terminou com código 0
+[01/01 10:47:00] fila 1: pr26_S4_B2_seed26023
+[01/01 12:45:18] fila 2: pr26_S4_B2_seed26024 terminou com código 0
+[01/01 12:45:28] fila 2: pr26_S4_B2_seed26026
+[01/01 13:33:51] fila 1: pr26_S4_B2_seed26023 terminou com código 0
+[01/01 13:34:01] fila 1: pr26_S4_B2_seed26025
+[01/01 15:05:48] fila 2: pr26_S4_B2_seed26026 terminou com código 0
+[01/01 15:05:58] fila 2: pr26_S4_B2_seed26028
+[01/01 16:41:46] fila 1: pr26_S4_B2_seed26025 terminou com código 0
+[01/01 16:42:21] fila 1: pr26_S4_B2_seed26027
+[01/01 17:43:24] fila 2: pr26_S4_B2_seed26028 terminou com código 0
+[01/01 17:43:35] fila 2: pr26_S4_B2_seed26030
+[01/01 19:01:55] fila 1: pr26_S4_B2_seed26027 terminou com código 0
+[01/01 19:02:07] fila 1: pr26_S4_B2_seed26029
+[01/01 20:18:23] fila 2: pr26_S4_B2_seed26030 terminou com código 0
+[01/01 21:56:59] fila 1: pr26_S4_B2_seed26029 terminou com código 0
+[01/01 21:57:04] FIM da campanha pr26
+[01/01 21:57:10] campanha pr26: S4 x 10 sementes, braço B3F, commit f000f846
+[01/01 21:57:10] S4: implantando nas duas filas
+[01/01 21:57:47] fila 1: pr26_S4_B3F_seed26021
+[01/01 21:57:47] fila 2: pr26_S4_B3F_seed26022
+[02/01 00:03:49] fila 2: pr26_S4_B3F_seed26022 terminou com código 0
+[02/01 00:03:58] fila 2: pr26_S4_B3F_seed26024
+[02/01 00:41:31] fila 1: pr26_S4_B3F_seed26021 terminou com código 0
+[02/01 00:41:40] fila 1: pr26_S4_B3F_seed26023
+[02/01 02:37:07] fila 2: pr26_S4_B3F_seed26024 terminou com código 0
+[02/01 02:37:16] fila 2: pr26_S4_B3F_seed26026
+[02/01 03:33:53] fila 1: pr26_S4_B3F_seed26023 terminou com código 0
+[02/01 03:34:03] fila 1: pr26_S4_B3F_seed26025
+[02/01 04:55:15] fila 2: pr26_S4_B3F_seed26026 terminou com código 0
+[02/01 04:55:25] fila 2: pr26_S4_B3F_seed26028
+[02/01 06:41:40] fila 1: pr26_S4_B3F_seed26025 terminou com código 0
+[02/01 06:41:49] fila 1: pr26_S4_B3F_seed26027
+[02/01 07:33:30] fila 2: pr26_S4_B3F_seed26028 terminou com código 0
+[02/01 07:33:40] fila 2: pr26_S4_B3F_seed26030
+[02/01 09:02:49] fila 1: pr26_S4_B3F_seed26027 terminou com código 0
+[02/01 09:02:59] fila 1: pr26_S4_B3F_seed26029
+[02/01 10:08:10] fila 2: pr26_S4_B3F_seed26030 terminou com código 0
+[02/01 11:54:17] fila 1: pr26_S4_B3F_seed26029 terminou com código 0
+[02/01 11:54:22] FIM da campanha pr26

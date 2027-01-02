@@ -135,6 +135,27 @@ Para refazer: [`medir_dependencias.py`](../scripts/closed_loop/medir_dependencia
 
 Para refazer: [`comparar_pr22.py`](../scripts/closed_loop/comparar_pr22.py) e [`figuras_pr22.py`](../scripts/figuras_pr22.py).
 
+### 4.10 O ganho se mantém com mais sementes?
+
+**Sim, em quatro das cinco cargas do S8, e a RDL-N1 deixa de perder para a prioridade fixa além da margem.** São 680 execuções novas no RIC real, em 12 cenários, com a prioridade fixa (B2), a RDL-N1 com a regra de SLA fixa (B3, só no S8) e com a regra ajustada à rede (B3F), que é a versão em uso ([pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md#resultado-final-2027-01-02)).
+
+![Satisfação dos braços nos 12 cenários do pré-registro 26](figures/04_grafo_conhecimento/pr26_satisfacao.png)
+
+- **Contra a regra fixa:** melhor no S8, na S8B, na S8D e na S8E; na S8C, o ganho fica no limite da margem.
+- **Contra a prioridade fixa:** melhor na S8C e, no resto do S8, sem perda acima da margem de 0,02. Na S8E ainda perde um pouco (−0,017).
+- **Fora do S8:** nenhuma decisão muda com a regra ajustada. A satisfação é igual à da prioridade fixa em cinco cenários e um pouco menor no S1 (−0,015). O S6 ficou incompleto.
+- **Segurança:** no S7, a prioridade fixa mandou 5 comandos inseguros por execução; a RDL-N1, nenhum.
+
+**Estabilidade.** A regra ajustada faz menos reversões que a prioridade fixa nas cinco cargas do S8, e mais que a regra fixa em três:
+
+![Reversões por execução nos 12 cenários do pré-registro 26](figures/04_grafo_conhecimento/pr26_reversoes.png)
+
+**Conhecimento usado.** Quando a rede já foi medida com os dois tetos, a escolha quase sempre segue a medida:
+
+![O que a RDL sabe em cada disputa de teto e quantas vezes isso agiu, no pré-registro 26](figures/04_grafo_conhecimento/pr26_grafo_disputas.png)
+
+Para refazer: [`comparar_pr26.py`](../scripts/closed_loop/comparar_pr26.py), [`disputas_pr26.py`](../scripts/closed_loop/disputas_pr26.py) e [`figuras_pr26.py`](../scripts/figuras_pr26.py). Uma linha por execução: [CSV](../reports/avaliacao/rdl_n1_pr26_execucoes_20270102.csv).
+
 ## 5. Resultados com E2 real (bancada NORI)
 
 Comandos em [04](04_instalacao_e_operacao.md) e [05](05_observabilidade_e_campanhas.md); pré-registros em [preregistros/](preregistros/README.md). As seções 5.1 a 5.9 saíram do repositório.
@@ -185,7 +206,7 @@ Descrição: resultado de cada hipótese e das medidas sem hipótese. Diferença
 | 9 | [Pré-registro 22](preregistros/22_termo_sla_medido.md): termo de SLA da cota medido por fatia, 75 execuções no RIC real | medir o atendimento de cada fatia corrige a perda no S8, sem piorar outra carga? (H22.1 a H22.4) | concluída em 2026-12-24: corrige, e nenhuma das cinco cargas piora; na S8E ainda perde da prioridade fixa; o termo medido virou padrão em 2026-12-24 (§4.9) |
 | 10 | [Pré-registro 25](preregistros/25_dependencias_aprendidas_b3l.md), B3L: outra medida das dependências, nas 180 execuções dos pré-registros 17 e 19 | a média da célula esconde dependências? (H25.1 e H25.2) | analisado em 2026-12-25, sem simulação: o controle do método (potência → SINR) falhou, e as duas hipóteses ficaram sem resposta |
 | 11 | [Pré-registro 24](preregistros/24_margem_a3.md): margem do A3 baixada em instantes sorteados, 20 execuções no RIC real | baixar a margem muda vazão, uso de PRB, SINR ou atraso em até 1 s? (H24.1 e H24.2) | concluído em 2026-12-26: as trocas de célula aumentam, mas nenhum dos quatro KPIs muda de forma consistente em 1 s; a tabela fixa fica como está |
-| 12 | [Pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): regra de SLA ajustada à rede até 30 sementes, 225 execuções no notebook (S1, S3, S6, S7 e S8E) e 460 no servidor remoto (S8, S8B, S8C, S8D, S2, S4 e S5) | as regras decidem melhor quando a RDL sabe como está a rede? (H26.1 a H26.4) | registrado em 2026-12-26; emenda 1 em 2026-12-27. Notebook concluído em 2026-12-27, 220 de 225 válidas: em S1, S3, S6 e S7, nenhuma decisão muda em 1.645 janelas, mas a H26.3 fica sem resposta porque o S6 tem 16 das 20 sementes. O resto espera o servidor |
+| 12 | [Pré-registro 26](preregistros/26_regra_ajustada_30_sementes.md): regra de SLA ajustada à rede até 30 sementes, 225 execuções no notebook (S1, S3, S6, S7 e S8E) e 460 no servidor remoto (S8, S8B, S8C, S8D, S2, S4 e S5) | as regras decidem melhor quando a RDL sabe como está a rede? (H26.1 a H26.4) | registrado em 2026-12-26; emenda 1 em 2026-12-27. Notebook concluído em 2026-12-27, 220 de 225 válidas: em S1, S3, S6 e S7, nenhuma decisão muda em 1.645 janelas, mas a H26.3 fica sem resposta porque o S6 tem 16 das 20 sementes. Concluído em 2027-01-02, 680 de 685 válidas: H26.1, H26.2 e H26.4 confirmadas; a H26.3 vale em S2, S4 e S5 (§4.10) |
 
 Descrição: ordem planejada; a 9 entrou depois e rodou logo após a 4; a 10, a 11 e a 12 também entraram depois. O pré-registro 21 deixou a margem do A3 sem resposta, e a 11 mede esse controle em execuções próprias. O [pré-registro 20](preregistros/20_repeticao_s11_ric_real.md), com 10 execuções que medem quanto o S11 varia com a mesma semente, foi concluído em 2026-12-24, depois do 18 (§4.6). O resultado publicado do pré-registro 17 não muda com nenhuma delas.
 

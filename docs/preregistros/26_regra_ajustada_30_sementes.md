@@ -152,7 +152,7 @@ Descrição: as cinco primeiras linhas somam as cinco sementes que faltam, todas
 | 27/12, 02:00 a 07:41 | menos de 4 GB livres no `C:` | nenhum; parou entre execuções |
 | 27/12, 18:20 a 19:29 | notebook fora da tomada, em suspensão | o S8E `B3` 26009 levou 4.533 s e passou na conferência de validade |
 | 27/12, 19:52 | parada entre execuções, para aplicar a emenda 1 | nenhum |
-| 31/12, 08:52, servidor | compilação do simulador corrigido ([pré-registro 34](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr34-simulador-corrigido/docs/preregistros/34_s6_simulador_corrigido.md)) sobrecarregou a máquina, e a RDL não respondeu a uma janela | o S4 `B2` 26015 ficou sem valor na primeira tentativa; será repetido com a mesma semente |
+| 31/12, 08:52, servidor | compilação do simulador corrigido ([pré-registro 34](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr34-simulador-corrigido/docs/preregistros/34_s6_simulador_corrigido.md)) sobrecarregou a máquina, e a RDL não respondeu a uma janela | o S4 `B2` 26015 ficou sem valor na primeira tentativa; repetido em 01/01 com a mesma semente, válido |
 | 31/12, 08:53, servidor | fila 1 cedida ao pré-registro 34, a pedido do autor | o S4 `B2` 26017 foi interrompido com menos de 2 min e não conta como tentativa; a fila 2 seguiu |
 
 Descrição: o E2Term ou o E2Mgr foi recriado depois da queda e da suspensão, com a ordem de subida conferida antes de continuar.
@@ -179,6 +179,118 @@ Descrição: pastas `experiments/runs/pr26_*`, todas no commit `f000f846` e apro
 - **Parte do notebook:** rodou no commit `5d47d46e`. Entre ele e o `f000f846` só mudaram o plano da campanha, o programa de análise e textos; o código que decide, implanta e simula é o mesmo. As 220 execuções foram conferidas aqui: válidas e com os hashes corretos.
 - **S6 incompleto:** faltam o `B2` 26015 e o `B3F` 26001, 26011, 26013 e 26020, sem execução válida nas duas tentativas. No `B3F`, o 5G-LENA abortou no meio da simulação (sinal de sondagem sobreposto; na 26011, `Cannot TX while RX`). No `B2`, a primeira tentativa caiu com a energia e, na segunda, faltaram assinaturas KPM. A perda pesa mais no `B3F`, e por isso não é neutra.
 - **Hashes completados:** os arquivos gravados depois que o executor do ns-3 fecha a lista, como os da pasta `ric/`, foram acrescentados ao `hashes.sha256` na publicação. Nenhuma linha anterior mudou.
+
+## Resultado final (2027-01-02)
+
+**680 de 685 execuções novas válidas:** 220 de 225 no notebook e 460 de 460 no servidor. A análise das duas partes rodou uma vez, depois do fim, com `comparar_pr26.py`.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H26.1 | a regra ajustada melhora o serviço na S8E e na S8D | **confirmada**: +0,093 e +0,076, com o intervalo de 95 % acima de zero nas duas |
+| H26.2 | nada piora nas cinco cargas do S8 | **confirmada**: nenhuma pior que o `B3`, no máximo 0,7 reversão a mais por execução e nenhum comando inseguro do `B3F`, em cenário nenhum |
+| H26.3, notebook | S1, S3, S6 e S7: a decisão não muda | **sem resposta**: faltam 4 sementes do `B3F` no S6. No que rodou, nenhuma decisão mudou em 1.645 janelas |
+| H26.3, servidor | S2, S4 e S5: a decisão não muda | **confirmada**: nenhuma mudou em 375 janelas |
+| H26.4 | a RDL-N1 deixa de perder para a prioridade estática no S8 | **confirmada** pela regra registrada: nenhuma carga "pior". Na S8E ainda há uma perda pequena, −0,017 |
+
+### Satisfação
+
+Com disputa de cota entre fatias (25 sementes por braço):
+
+| Carga | B2 | B3 | B3F | B3F contra B3 | B3F contra B2 |
+| :-- | :-: | :-: | :-: | :-- | :-- |
+| S8 | 0,477 | 0,358 | 0,473 | **melhor**, +0,115 [0,111; 0,119] | igual, −0,004 [−0,007; 0,000] |
+| S8B | 0,780 | 0,676 | 0,780 | **melhor**, +0,104 [0,104; 0,105] | igual, 0,000 [−0,002; 0,001] |
+| S8C | 0,841 | 0,926 | 0,946 | inconclusivo, +0,020 [0,015; 0,025] | **melhor**, +0,105 [0,097; 0,113] |
+| S8D | 0,625 | 0,545 | 0,621 | **melhor**, +0,076 [0,041; 0,110] | inconclusivo, −0,004 [−0,036; 0,027] |
+| S8E | 0,483 | 0,373 | 0,466 | **melhor**, +0,093 [0,058; 0,129] | inconclusivo, −0,017 [−0,030; −0,005] |
+
+Sem essa disputa:
+
+| Cenário | Sementes | B2 | B3F | B3F contra B2 |
+| :-- | --: | :-: | :-: | :-- |
+| S1 | 15 | 0,382 | 0,367 | inconclusivo, −0,015 [−0,027; −0,002] |
+| S2 | 25 | 0,361 | 0,359 | igual, −0,003 [−0,011; 0,005] |
+| S3 | 20 | 0,844 | 0,846 | igual, +0,003 [−0,006; 0,011] |
+| S4 | 30 | 0,627 | 0,627 | igual: as 30 sementes dão o mesmo valor |
+| S5 | 25 | 0,910 | 0,908 | igual, −0,002 [−0,006; 0,002] |
+| S6 | 19 e 16 | 0,721 | 0,713 | incompleto |
+| S7 | 20 | 0,971 | 0,967 | igual, −0,005 [−0,017; 0,008] |
+
+Descrição: médias das sementes novas. "Inconclusivo" na S8C contra o `B3`, na S8E e no S1 contra o `B2` quer dizer que o intervalo não inclui o zero, mas a média fica abaixo da margem de 0,02.
+
+![Satisfação dos braços nos 12 cenários](../figures/04_grafo_conhecimento/pr26_satisfacao.png)
+
+### Reversões e segurança
+
+- **Contra o `B2`:** o `B3F` faz menos reversões nas cinco cargas do S8 (de 0,3 a 1,9 a menos por execução).
+- **Contra o `B3`:** faz mais no S8, na S8D e na S8E (de 0,4 a 0,7 a mais) e menos na S8C. É o preço de trocar o teto quando a medida muda.
+- **Segurança, no S7:** o `B2` mandou 5 comandos inseguros à rede em cada uma das 20 execuções; o `B3F`, nenhum.
+
+![Reversões por execução nos 12 cenários](../figures/04_grafo_conhecimento/pr26_reversoes.png)
+
+Descrição: no gráfico, "melhor" é menos reversões, pelo lado do intervalo de 95 %. O programa registrado usa a palavra ao contrário nessa medida: lá, "melhor" quer dizer valor maior.
+
+### Quem ganha e quem paga (descritivo)
+
+| Carga | eMBB atendida B3 → B3F | URLLC atendida B3 → B3F | Vazão total B3 → B3F (Mb/s) |
+| :-- | :-: | :-: | :-: |
+| S8 | 49,0 → 49,0 % | 27,1 → 46,2 % | 228,2 → 285,6 |
+| S8B | 49,0 → 49,0 % | 80,0 → 97,3 % | 227,0 → 244,3 |
+| S8C | 84,0 → 88,9 % | 98,4 → 98,4 % | 260,6 → 272,5 |
+| S8D | 63,4 → 55,9 % | 48,6 → 66,2 % | 181,3 → 173,8 |
+| S8E | 52,8 → 36,8 % | 26,9 → 53,1 % | 182,7 → 158,3 |
+
+Descrição: na S8D e na S8E, a URLLC ganha e a eMBB paga, com vazão total menor. Foi o mesmo desenho do pré-registro 22.
+
+### O conhecimento em ação (descritivo)
+
+![O que a RDL sabe em cada disputa de teto e quantas vezes isso agiu](../figures/04_grafo_conhecimento/pr26_grafo_disputas.png)
+
+- **Com medida dos dois tetos:** 365 das 568 disputas, e a escolha seguiu a medida em 325.
+- **Medida vencida por outros termos:** 40 disputas, 25 na S8D (8 sementes) e 15 na S8E (4 sementes). A rede apontava 40 %, e o termo de vazão, que supõe que teto maior é mais vazão, segurou o teto alto.
+- **Sem medida recente:** na primeira disputa de cada execução ficou o teto de 35 %. Depois dela, o teto alto venceu em 63 de 78.
+
+### Com as sementes antigas (descritivo, 30 por cenário)
+
+| Cenário | B3F contra B3 | B3F contra B2 |
+| :-- | :-- | :-- |
+| S8 | +0,114 [0,111; 0,117] | −0,003 [−0,006; 0,000] |
+| S8B | +0,104 [0,104; 0,105] | −0,001 [−0,002; 0,001] |
+| S8C | +0,021 [0,016; 0,026] | +0,105 [0,099; 0,112] |
+| S8D | +0,078 [0,047; 0,108] | −0,002 [−0,028; 0,024] |
+| S8E | +0,087 [0,056; 0,119] | −0,019 [−0,031; −0,007] |
+| S1 | | −0,015 [−0,023; −0,006] |
+| S2 | | 0,000 [−0,008; 0,007] |
+| S3 | | +0,008 [−0,005; 0,020] |
+| S4 | | 0 em todas |
+| S5 | | −0,004 [−0,009; 0,000] |
+| S7 | | −0,003 [−0,011; 0,006] |
+
+Descrição: não decide hipótese. O S6 fica de fora, com 25 pares. O S4 não tem sementes antigas.
+
+### Previsões
+
+- **Certas:** o ganho no S8, na S8B e na S8D, a pequena perda na S8E e no S1 contra o `B2` e as mesmas decisões fora do S8.
+- **Em parte:** na S8C, o ganho contra o `B3` apareceu em média, mas ficou no limite da margem.
+- **Sem resposta:** a perda no S6. Nos 15 pares que rodaram, a diferença foi −0,010, sem valor de teste.
+
+### Limites
+
+- **S6 incompleto, e a perda não é neutra:** 4 das 5 sementes que faltam são do `B3F`.
+- **S2 e S6 rodaram com o simulador sem a correção do [achado 124](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr34-simulador-corrigido/docs/07_certificacao_e_achados.md):** um handover pode receber uma identidade já em uso, e um UE para de receber dados. Isso atinge os dois braços. No S2, o defeito foi visto em 26001 e 26009 do `B2`, as duas sementes repetidas.
+- **No S6, a Beamformer é a antiga, que só ajusta potência** e lê a falta de medida como cobertura ruim ([achados 124 e 126 do ramo da Beamformer](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/beamformer-feixes/docs/07_certificacao_e_achados.md)).
+- **O KPM das duas máquinas ainda tinha o [achado 122](https://github.com/georgebarbosa3090/XApp-RDL-F1/blob/feat/pr34-simulador-corrigido/docs/07_certificacao_e_achados.md):** depois de uma reconexão, a vazão informada de um UE fica em zero. Nas 125 execuções do `B3F` no S8, onde a regra usa essa vazão, nenhuma foi atingida. No S1, no S2, no S5 e no S6, a regra não usa essa medida, mas as xApps podem ler valores menores.
+- **S8, S8B e S8C quase não variam com a semente:** os intervalos estreitos mostram repetição, e não generalidade.
+- **S4 não teve diferença nenhuma entre os braços.** Ele não testa a regra.
+
+### O que se pode afirmar
+
+- Saber como cada fatia está atendida melhora a decisão da RDL-N1 em quatro das cinco cargas do S8, com 25 sementes novas.
+- Com isso, ela deixa de perder para a prioridade estática por mais que a margem. Supera-a só na S8C.
+- O ganho da RDL-N1 sobre a prioridade estática segue sendo de segurança (S7) e de estabilidade (menos reversões no S8), e não de satisfação em geral.
+- Fora da disputa de cota, a regra ajustada não muda nada.
+
+**Arquivos:** [análise completa](../../reports/avaliacao/rdl_n1_pr26_resultado_20270102.json), [uma linha por execução (CSV)](../../reports/avaliacao/rdl_n1_pr26_execucoes_20270102.csv), [decisões refeitas](../../reports/avaliacao/rdl_n1_pr26_decisoes_refeitas_20270102.json) e [disputas](../../reports/avaliacao/rdl_n1_pr26_disputas_20270102.json). Registro da parte do servidor: `experiments/campanhas_nori3/pr26/`. Gráficos: [`figuras_pr26.py`](../../scripts/figuras_pr26.py).
 
 ## Execução
 
