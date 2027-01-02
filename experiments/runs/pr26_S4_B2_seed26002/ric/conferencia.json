@@ -1,0 +1,26 @@
+{
+  "run_id": "pr26_S4_B2_seed26002",
+  "valida": true,
+  "problemas": [],
+  "janelas": 299,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "cco": 4
+  },
+  "janelas_com_acao": 4,
+  "controles": {
+    "TX_POWER": 4
+  },
+  "respostas": {
+    "TX_POWER:ACK": 4
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54405,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 6,
+  "decisao_ms": {
+    "mediana": 0.525,
+    "maximo": 5.846
+  }
+}
