@@ -105,8 +105,57 @@ A conta está em `scripts/closed_loop/comparar_pr36.py`, com testes, escrita ant
 | Commit da Fase 1 | `ffac72eef3c3a493e6cf63153abf2780c5e8b486` |
 | Commit da Fase 2 | `af0a17e65a01c8f4ef6611292dff7d132eb206c5` |
 | NORI | v3.00 com os patches 0002, 0003, 0005 a 0010 e 0012 a 0015; começo do sha256 da biblioteca `76bc5ef27e5db22a` e do programa `14ebd2e41ac520d7` |
-| Validação | a preencher |
+| Validação | `pr36f_S6Gx06_N12_seed36000`, válida na primeira tentativa em 2027-01-01: 149 janelas, nenhum pedido de feixe, código de saída 0, 3597 s; satisfação e SINR não foram abertas |
 | Emendas | nenhuma |
+| Interrupções e tentativas sem valor | nenhuma |
+
+## Resultado (2027-01-02)
+
+**As 10 execuções são válidas, todas na primeira tentativa. Com o canal corrigido, a troca de feixe melhorou o sinal dos UEs que andam em 4,1 dB, na média das cinco sementes. A satisfação da rede ficou igual.** O controle do método passou: cada execução do braço troca teve de 10 a 19 trocas confirmadas pela gNB.
+
+| | Hipótese | Resultado |
+| :-: | :-- | :-- |
+| H36.1 | os UEs que andam têm sinal melhor com a troca | **confirmada:** SINR "melhor" |
+| H36.2 | a rede atende melhor com a troca | **refutada:** satisfação "igual" |
+| H36.3 | a RDL decide diferente da prioridade estática | **confirmada** nas 5 execuções |
+
+**Decisão, pela terceira linha da tabela:** propor a campanha da RDL contra a prioridade estática no S6G.
+
+| Diferença, troca menos fixo | 36001 | 36002 | 36003 | 36004 | 36005 | Média | IC de 95 % | Veredito |
+| :-- | --: | --: | --: | --: | --: | --: | :-: | :-- |
+| SINR dos UEs que andam (dB) | +5,0 | +3,3 | +2,6 | +5,4 | +4,2 | +4,1 | +2,7 a +5,5 | melhor |
+| Satisfação | +0,005 | −0,002 | +0,012 | +0,012 | +0,007 | +0,007 | −0,001 a +0,014 | igual |
+| Reversões | 0 | +1 | +1 | 0 | 0 | +0,4 | −0,3 a +1,1 | igual |
+
+Médias das cinco execuções de cada braço, só informadas:
+
+| Medida | Troca | Fixo |
+| :-- | --: | --: |
+| Satisfação | 0,756 | 0,750 |
+| Vazão total (Mb/s) | 261 | 256 |
+| Atraso da URLLC (ms) | 6,7 | 6,7 |
+| Atraso da eMBB (ms) | 6,9 | 6,9 |
+
+- **Mesmo canal nos dois braços:** em 100 % das 20017 amostras comparáveis. A diferença de sinal não vem de outro sorteio do canal.
+- **Ganho prometido e ganho obtido:** quando os feixes diferiam, na mesma célula, a medida de feixe prometia +9,9 dB, e o SINR subiu 8,0 dB (2025 amostras). No pré-registro 35, com o canal parado, a promessa era +16,7 dB, e o SINR caiu 10,0 dB.
+- **Efeito de cada troca:** 21 das 76 pioraram o SINR no segundo seguinte. A média foi +5,0 dB e a mediana, +5,2 dB.
+- **Volta ao feixe anterior em até 5 s:** nenhuma.
+- **Comandos inseguros na captura:** nenhum.
+- **Tempo de decisão, mediana por execução:** de 4,3 a 5,5 ms com a troca e de 3,8 a 10,4 ms sem ela.
+- **RDL e prioridade estática:** no braço troca, a primeira janela diferente veio entre 3,4 e 17,4 s.
+- **Os braços já diferiam antes do primeiro feixe trocado em 3 das 5 sementes.** A primeira diferença de tráfego veio de 0,4 a 1,6 s antes da primeira troca. Os outros pedidos das xApps eram iguais até então, e a causa não foi achada. O mesmo aconteceu no pré-registro 35.
+- **Defeito do 5G-LENA na reconexão:** não apareceu. Nenhum UE parou de receber dados logo depois de um handover.
+
+**O que isso permite concluir:**
+- A regra da Beamformer funciona: com o canal acompanhando o UE, o feixe que ela pede chega mais forte. A piora do pré-registro 35 vinha do simulador.
+- O ganho de sinal de 6 dos 30 UEs não bastou para mudar a satisfação da rede, pelas margens registradas.
+- A campanha não compara a RDL com outra regra. Ela mostra que, no S6G, as duas regras escolheriam pedidos diferentes, e por isso a comparação cabe.
+
+### O que se esperava e o que veio
+
+- **H36.1:** esperava-se confirmada, com média perto de +4 dB, e foi o que veio.
+- **H36.2:** esperava-se refutada por "igual" ou "misto", e veio "igual".
+- **H36.3:** esperava-se confirmada, e foi.
 
 ## Execução
 
