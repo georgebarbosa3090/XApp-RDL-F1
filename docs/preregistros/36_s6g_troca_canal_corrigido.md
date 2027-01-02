@@ -102,8 +102,8 @@ A conta está em `scripts/closed_loop/comparar_pr36.py`, com testes, escrita ant
 
 | Item | Valor |
 | :-- | :-- |
-| Commit da Fase 1 | a preencher antes da primeira execução |
-| Commit da Fase 2 | a preencher antes da primeira execução |
+| Commit da Fase 1 | `ffac72eef3c3a493e6cf63153abf2780c5e8b486` |
+| Commit da Fase 2 | `af0a17e65a01c8f4ef6611292dff7d132eb206c5` |
 | NORI | v3.00 com os patches 0002, 0003, 0005 a 0010 e 0012 a 0015; começo do sha256 da biblioteca `76bc5ef27e5db22a` e do programa `14ebd2e41ac520d7` |
 | Validação | a preencher |
 | Emendas | nenhuma |
