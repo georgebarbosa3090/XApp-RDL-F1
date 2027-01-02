@@ -1,0 +1,29 @@
+{
+  "run_id": "pr26_S2_B2_seed26019",
+  "valida": true,
+  "problemas": [],
+  "janelas": 99,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "traffic_steering": 4,
+    "qslice": 4
+  },
+  "janelas_com_acao": 7,
+  "controles": {
+    "HANDOVER": 8,
+    "PRB_QUOTA": 4
+  },
+  "respostas": {
+    "HANDOVER:ACK": 8,
+    "PRB_QUOTA:ACK": 4
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 54328,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 0.426,
+    "maximo": 14.173
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "run_id": "pr26_S4_B3F_seed26014",
+  "valida": true,
+  "problemas": [],
+  "janelas": 299,
+  "rdl_n2": null,
+  "conflitos": {},
+  "propostas": {
+    "traffic_steering": 1,
+    "cco": 4
+  },
+  "janelas_com_acao": 5,
+  "controles": {
+    "HANDOVER": 3,
+    "TX_POWER": 4
+  },
+  "respostas": {
+    "HANDOVER:ACK": 3,
+    "TX_POWER:ACK": 4
+  },
+  "nao_codificaveis": {},
+  "fila_e2term_livre_min": 53701,
+  "recusas_as_xapps": 0,
+  "politicas_a1": 7,
+  "decisao_ms": {
+    "mediana": 1.564,
+    "maximo": 16.885
+  }
+}

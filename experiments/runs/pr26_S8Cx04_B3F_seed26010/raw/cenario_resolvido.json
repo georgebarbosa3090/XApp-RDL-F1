@@ -1,0 +1,103 @@
+{
+  "_origem": "S8.json; três UEs eMBB de 80 Mb/s no mesmo ponto da URLLC, a 20 m: um feixe só (1024 B a cada 102,4 us) e URLLC de 60 Mb/s (a cada 136,533 us). Pré-registro 15, emenda 2.",
+  "_xapps": {
+    "degraus": [
+      4
+    ],
+    "ordem": [
+      "xslice",
+      "embb_throughput",
+      "isac_radar",
+      "ranslicer"
+    ],
+    "topology": {
+      "neighbors": {
+        "gnb_0": []
+      }
+    }
+  },
+  "descricao": "S8 com três UEs eMBB e URLLC leve: aqui o teto alto é o certo, e baixar prejudica a eMBB.",
+  "escalonador": {
+    "tipo": "ns3::NoriRdlSchedulerOfdma"
+  },
+  "fatiamento": true,
+  "gnbs": [
+    {
+      "posicao": [
+        0,
+        0,
+        10
+      ]
+    }
+  ],
+  "janelaDecisao": 1.0,
+  "nome": "S8C",
+  "radio": {
+    "antenaGnb": [
+      4,
+      8
+    ],
+    "antenaUe": [
+      2,
+      4
+    ],
+    "canal": "UMi",
+    "condicao": "LOS",
+    "frequenciaHz": 3500000000.0,
+    "larguraHz": 100000000.0,
+    "numerologia": 1
+  },
+  "simTime": 40,
+  "ues": [
+    {
+      "perfis": [
+        {
+          "quantidade": 3,
+          "sst": 1,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 102.4
+            }
+          ]
+        },
+        {
+          "quantidade": 1,
+          "sst": 2,
+          "trafego": [
+            {
+              "bytes": 1024,
+              "intervaloUs": 136.533
+            }
+          ]
+        }
+      ],
+      "posicao": {
+        "pontos": [
+          [
+            20,
+            0,
+            1.5
+          ],
+          [
+            20,
+            0,
+            1.5
+          ],
+          [
+            20,
+            0,
+            1.5
+          ],
+          [
+            20,
+            0,
+            1.5
+          ]
+        ],
+        "tipo": "lista"
+      },
+      "quantidade": 4
+    }
+  ]
+}
